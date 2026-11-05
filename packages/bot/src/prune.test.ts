@@ -11,6 +11,9 @@ import {
   type PlayerSetup,
   type PlayerState,
   startGame,
+  type GameRecord,
+  getLegalActions,
+  replayAll,
 } from "@gojisim/engine";
 import { describe, expect, it } from "vitest";
 import { decklistsOf, seededRng, botInput } from "./input";
@@ -159,5 +162,61 @@ describe("the search with pruning on (Medium and up)", () => {
       expect(decision.search?.dead.size).toBeGreaterThan(0);
       expect(decision.action.type).not.toBe("activateStrategy");
     }
+  });
+});
+
+describe("#130, #131: tester positions (Tuscancow)", () => {
+  const position = (name: string) => {
+    const p = JSON.parse(
+      readFileSync(
+        new URL(`../../../tools/bots/positions/${name}.json`, import.meta.url),
+        "utf8",
+      ),
+    ) as { record: GameRecord };
+    const state = replayAll(p.record).at(-1) as GameState;
+    const player = state.pendingChoice?.player ?? state.turnPlayer;
+    return { state, player, legal: getLegalActions(state, player) };
+  };
+
+  it("#130 12.6.2: Battra (Larva)'s Evolution offering only Battra (Larva) copies: a copy is dead, declining isn't", () => {
+    const { state, player, legal } = position("battra-larva-evolves-to-copy");
+    expect(state.pendingChoice?.rule).toBe("12.6.2");
+    const picks = legal.filter((a) => a.type === "choose");
+    const done = picks.find(
+      (a) => a.type === "choose" && a.optionId === "done",
+    ) as Action;
+    expect(done).toBeDefined();
+    expect(isDeadAction(state, done, player)).toBe(false);
+    const copies = picks.filter((a) => a !== done);
+    expect(copies.length).toBeGreaterThan(0);
+    for (const a of copies) expect(isDeadAction(state, a, player)).toBe(true);
+  });
+
+  it("#131: Super-X (ESD02-009) in zone 8 before invading to zone 4 is dead; invading isn't, and after it Super-X isn't", () => {
+    const { state, player, legal } = position("super-x-after-invade");
+    const hand = state.players.find((p) => p.id === player)?.hand ?? [];
+    const superX = legal.find(
+      (a) =>
+        a.type === "playBattle" &&
+        a.zone === 8 &&
+        state.cards[
+          hand.find((c) => c.instanceId === a.cardInstanceId)?.cardId ?? -1
+        ]?.deckCardNumber === "ESD02-009",
+    ) as Extract<Action, { type: "playBattle" }>;
+    expect(superX).toBeDefined();
+    expect(isDeadAction(state, superX, player)).toBe(true);
+    const invade = legal.find(
+      (a) => a.type === "invade" && a.cardInstanceId !== superX.cardInstanceId,
+    ) as Action;
+    expect(isDeadAction(state, invade, player)).toBe(false);
+    // After the invade (8.6) its [enter] rage loss applies (awakening 4): playable now.
+    const after = advanceToDecision(applyAction(state, invade));
+    const again = getLegalActions(after, player).find(
+      (a) =>
+        a.type === "playBattle" &&
+        a.cardInstanceId === superX.cardInstanceId &&
+        a.zone === 8,
+    ) as Action;
+    expect(isDeadAction(after, again, player)).toBe(false);
   });
 });

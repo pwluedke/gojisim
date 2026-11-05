@@ -6,6 +6,7 @@ import {
   type CardInstance,
   counterPowerOf,
   type GameState,
+  getLegalActions,
   getThreat,
   hasFlag,
   type PlayerId,
@@ -24,6 +25,11 @@ import {
  * and total counter power bonuses. Strategy cards leave at their owner's next start phase (7.2.3),
  * so such a card does nothing past this turn. Battle cards always add counter power and can block,
  * so they are never dead.
+ * #130: in an Evolution search (12.6.2) that may be declined, picking a copy of the evolving card
+ * itself is dead: it swaps a card for the same card (Battra (Larva) into Battra (Larva)).
+ * #131: playing a card now is dead when one of its own abilities that doesn't apply now would
+ * apply if it were played after the invade still open this turn (Super-X ESD02-009's rage loss needs your monster in zone 4
+ * or beyond: invade first). Read from the engine's log, not a card list.
  * #194: a protection-only strategy (its continuous abilities only make your cards impossible for
  * the opponent to destroy, beside play rules like a cheaper cost) is dead while activating it
  * protects none of your cards in play, as Godzilla and its son on Monster Island (EBP01-080)
@@ -113,11 +119,90 @@ function protectsNothing(
   );
 }
 
+/** #130: an Evolution search's pick of a copy of the evolving card, while declining is open. */
+function evolvesIntoCopy(state: GameState, action: Action, player: PlayerId) {
+  const choice = state.pendingChoice;
+  if (action.type !== "choose" || choice?.player !== player) return false;
+  if (choice.rule !== "12.6.2" || !choice.options.some((o) => o.id === "done"))
+    return false;
+  const option = choice.options.find((o) => o.id === action.optionId);
+  const source = option?.abilityId?.split("#")[0];
+  const card = option?.cardId == null ? undefined : state.cards[option.cardId];
+  return (
+    !!source &&
+    option?.abilityId?.endsWith("#evolution") === true &&
+    card?.deckCardNumber === source
+  );
+}
+
+/**
+ * The card's own abilities that triggered and applied in the log entries after `from`: those
+ * that went into standby (10.6.2), less any whose condition then failed. An ability gated off
+ * (an awakening not reached) never triggers, so it logs nothing.
+ */
+const appliedOwn = (state: GameState, from: number, cardNumber: string) => {
+  const own = (e: { payload: Record<string, unknown> }) =>
+    String(e.payload["abilityId"] ?? "").startsWith(`${cardNumber}#`);
+  const entries = state.log.slice(from);
+  const failed = new Set(
+    entries
+      .filter((e) => e.type === "conditionNotMet" && own(e))
+      .map((e) => String(e.payload["abilityId"])),
+  );
+  return new Set(
+    entries
+      .filter((e) => e.type === "enterStandby" && own(e))
+      .map((e) => String(e.payload["abilityId"]))
+      .filter((id) => !failed.has(id)),
+  );
+};
+
+/** #131: the play's [enter] ability fails now, and works after an invade still open this turn. */
+function betterAfterInvade(
+  state: GameState,
+  action: Action,
+  player: PlayerId,
+): boolean {
+  if (action.type !== "playBattle" && action.type !== "activateStrategy")
+    return false;
+  if (state.turnFlags.invasionUsed || state.pendingChoice) return false;
+  const me = state.players.find((p) => p.id === player);
+  const played = me?.hand.find((c) => c.instanceId === action.cardInstanceId);
+  const number = played
+    ? state.cards[played.cardId]?.deckCardNumber
+    : undefined;
+  if (!number) return false;
+  const now = advanceToDecision(applyAction(state, action));
+  const appliedNow = appliedOwn(now, state.log.length, number);
+  const invades = getLegalActions(state, player).filter(
+    (a) => a.type === "invade" && a.cardInstanceId !== action.cardInstanceId,
+  );
+  for (const invade of invades) {
+    const after = advanceToDecision(applyAction(state, invade));
+    if (after.result !== null || after.pendingChoice) continue;
+    if (after.turnPlayer !== player) continue;
+    const again = getLegalActions(after, player).find(
+      (a) =>
+        a.type === action.type &&
+        a.cardInstanceId === action.cardInstanceId &&
+        (a.type !== "playBattle" ||
+          (action.type === "playBattle" && a.zone === action.zone)),
+    );
+    if (!again) continue;
+    const later = advanceToDecision(applyAction(after, again));
+    const appliedLater = appliedOwn(later, after.log.length, number);
+    if ([...appliedLater].some((id) => !appliedNow.has(id))) return true;
+  }
+  return false;
+}
+
 export function isDeadAction(
   state: GameState,
   action: Action,
   player: PlayerId,
 ): boolean {
+  if (evolvesIntoCopy(state, action, player)) return true;
+  if (betterAfterInvade(state, action, player)) return true;
   if (action.type !== "activateStrategy") return false;
   const me = state.players.find((p) => p.id === player);
   const opponent = state.players.find((p) => p.id !== player);
