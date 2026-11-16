@@ -1,7 +1,9 @@
+import { getCardAbilities } from "@gojisim/cards";
 import {
   type Action,
   advanceToDecision,
   applyAction,
+  behind,
   counterPowerOf,
   type GameState,
   getLegalActions,
@@ -47,6 +49,11 @@ import {
  * - Godzilla (1954) EBP01-004 isn't stacked with your Kings on the board (its zone 8 wipe takes
  *   them too).
  * - Godzilla (Fest Godzilla) EBP01-015 for the counter with a King out.
+ * - Destroy targets (#383, Ian): at Despair's target pick, not a card that comes back when
+ *   destroyed (Godzilla (2023) ESC01-004 goes to the bottom of the deck instead,
+ *   `wranglerTargetComeback`), nor one the opponent's own monster is about to crush (11.3): from
+ *   zone 6+ the bot's counter sends it to the zone behind, and their cards there and in its next
+ *   two zones are on its path (`wranglerTargetCrush`). Either holds while another target is left.
  */
 
 export const KING = "EBP01-075";
@@ -135,6 +142,10 @@ export function wranglerV2Verdict(
   bio = true,
   /** `wranglerBioHard` (Paul, Nov 15): three of those rules as prunes; needs `bio`. */
   bioHard = true,
+  /** `wranglerTargetComeback` (#383): no Despair target that comes back when destroyed. */
+  targetComeback = true,
+  /** `wranglerTargetCrush` (#383): no Despair target their own monster is about to crush. */
+  targetCrush = true,
 ): { against: Set<Action>; rescued: Set<Action>; pruned?: Set<Action> } {
   if (!isWranglerDeck(own)) return { against: new Set(), rescued: new Set() };
   // Line 1 (v1's Despair line) goes first.
@@ -195,7 +206,38 @@ export function wranglerV2Verdict(
     );
     // Line 1 already picked (a Mecha-King): it stands.
     if (picks.some((a) => against.has(a))) return { against, rescued };
-    const aligned = picks.filter((a) => {
+    // #383: not a card that comes back when destroyed, nor one their monster is about to crush.
+    const cardOf = (instanceId: string) => {
+      const id = choice.options.find((o) => o.id === instanceId)?.cardId;
+      return id === null || id === undefined ? undefined : state.cards[id];
+    };
+    const comesBack = (a: Extract<Action, { type: "choose" }>) =>
+      getCardAbilities(cardOf(a.optionId)?.deckCardNumber ?? "").abilities.some(
+        (ab) => {
+          const x = ab as unknown as Record<string, unknown>;
+          const replaces = x["replaces"] as Record<string, unknown> | undefined;
+          return (
+            x["kind"] === "replacement" && replaces?.["event"] === "destroyed"
+          );
+        },
+      );
+    const theirAt = opponent.monsterPosition;
+    // From zone 6+, the bot's counter sends it to the zone behind (5.15.1.1), crushing there.
+    const landing =
+      theirAt === null ? null : theirAt >= 6 ? behind(theirAt) : theirAt;
+    const crushed = (a: Extract<Action, { type: "choose" }>) => {
+      const z = zoneOf(a.optionId);
+      if (z === undefined || landing === null) return false;
+      const from = theirAt !== null && theirAt >= 6 ? landing : landing + 1;
+      return z >= from && z <= landing + PATH;
+    };
+    const keep = picks.filter(
+      (a) => !(targetComeback && comesBack(a)) && !(targetCrush && crushed(a)),
+    );
+    if (keep.length > 0 && keep.length < picks.length)
+      for (const a of picks) if (!keep.includes(a)) against.add(a);
+    const pool = keep.length > 0 ? keep : picks;
+    const aligned = pool.filter((a) => {
       const z = zoneOf(a.optionId);
       return (
         z !== undefined &&
@@ -206,7 +248,7 @@ export function wranglerV2Verdict(
         )
       );
     });
-    const front = picks.filter((a) => {
+    const front = pool.filter((a) => {
       const z = zoneOf(a.optionId);
       return z === 1 || z === 2;
     });
