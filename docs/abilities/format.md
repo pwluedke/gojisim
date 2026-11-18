@@ -671,4 +671,11 @@ type Trigger = ...
   | { on: "repelled"; whose: PlayerRef; as?: string }  // a repelsEndPhaseAdvance made that player's monster
       // retreat (7.5.2); `as` binds the repelling battle card. The advanceRepelled log entry carries it as
       // `by`, and whether the monster moved as `retreated`
+### The zone a monster was countered in (Nov 18)
+
+```typescript
+type Trigger = ...
+  | { on: "countered"; whose: "this" | PlayerRef; zoneAs?: string }  // zoneAs binds the zone the monster
+      // was in when countered (6, 7 or 8, before it moves behind, 5.15.1.1) as a zone, for an anchor
+      // { bound: zoneAs }; the `counter` log entry carries it as `zone`
 ```
