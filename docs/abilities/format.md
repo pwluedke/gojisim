@@ -678,4 +678,13 @@ type Trigger = ...
   | { on: "countered"; whose: "this" | PlayerRef; zoneAs?: string }  // zoneAs binds the zone the monster
       // was in when countered (6, 7 or 8, before it moves behind, 5.15.1.1) as a zone, for an anchor
       // { bound: zoneAs }; the `counter` log entry carries it as `zone`
+### One zone toward your monster; only empty zones (Nov 18)
+
+```typescript
+type ZoneSet = ...
+  | { relation: "oneTowardMonster"; of: Anchor; unoccupied?: boolean }  // the zone on the anchor's field
+      // numbered 1 toward its owner's monster (+1 when the monster is higher, -1 when lower; none when
+      // the monster is in the anchor's zone)
+  | { relation: ...; unoccupied: true }  // any relation: only zones with no card that aren't their owner's
+      // monster's zone (Q5)
 ```
