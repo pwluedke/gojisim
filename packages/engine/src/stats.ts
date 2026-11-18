@@ -518,6 +518,11 @@ function FLAG_CHANGES(flag: FlagModifier): Omit<CardChange, "kind"> {
         label: "Repels",
         detail: `Your ${flag.traits ? `${flag.traits.join(" or ")} ` : ""}monster card's end phase advance into its zone becomes a retreat${flag.token ? `, and you play 1 ${flag.token} in the zone it left` : ""} (7.5.2)`,
       };
+    case "cannotEndPhaseAdvance":
+      return {
+        label: "No end phase advance",
+        detail: "Doesn't advance in the end phase (7.5.2)",
+      };
     case "rageCannotBeReducedByOpponent":
       return {
         label: "Rage protected",

@@ -687,4 +687,15 @@ type ZoneSet = ...
       // the monster is in the anchor's zone)
   | { relation: ...; unoccupied: true }  // any relation: only zones with no card that aren't their owner's
       // monster's zone (Q5)
+### Until the next end phase; this card entered this turn (Nov 18)
+
+```typescript
+type Modifier = ...
+  | { flag: "cannotEndPhaseAdvance"; target: Selector }  // the target monster doesn't make its end phase
+      // advance (7.5.2); invasions and effect advances still happen
+type Effect = ...
+  | { effect: "grant"; duration: "endOfTurn" | "nextEndPhase"; modifier: Modifier }  // nextEndPhase: ends
+      // after the end phase advance step (7.5.2) of the picked cards' master's next end phase
+type Condition = ...
+  | { thisTurn: "thisEntered" }  // this card was played into its master's zones this turn (12.2)
 ```
