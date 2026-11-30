@@ -1,5 +1,11 @@
 import { type Card, getCardText, getCardTraits } from "@gojisim/cards";
-import { createContext, useContext } from "react";
+import {
+  createContext,
+  useContext,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { CardText } from "../game/CardText";
 import type { CardInstance, PlayerAreasView } from "@gojisim/engine";
 import { printedWithCurrent } from "../game/printed";
@@ -25,6 +31,9 @@ export function visibleCards(model: BoardModel): Map<string, CardInstance> {
   return out;
 }
 
+/** #515: the space between the bot's fanned hand and a preview opened below it, in pixels. */
+const PREVIEW_GAP = 8;
+
 /** #174: the "Card preview on hover" setting; off, no preview opens (default on). */
 export const HoverPreviewContext = createContext(true);
 
@@ -46,6 +55,28 @@ export function Preview({
   const enabled = useContext(HoverPreviewContext);
   const card = instanceId ? visibleCards(model).get(instanceId) : undefined;
   const data = card ? model.view.cards[card.cardId] : named;
+  // #515: with the bot's hand fanned out, the preview opens below the fan when it would cover it,
+  // so the other cards in that hand stay readable.
+  const panel = useRef<HTMLElement>(null);
+  const [below, setBelow] = useState<number | null>(null);
+  useLayoutEffect(() => {
+    const el = panel.current;
+    const fan = document.querySelector<HTMLElement>(
+      "[data-testid='opponent-hand-fan']",
+    );
+    if (!el || !fan) {
+      setBelow(null);
+      return;
+    }
+    const f = fan.getBoundingClientRect();
+    const p = el.getBoundingClientRect();
+    const covers =
+      p.left < f.right &&
+      f.left < p.right &&
+      p.top < f.bottom &&
+      f.top < p.bottom;
+    if (covers) setBelow(Math.ceil(f.bottom) + PREVIEW_GAP);
+  }, [instanceId, named]);
   if (!enabled || !data) return null;
   const text = getCardText(data);
   const traits = getCardTraits(data);
@@ -61,9 +92,19 @@ export function Preview({
       : printedWithCurrent(printed, counterPower);
   return (
     <aside
+      ref={panel}
       className={styles.preview}
       data-testid="card-preview"
       data-card-id={data.id}
+      data-placement={below === null ? "column" : "below-hand"}
+      style={
+        below === null
+          ? undefined
+          : {
+              top: below,
+              maxHeight: `calc(100vh - ${below}px - var(--space-2))`,
+            }
+      }
     >
       <img
         className={styles.previewImage}

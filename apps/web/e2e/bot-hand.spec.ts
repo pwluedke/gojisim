@@ -156,6 +156,41 @@ test.describe("Show opponent's hand", () => {
     await expect(fan).toHaveCount(0);
   });
 
+  for (const [label, viewport] of [
+    ["desktop", { width: 1920, height: 1080 }],
+    ["laptop", { width: 1280, height: 800 }],
+    ["tablet", { width: 1024, height: 768 }],
+  ] as const)
+    test(`#515 (${label}): a fanned card's preview never covers the other cards in the bot's hand`, async ({
+      page,
+    }) => {
+      await page.setViewportSize(viewport);
+      await loadFixture(page, "hand-ten", { showOpponentHand: true });
+      const hand = page.getByTestId("opponent-hand");
+      await hand.hover({ position: { x: 4, y: 4 } });
+      const fan = page.getByTestId("opponent-hand-fan");
+      await expect(fan.getByTestId("card")).toHaveCount(5);
+      for (const i of [0, 2, 4]) {
+        await fan.getByTestId("card").nth(i).hover();
+        const preview = page.getByTestId("card-preview");
+        await expect(preview).toBeVisible();
+        const p = (await preview.boundingBox())!;
+        const cards = await fan
+          .getByTestId("card")
+          .evaluateAll((els) =>
+            els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect),
+          );
+        for (const c of cards) {
+          const overlaps =
+            p.x < c.x + c.width &&
+            c.x < p.x + p.width &&
+            p.y < c.y + c.height &&
+            c.y < p.y + p.height;
+          expect(overlaps).toBe(false);
+        }
+      }
+    });
+
   test("off: the row stays face down and hovering it opens no fan", async ({
     page,
   }) => {
