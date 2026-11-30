@@ -1113,6 +1113,47 @@ describe(
       for (const a of plays) expect(off.has(a)).toBe(false);
     });
 
+    it("rule 21b (#392, a tester's record 322113fc move 10): your own token (a SpaceGodzilla Crystal, 9.1.2) doesn't go into your monster's next two zones (11.3) while a zone off them is offered", () => {
+      const { state, p1 } = withGodzilla1995();
+      // Your monster in zone 4, as in the record: zones 5 and 6 are its path.
+      p1.monsterPosition = 4;
+      const zones = [1, 2, 3, 5, 6, 7, 8];
+      const pick = (offered: number[]) => {
+        state.pendingChoice = {
+          id: 97,
+          player: "P1",
+          kind: "zone",
+          rule: "9.1.2",
+          options: offered.map((z) => ({
+            id: `P1:${z}`,
+            cardId: null,
+            abilityId: "EBP02-052#invading-crystals",
+          })),
+        } as unknown as GameState["pendingChoice"];
+        const actions: Action[] = offered.map((z) => ({
+          type: "choose",
+          player: "P1",
+          choiceId: 97,
+          optionId: `P1:${z}`,
+        }));
+        return { actions, dead: cardRulesDead(state, actions, "P1") };
+      };
+      const all = pick(zones);
+      all.actions.forEach((a, i) =>
+        expect(all.dead.has(a)).toBe(zones[i] === 5 || zones[i] === 6),
+      );
+      // Only path zones offered: nothing is left out.
+      const onlyPath = pick([5, 6]);
+      expect(onlyPath.dead.size).toBe(0);
+      // `ownPathToken: false` (the paired check's control).
+      state.pendingChoice = null;
+      const again = pick(zones);
+      const off = cardRulesDead(state, again.actions, "P1", undefined, {
+        ownPathToken: false,
+      });
+      for (const a of again.actions) expect(off.has(a)).toBe(false);
+    });
+
     it("rule 25 (#337, a tester's record 4b49a66b, move 57): with your monster in zone 6, a battle card isn't played into zone 5, where a counter moves it back and crushes it (5.15.1.1), while zone 1 is open", () => {
       const { state, p1 } = withGodzilla1995();
       // Your monster in zone 6 (behind it is zone 5; its path is 7 and 8). Rank 1 Monster X.

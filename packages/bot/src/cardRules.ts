@@ -118,6 +118,9 @@ import type { Decklist } from "./types";
  *    advance or invasion crushes it there, 11.3) while that card has a legal play into an empty
  *    zone off the path; [revenge] cards excepted (rule 17 wants them crushed), and not while your
  *    monster can neither advance nor invade. Any deck.
+ * 21b. #392 (`ownPathToken`): the same for your own token's zone (9.1.2, a SpaceGodzilla
+ *    Crystal): not into your monster's next two zones while a zone off them is offered (11.3).
+ *    Any deck.
  * 24. #325, #327, #329 ("Orange" is King Ghidorah (1998) EBP03-063): a card that
  *    plays itself back from the discard pile (rule 4) is the one to discard. Paying for an
  *    invasion, or discarding down (5.7.2), the others are left out while it can go. Any deck.
@@ -1042,6 +1045,42 @@ function ownPathPlays(
   return dead;
 }
 
+/** Rule 21b (#392): your own token's zone picks (9.1.2) on your monster's path, while one is off it. */
+function ownPathTokens(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+): Action[] {
+  const choice = state.pendingChoice;
+  const player = state.players.find((p) => p.id === me);
+  const top = player?.invadingMonsterZone.at(-1);
+  if (
+    !choice ||
+    choice.player !== me ||
+    choice.rule !== "9.1.2" ||
+    !player ||
+    !top ||
+    player.monsterPosition === null
+  )
+    return [];
+  if (
+    hasFlag(state, top, "cannotAdvance") &&
+    hasFlag(state, top, "cannotInvade")
+  )
+    return [];
+  const at = player.monsterPosition;
+  const zoneOf = (a: Action) =>
+    a.type === "choose" && a.optionId.startsWith(`${me}:`)
+      ? Number(a.optionId.split(":")[1])
+      : null;
+  const picks = actions.filter((a) => zoneOf(a) !== null);
+  const onPath = (a: Action) => {
+    const zone = zoneOf(a) ?? 0;
+    return zone > at && zone <= at + OWN_PATH;
+  };
+  return picks.some((a) => !onPath(a)) ? picks.filter(onPath) : [];
+}
+
 /** Rule 26: an [invading] ability's under-count condition (`>= N` cards under it), if it has one. */
 function invadingNeeds(deckCardNumber: string | undefined): number | null {
   if (!deckCardNumber) return null;
@@ -1896,6 +1935,8 @@ export function cardRulesDead(
     );
   if (options.ownPath !== false)
     add("card rule 21", ownPathPlays(state, actions, me));
+  if (options.ownPathToken !== false)
+    add("card rule 21b", ownPathTokens(state, actions, me));
   if (options.keepLowRank !== false)
     add("card rule 28", lowRankDiscards(state, actions, me));
   if (options.keepStrategy !== false)

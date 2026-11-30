@@ -200,6 +200,12 @@ Default 1 · built · from #304
 
 Card rule 21: don't play a battle card into the next two zones your own monster will move into (its advance or invasion would crush the card there) while it can legally be played into an empty zone outside them. [revenge] cards are the exception.
 
+### `ownPathToken`
+
+Default 1 · built · from #392
+
+Card rule 21b: when you choose the zone for one of your own tokens (a SpaceGodzilla Crystal), don't put it into the next two zones your own monster will move into (its advance or invasion would crush it there) while a zone outside them is offered.
+
 ### `rageOrStack`
 
 Default 1 · built · from #478

@@ -130,6 +130,12 @@ export const RULE_PHRASES: Record<string, RulePhrases> = {
     leftOut:
       "it would put a battle card in the next two zones your own monster moves into, where it gets crushed, while an empty zone outside them is open",
   },
+  "card rule 21b": {
+    chose:
+      "it puts your token out of your own monster's way, where its next moves would crush it",
+    leftOut:
+      "it would put your token in the next two zones your own monster moves into, where it gets crushed, while a zone outside them is offered",
+  },
   "card rule 22": {
     chose:
       "a strategy card that only destroys is saved until it has something to destroy",

@@ -104,6 +104,7 @@ export interface RuleInfo {
 const RULE_SWITCH: Record<string, string> = {
   "card rule 20": "counterAlways",
   "card rule 21": "ownPath",
+  "card rule 21b": "ownPathToken",
   "card rule 22": "targetCheck",
   "card rule 22b": "targetAll",
   "card rule 23": "ownCover",
