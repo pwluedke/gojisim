@@ -12,7 +12,7 @@ import {
   getThreat,
   RAGE_THREAT,
 } from "@gojisim/engine";
-import { counterPlays } from "./cardRules";
+import { counterPlays, counterReachable } from "./cardRules";
 import { cardData, ENTANGLING_FEAR } from "./mxPlan";
 import { winsNow } from "./cardRules";
 import { counters } from "./rules";
@@ -65,10 +65,13 @@ import type { Decklist } from "./types";
  *       zone 6. With their Gigan (2004) EBP04-028 on top and Fear unplayable: don't invade toward
  *       it (an invasion that doesn't win waits), skip Fear that turn, and put everything into the
  *       counter (no passing while a battle card can be played and the counter isn't made).
- * 8. Evolve into the counter (`tanglerEvolveCounter`, #508): at an Evolution's pick (12.6.2), when
- *    a pick makes this turn's counter (7.4.3: counter power at least their threat) and the counter
- *    isn't made yet, the picks that don't (and "done") are argued against. Mothra (Imago) ESD02-010
- *    also draws a card when it comes in through evolution, so the counter costs nothing.
+ * 8. Evolve into the counter (`tanglerEvolveCounter`, #508, #510): at an Evolution's pick (12.6.2),
+ *    with the counter not made yet, a pick from which this turn's counter (7.4.3: counter power at
+ *    least their threat) can still be made goes before one from which it can't, and before
+ *    "done": at once (Mothra (Imago) ESD02-010, which also draws a card when it comes in through
+ *    evolution), or with card rules 7 and 9's short look (more picks, then own plays). #510: two
+ *    Godzilla vs. Destoroyah played toward a counter that Bond's picks then threw away; Battra
+ *    (Imago) and Destoroyah Perfect Form reach it, the Larvae don't.
  */
 
 /** The Tangler's monsters that lower the opponent's rage when a battle card is discarded. */
@@ -229,17 +232,18 @@ export function tanglerVerdict(
   // Rule 3 at a discard pick: a cheap battle card goes before any other card; at a "you may
   // discard a battle card" of a rage-lowering monster, yes while there is one.
   if (choice) {
-    // Rule 8: an Evolution's pick that makes this turn's counter goes before one that doesn't.
+    // Rule 8: an Evolution's pick from which this turn's counter can still be made goes before
+    // one from which it can't (at once, or with a short look at more picks and plays).
     if (evolveCounter && choice.rule === "12.6.2" && !made) {
-      const makes = (a: Action) => {
+      const reaches = (a: Action) => {
         try {
-          return counters(advanceToDecision(applyAction(state, a)), me);
+          return counterReachable(advanceToDecision(applyAction(state, a)), me);
         } catch {
           return false;
         }
       };
       const picks = actions.filter((a) => a.type === "choose");
-      const good = picks.filter(makes);
+      const good = picks.filter(reaches);
       if (good.length > 0)
         for (const a of picks)
           if (good.includes(a)) mark(rescued, a, "Tangler plan 8", "freed");

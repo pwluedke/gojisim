@@ -901,6 +901,19 @@ export function counterPlays(
   return playsReaching(state, actions, me, (s) => counters(s, me));
 }
 
+const playable = (a: Action) =>
+  a.type === "gainRage" ||
+  a.type === "playBattle" ||
+  a.type === "activateStrategy" ||
+  a.type === "playMonster";
+const step = (s: GameState, a: Action) => {
+  try {
+    return advanceToDecision(applyAction(s, a));
+  } catch {
+    return null;
+  }
+};
+
 /** Rules 7 and 9: the first plays of the short sequences of own plays that reach `goal` this turn. */
 function playsReaching(
   state: GameState,
@@ -909,19 +922,23 @@ function playsReaching(
   goal: (s: GameState) => boolean,
 ): Set<Action> {
   const found = new Set<Action>();
+  const reaches = reacher(me, goal);
+  for (const a of actions.filter(playable))
+    if (reaches(step(state, a), BLOCK_DEPTH - 1)) found.add(a);
+  return found;
+}
+
+/**
+ * #510: whether this turn's counter can still be made from `state` (the bot's own answer
+ * pending, or its main phase) with a short sequence of own plays, the same look as rules 7 and 9.
+ */
+export function counterReachable(state: GameState, me: PlayerId): boolean {
+  return reacher(me, (s) => counters(s, me))(state, BLOCK_DEPTH - 1);
+}
+
+/** Rules 7 and 9's look, with its own budget: whether `goal` is reached within `depth` plays. */
+function reacher(me: PlayerId, goal: (s: GameState) => boolean) {
   let budget = BLOCK_BUDGET;
-  const playable = (a: Action) =>
-    a.type === "gainRage" ||
-    a.type === "playBattle" ||
-    a.type === "activateStrategy" ||
-    a.type === "playMonster";
-  const step = (s: GameState, a: Action) => {
-    try {
-      return advanceToDecision(applyAction(s, a));
-    } catch {
-      return null;
-    }
-  };
   // The bot's own answers are tried every way (an overload's keep, 11.5; a target), within the
   // budget, like rule 2's look; a play counts one step of the depth.
   const reaches = (s: GameState | null, depth: number): boolean => {
@@ -938,9 +955,7 @@ function playsReaching(
       .filter(playable)
       .some((a) => reaches(step(s, a), depth - 1));
   };
-  for (const a of actions.filter(playable))
-    if (reaches(step(state, a), BLOCK_DEPTH - 1)) found.add(a);
-  return found;
+  return reaches;
 }
 
 /** Rule 19: activations of strategies that would only add statuses already in force. */

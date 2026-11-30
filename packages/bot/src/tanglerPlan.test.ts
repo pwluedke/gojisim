@@ -10,6 +10,7 @@ import {
   type GameState,
   getLegalActions,
   getThreat,
+  counterPowerOf,
   type PlayerSetup,
   type PlayerState,
   startGame,
@@ -515,13 +516,14 @@ describe("the Tangler plan's discard tiebreaks (#439, #440)", () => {
 
 describe("the Tangler plan's rule 8: evolve into the counter (#508)", () => {
   const LARVA = "ESD02-007";
-  // Bond EBP04-080 evolves the Egg in zone 1 (12.6.2: a pick from the deck), with a 1000 card in
-  // zone 2. Their threat is 6000: the Imago (5000) makes the counter (7.4.3), the Larva doesn't.
+  // Bond EBP04-080 evolves the Egg in zone 1 (12.6.2: a pick from the deck), with Kamacuras (1967)
+  // (2000, no evolution) in zone 2. Their threat is 6000: the Imago (5000) makes the counter
+  // (7.4.3), the Larva (1000) doesn't, and nothing else is left to play.
   const pick = (options?: TanglerOptions) => {
     const { state, p1, p2 } = position([BOND], 3, 3);
     p2.rage = 0;
     p1.zones[1] = [[add(state, real(EGG), "P1")]];
-    p1.zones[2] = [[add(state, real(LARVA), "P1")]];
+    p1.zones[2] = [[add(state, real(KAMACURAS), "P1")]];
     expect(getThreat(state, "P2")).toBe(6000);
     expect(counters(state, "P1")).toBe(false);
     const bond = getLegalActions(state, "P1").find(
@@ -559,5 +561,43 @@ describe("the Tangler plan's rule 8: evolve into the counter (#508)", () => {
     const of = pick({ evolveCounter: false });
     for (const d of [...of(IMAGO), ...of(LARVA), ...of("done")])
       expect(d).toBe(false);
+  });
+  it("#510 (a tester's record a2103258 --at 97): when no pick makes the counter at once, the pick from which it can still be made this turn goes first: two Eggs evolve, Imago then Imago reaches it, a Larva first can't", () => {
+    const { state, p1, p2 } = position([BOND], 3, 3);
+    p2.rage = 1;
+    p1.zones[1] = [[add(state, real(EGG), "P1")]];
+    p1.zones[2] = [[add(state, real(KAMACURAS), "P1")]];
+    p1.zones[4] = [[add(state, real(EGG), "P1")]];
+    expect(counterPowerOf(state, p1)).toBe(2000);
+    const threat = getThreat(state, "P2");
+    expect(threat).toBe(11000);
+    const bond = getLegalActions(state, "P1").find(
+      (a) => a.type === "activateStrategy" && ofCard(state, p1, a) === BOND,
+    );
+    const at = advanceToDecision(applyAction(state, bond!));
+    expect(at.pendingChoice?.rule).toBe("12.6.2");
+    const legal = getLegalActions(at, "P1");
+    const cardOf = (a: Action) =>
+      a.type === "choose"
+        ? at.cards[
+            at.pendingChoice!.options.find((o) => o.id === a.optionId)
+              ?.cardId ?? -1
+          ]?.deckCardNumber
+        : undefined;
+    // No single pick makes the counter: the first Imago makes 7000 of 11000; Imago then Imago
+    // 12000; a Larva then an Imago 8000.
+    for (const a of legal.filter((x) => cardOf(x) === IMAGO))
+      expect(counters(advanceToDecision(applyAction(at, a)), "P1")).toBe(false);
+    const v = tanglerVerdict(at, legal, "P1", TANGLER);
+    const imagos = legal.filter((a) => cardOf(a) === IMAGO);
+    const larvae = legal.filter((a) => cardOf(a) === LARVA);
+    expect(imagos.length).toBeGreaterThan(0);
+    expect(larvae.length).toBeGreaterThan(0);
+    for (const a of imagos) expect(v.against.has(a)).toBe(false);
+    for (const a of larvae) expect(v.against.has(a)).toBe(true);
+    const off = tanglerVerdict(at, legal, "P1", TANGLER, {
+      evolveCounter: false,
+    });
+    expect(off.against.size).toBe(0);
   });
 });
