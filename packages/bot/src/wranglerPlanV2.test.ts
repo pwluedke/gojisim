@@ -141,7 +141,8 @@ describe("the Wrangler plan v2", () => {
         "P1",
         WRANGLER,
         undefined,
-        { v23: v23 },
+        // #506's push purpose off: this test is v2.1's soft rule alone.
+        { v23: v23, pushPurpose: false },
       );
       return found.map((a) => against.has(a));
     };
@@ -168,7 +169,7 @@ describe("the Wrangler plan v2", () => {
       "P1",
       WRANGLER,
       undefined,
-      { v21: false },
+      { v21: false, pushPurpose: false },
     );
     for (const a of legalT)
       if (
@@ -227,6 +228,59 @@ describe("the Wrangler plan v2", () => {
     // `wranglerPushLine: false` (the paired check's control).
     const off = judge(2, false);
     for (const d of off.payWipe) expect(d).toBe(true);
+  });
+
+  it("#506 (a tester's records fda26239 moves 22 and 41, 090dcee1 move 27): a push with no purpose this turn is pruned; one into this turn's counter, or the rank IV lockout, stays", () => {
+    // Their monster (Godzilla (1984), rank I, threat 6000, rage 0) in `oppAt`; P1's Landing.
+    const judge = (
+      hand: string[],
+      oppAt: ZoneNumber,
+      opts: {
+        top?: string;
+        kings?: number;
+        board?: number;
+        pushPurpose?: boolean;
+      } = {},
+    ) => {
+      const { state, p1, p2 } = position(hand, 4, oppAt);
+      p2.invadingMonsterZone = [
+        add(state, real(opts.top ?? "ESD02-001"), "P2"),
+      ];
+      p2.rage = 0;
+      // Kings already out (5000 each) in zones 1, 2, 8 and 5 (out of the push's way), and a 1000 card in zone 3.
+      for (const z of ([1, 2, 8, 5] as const).slice(0, opts.kings ?? 0))
+        p1.zones[z] = [[add(state, real(KING), "P1")]];
+      if (opts.board) p1.zones[3] = [[add(state, real("ESD02-007"), "P1")]];
+      const legal = getLegalActions(state, "P1");
+      const v = wranglerV2Verdict(state, legal, "P1", WRANGLER, undefined, {
+        pushPurpose: opts.pushPurpose ?? true,
+      });
+      const landings = legal.filter(
+        (a) =>
+          a.type === "activateStrategy" && ofCard(state, p1, a) === LANDING,
+      );
+      expect(landings.length).toBeGreaterThan(0);
+      return { state, pruned: landings.map((a) => v.pruned?.has(a) ?? false) };
+    };
+    // No counter, no win, no lockout: pruned.
+    for (const d of judge([LANDING], 2).pruned) expect(d).toBe(true);
+    // Their monster in zone 7: the push takes it to zone 8, where the rank 8 King can be played
+    // (8.2.1), making the counter (7.4.3): 5000 + the board's 1000 against 6000. It stays.
+    const into = judge([LANDING, KING], 7, { board: 1 });
+    expect(counters(into.state, "P1")).toBe(false);
+    for (const d of into.pruned) expect(d).toBe(false);
+    // The counter already made against a rank I monster: the push adds nothing, pruned.
+    for (const d of judge([LANDING], 2, { kings: 3 }).pruned)
+      expect(d).toBe(true);
+    // The rank IV lockout: their monster is rank III (Godzilla (1992), 18000) and the counter is
+    // made (4 Kings, 20000) before and after the push, so this turn's counter puts them onto
+    // rank IV.
+    const lockout = judge([LANDING], 5, { top: "ESD02-003", kings: 4 });
+    expect(counters(lockout.state, "P1")).toBe(true);
+    for (const d of lockout.pruned) expect(d).toBe(false);
+    // `wranglerPushPurpose: false` (the paired check's control): nothing pruned for it.
+    for (const d of judge([LANDING], 2, { pushPurpose: false }).pruned)
+      expect(d).toBe(false);
   });
 
   it("Kings go in zones 1, 2 or 8, off the bot's own monster's path", () => {

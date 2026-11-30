@@ -290,6 +290,7 @@ export function wranglerV2Verdict(
     fetchRage = true,
     spareCost = true,
     fetchDespair = true,
+    pushPurpose = true,
   } = options;
   if (!isWranglerDeck(own)) return { against: new Set(), rescued: new Set() };
   // Line 1 (v1's Despair line) goes first.
@@ -666,6 +667,9 @@ export function wranglerV2Verdict(
     });
   };
   const theirCards = battleCards(state, opponent.id);
+  const purposeless: Action[] = [];
+  const cardOf = (c: { cardId: number } | undefined) =>
+    c ? state.cards[c.cardId] : undefined;
   for (const a of actions) {
     const n = number(a);
     const push =
@@ -679,6 +683,24 @@ export function wranglerV2Verdict(
       ? followUp(s)
       : counters(s, me) || battleCards(s, opponent.id) < theirCards;
     if (!ok) mark(against, a, "Wrangler plan v2.3", "against");
+    // #506 (`wranglerPushPurpose`): a push (Godzilla Landing, The Slithering Disaster, Godzilla
+    // (2004)'s enter) is spent only for (1) this turn's counter, when it isn't made yet: made
+    // or still in reach after the push; (2) a win this turn: an invasion that wins after it; or
+    // (3) the rank IV lockout: their monster is rank III, so the counter that follows puts them
+    // onto their rank IV (Ian, #364). Any other push is pruned, while another move is left.
+    if (pushPurpose) {
+      const made = counters(state, me);
+      const lockout =
+        (cardOf(opponent.invadingMonsterZone.at(-1))?.rank ?? 0) === 3;
+      const counter = followUp(s) && (!made || lockout);
+      const wins =
+        s.turnPlayer === me &&
+        !s.pendingChoice &&
+        getLegalActions(s, me).some(
+          (x) => x.type === "invade" && winsNow(s, x, me),
+        );
+      if (!counter && !wins) purposeless.push(a);
+    }
   }
 
   // Godzilla (1954) EBP01-004 isn't stacked with your Kings on the board.
@@ -858,6 +880,11 @@ export function wranglerV2Verdict(
   // wranglerBioHard (Nov 15): its strategy, Rose Form and zone 5 lines are prunes, not
   // arguments (the search can't override them).
   const pruned = new Set<Action>();
+  for (const a of purposeless) {
+    mark(against, a, "Wrangler plan push purpose", "against");
+    rescued.delete(a);
+    pruned.add(a);
+  }
   const hard = (a: Action) => {
     mark(against, a, "Wrangler plan v2.1", "against");
     if (bioHard) pruned.add(a);

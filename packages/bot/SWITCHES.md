@@ -398,6 +398,12 @@ Default 1 · built · from #381
 
 The Wrangler plan's push line: a push strategy card (The Slithering Disaster, Godzilla Landing) moves the opponent's monster forward. Take an invasion that reaches the zone a push strategy card needs over discarding for rage or ending the turn, when after it the push and up to 3 battle card plays give you enough counter power to counter the opponent's monster this turn. A push's follow-up counts a counter made by up to 3 plays. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
+### `wranglerPushPurpose`
+
+Default 1 · built · from #506
+
+The Wrangler plan's push purpose: a push (Godzilla Landing EBP01-030, The Slithering Disaster EBP04-078, or playing Godzilla (2004) EBP01-008, whose enter advances the opponent's monster) is made only when, after it, you have or can still get enough counter power to counter the opponent's monster this turn (when you don't have it yet), an invasion wins this turn, or their monster is rank III so this turn's counter puts them onto their rank IV. Any other push is left out, while another move is left. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
 ### `wranglerResetLine`
 
 Default 1 · built · from #388
