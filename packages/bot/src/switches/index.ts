@@ -65,6 +65,7 @@ import wranglerFetchRage from "./wranglerFetchRage";
 import wranglerKeepRankOne from "./wranglerKeepRankOne";
 import wranglerPlan from "./wranglerPlan";
 import wranglerPushLine from "./wranglerPushLine";
+import wranglerRageFirst from "./wranglerRageFirst";
 import wranglerResetLine from "./wranglerResetLine";
 import wranglerSpareCost from "./wranglerSpareCost";
 import wranglerTagOut from "./wranglerTagOut";
@@ -138,6 +139,7 @@ export const SWITCHES = [
   wranglerKeepRankOne,
   wranglerPlan,
   wranglerPushLine,
+  wranglerRageFirst,
   wranglerResetLine,
   wranglerSpareCost,
   wranglerTagOut,

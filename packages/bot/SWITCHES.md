@@ -398,6 +398,12 @@ Default 1 · built · from #381
 
 The Wrangler plan's push line: a push strategy card (The Slithering Disaster, Godzilla Landing) moves the opponent's monster forward. Take an invasion that reaches the zone a push strategy card needs over discarding for rage or ending the turn, when after it the push and up to 3 battle card plays give you enough counter power to counter the opponent's monster this turn. A push's follow-up counts a counter made by up to 3 plays. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
+### `wranglerRageFirst`
+
+Default 1 · built · from #507
+
+The Wrangler plan's rage-first order: when an invasion that triggers Godzilla Against Mechagodzilla EBP01-073's rage reset gives you enough counter power to counter the opponent's monster right away, a rage gain whose Godzilla (2023) EBP01-010 destroy hits one of their cards now, after which that invasion is still there, goes first and the invasion waits (rage, invade, rage), so both destroys land. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
 ### `wranglerResetLine`
 
 Default 1 · built · from #388

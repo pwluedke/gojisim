@@ -660,6 +660,55 @@ describe("the Wrangler plan v2", () => {
     expect(prompt(true)).toBe(false);
   });
 
+  it("#507 (a tester's record b31fa960 move 52): with GAM's reset counter on, a rage whose Godzilla (2023) EBP01-010 destroy hits their card now goes first (rage, invade, rage); Godzilla (2001) stays while another card can go", () => {
+    const setUp = () => {
+      const pos = position(
+        ["EBP01-002", "EBP01-003", "EBP03-004", "EBP01-075"],
+        5,
+        4,
+        11,
+      );
+      const { state, p1, p2 } = pos;
+      p1.zones[2] = [[add(state, real(GAM), "P1")]];
+      p1.zones[8] = [[add(state, real(GAM), "P1")]];
+      p1.discard = Array.from({ length: 10 }, () =>
+        add(state, real("EBP01-002"), "P1"),
+      );
+      // Their Godzilla (2023) battle card where the rage destroy reaches it, as in the record.
+      p2.zones[1] = [[add(state, real("ESC01-004"), "P2")]];
+      p2.rage = 5;
+      return pos;
+    };
+    const { state, p1 } = setUp();
+    const legal = getLegalActions(state, "P1");
+    const named = (type: Action["type"], n?: string) =>
+      legal.filter(
+        (a) =>
+          a.type === type && (n === undefined || ofCard(state, p1, a) === n),
+      );
+    const v = wranglerV2Verdict(state, legal, "P1", WRANGLER);
+    const pruned = (a: Action) => v.pruned?.has(a) ?? false;
+    // #417's reset invasion is there (else this rule has nothing to order).
+    const invades = named("invade");
+    expect(invades.length).toBeGreaterThan(0);
+    const rageFirst = [
+      ...named("gainRage", "EBP01-002"),
+      ...named("gainRage", "EBP01-003"),
+    ];
+    expect(rageFirst.length).toBeGreaterThan(0);
+    for (const a of rageFirst) expect(pruned(a)).toBe(false);
+    for (const a of invades) expect(pruned(a)).toBe(true);
+    // The tag-out card isn't the rage discard while another card can go.
+    for (const a of named("gainRage", "EBP03-004"))
+      expect(pruned(a)).toBe(true);
+    // `wranglerRageFirst: false` (the control): #417 as before, the invasion is taken.
+    const off = wranglerV2Verdict(state, legal, "P1", WRANGLER, undefined, {
+      rageFirst: false,
+    });
+    for (const a of rageFirst) expect(off.pruned?.has(a)).toBe(true);
+    expect(invades.some((a) => !(off.pruned?.has(a) ?? false))).toBe(true);
+  });
+
   it("#417 (a tester's record 4fac1b21 move 46): when GAM's reset alone makes the counter, that invasion is taken (every other move pruned, the monster play too), and at the reset's prompt no is pruned", () => {
     const setUp = () => {
       const pos = position([LANDING, "EBP01-009", "EBP01-002"], 5, 7, 10);
