@@ -2,18 +2,22 @@ import type { Action, BoardModel } from "@gojisim/engine";
 import { useEffect, useRef, useState } from "react";
 import { fetchMe, type Me } from "../account";
 import { accountApi } from "../game/accountSync";
-import { parseTags } from "@gojisim/cards/deck-lists";
 import { PlayScreen } from "../play/PlayScreen";
 import { ThemeHeader } from "../ThemeHeader";
 import {
   ask,
   connectOnline,
-  type DeckChoice,
   errorText,
   inviteLink,
   type OpenGame,
   type SeatMessage,
 } from "./client";
+import {
+  accountDeckOptions,
+  type DeckOption,
+  optionText,
+  STARTERS,
+} from "./deckOptions";
 import styles from "./Online.module.css";
 import {
   applyMessage,
@@ -28,20 +32,6 @@ import { type OnlinePlay, useOnline } from "./useOnline";
  * Once the First / Second pick is made, the board is `/play`'s, fed by the server.
  */
 
-interface DeckOption {
-  key: string;
-  label: string;
-  tags: string[];
-  choice: DeckChoice;
-}
-
-const STARTERS: DeckOption[] = (["ESD01", "ESD02"] as const).map((set) => ({
-  key: `official:${set}`,
-  label: `${set} official`,
-  tags: [],
-  choice: { source: "official", set },
-}));
-
 /** The player's account decks (the copies the server plays), then the starters. */
 function useDeckOptions(): DeckOption[] {
   const [options, setOptions] = useState<DeckOption[]>(STARTERS);
@@ -51,16 +41,7 @@ function useDeckOptions(): DeckOption[] {
       .decks()
       .then((decks) => {
         if (!live || !decks) return;
-        const mine = decks
-          .filter((d) => !d.deleted)
-          .sort((a, b) => a.name.localeCompare(b.name))
-          .map((d): DeckOption => ({
-            key: `mine:${d.id}`,
-            label: d.name,
-            tags: parseTags(d.list),
-            choice: { source: "mine", id: d.id },
-          }));
-        setOptions([...mine, ...STARTERS]);
+        setOptions([...accountDeckOptions(decks), ...STARTERS]);
       });
     return () => {
       live = false;
@@ -94,8 +75,7 @@ function DeckPicker({
       >
         {options.map((o) => (
           <option key={o.key} value={o.key}>
-            {o.label}
-            {o.tags.length ? ` (${o.tags.join(", ")})` : ""}
+            {optionText(o)}
           </option>
         ))}
       </select>
