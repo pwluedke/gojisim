@@ -290,6 +290,7 @@ export function wranglerV2Verdict(
     fetchRage = true,
     spareCost = true,
     fetchDespair = true,
+    fetchTake = true,
   } = options;
   if (!isWranglerDeck(own)) return { against: new Set(), rescued: new Set() };
   // Line 1 (v1's Despair line) goes first.
@@ -377,6 +378,22 @@ export function wranglerV2Verdict(
       for (const a of picks)
         if (!best.includes(a))
           mark(against, a, "Wrangler plan Line 1", "against");
+    return { against, rescued };
+  }
+  // #529 (`wranglerFetchTake`): Godzilla (2023) ESD01-002's invading search is free, and the
+  // card it finds is rage (or the line #442's Despair counts on): while it can find one, "done"
+  // waits.
+  if (
+    fetchTake &&
+    choice?.player === me &&
+    choice.rule === "5.8.1" &&
+    choice.options.some((o) => o.abilityId?.startsWith(`${FETCH_MONSTER}#`))
+  ) {
+    const done = actions.filter(
+      (a) => a.type === "choose" && a.optionId === "done",
+    );
+    if (actions.some((a) => a.type === "choose" && a.optionId !== "done"))
+      for (const a of done) mark(against, a, "Wrangler plan fetch", "against");
     return { against, rescued };
   }
   if (v21 && choice?.player === me && choice.rule === "5.7.2") {

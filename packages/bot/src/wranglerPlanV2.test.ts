@@ -660,6 +660,45 @@ describe("the Wrangler plan v2", () => {
     expect(prompt(true)).toBe(false);
   });
 
+  it("#529 (a tester's record 96c27a8c move 36): at Godzilla (2023) ESD01-002's invading search (5.8.1), finding nothing is argued against while a card can be found; another ability's search isn't touched", () => {
+    const { state } = position([], 5, 3);
+    const judge = (abilityId: string, cards: number, fetchTake = true) => {
+      const ids = Array.from({ length: cards }, (_, i) => `c${i}`);
+      state.pendingChoice = {
+        id: 98,
+        player: "P1",
+        kind: "target",
+        rule: "5.8.1",
+        options: [
+          ...ids.map((id) => ({ id, cardId: 129, abilityId })),
+          { id: "done", cardId: null, abilityId },
+        ],
+      } as unknown as GameState["pendingChoice"];
+      const actions: Action[] = [...ids, "done"].map((optionId) => ({
+        type: "choose",
+        player: "P1",
+        choiceId: 98,
+        optionId,
+      }));
+      const v = wranglerV2Verdict(state, actions, "P1", WRANGLER, undefined, {
+        fetchTake,
+      });
+      return {
+        done: v.against.has(actions.at(-1)!),
+        cards: actions.slice(0, -1).map((a) => v.against.has(a)),
+      };
+    };
+    const fetch = judge("ESD01-002#invading-search", 2);
+    expect(fetch.done).toBe(true);
+    for (const d of fetch.cards) expect(d).toBe(false);
+    // Nothing to find: "done" is the only answer, nothing argued against.
+    expect(judge("ESD01-002#invading-search", 0).done).toBe(false);
+    // Another ability's search: not this rule's.
+    expect(judge("EBP02-052#search", 2).done).toBe(false);
+    // `wranglerFetchTake: false` (the paired check's control).
+    expect(judge("ESD01-002#invading-search", 2, false).done).toBe(false);
+  });
+
   it("#417 (a tester's record 4fac1b21 move 46): when GAM's reset alone makes the counter, that invasion is taken (every other move pruned, the monster play too), and at the reset's prompt no is pruned", () => {
     const setUp = () => {
       const pos = position([LANDING, "EBP01-009", "EBP01-002"], 5, 7, 10);

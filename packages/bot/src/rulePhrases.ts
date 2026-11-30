@@ -299,6 +299,12 @@ export const RULE_PHRASES: Record<string, RulePhrases> = {
     leftOut:
       "the Wrangler plan argues against it: a King in the front zones needs its rage first, or a key card would go while a monster card can",
   },
+  "Wrangler plan fetch": {
+    chose:
+      "Godzilla (2023)'s search is free: it takes the card, which is rage for this turn",
+    leftOut:
+      "finding nothing gives up a free card that would be rage for this turn",
+  },
   "Wrangler plan v2.2": {
     chose:
       "the Wrangler plan wants it: an invasion that fetches the monster cards it needs, or one that lines up a push or a rage reset into this turn's counter",
