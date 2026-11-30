@@ -144,7 +144,11 @@ export function applyFilter(
   f: CardFilter,
 ): PoolEntry[] {
   const words = f.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const trait = f.trait.trim().toLowerCase();
+  // #518: several traits, comma separated, each one required (case and spaces ignored).
+  const traits = f.trait
+    .split(",")
+    .map((t) => t.trim().toLowerCase())
+    .filter(Boolean);
   const shown = pool.filter((e) => {
     const c = e.card;
     if (words.some((w) => !e.search.includes(w))) return false;
@@ -160,8 +164,10 @@ export function applyFilter(
       return false;
     if (f.rankMax !== null && (c.rank === null || c.rank > f.rankMax))
       return false;
-    if (trait && !getCardTraits(c).some((t) => t.toLowerCase() === trait))
-      return false;
+    if (traits.length > 0) {
+      const own = getCardTraits(c).map((t) => t.toLowerCase());
+      if (traits.some((t) => !own.includes(t))) return false;
+    }
     if (f.keyword && !e.keywords.includes(f.keyword)) return false;
     if (f.movie && movieOf(e).toLowerCase() !== f.movie.trim().toLowerCase())
       return false;
