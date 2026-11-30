@@ -9,6 +9,7 @@ import {
   type CardInstance,
   type GameState,
   getLegalActions,
+  getThreat,
   type PlayerSetup,
   type PlayerState,
   startGame,
@@ -509,5 +510,54 @@ describe("the Tangler plan's discard tiebreaks (#439, #440)", () => {
     // (rule 6's last piece) aside.
     const off = pick([ORGA, AGGREGATE, PERFECT_FORM], 6, false, false);
     for (const d of [...off(PERFECT_FORM), ...off(ORGA)]) expect(d).toBe(false);
+  });
+});
+
+describe("the Tangler plan's rule 8: evolve into the counter (#508)", () => {
+  const LARVA = "ESD02-007";
+  // Bond EBP04-080 evolves the Egg in zone 1 (12.6.2: a pick from the deck), with a 1000 card in
+  // zone 2. Their threat is 6000: the Imago (5000) makes the counter (7.4.3), the Larva doesn't.
+  const pick = (options?: TanglerOptions) => {
+    const { state, p1, p2 } = position([BOND], 3, 3);
+    p2.rage = 0;
+    p1.zones[1] = [[add(state, real(EGG), "P1")]];
+    p1.zones[2] = [[add(state, real(LARVA), "P1")]];
+    expect(getThreat(state, "P2")).toBe(6000);
+    expect(counters(state, "P1")).toBe(false);
+    const bond = getLegalActions(state, "P1").find(
+      (a) => a.type === "activateStrategy" && ofCard(state, p1, a) === BOND,
+    );
+    const at = advanceToDecision(applyAction(state, bond!));
+    expect(at.pendingChoice?.rule).toBe("12.6.2");
+    const legal = getLegalActions(at, "P1");
+    const v = tanglerVerdict(at, legal, "P1", TANGLER, options);
+    const of = (n: string | "done") =>
+      legal
+        .filter((a) =>
+          a.type !== "choose"
+            ? false
+            : n === "done"
+              ? a.optionId === "done"
+              : at.cards[
+                  at.pendingChoice!.options.find((o) => o.id === a.optionId)
+                    ?.cardId ?? -1
+                ]?.deckCardNumber === n,
+        )
+        .map((a) => v.against.has(a));
+    return of;
+  };
+
+  it("a tester's record 4fa093cf --at 20: the Imago, which makes this turn's counter, goes before the Larva and before picking nothing", () => {
+    const of = pick();
+    expect(of(IMAGO).length).toBeGreaterThan(0);
+    for (const d of of(IMAGO)) expect(d).toBe(false);
+    expect(of(LARVA).length).toBeGreaterThan(0);
+    for (const d of [...of(LARVA), ...of("done")]) expect(d).toBe(true);
+  });
+
+  it("`tanglerEvolveCounter: false` (the paired check's control): no pick is argued against", () => {
+    const of = pick({ evolveCounter: false });
+    for (const d of [...of(IMAGO), ...of(LARVA), ...of("done")])
+      expect(d).toBe(false);
   });
 });

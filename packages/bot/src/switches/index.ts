@@ -47,6 +47,7 @@ import stackEveryTurn from "./stackEveryTurn";
 import tanglerBuild from "./tanglerBuild";
 import tanglerDiscard from "./tanglerDiscard";
 import tanglerEarly from "./tanglerEarly";
+import tanglerEvolveCounter from "./tanglerEvolveCounter";
 import tanglerFear from "./tanglerFear";
 import tanglerGigan from "./tanglerGigan";
 import tanglerHighRank from "./tanglerHighRank";
@@ -120,6 +121,7 @@ export const SWITCHES = [
   tanglerBuild,
   tanglerDiscard,
   tanglerEarly,
+  tanglerEvolveCounter,
   tanglerFear,
   tanglerGigan,
   tanglerHighRank,

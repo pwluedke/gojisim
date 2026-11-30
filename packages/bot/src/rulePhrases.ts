@@ -361,6 +361,11 @@ export const RULE_PHRASES: Record<string, RulePhrases> = {
     leftOut:
       "against Gigan, with Entangling Fear out of reach, an invasion that doesn't win waits and battle cards go out before ending the turn",
   },
+  "Tangler plan 8": {
+    chose: "it evolves into the card that makes this turn's counter",
+    leftOut:
+      "this evolution wouldn't make this turn's counter, and another one would",
+  },
 
   // SpaceGodzilla (`spacegPlan.ts`).
   "SpaceG plan 1": {
