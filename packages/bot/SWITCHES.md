@@ -262,7 +262,7 @@ The SpaceG plan's rule 5: never discard God of Destruction's Counterattack EBP02
 
 ### `spacegMonsterCost`
 
-Default 1 · built · from #497
+Default 0 · measured · from #497
 
 The SpaceG plan's rule 6: pay an invasion with a monster card when one with the same invasion icons can pay it, not with a battle or strategy card, whose value is in your hand. GAM EBP01-073 or another card pays only when no monster card can.
 
