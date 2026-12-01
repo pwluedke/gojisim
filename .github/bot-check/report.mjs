@@ -7,6 +7,7 @@
 import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
+import { fingerprint } from "./fingerprint.mjs";
 import { arms } from "./matrix.mjs";
 
 const [repo, setFile, offs, id, change, commit, pr = ""] =
@@ -76,7 +77,7 @@ for (const [i, arm] of offArms.entries()) {
     ? `; non-mirror ${a} vs ${b} of ${games}, mirror ${ma} vs ${mb} of ${mg}`
     : "";
   pub.push(
-    `- \`${sw(arm.settings)}\` on vs off: **${total}**${split}; ${differ} games differ.`,
+    `- \`${sw(arm.settings)}\` on vs off: **${total}**${split}; ${differ} games differ. Fingerprints: on \`${fingerprint(on)}\`, off \`${fingerprint(off)}\`.`,
   );
   slack.push(
     `• \`${sw(arm.settings)}\`: *${total}*${split}; ${differ} differ.\n  ${rows.join(", ")}`,
