@@ -416,6 +416,12 @@ Default 1 · built · from #418
 
 The Wrangler plan's spare cost (Nov 16): early on (your monster at rank I or II), an invasion paid with a spare strategy card (The Slithering Disaster, or a Despair beyond the one the plan keeps) is freed from the plan's "don't race" rule (invade only when it wins this turn), to clear the dead card out of your hand. Monster cards still go for rage, and Godzilla Landing is never a spare (card rule 31). This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
+### `wranglerStopChurn`
+
+Default 1 · built · from #537
+
+The Wrangler plan's stop to the churn: once you have enough counter power to counter the opponent's monster, and no Godzilla, King of the Monsters in zones 1-5 still needs 3 rage, the rage discards wait and ending the turn is allowed, so the monster cards stay in hand for later turns. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
 ### `wranglerTagOut`
 
 Default 1 · built · from #384

@@ -299,6 +299,12 @@ export const RULE_PHRASES: Record<string, RulePhrases> = {
     leftOut:
       "the Wrangler plan argues against it: a King in the front zones needs its rage first, or a key card would go while a monster card can",
   },
+  "Wrangler plan stop churn": {
+    chose:
+      "the counter is already made, so it keeps its monster cards for later turns instead of discarding them for rage",
+    leftOut:
+      "the counter is already made: more rage now spends monster cards it will want later",
+  },
   "Wrangler plan v2.2": {
     chose:
       "the Wrangler plan wants it: an invasion that fetches the monster cards it needs, or one that lines up a push or a rage reset into this turn's counter",
