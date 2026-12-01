@@ -299,6 +299,12 @@ export const RULE_PHRASES: Record<string, RulePhrases> = {
     leftOut:
       "the Wrangler plan argues against it: a King in the front zones needs its rage first, or a key card would go while a monster card can",
   },
+  "Wrangler plan save GAM": {
+    chose:
+      "the counter can be made without another GAM, so it plays toward it with the King and keeps the GAM",
+    leftOut:
+      "the counter can be made without this GAM; Wrangler wins with Kings on the board, and its GAMs are fewer",
+  },
   "Wrangler plan rage first": {
     chose:
       "rage first: Godzilla (2023)'s destroy hits their card now, and the invasion after it still resets their rage for the counter",
