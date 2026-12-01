@@ -66,10 +66,12 @@ import wranglerBio from "./wranglerBio";
 import wranglerBioHard from "./wranglerBioHard";
 import wranglerFetchDespair from "./wranglerFetchDespair";
 import wranglerFetchRage from "./wranglerFetchRage";
+import wranglerHold2001 from "./wranglerHold2001";
 import wranglerKeepRankOne from "./wranglerKeepRankOne";
 import wranglerPlan from "./wranglerPlan";
 import wranglerPushLine from "./wranglerPushLine";
 import wranglerResetLine from "./wranglerResetLine";
+import wranglerSafeZone from "./wranglerSafeZone";
 import wranglerSpareCost from "./wranglerSpareCost";
 import wranglerTagOut from "./wranglerTagOut";
 import wranglerV21 from "./wranglerV21";
@@ -143,10 +145,12 @@ export const SWITCHES = [
   wranglerBioHard,
   wranglerFetchDespair,
   wranglerFetchRage,
+  wranglerHold2001,
   wranglerKeepRankOne,
   wranglerPlan,
   wranglerPushLine,
   wranglerResetLine,
+  wranglerSafeZone,
   wranglerSpareCost,
   wranglerTagOut,
   wranglerV21,

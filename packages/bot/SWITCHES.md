@@ -404,6 +404,12 @@ Default 1 · built · from #425
 
 The Wrangler plan's fetch for rage: with Godzilla (2023) ESD01-002 on top of your monster, version 2.2's invasion for its fetch (it brings a rank III Godzilla (2023) to your hand for each zone it invades) also counts a Godzilla, King of the Monsters you will play this turn as one to protect with 3 rage, not only one already in zones 1-5. When such an invasion can be made, tagging out (which gives up the fetch) and ending the turn wait. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
+### `wranglerHold2001`
+
+Default 1 · built · from #532
+
+The Wrangler plan's hold on Godzilla (2001) EBP03-004: while the opponent's Godzilla Against Mechagodzilla can still reset your rage (one on their board with nothing under it, or copies of their list not yet seen), Godzilla (2001), the monster whose rage it can't reset, is steered away from being discarded for rage; with no other rage discard left, ending the turn is allowed. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
 ### `wranglerKeepRankOne`
 
 Default 1 · built · from #428
@@ -427,6 +433,12 @@ The Wrangler plan's push line: a push strategy card (The Slithering Disaster, Go
 Default 1 · built · from #388
 
 The Wrangler plan's reset line: take an invasion that triggers Godzilla Against Mechagodzilla EBP01-073's rage reset (it sets the opponent's rage to 0, so their Godzilla, King of the Monsters loses its protection) over discarding for rage or ending the turn, when after it a rage gain (Godzilla (2023) EBP01-010's column destroy) and up to 3 battle card plays give you enough counter power to counter the opponent's monster this turn. This goes ahead of version 2.1's rule to raise rage to 3 to protect a Godzilla, King of the Monsters. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
+### `wranglerSafeZone`
+
+Default 1 · built · from #532
+
+The Wrangler plan's safe zone: a Godzilla Against Mechagodzilla or Godzilla, King of the Monsters is a card to keep. A play of one into a zone in the column of the opponent's monster (where their column removal lines up) is steered away from while the same card can go into an empty zone off your own monster's path and out of that column. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
 ### `wranglerSpareCost`
 

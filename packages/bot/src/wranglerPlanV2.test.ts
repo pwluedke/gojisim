@@ -660,6 +660,64 @@ describe("the Wrangler plan v2", () => {
     expect(prompt(true)).toBe(false);
   });
 
+  it("#532 (a tester's record 96c27a8c moves 73 and 78): a GAM isn't played into their monster's column (4.4.5.4) while a safe zone is open and another card can block zone 8; Godzilla (2001) isn't discarded for rage while their GAM can still reset", () => {
+    // Their monster in zone 8: your zones 3 and 8 are in its column.
+    const keep = (safeZone = true) => {
+      const { state, p1 } = position([GAM, "ESC01-004"], 3, 8);
+      p1.discard = Array.from({ length: 10 }, () =>
+        add(state, real("EBP01-002"), "P1"),
+      );
+      const legal = getLegalActions(state, "P1");
+      const v = wranglerV2Verdict(state, legal, "P1", WRANGLER, undefined, {
+        safeZone,
+      });
+      const gam = (z: number) =>
+        legal.filter(
+          (a) =>
+            a.type === "playBattle" &&
+            a.zone === z &&
+            ofCard(state, p1, a) === GAM,
+        );
+      return { v, gam };
+    };
+    const on = keep();
+    expect(on.gam(8).length).toBeGreaterThan(0);
+    expect(on.gam(6).length).toBeGreaterThan(0);
+    for (const a of on.gam(8)) expect(on.v.pruned?.has(a)).toBe(true);
+    for (const a of on.gam(6)) expect(on.v.pruned?.has(a) ?? false).toBe(false);
+    const off = keep(false);
+    for (const a of off.gam(8))
+      expect(off.v.pruned?.has(a) ?? false).toBe(false);
+
+    // Their GAM on their board with nothing under it: Godzilla (2001) EBP03-004 stays in hand.
+    const hold = (hand: string[], hold2001 = true) => {
+      const { state, p1, p2 } = position(hand, 4, 3);
+      p2.zones[2] = [[add(state, real(GAM), "P2")]];
+      const legal = getLegalActions(state, "P1");
+      // #384's tag-out off: it argues against raging here too, and this test is the hold alone.
+      const v = wranglerV2Verdict(state, legal, "P1", WRANGLER, undefined, {
+        hold2001,
+        tagOut: false,
+      });
+      const rage = (n: string) =>
+        legal.filter(
+          (a) => a.type === "gainRage" && ofCard(state, p1, a) === n,
+        );
+      return { v, rage, legal };
+    };
+    const two = hold(["EBP03-004", "EBP01-002"]);
+    for (const a of two.rage("EBP03-004"))
+      expect(two.v.against.has(a)).toBe(true);
+    // Only Godzilla (2001) left for rage: passing is allowed.
+    const only = hold(["EBP03-004"]);
+    for (const a of only.legal.filter((a) => a.type === "pass"))
+      expect(only.v.rescued.has(a)).toBe(true);
+    // `wranglerHold2001: false` (the paired check's control).
+    const ctl = hold(["EBP03-004", "EBP01-002"], false);
+    for (const a of ctl.rage("EBP03-004"))
+      expect(ctl.v.against.has(a)).toBe(false);
+  });
+
   it("#417 (a tester's record 4fac1b21 move 46): when GAM's reset alone makes the counter, that invasion is taken (every other move pruned, the monster play too), and at the reset's prompt no is pruned", () => {
     const setUp = () => {
       const pos = position([LANDING, "EBP01-009", "EBP01-002"], 5, 7, 10);
@@ -749,6 +807,8 @@ describe("the Wrangler plan v2", () => {
       ];
       const legal = getLegalActions(state, "P1");
       const v = wranglerV2Verdict(state, legal, "P1", WRANGLER, undefined, {
+        // #532's hold on Godzilla (2001) off: this test is #384's tag-out alone.
+        hold2001: false,
         tagOut: opts.tagOut ?? true,
       });
       const tag = legal.filter(
@@ -820,7 +880,11 @@ describe("the Wrangler plan v2", () => {
     mainDeck: [],
   } as unknown as Decklist;
   const verdict = (state: GameState, legal: Action[], bio: boolean) =>
-    wranglerV2Verdict(state, legal, "P1", WRANGLER, BIOLLANTE, { bio: bio });
+    // #532's safe zone off: this test is the Biollante rules alone.
+    wranglerV2Verdict(state, legal, "P1", WRANGLER, BIOLLANTE, {
+      bio: bio,
+      safeZone: false,
+    });
 
   it("wranglerBio: Biollante stays at rank I: no King play that makes the counter on its Rose Form", () => {
     const { state, p1, p2 } = position([], 3, 5);
@@ -884,6 +948,7 @@ describe("the Wrangler plan v2", () => {
   it("wranglerBioHard: the Rose Form counter and the strategy vs rank III EBP02-027 are prunes, the search's and a blunder's; the Kings spread stays an argument", () => {
     const hardVerdict = (state: GameState, legal: Action[], bioHard: boolean) =>
       wranglerV2Verdict(state, legal, "P1", WRANGLER, BIOLLANTE, {
+        safeZone: false,
         bioHard: bioHard,
       }).pruned ?? new Set<Action>();
     // Rose Form: the King play that makes the counter is pruned.
