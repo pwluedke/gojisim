@@ -305,6 +305,12 @@ export const RULE_PHRASES: Record<string, RulePhrases> = {
     leftOut:
       "a push is scarce: this one sets up no counter, no win and no rank IV lockout this turn, and only moves their monster closer",
   },
+  "Wrangler plan rage first": {
+    chose:
+      "rage first: Godzilla (2023)'s destroy hits their card now, and the invasion after it still resets their rage for the counter",
+    leftOut:
+      "the invasion waits for the rage: raging first lands one destroy now and another on what the invasion exposes",
+  },
   "Wrangler plan v2.2": {
     chose:
       "the Wrangler plan wants it: an invasion that fetches the monster cards it needs, or one that lines up a push or a rage reset into this turn's counter",
@@ -366,6 +372,11 @@ export const RULE_PHRASES: Record<string, RulePhrases> = {
       "against Gigan, with Entangling Fear out of reach, the turn goes into building the counter",
     leftOut:
       "against Gigan, with Entangling Fear out of reach, an invasion that doesn't win waits and battle cards go out before ending the turn",
+  },
+  "Tangler plan 8": {
+    chose: "it evolves into the card that keeps this turn's counter in reach",
+    leftOut:
+      "after this evolution, this turn's counter is out of reach, and another evolution keeps it in reach",
   },
 
   // SpaceGodzilla (`spacegPlan.ts`).

@@ -47,12 +47,17 @@ import { type FestOptions, festVerdict } from "./festPlan";
 import { noPlanVerdict } from "./noPlan";
 import {
   type SpaceGOptions,
+  spacegCostDead,
   spacegKeepGodDead,
   spacegVerdict,
 } from "./spacegPlan";
 import { type TanglerOptions, tanglerVerdict } from "./tanglerPlan";
 import { wranglerVerdict } from "./wranglerPlan";
-import { type WranglerOptions, wranglerV2Verdict } from "./wranglerPlanV2";
+import {
+  PUSH_PURPOSE_BIAS,
+  type WranglerOptions,
+  wranglerV2Verdict,
+} from "./wranglerPlanV2";
 import {
   applyRules,
   GAM,
@@ -230,9 +235,26 @@ function planDead(
       ? spacegKeepGodDead(state, actions, me, own)
       : [];
   report("SpaceG plan 5", "removed", keepGod);
+  // The SpaceG plan's rules 6 and 7 (#497): costs paid with monster cards first.
+  const spaceg = groupOptions(settings, "spaceg") as SpaceGOptions;
+  const costs =
+    settings.spacegPlan > 0
+      ? spacegCostDead(state, actions, me, own, {
+          monsterCost: spaceg.monsterCost !== false,
+          crystalCost: spaceg.crystalCost !== false,
+        })
+      : { invasions: [], crystals: [] };
+  report("SpaceG plan 6", "removed", costs.invasions);
+  report("SpaceG plan 7", "removed", costs.crystals);
   report("Constructed Future plan", "removed", cf);
   report("Final Wars ruling", "removed", finalWars);
-  return new Set<Action>([...cf, ...finalWars, ...keepGod]);
+  return new Set<Action>([
+    ...cf,
+    ...finalWars,
+    ...keepGod,
+    ...costs.invasions,
+    ...costs.crystals,
+  ]);
 }
 
 /**
@@ -468,6 +490,8 @@ export function search(input: BotInput, settings: IsmctsSettings) {
   // The Monster X plan (mxPlan.ts, #223): the root actions it favors, by key, with a lasting
   // bias on their value (`MX_PLAN_BIAS`).
   let favored = new Map<string, number>();
+  // Root actions held below the rest by more than the plans' bias (`PUSH_PURPOSE_BIAS`).
+  const penalty = new Map<string, number>();
   let iterations = 0;
   while (
     iterations < settings.iterations &&
@@ -625,6 +649,11 @@ export function search(input: BotInput, settings: IsmctsSettings) {
           );
       const { against, rescued } = verdict;
       for (const a of rescued) dead.delete(actionKey(first, a));
+      // wranglerPushPurpose (option B): a push with no purpose sits PUSH_PURPOSE_BIAS below the
+      // plan's moves, not MX_PLAN_BIAS (the other moves keep their 0.2).
+      const scarce = "scarce" in verdict ? verdict.scarce : undefined;
+      for (const a of scarce ?? [])
+        penalty.set(actionKey(first, a), PUSH_PURPOSE_BIAS - MX_PLAN_BIAS);
       // wranglerBioHard: its prunes join the root's dead keys (pass comes back if they'd leave none).
       const pruned = "pruned" in verdict ? verdict.pruned : undefined;
       if (pruned && pruned.size > 0) {
@@ -794,7 +823,9 @@ export function search(input: BotInput, settings: IsmctsSettings) {
           // #175: a root action a rule prefers starts a little ahead (`rules.ts`).
           const lift =
             node === root
-              ? (bonus.get(next.key) ?? 0) + (favored.get(next.key) ?? 0)
+              ? (bonus.get(next.key) ?? 0) +
+                (favored.get(next.key) ?? 0) -
+                (penalty.get(next.key) ?? 0)
               : 0;
           child.visits = settings.priorVisits;
           child.value = settings.priorVisits * ((who === me ? v : -v) + lift);
@@ -808,7 +839,9 @@ export function search(input: BotInput, settings: IsmctsSettings) {
       for (const k of keyed) {
         const score =
           ucb(node.children.get(k.key) as Node, settings.exploration) +
-          (node === root ? (favored.get(k.key) ?? 0) : 0);
+          (node === root
+            ? (favored.get(k.key) ?? 0) - (penalty.get(k.key) ?? 0)
+            : 0);
         if (score > best) {
           best = score;
           next = k;

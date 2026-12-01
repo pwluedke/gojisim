@@ -264,6 +264,14 @@ function after(
  * The moves the v2 plan argues against, the ones it frees from the holds, and (`wranglerBioHard`)
  * the ones it prunes outright.
  */
+/**
+ * The bias against a push with no purpose (`wranglerPushPurpose`, option B), in value units, in
+ * place of the plans' 0.2 (`MX_PLAN_BIAS`): the search picks such a push only when it reads more
+ * than 0.35 (17.5 points of win chance) above every other move. The reported wasted pushes led by
+ * 0.31 (fda26239 at 22: Landing -0.072, the next move -0.378) and 0.03 (at 41); 0.2 left the first.
+ */
+export const PUSH_PURPOSE_BIAS = 0.35;
+
 /** The Wrangler plan v2's switches (#402): one key per `wrangler` switch file, each on by default. */
 export type WranglerOptions = GroupOptions<"wrangler">;
 
@@ -276,7 +284,13 @@ export function wranglerV2Verdict(
   theirs?: Decklist,
   /** The plan's switches (#402: `groupOptions(settings, "wrangler")`); each defaults to on. */
   options: WranglerOptions = {},
-): { against: Set<Action>; rescued: Set<Action>; pruned?: Set<Action> } {
+): {
+  against: Set<Action>;
+  rescued: Set<Action>;
+  pruned?: Set<Action>;
+  /** The pushes with no purpose (`wranglerPushPurpose`): argued against with `PUSH_PURPOSE_BIAS`. */
+  scarce?: Set<Action>;
+} {
   const {
     v21 = true,
     v22 = true,
@@ -291,6 +305,7 @@ export function wranglerV2Verdict(
     spareCost = true,
     fetchDespair = true,
     pushPurpose = true,
+    rageFirst = true,
   } = options;
   if (!isWranglerDeck(own)) return { against: new Set(), rescued: new Set() };
   // Line 1 (v1's Despair line) goes first.
@@ -880,10 +895,13 @@ export function wranglerV2Verdict(
   // wranglerBioHard (Nov 15): its strategy, Rose Form and zone 5 lines are prunes, not
   // arguments (the search can't override them).
   const pruned = new Set<Action>();
+  // Option B (Paul, Dec 1): argued against with `PUSH_PURPOSE_BIAS`, not pruned, so the search
+  // can still pick a push when the alternatives are worse by more than that.
+  const scarce = new Set<Action>();
   for (const a of purposeless) {
     mark(against, a, "Wrangler plan push purpose", "against");
     rescued.delete(a);
-    pruned.add(a);
+    scarce.add(a);
   }
   const hard = (a: Action) => {
     mark(against, a, "Wrangler plan v2.1", "against");
@@ -957,22 +975,85 @@ export function wranglerV2Verdict(
   // #417: a reset invasion that makes the counter now is taken, as card rule 7 takes a way to
   // the counter: every other move is pruned (an invasion that wins now aside), the monster plays
   // too (as a preference, the search took a monster play over it).
-  if (resetCounters.size > 0)
+  // #507 (`wranglerRageFirst`): rage, invade, rage. A rage gain whose Godzilla (2023)
+  // EBP01-010 destroy hits one of their cards now, after which that reset invasion is still there,
+  // goes first: the invasion waits for it, then its reset still makes the counter, and the rage
+  // after it hits what it exposed. (The search's play-outs rarely find the invasion after the
+  // rage, so it can't see this order by itself.)
+  const zoneCards = (s: GameState) =>
+    Object.values(s.players.find((p) => p.id !== me)?.zones ?? {}).reduce(
+      (n, stacks) => n + stacks.length,
+      0,
+    );
+  const rageFirstPlay = (a: Action): boolean => {
+    if (a.type !== "gainRage") return false;
+    const budget = { n: RESET_NODES };
+    let lands: GameState[];
+    try {
+      lands = settled(advanceToDecision(applyAction(state, a)), me, budget);
+    } catch {
+      return false;
+    }
+    return lands.some(
+      (t) =>
+        t.turnPlayer === me &&
+        !t.pendingChoice &&
+        zoneCards(t) < zoneCards(state) &&
+        rageOf(t, opponent.id) > 0 &&
+        getLegalActions(t, me).some((x) => {
+          if (x.type !== "invade" || budget.n <= 0) return false;
+          try {
+            return settled(
+              advanceToDecision(applyAction(t, x)),
+              me,
+              budget,
+            ).some((u) => rageOf(u, opponent.id) === 0 && counters(u, me));
+          } catch {
+            return false;
+          }
+        }),
+    );
+  };
+  // Of those, Godzilla (2001) EBP03-004 stays while another card can go: it's the tag-out whose
+  // rage the opponent's resets can't lower (#384, #507).
+  const allRageFirst =
+    rageFirst && resetCounters.size > 0 ? actions.filter(rageFirstPlay) : [];
+  const notTagOut = allRageFirst.filter(
+    (a) =>
+      a.type !== "gainRage" ||
+      state.cards[
+        player?.hand.find((c) => c.instanceId === a.cardInstanceId)?.cardId ??
+          -1
+      ]?.deckCardNumber !== RAGE_LOCK,
+  );
+  const rageFirstPlays = notTagOut.length > 0 ? notTagOut : allRageFirst;
+  const taken =
+    rageFirstPlays.length > 0 ? new Set(rageFirstPlays) : resetCounters;
+  if (taken.size > 0)
     for (const a of actions)
       if (
         a.type !== "concede" &&
-        !resetCounters.has(a) &&
+        !taken.has(a) &&
         !(a.type === "invade" && winsNow(state, a, me))
       ) {
-        mark(against, a, "Wrangler plan v2.1", "against");
+        mark(
+          against,
+          a,
+          rageFirstPlays.length > 0
+            ? "Wrangler plan rage first"
+            : "Wrangler plan v2.1",
+          "against",
+        );
         rescued.delete(a);
         pruned.add(a);
       }
+  for (const a of rageFirstPlays)
+    mark(rescued, a, "Wrangler plan rage first", "freed");
   // Never argue against everything.
   if (actions.every((a) => a.type === "concede" || against.has(a)))
     against.clear();
   // Nor prune everything.
   if (actions.every((a) => a.type === "concede" || pruned.has(a)))
     pruned.clear();
-  return { against, rescued, pruned };
+  return { against, rescued, pruned, scarce };
 }

@@ -1,6 +1,6 @@
 import { defineSwitch } from "./define";
 
-/** #506: 1 (the default) prunes a push with no purpose this turn; 0 off. */
+/** #506: 1 (the default) argues against a push with no purpose this turn with a 0.35 bias (option B, not a prune); 0 off. */
 export default defineSwitch({
   name: "wranglerPushPurpose",
   default: 1,

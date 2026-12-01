@@ -1,10 +1,12 @@
 import { type GameRecord, replay } from "./record";
+import { nextRandom } from "./rng";
 import type { Action, GameState, PlayerId } from "./types";
 
 /**
  * Why an action can't be taken back (M5e Casual undo). Undo never crosses one of these: a draw,
- * a search (found or not), a reveal, a shuffle, any random result, an action by the opponent, or
- * the end of the game.
+ * a search that found a card, a reveal, a shuffle, any random result, an action by the opponent,
+ * or the end of the game. #445 (Paul, Nov 30): a search that found nothing (5.8.1.2), and that
+ * search's own shuffle of the searcher's deck, give nothing away, so Undo may cross them.
  */
 export type UndoBoundary =
   | "opponentAction"
@@ -50,7 +52,22 @@ export function undoBoundary(
 ): UndoBoundary | null {
   if (action.player !== player) return "opponentAction";
   if (after.result !== null) return "gameOver";
+  // #445: the searches that found nothing, by searcher and ability, until their own shuffle.
+  const empty: string[] = [];
+  // The random steps those shuffles took: a shuffle of n cards draws n - 1 numbers (Fisher-Yates).
+  let steps = 0;
   for (const entry of after.log.slice(before.log.length)) {
+    const key = `${entry.player ?? ""}|${String(entry.payload?.["abilityId"] ?? "")}`;
+    if (entry.type === "search" && entry.payload?.["found"] === 0) {
+      empty.push(key);
+      continue;
+    }
+    if (entry.type === "shuffleDeck" && empty.includes(key)) {
+      empty.splice(empty.indexOf(key), 1);
+      const deck = after.players.find((p) => p.id === entry.player)?.deck;
+      steps += Math.max(0, (deck?.length ?? 0) - 1);
+      continue;
+    }
     const boundary = BOUNDARY_LOGS[entry.type];
     if (boundary) return boundary;
   }
@@ -58,7 +75,10 @@ export function undoBoundary(
   if (looksIntoDeck(after)) return "search";
   if (after.revealed.some((id) => !before.revealed.includes(id)))
     return "reveal";
-  if (after.rngState !== before.rngState) return "random";
+  // Every random number drawn must be one of those shuffles'; anything else is a random result.
+  let rng = before.rngState;
+  for (let i = 0; i < steps; i++) rng = nextRandom(rng).state;
+  if (after.rngState !== rng) return "random";
   return null;
 }
 

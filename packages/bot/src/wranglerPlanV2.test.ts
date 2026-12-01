@@ -25,6 +25,7 @@ import {
   KING,
   LANDING,
   SLITHERING,
+  PUSH_PURPOSE_BIAS,
   wranglerV2Verdict,
 } from "./wranglerPlanV2";
 
@@ -230,7 +231,7 @@ describe("the Wrangler plan v2", () => {
     for (const d of off.payWipe) expect(d).toBe(true);
   });
 
-  it("#506 (a tester's records fda26239 moves 22 and 41, 090dcee1 move 27): a push with no purpose this turn is pruned; one into this turn's counter, or the rank IV lockout, stays", () => {
+  it("#506 (a tester's records fda26239 moves 22 and 41, 090dcee1 move 27): a push with no purpose this turn is argued against with PUSH_PURPOSE_BIAS (option B), not pruned; one into this turn's counter, or the rank IV lockout, isn't", () => {
     // Their monster (Godzilla (1984), rank I, threat 6000, rage 0) in `oppAt`; P1's Landing.
     const judge = (
       hand: string[],
@@ -260,16 +261,19 @@ describe("the Wrangler plan v2", () => {
           a.type === "activateStrategy" && ofCard(state, p1, a) === LANDING,
       );
       expect(landings.length).toBeGreaterThan(0);
-      return { state, pruned: landings.map((a) => v.pruned?.has(a) ?? false) };
+      // Option B: never pruned, only argued against (and held PUSH_PURPOSE_BIAS down).
+      for (const a of landings) expect(v.pruned?.has(a) ?? false).toBe(false);
+      for (const a of v.scarce ?? []) expect(v.against.has(a)).toBe(true);
+      return { state, pruned: landings.map((a) => v.scarce?.has(a) ?? false) };
     };
-    // No counter, no win, no lockout: pruned.
+    // No counter, no win, no lockout: argued against.
     for (const d of judge([LANDING], 2).pruned) expect(d).toBe(true);
     // Their monster in zone 7: the push takes it to zone 8, where the rank 8 King can be played
     // (8.2.1), making the counter (7.4.3): 5000 + the board's 1000 against 6000. It stays.
     const into = judge([LANDING, KING], 7, { board: 1 });
     expect(counters(into.state, "P1")).toBe(false);
     for (const d of into.pruned) expect(d).toBe(false);
-    // The counter already made against a rank I monster: the push adds nothing, pruned.
+    // The counter already made against a rank I monster: the push adds nothing, argued against.
     for (const d of judge([LANDING], 2, { kings: 3 }).pruned)
       expect(d).toBe(true);
     // The rank IV lockout: their monster is rank III (Godzilla (1992), 18000) and the counter is
@@ -278,7 +282,9 @@ describe("the Wrangler plan v2", () => {
     const lockout = judge([LANDING], 5, { top: "ESD02-003", kings: 4 });
     expect(counters(lockout.state, "P1")).toBe(true);
     for (const d of lockout.pruned) expect(d).toBe(false);
-    // `wranglerPushPurpose: false` (the paired check's control): nothing pruned for it.
+    // `wranglerPushPurpose: false` (the paired check's control): nothing held down for it.
+    // The bias is above the largest reported gap (0.306 at fda26239 move 22) and the plans' 0.2.
+    expect(PUSH_PURPOSE_BIAS).toBeGreaterThan(0.306);
     for (const d of judge([LANDING], 2, { pushPurpose: false }).pruned)
       expect(d).toBe(false);
   });
@@ -712,6 +718,55 @@ describe("the Wrangler plan v2", () => {
       }).against.has(yes);
     };
     expect(prompt(true)).toBe(false);
+  });
+
+  it("#507 (a tester's record b31fa960 move 52): with GAM's reset counter on, a rage whose Godzilla (2023) EBP01-010 destroy hits their card now goes first (rage, invade, rage); Godzilla (2001) stays while another card can go", () => {
+    const setUp = () => {
+      const pos = position(
+        ["EBP01-002", "EBP01-003", "EBP03-004", "EBP01-075"],
+        5,
+        4,
+        11,
+      );
+      const { state, p1, p2 } = pos;
+      p1.zones[2] = [[add(state, real(GAM), "P1")]];
+      p1.zones[8] = [[add(state, real(GAM), "P1")]];
+      p1.discard = Array.from({ length: 10 }, () =>
+        add(state, real("EBP01-002"), "P1"),
+      );
+      // Their Godzilla (2023) battle card where the rage destroy reaches it, as in the record.
+      p2.zones[1] = [[add(state, real("ESC01-004"), "P2")]];
+      p2.rage = 5;
+      return pos;
+    };
+    const { state, p1 } = setUp();
+    const legal = getLegalActions(state, "P1");
+    const named = (type: Action["type"], n?: string) =>
+      legal.filter(
+        (a) =>
+          a.type === type && (n === undefined || ofCard(state, p1, a) === n),
+      );
+    const v = wranglerV2Verdict(state, legal, "P1", WRANGLER);
+    const pruned = (a: Action) => v.pruned?.has(a) ?? false;
+    // #417's reset invasion is there (else this rule has nothing to order).
+    const invades = named("invade");
+    expect(invades.length).toBeGreaterThan(0);
+    const rageFirst = [
+      ...named("gainRage", "EBP01-002"),
+      ...named("gainRage", "EBP01-003"),
+    ];
+    expect(rageFirst.length).toBeGreaterThan(0);
+    for (const a of rageFirst) expect(pruned(a)).toBe(false);
+    for (const a of invades) expect(pruned(a)).toBe(true);
+    // The tag-out card isn't the rage discard while another card can go.
+    for (const a of named("gainRage", "EBP03-004"))
+      expect(pruned(a)).toBe(true);
+    // `wranglerRageFirst: false` (the control): #417 as before, the invasion is taken.
+    const off = wranglerV2Verdict(state, legal, "P1", WRANGLER, undefined, {
+      rageFirst: false,
+    });
+    for (const a of rageFirst) expect(off.pruned?.has(a)).toBe(true);
+    expect(invades.some((a) => !(off.pruned?.has(a) ?? false))).toBe(true);
   });
 
   it("#417 (a tester's record 4fac1b21 move 46): when GAM's reset alone makes the counter, that invasion is taken (every other move pruned, the monster play too), and at the reset's prompt no is pruned", () => {
