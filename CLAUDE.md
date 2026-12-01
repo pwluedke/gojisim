@@ -23,7 +23,8 @@
 ## Testing
 
 - Every rules behavior gets a test that cites its Comprehensive Rules v1.2 rule number.
-- While working, run only the affected tests: `pnpm vitest related <changed files> --run` for unit tests, and the e2e specs for the screens touched (`pnpm --filter @gojisim/web exec playwright test e2e/<spec>`). Run the full suite (`pnpm lint`, `pnpm typecheck`, `pnpm test`, `pnpm e2e`) once before each push.
+- Test in the pipeline, not locally, whenever the pipeline can do it (Paul, Dec 1). While working, run only the affected tests for quick feedback: `pnpm vitest related <changed files> --run` for unit tests, and the e2e specs for the screens touched (`pnpm --filter @gojisim/web exec playwright test e2e/<spec>`). Then push and let CI run the full suite; don't run it locally first.
+- Paired bot checks run on GitHub Actions (`.github/workflows/bot-check.yml`, started by hand), not on the Mac. Deck lists come from gojisim-private and never reach a log or a plain artifact; the PR gets totals, Slack the per-matchup lines.
 
 ## Communication
 
