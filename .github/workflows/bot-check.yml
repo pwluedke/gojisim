@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       commit:
-        description: The commit to test (the PR's head, pinned)
+        description: The commit to test, its full 40-character SHA (a short one reads as a branch)
         required: true
       set:
         description: Deck set in gojisim-private bot-check/sets (wrangler, guard, guard-wrangler, spaceg, tangler)
@@ -38,9 +38,9 @@ on:
         required: false
         default: "0"
       jobs:
-        description: Jobs to split the check across (at most 20)
+        description: Jobs to split the check across (at most 16 run at once)
         required: false
-        default: "20"
+        default: "16"
       private_ref:
         description: Branch of gojisim-private with bot-check/
         required: false
@@ -82,6 +82,9 @@ jobs:
     timeout-minutes: 350
     strategy:
       fail-fast: false
+      # At most 16 jobs at once: the account runs 20, and the other 4 keep CI, the Discord digest
+      # and posts, Release and the smoke check moving while a check runs.
+      max-parallel: 16
       matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
     steps:
       - uses: actions/checkout@v7
