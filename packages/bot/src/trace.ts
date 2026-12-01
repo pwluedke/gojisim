@@ -125,6 +125,7 @@ const RULE_SWITCH: Record<string, string> = {
   "Tangler plan 7a": "tanglerHighRank",
   "Tangler plan 7b": "tanglerZoneFive",
   "Tangler plan 7c": "tanglerGigan",
+  "Tangler plan 8": "tanglerEvolveCounter",
   "SpaceG plan 1": "spacegInvade",
   "SpaceG plan 2": "spacegRage",
   "SpaceG plan 3": "spacegCover",

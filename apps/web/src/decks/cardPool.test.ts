@@ -63,6 +63,30 @@ describe("the Deckbuilder's card pool (#157)", () => {
     ).toBe(true);
     const godzilla = applyFilter(pool, { ...NO_FILTER, trait: "godzilla" });
     expect(godzilla.length).toBeGreaterThan(0);
+    // #518: comma-separated traits, every one required; case and spaces ignored.
+    const traitsOf = (e: (typeof pool)[number]) =>
+      e.card.traits.map((t) => t.toLowerCase());
+    const both = applyFilter(pool, {
+      ...NO_FILTER,
+      trait: " final wars ,WEAPON",
+    });
+    expect(both.length).toBeGreaterThan(0);
+    expect(
+      both.every(
+        (e) =>
+          traitsOf(e).includes("final wars") && traitsOf(e).includes("weapon"),
+      ),
+    ).toBe(true);
+    const finalWars = applyFilter(pool, { ...NO_FILTER, trait: "Final Wars" });
+    expect(both.length).toBeLessThan(finalWars.length);
+    expect(
+      applyFilter(pool, { ...NO_FILTER, trait: "Final Wars," }).length,
+    ).toBe(finalWars.length);
+    expect(
+      filterFromQuery(
+        filterToQuery({ ...NO_FILTER, trait: "Final Wars, Weapon" }),
+      ).trait,
+    ).toBe("Final Wars, Weapon");
     // #447: the invasion icon (1-step, 2-step); #450: every deck card has one (2.8).
     const twoStep = applyFilter(pool, { ...NO_FILTER, invasion: "2" });
     expect(twoStep.length).toBeGreaterThan(0);

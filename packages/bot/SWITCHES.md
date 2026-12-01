@@ -308,6 +308,12 @@ Default 1 · built · from #314
 
 Card rule 29: a Tangler deck (one with Godzilla (2002) EBP03-014 and EBP03-015 in its monster deck and Entangling Fear EBP04-081 in its main deck) doesn't invade before its own turn 4, unless the invasion wins the game this turn.
 
+### `tanglerEvolveCounter`
+
+Default 1 · built · from #508
+
+The Tangler plan's rule 8: when an Evolution picks the battle card to stack (12.6.2) and you don't yet have enough counter power to counter the opponent's monster, a pick from which you can still get that counter this turn (at once, or with a few more picks and plays) goes before one from which you can't, and before picking nothing. This needs the Tangler plan (`tanglerPlan`).
+
 ### `tanglerFear`
 
 Default 1 · built · from #403
