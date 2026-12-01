@@ -110,6 +110,7 @@ const RULE_SWITCH: Record<string, string> = {
   "card rule 23b": "coverToken",
   "card rule 33": "landingZone8",
   "card rule 34": "landingIntoCounter",
+  "card rule 36": "finalCounter",
   "card rule 24": "recurDiscard",
   "card rule 25": "ownBehind",
   "card rule 26": "activeInvading",

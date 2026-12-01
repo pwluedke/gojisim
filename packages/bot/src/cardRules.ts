@@ -161,6 +161,9 @@ import type { Decklist } from "./types";
  *    opponent's monster is already in zone 8, where its push can't move it. Any deck.
  * 34. #364, #380 (a preference, in the search, not here): a Landing after which this turn's
  *    counter is made is favored (`landingIntoCounter`). Any deck.
+ * 36. #533 (`finalCounter`): with their monster deck empty and the counter not made, a way to it
+ *    this turn wins the game (1.2.1.2): up to 9 plays and invasions are looked at, and the first
+ *    play of the way found is taken before rule 7's block and rules 9 and 20's ways. Any deck.
  */
 
 type Json = Record<string, unknown>;
@@ -842,6 +845,12 @@ function forcedPlays(
   me: PlayerId,
   options: CardRulesOptions,
 ): Set<Action> {
+  // Rule 36 (#533, `finalCounter`): with their monster deck empty, this turn's counter wins the
+  // game (1.2.1.2): a longer way to it is looked for first, and its first play is taken.
+  if (options.finalCounter !== false) {
+    const final = finalCounterPlays(state, actions, me);
+    if (final.size > 0) return final;
+  }
   const blocks = blockingPlays(state, actions, me, options);
   // Rule 20: without a block to make, a way to the counter is taken all the same.
   if (blocks.size === 0)
@@ -851,6 +860,117 @@ function forcedPlays(
   if (options.counterFirst === false) return blocks;
   const ways = counterPlays(state, actions, me);
   return ways.size > 0 ? ways : blocks;
+}
+
+/** Rule 36 (#533): the final counter's look: plays (invasions too) in a row, and its budget. */
+const FINAL_DEPTH = 9;
+const FINAL_BUDGET = 8000;
+
+/**
+ * Rule 36 (#533): with the opponent's monster deck empty and the counter not made, the first play
+ * of a way to it this turn (it wins the game, 1.2.1.2), looked for further than rules 7 and 9 do:
+ * up to 9 of your own plays and invasions, the same move (card and zone) tried once per position.
+ * A tester's line: two Landings, two rage discards, an invasion, Godzilla (2004)'s push, two Kings
+ * and GAM. Empty when there's none within the budget.
+ */
+/** Rule 36: the move (type, card, zone) a play makes, so copies of a card count once. */
+function finalMove(s: GameState, a: Action, me: PlayerId): string {
+  const p = s.players.find((x) => x.id === me);
+  const c =
+    "cardInstanceId" in a
+      ? p?.hand.find((h) => h.instanceId === a.cardInstanceId)
+      : undefined;
+  const n = c ? s.cards[c.cardId]?.deckCardNumber : "";
+  const where = "zone" in a ? a.zone : "";
+  return `${a.type}:${n}:${where}`;
+}
+
+/** Rule 36: one look per position (the root asks through several rules), by move. */
+const finalCache = new WeakMap<GameState, Map<string, Set<string>>>();
+
+export function finalCounterPlays(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+): Set<Action> {
+  let byPlayer = finalCache.get(state);
+  let moves = byPlayer?.get(me);
+  if (!moves) {
+    moves = new Set(
+      // Every legal move, not the caller's list (some callers pass only the moves left).
+      [...finalCounterLook(state, getLegalActions(state, me), me)].map((a) =>
+        finalMove(state, a, me),
+      ),
+    );
+    if (!byPlayer) finalCache.set(state, (byPlayer = new Map()));
+    byPlayer.set(me, moves);
+  }
+  const found = moves;
+  return new Set(actions.filter((a) => found.has(finalMove(state, a, me))));
+}
+
+function finalCounterLook(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+): Set<Action> {
+  const opponent = state.players.find((p) => p.id !== me);
+  if (
+    !opponent ||
+    opponent.monsterDeck.length > 0 ||
+    state.pendingChoice ||
+    state.turnPlayer !== me ||
+    counters(state, me)
+  )
+    return new Set();
+  let budget = FINAL_BUDGET;
+  const mover = (s: GameState, a: Action) => finalMove(s, a, me);
+  const steps = (s: GameState, legal: readonly Action[]) => {
+    const seen = new Set<string>();
+    return legal.filter((a) => {
+      if (!playable(a) && a.type !== "invade") return false;
+      const k = mover(s, a);
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  };
+  const reaches = (s: GameState | null, depth: number): boolean => {
+    if (!s || budget-- <= 0) return false;
+    if (s.result) return s.result.winner === me;
+    const choice = s.pendingChoice;
+    if (choice?.player === me) {
+      const seen = new Set<string>();
+      return getLegalActions(s, me)
+        .filter((a) => {
+          if (a.type !== "choose") return false;
+          const id = choice.options.find((o) => o.id === a.optionId)?.cardId;
+          const k =
+            id === null || id === undefined
+              ? a.optionId
+              : `c${s.cards[id]?.deckCardNumber}`;
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        })
+        .some((a) => reaches(step(s, a), depth));
+    }
+    if (choice || s.turnPlayer !== me) return false;
+    if (counters(s, me)) return true;
+    if (depth === 0) return false;
+    return steps(s, getLegalActions(s, me)).some((a) =>
+      reaches(step(s, a), depth - 1),
+    );
+  };
+  const found = new Set<Action>();
+  for (const a of steps(state, actions))
+    if (reaches(step(state, a), FINAL_DEPTH - 1)) {
+      // The same move with another copy of the card is the same way.
+      for (const b of actions)
+        if (mover(state, b) === mover(state, a)) found.add(b);
+      break;
+    }
+  return found;
 }
 
 /** Rule 20: with the counter made, the plays after which it isn't made any more. */

@@ -40,7 +40,9 @@ import { deadKeys } from "./prune";
 import {
   type CardRulesOptions,
   cardRulesDead,
+  finalCounterPlays,
   landingIntoCounter,
+  winsNow,
   rescuedPlays,
 } from "./cardRules";
 import { type FestOptions, festVerdict } from "./festPlan";
@@ -646,6 +648,21 @@ export function search(input: BotInput, settings: IsmctsSettings) {
               actionKey(first, a),
               Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
             );
+    }
+    // Card rule 36 (#533): a way to the final counter wins the game, so it outranks the plans'
+    // freed moves too: every other move waits (but an invasion that wins now).
+    if (
+      iterations === 1 &&
+      settings.cardRules > 0 &&
+      cardRuleOptions(settings).finalCounter !== false
+    ) {
+      const first = state;
+      const final = finalCounterPlays(first, input.legalActions, me);
+      if (final.size > 0)
+        for (const a of input.legalActions)
+          if (!final.has(a) && !winsNow(first, a, me))
+            dead.add(actionKey(first, a));
+          else dead.delete(actionKey(first, a));
     }
     // Card rule 34 (#364, #380): a Godzilla Landing into this turn's counter, a preference.
     if (
