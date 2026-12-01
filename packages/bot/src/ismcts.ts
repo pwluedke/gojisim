@@ -44,7 +44,7 @@ import {
   rescuedPlays,
 } from "./cardRules";
 import { type FestOptions, festVerdict } from "./festPlan";
-import { noPlanVerdict } from "./noPlan";
+import { hasPlan, noPlanVerdict } from "./noPlan";
 import {
   type SpaceGOptions,
   spacegCostDead,
@@ -550,7 +550,12 @@ export function search(input: BotInput, settings: IsmctsSettings) {
     // `cardRules` (on from Medium up) alone switches them, so a check can turn them off at Hard.
     if (iterations === 1 && settings.cardRules > 0) {
       const first = state;
-      const options = cardRuleOptions(settings);
+      const options = deckCardRuleOptions(
+        settings,
+        first,
+        me,
+        input.knowledge.decks[me],
+      );
       const unsafe = cardRulesDead(
         first,
         input.legalActions,
@@ -917,6 +922,25 @@ export function cardRuleOptions(settings: SwitchSettings): CardRulesOptions {
   return groupOptions(settings, "cardRules") as CardRulesOptions;
 }
 
+/**
+ * The card rules' switches for the bot's own deck: #534's `noPlanEarlyRage` holds only for a
+ * deck the bot has no plan for (it lifts card rule 14's early rage hold there).
+ */
+function deckCardRuleOptions(
+  settings: IsmctsSettings,
+  state: GameState,
+  me: PlayerId,
+  own: Decklist | undefined,
+): CardRulesOptions {
+  const options = cardRuleOptions(settings);
+  return {
+    ...options,
+    noPlanEarlyRage:
+      options.noPlanEarlyRage !== false &&
+      !hasPlan(state, me, own, settings.festPlan > 0, settings.spacegPlan > 0),
+  };
+}
+
 /** The moves the card-play rules allow (`cardRules.ts`), or all of them when they'd leave none. */
 function cardRulesSafe(
   state: GameState,
@@ -995,7 +1019,13 @@ export function blunderAllowed(
         (a) => !keep.killed.has(a) && !keep.dead.has(keyOf(a)),
       )
     : [...legalActions];
-  const safe = cardRulesSafe(state, kept, me, own, cardRuleOptions(settings));
+  const safe = cardRulesSafe(
+    state,
+    kept,
+    me,
+    own,
+    deckCardRuleOptions(settings, state, me, own),
+  );
   const sure =
     safe.length > 0 ? safe : kept.length > 0 ? kept : [...legalActions];
   // wranglerBioHard's prunes hold for a blunder too (the opponent's list isn't known here: the

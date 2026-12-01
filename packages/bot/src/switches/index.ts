@@ -27,6 +27,7 @@ import mxPlan from "./mxPlan";
 import mxProtectZones from "./mxProtectZones";
 import mxTargets from "./mxTargets";
 import mxWhiteKeep from "./mxWhiteKeep";
+import noPlanEarlyRage from "./noPlanEarlyRage";
 import noPlanInvade from "./noPlanInvade";
 import noPlanUse from "./noPlanUse";
 import ownBehind from "./ownBehind";
@@ -104,6 +105,7 @@ export const SWITCHES = [
   mxProtectZones,
   mxTargets,
   mxWhiteKeep,
+  noPlanEarlyRage,
   noPlanInvade,
   noPlanUse,
   ownBehind,

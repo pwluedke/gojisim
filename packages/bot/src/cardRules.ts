@@ -86,7 +86,8 @@ import type { Decklist } from "./types";
  *    first, then play it (combos.md #7, the Cadmium Barrage order).
  * 14. #263 (Nov 12): no rage discards on turns 1-2 unless the rage is needed (it's on a
  *    way to the counter or to a zone 8 block); passing is freed from play rule 3 then. #497
- *    (`spacegEarlyRage`): not for a SpaceG list, which rages from turn 1.
+ *    (`spacegEarlyRage`): not for a SpaceG list, which rages from turn 1. #534
+ *    (`noPlanEarlyRage`): nor for a deck the bot has no plan for (the search sets it).
  * 15. #264 (Nov 12): play into your monster cards' abilities. A monster card whose ability
  *    fires on reaching a zone (Godzilla (1954) EBP01-004: on advancing into zone 8, destroy all
  *    battle cards) isn't stacked on a turn your monster can't reach that zone (its invasion, then
@@ -1622,6 +1623,9 @@ function earlyRage(
   if (state.pendingChoice || state.turnPlayer !== me) return [];
   // #497: a SpaceG list rages from turn 1 (its plan's rule 3).
   if (options.spacegEarlyRage !== false && isSpaceGDeck(own)) return [];
+  // #534 (`noPlanEarlyRage`): a deck the bot has no plan for rages from turn 1 too; the search
+  // sets this only for such a deck (a caller that doesn't keeps the hold).
+  if (options.noPlanEarlyRage === true) return [];
   if (state.turn > EARLY_RAGE_TURNS) return [];
   const rages = actions.filter((a) => a.type === "gainRage");
   if (rages.length === 0) return [];
