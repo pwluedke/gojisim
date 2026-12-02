@@ -15,7 +15,7 @@ import {
   type ZoneNumber,
 } from "@gojisim/engine";
 import { describe, expect, it } from "vitest";
-import { counterPlays } from "./cardRules";
+import { counterPlays, finalCounterPlays } from "./cardRules";
 import { blunderAllowed, ISMCTS_DEFAULTS, withPrunes } from "./ismcts";
 import { counters } from "./rules";
 import type { Decklist } from "./types";
@@ -863,6 +863,35 @@ describe("the Wrangler plan v2", () => {
     // `wranglerSaveGam: false` (the control): only v2.3's zone rule speaks against some GAM plays.
     const off = judge(false);
     expect(off.gam.every((a) => off.v.against.has(a))).toBe(false);
+  });
+
+  it("#533 (card rule 36, `finalCounter`): with their monster deck empty, a way to the counter that wins the game (1.2.1.2) is found further than rules 7 and 9 look, invasions included; with monster cards left, it isn't looked for", () => {
+    const setUp = (left: boolean) => {
+      const pos = position([LANDING, "EBP01-009", "EBP01-002"], 5, 7, 10);
+      const { state, p1, p2 } = pos;
+      p1.invadingMonsterZone = ["EBP01-001", "ESD01-002", "EBP01-008"].map(
+        (n) => add(state, real(n), "P1"),
+      );
+      p1.zones[2] = [[add(state, real(GAM), "P1")]];
+      p1.zones[8] = [[add(state, real(GAM), "P1")]];
+      p1.discard = Array.from({ length: 10 }, () =>
+        add(state, real("EBP01-002"), "P1"),
+      );
+      p2.rage = 5;
+      if (!left) p2.monsterDeck = [];
+      return pos;
+    };
+    const last = setUp(false);
+    expect(counters(last.state, "P1")).toBe(false);
+    const legal = getLegalActions(last.state, "P1");
+    const final = finalCounterPlays(last.state, legal, "P1");
+    expect(final.size).toBeGreaterThan(0);
+    // Their monster deck not empty: the counter doesn't end the game, so rule 36 stays out.
+    const more = setUp(true);
+    expect(
+      finalCounterPlays(more.state, getLegalActions(more.state, "P1"), "P1")
+        .size,
+    ).toBe(0);
   });
 
   it("#417 (a tester's record 4fac1b21 move 46): when GAM's reset alone makes the counter, that invasion is taken (every other move pruned, the monster play too), and at the reset's prompt no is pruned", () => {

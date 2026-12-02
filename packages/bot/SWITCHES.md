@@ -98,6 +98,12 @@ Default 1 · built · from #400
 
 The Red Fest plan's wall-up against Monster X: once you are losing the race to counter (your monster is 2 ranks above theirs, or 1 rank above with your monster in zones 6-8), make no invasion below rank IV unless it wins the game, hold Heat Ray ESD01-016 for the invasion that wins, and don't discard the rank IV Godzilla (2023) EBP01-010 for rage or pay a cost with it. This needs the Red Fest plan (`festPlan`), which is off by default.
 
+### `finalCounter`
+
+Default 1 · built · from #533
+
+Card rule 36: when the opponent's monster deck is empty, countering their monster this turn wins the game. The bot then looks further for a way to get enough counter power (up to 9 of its own plays and invasions, such as two Godzilla Landings, rage discards, an invasion and the battle cards it opens up), and takes the first play of the way it finds before anything else.
+
 ### `keepLowRank`
 
 Default 1 · built · from #326
