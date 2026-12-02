@@ -242,6 +242,18 @@ Default 1 · built · from #408
 
 The SpaceGodzilla plan's rule 3 (with its addendum): before ending the turn, play another rank 3 SpaceGodzilla EBP02-054 from your hand on top of the one in play (for 2 more Crystals), but wait for this turn's invasion while it can still be made (invade first, then play on top, so the Crystals land behind SpaceGodzilla). This needs the SpaceGodzilla plan (`spacegPlan`).
 
+### `spacegCrystalCost`
+
+Default 1 · built · from #497
+
+The SpaceG plan's rule 7: when SpaceGodzilla Flying Form EBP02-052 discards a card to make a Crystal, discard a monster card while you have one, and never God of Destruction's Counterattack EBP02-072.
+
+### `spacegEarlyRage`
+
+Default 1 · built · from #497
+
+Card rule 14 (no rage discards on turns 1 and 2 unless they're needed) doesn't apply to a SpaceGodzilla deck: it discards its monster cards for rage from turn 1, as its plan asks (the SpaceG plan's rule 3).
+
 ### `spacegInvade`
 
 Default 0 (measured worse against Despangler, Nov 18) · measured · from #408
@@ -253,6 +265,12 @@ The SpaceGodzilla plan's rule 1: at ranks 1 and 2 (SpaceGodzilla Flying Form EBP
 Default 1 · built · from #478
 
 The SpaceG plan's rule 5: never discard God of Destruction's Counterattack EBP02-072 to pay for an invasion or to gain rage, unless that invasion wins the game. Needs `spacegPlan`.
+
+### `spacegMonsterCost`
+
+Default 0 · measured · from #497
+
+The SpaceG plan's rule 6: pay an invasion with a monster card when one with the same invasion icons can pay it, not with a battle or strategy card, whose value is in your hand. GAM EBP01-073 or another card pays only when no monster card can.
 
 ### `spacegPlan`
 
@@ -295,6 +313,12 @@ The Tangler plan's rule 3: when you have a monster that lowers rage (Godzilla (2
 Default 1 · built · from #314
 
 Card rule 29: a Tangler deck (one with Godzilla (2002) EBP03-014 and EBP03-015 in its monster deck and Entangling Fear EBP04-081 in its main deck) doesn't invade before its own turn 4, unless the invasion wins the game this turn.
+
+### `tanglerEvolveCounter`
+
+Default 1 · built · from #508
+
+The Tangler plan's rule 8: when an Evolution picks the battle card to stack (12.6.2) and you don't yet have enough counter power to counter the opponent's monster, a pick from which you can still get that counter this turn (at once, or with a few more picks and plays) goes before one from which you can't, and before picking nothing. This needs the Tangler plan (`tanglerPlan`).
 
 ### `tanglerFear`
 
@@ -403,6 +427,12 @@ The Wrangler plan: 2 uses version 2 (`wranglerPlanV2.ts`, with the card rules), 
 Default 1 · built · from #381
 
 The Wrangler plan's push line: a push strategy card (The Slithering Disaster, Godzilla Landing) moves the opponent's monster forward. Take an invasion that reaches the zone a push strategy card needs over discarding for rage or ending the turn, when after it the push and up to 3 battle card plays give you enough counter power to counter the opponent's monster this turn. A push's follow-up counts a counter made by up to 3 plays. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
+### `wranglerRageFirst`
+
+Default 1 · built · from #507
+
+The Wrangler plan's rage-first order: when an invasion that triggers Godzilla Against Mechagodzilla EBP01-073's rage reset gives you enough counter power to counter the opponent's monster right away, a rage gain whose Godzilla (2023) EBP01-010 destroy hits one of their cards now, after which that invasion is still there, goes first and the invasion waits (rage, invade, rage), so both destroys land. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
 ### `wranglerResetLine`
 

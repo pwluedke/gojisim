@@ -1,0 +1,143 @@
+// Bot check on Actions: adds up the arms of one paired check (all jobs' reports, decrypted into
+// <repo>/bot-reports/plans/<arm>/), uploads each switch's result to /results with the tested
+// commit's own `pnpm results check`, comments the totals on the PR and posts the per-matchup
+// lines to Slack #gojisim-dev (matchups and win rates stay off GitHub).
+//
+// node .github/bot-check/report.mjs <repo> <set.json> <offs> <id> <change> <commit> [pr]
+import { execFileSync, spawnSync } from "node:child_process";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { fingerprint } from "./fingerprint.mjs";
+import { arms } from "./matrix.mjs";
+
+const [repo, setFile, offs, id, change, commit, pr = ""] =
+  process.argv.slice(2);
+// CHECK_DRY=1: add up and print only (no upload, no PR comment, no Slack), for a local try.
+const dry = process.env.CHECK_DRY === "1";
+const root = resolve(repo);
+const set = JSON.parse(readFileSync(setFile, "utf8"));
+const plans = join(root, "bot-reports", "plans");
+const load = (arm) => {
+  const dir = join(plans, arm);
+  const out = {};
+  if (!existsSync(dir)) return out;
+  for (const f of readdirSync(dir))
+    if (f.endsWith(".json"))
+      out[f.slice(0, -5)] = JSON.parse(readFileSync(join(dir, f), "utf8"));
+  return out;
+};
+const on = load("on");
+const offArms = arms(offs).filter((a) => a.name !== "on");
+const mirror = new Set(set.matchups.filter((m) => m.mirror).map((m) => m.id));
+const sw = (settings) => settings.split(",")[0].split("=")[0];
+const labels = Object.entries(set.labels ?? {}).flatMap(([k, v]) => [
+  "--label",
+  `${k}=${v}`,
+]);
+
+const pub = [];
+const slack = [];
+for (const [i, arm] of offArms.entries()) {
+  const off = load(arm.name);
+  let a = 0;
+  let b = 0;
+  let ma = 0;
+  let mb = 0;
+  let games = 0;
+  let mg = 0;
+  let differ = 0;
+  const rows = [];
+  for (const m of set.matchups) {
+    const x = on[m.id];
+    const y = off[m.id];
+    if (!x || !y) {
+      rows.push(`${m.id} missing`);
+      continue;
+    }
+    const wa = x.summary.wins.a;
+    const wb = y.summary.wins.a;
+    const n = x.games.length;
+    differ += x.games.filter(
+      (g, k) =>
+        g.winner !== y.games[k]?.winner || g.turns !== y.games[k]?.turns,
+    ).length;
+    if (mirror.has(m.id)) {
+      ma += wa;
+      mb += wb;
+      mg += n;
+    } else {
+      a += wa;
+      b += wb;
+      games += n;
+    }
+    rows.push(`${m.id} ${wa}–${wb}`);
+  }
+  const total = `${a + ma} vs ${b + mb} of ${games + mg} (${a + ma - b - mb >= 0 ? "+" : ""}${a + ma - b - mb})`;
+  const split = mg
+    ? `; non-mirror ${a} vs ${b} of ${games}, mirror ${ma} vs ${mb} of ${mg}`
+    : "";
+  pub.push(
+    `- \`${sw(arm.settings)}\` on vs off: **${total}**${split}; ${differ} games differ. Fingerprints: on \`${fingerprint(on)}\`, off \`${fingerprint(off)}\`.`,
+  );
+  slack.push(
+    `• \`${sw(arm.settings)}\`: *${total}*${split}; ${differ} differ.\n  ${rows.join(", ")}`,
+  );
+  if (dry) continue;
+  const r = spawnSync(
+    "pnpm",
+    [
+      "-s",
+      "results",
+      "check",
+      "--a",
+      "on",
+      "--b",
+      arm.name,
+      "--id",
+      offArms.length > 1 ? `${id}-${i + 1}` : id,
+      "--change",
+      change,
+      "--switch",
+      sw(arm.settings),
+      "--commit",
+      commit.slice(0, 7),
+      "--date",
+      new Date().toISOString().slice(0, 10),
+      ...(pr ? ["--pr", pr] : []),
+      ...labels,
+      "--upload",
+    ],
+    { cwd: root, encoding: "utf8", env: process.env },
+  );
+  console.log(
+    `results upload for ${arm.name}: exit ${r.status} ${(r.stdout ?? "").trim().split("\n").at(-1) ?? ""}`,
+  );
+}
+
+const run = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`;
+const head = `Paired check \`${id}\` at ${commit.slice(0, 7)} (GitHub Actions, [run](${run})), same seeds in both arms:`;
+console.log([head, ...pub].join("\n"));
+if (dry) {
+  console.log(slack.join("\n"));
+  process.exit(0);
+}
+if (pr)
+  execFileSync("gh", [
+    "pr",
+    "comment",
+    pr,
+    "--repo",
+    process.env.GITHUB_REPOSITORY,
+    "--body",
+    [head, ...pub, "", "Per matchup: posted in Slack #gojisim-dev."].join("\n"),
+  ]);
+const hook = process.env.SLACK_DEV_WEBHOOK;
+if (hook) {
+  const text = `[Mecha] Bot check on Actions: \`${id}\`${pr ? ` (PR #${pr})` : ""} at \`${commit.slice(0, 7)}\`:\n${slack.join("\n")}\n<${run}|run>`;
+  const res = await fetch(hook, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ text }),
+  });
+  console.log(`slack: ${res.status}`);
+}

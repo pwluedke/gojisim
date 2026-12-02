@@ -1,0 +1,156 @@
+name: Bot check
+
+# A paired bot check (Paul, Dec 1: checks run here, not on the Mac). Started by hand: the
+# tested commit plays both arms (all switches on, and each listed switch off) on one deck set
+# with the same seeds, split across up to 20 jobs. The bot runs without a clock (it counts
+# tries), so a job's machine doesn't change a game. Scripts: .github/bot-check/.
+#
+# Private data stays private: the deck lists come from gojisim-private (read-only deploy key)
+# and never reach a log or a plain artifact; each job's reports are encrypted
+# (CHECK_ARTIFACT_KEY) before upload. The PR gets totals only; per-matchup lines go to Slack.
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: The commit to test, its full 40-character SHA (a short one reads as a branch)
+        required: true
+      set:
+        description: Deck set in gojisim-private bot-check/sets (wrangler, guard, guard-wrangler, spaceg, tangler)
+        required: true
+      offs:
+        description: Each switch-off arm's settings, ";"-separated (wranglerPushPurpose=0 or a=0;b=0)
+        required: true
+      seed:
+        description: The check's seed (each matchup plays <seed>-<matchup id>)
+        required: true
+      id:
+        description: The check's id on /results (one switch per arm gets -1, -2, ...)
+        required: true
+      change:
+        description: What the switch does, in a line (for /results)
+        required: true
+      pr:
+        description: PR number for the totals comment (optional)
+        required: false
+        default: ""
+      games:
+        description: Games per matchup (0 = the set's own)
+        required: false
+        default: "0"
+      jobs:
+        description: Jobs to split the check across (at most 16 run at once)
+        required: false
+        default: "16"
+      private_ref:
+        description: Branch of gojisim-private with bot-check/
+        required: false
+        default: bot-check-data
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  plan:
+    name: Split the check
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.split.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github/bot-check
+      - uses: actions/checkout@v7
+        with:
+          repository: pwluedke/gojisim-private
+          ref: ${{ inputs.private_ref }}
+          ssh-key: ${{ secrets.PRIVATE_DEPLOY_KEY }}
+          path: private
+          sparse-checkout: bot-check
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - id: split
+        run: |
+          matrix=$(node .github/bot-check/matrix.mjs "private/bot-check/sets/${{ inputs.set }}.json" "${{ inputs.offs }}" "${{ inputs.jobs }}" "${{ inputs.games }}")
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
+  play:
+    name: Play (job ${{ matrix.job }})
+    needs: plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      # At most 16 jobs at once: the account runs 20, and the other 4 keep CI, the Discord digest
+      # and posts, Release and the smoke check moving while a check runs.
+      max-parallel: 16
+      matrix: ${{ fromJSON(needs.plan.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit }}
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          path: tool
+          sparse-checkout: .github/bot-check
+      - uses: actions/checkout@v7
+        with:
+          repository: pwluedke/gojisim-private
+          ref: ${{ inputs.private_ref }}
+          ssh-key: ${{ secrets.PRIVATE_DEPLOY_KEY }}
+          path: private
+          sparse-checkout: bot-check
+      - uses: ./.github/actions/setup
+      - name: Play this job's matchups (output kept out of the log)
+        run: node tool/.github/bot-check/job.mjs . "private/bot-check/sets/${{ inputs.set }}.json" private/bot-check/decks "${{ inputs.offs }}" "${{ inputs.jobs }}" "${{ matrix.job }}" "${{ inputs.seed }}" "${{ inputs.games }}"
+      - name: Encrypt the reports
+        if: always()
+        env:
+          CHECK_ARTIFACT_KEY: ${{ secrets.CHECK_ARTIFACT_KEY }}
+        run: tar -czf - bot-reports | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:CHECK_ARTIFACT_KEY -out "reports-${{ matrix.job }}.enc"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: reports-${{ matrix.job }}
+          path: reports-${{ matrix.job }}.enc
+          retention-days: 7
+
+  report:
+    name: Add up and post
+    needs: play
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.commit }}
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+          path: tool
+          sparse-checkout: .github/bot-check
+      - uses: actions/checkout@v7
+        with:
+          repository: pwluedke/gojisim-private
+          ref: ${{ inputs.private_ref }}
+          ssh-key: ${{ secrets.PRIVATE_DEPLOY_KEY }}
+          path: private
+          sparse-checkout: bot-check
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: reports-*
+          merge-multiple: true
+          path: enc
+      - name: Decrypt
+        env:
+          CHECK_ARTIFACT_KEY: ${{ secrets.CHECK_ARTIFACT_KEY }}
+        run: for f in enc/*.enc; do openssl enc -d -aes-256-cbc -pbkdf2 -pass env:CHECK_ARTIFACT_KEY -in "$f" | tar -xzf -; done
+      - name: Add up, upload to /results, post
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULTS_UPLOAD_TOKEN: ${{ secrets.RESULTS_UPLOAD_TOKEN }}
+          SLACK_DEV_WEBHOOK: ${{ secrets.SLACK_DEV_WEBHOOK }}
+        run: node tool/.github/bot-check/report.mjs . "private/bot-check/sets/${{ inputs.set }}.json" "${{ inputs.offs }}" "${{ inputs.id }}" "${{ inputs.change }}" "${{ inputs.commit }}" "${{ inputs.pr }}"

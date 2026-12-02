@@ -39,8 +39,11 @@ import removalPrice from "./removalPrice";
 import revengeStep from "./revengeStep";
 import rules from "./rules";
 import spacegCover from "./spacegCover";
+import spacegCrystalCost from "./spacegCrystalCost";
+import spacegEarlyRage from "./spacegEarlyRage";
 import spacegInvade from "./spacegInvade";
 import spacegKeepGod from "./spacegKeepGod";
+import spacegMonsterCost from "./spacegMonsterCost";
 import spacegPlan from "./spacegPlan";
 import spacegRage from "./spacegRage";
 import spacegZone from "./spacegZone";
@@ -48,6 +51,7 @@ import stackEveryTurn from "./stackEveryTurn";
 import tanglerBuild from "./tanglerBuild";
 import tanglerDiscard from "./tanglerDiscard";
 import tanglerEarly from "./tanglerEarly";
+import tanglerEvolveCounter from "./tanglerEvolveCounter";
 import tanglerFear from "./tanglerFear";
 import tanglerGigan from "./tanglerGigan";
 import tanglerHighRank from "./tanglerHighRank";
@@ -66,6 +70,7 @@ import wranglerFetchRage from "./wranglerFetchRage";
 import wranglerKeepRankOne from "./wranglerKeepRankOne";
 import wranglerPlan from "./wranglerPlan";
 import wranglerPushLine from "./wranglerPushLine";
+import wranglerRageFirst from "./wranglerRageFirst";
 import wranglerResetLine from "./wranglerResetLine";
 import wranglerSpareCost from "./wranglerSpareCost";
 import wranglerTagOut from "./wranglerTagOut";
@@ -113,8 +118,11 @@ export const SWITCHES = [
   revengeStep,
   rules,
   spacegCover,
+  spacegCrystalCost,
+  spacegEarlyRage,
   spacegInvade,
   spacegKeepGod,
+  spacegMonsterCost,
   spacegPlan,
   spacegRage,
   spacegZone,
@@ -122,6 +130,7 @@ export const SWITCHES = [
   tanglerBuild,
   tanglerDiscard,
   tanglerEarly,
+  tanglerEvolveCounter,
   tanglerFear,
   tanglerGigan,
   tanglerHighRank,
@@ -140,6 +149,7 @@ export const SWITCHES = [
   wranglerKeepRankOne,
   wranglerPlan,
   wranglerPushLine,
+  wranglerRageFirst,
   wranglerResetLine,
   wranglerSpareCost,
   wranglerTagOut,

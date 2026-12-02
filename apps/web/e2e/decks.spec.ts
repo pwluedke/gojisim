@@ -101,6 +101,25 @@ test("#158: the Movie filter narrows the grid and lives in the URL", async ({
   await expect(page).toHaveURL(/movie=Godzilla\+%281954%29/);
 });
 
+test("#518: the Trait filter takes several traits, comma separated, and shows only cards with all of them; it lives in the URL", async ({
+  page,
+}) => {
+  await page.goto("/decks");
+  await expect(page.getByTestId("db-card").first()).toBeVisible();
+  await page.getByTestId("db-trait").fill("Final Wars");
+  await expect.poll(() => count(page)).toBeGreaterThan(0);
+  const one = await count(page);
+  await page.getByTestId("db-trait").fill("final wars, weapon");
+  await expect.poll(() => count(page)).toBeLessThan(one);
+  const both = await count(page);
+  expect(both).toBeGreaterThan(0);
+  await expect(page).toHaveURL(/trait=final\+wars%2C\+weapon/);
+  // The shared link opens with the same cards.
+  await page.goto(page.url());
+  await expect(page.getByTestId("db-trait")).toHaveValue("final wars, weapon");
+  await expect.poll(() => count(page)).toBe(both);
+});
+
 test("#447: the Invasion filter (1-step, 2-step) splits the grid and lives in the URL; #450: every card has an icon", async ({
   page,
 }) => {

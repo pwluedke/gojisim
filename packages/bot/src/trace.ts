@@ -126,6 +126,7 @@ const RULE_SWITCH: Record<string, string> = {
   "Tangler plan 7a": "tanglerHighRank",
   "Tangler plan 7b": "tanglerZoneFive",
   "Tangler plan 7c": "tanglerGigan",
+  "Tangler plan 8": "tanglerEvolveCounter",
   "SpaceG plan 1": "spacegInvade",
   "SpaceG plan 2": "spacegRage",
   "SpaceG plan 3": "spacegCover",
@@ -135,6 +136,7 @@ const RULE_SWITCH: Record<string, string> = {
   "Wrangler plan v2.1": "wranglerV21",
   "Wrangler plan v2.2": "wranglerV22",
   "Wrangler plan v2.3": "wranglerV23",
+  "Wrangler plan rage first": "wranglerRageFirst",
 };
 
 /** A plan's own sentence for ids without a switch of their own, by id prefix. */
