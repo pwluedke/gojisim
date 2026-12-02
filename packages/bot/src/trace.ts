@@ -110,6 +110,8 @@ const RULE_SWITCH: Record<string, string> = {
   "card rule 23b": "coverToken",
   "card rule 33": "landingZone8",
   "card rule 34": "landingIntoCounter",
+  "card rule 36": "finalCounter",
+  "card rule 35": "removalPrice",
   "card rule 24": "recurDiscard",
   "card rule 25": "ownBehind",
   "card rule 26": "activeInvading",
@@ -135,6 +137,13 @@ const RULE_SWITCH: Record<string, string> = {
   "Wrangler plan v2.1": "wranglerV21",
   "Wrangler plan v2.2": "wranglerV22",
   "Wrangler plan v2.3": "wranglerV23",
+  "Wrangler plan keep safe": "wranglerSafeZone",
+  "Wrangler plan hold 2001": "wranglerHold2001",
+  "Wrangler plan mill chance": "wranglerMillChance",
+  "Wrangler plan save GAM": "wranglerSaveGam",
+  "Wrangler plan stop churn": "wranglerStopChurn",
+  "Wrangler plan fetch": "wranglerFetchTake",
+  "Wrangler plan rage first": "wranglerRageFirst",
 };
 
 /** A plan's own sentence for ids without a switch of their own, by id prefix. */

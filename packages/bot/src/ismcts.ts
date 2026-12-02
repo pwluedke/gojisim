@@ -40,7 +40,10 @@ import { deadKeys } from "./prune";
 import {
   type CardRulesOptions,
   cardRulesDead,
+  finalCounterPlays,
   landingIntoCounter,
+  winsNow,
+  removalBelowPrice,
   rescuedPlays,
 } from "./cardRules";
 import { type FestOptions, festVerdict } from "./festPlan";
@@ -670,6 +673,21 @@ export function search(input: BotInput, settings: IsmctsSettings) {
               Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
             );
     }
+    // Card rule 36 (#533): a way to the final counter wins the game, so it outranks the plans'
+    // freed moves too: every other move waits (but an invasion that wins now).
+    if (
+      iterations === 1 &&
+      settings.cardRules > 0 &&
+      cardRuleOptions(settings).finalCounter !== false
+    ) {
+      const first = state;
+      const final = finalCounterPlays(first, input.legalActions, me);
+      if (final.size > 0)
+        for (const a of input.legalActions)
+          if (!final.has(a) && !winsNow(first, a, me))
+            dead.add(actionKey(first, a));
+          else dead.delete(actionKey(first, a));
+    }
     // Card rule 34 (#364, #380): a Godzilla Landing into this turn's counter, a preference.
     if (
       iterations === 1 &&
@@ -684,6 +702,20 @@ export function search(input: BotInput, settings: IsmctsSettings) {
           actionKey(first, a),
           Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
         );
+    }
+    // Card rule 35 (#501): a removal card below its price is argued against, a preference.
+    if (iterations === 1 && settings.rules > 0 && settings.removalPrice > 0) {
+      const first = state;
+      const below = removalBelowPrice(first, input.legalActions, me);
+      if (below.length > 0) {
+        input.trace?.rule("card rule 35", "against", below);
+        for (const a of input.legalActions)
+          if (a.type !== "concede" && !below.includes(a))
+            favored.set(
+              actionKey(first, a),
+              Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
+            );
+      }
     }
     // The Tangler plan (#403), a preference like the Wrangler plan.
     if (iterations === 1 && settings.rules > 0 && settings.tanglerPlan > 0) {
@@ -896,8 +928,12 @@ function explain(input: BotInput, decision: Omit<Decision, "trace">): Decision {
       alternatives.push({
         action,
         visits,
-        // The search's values are in [-1, 1] for the bot (`evaluate.ts`): 0 to 1 here.
-        winRate: node && visits > 0 ? (node.value / node.visits + 1) / 2 : null,
+        // The search's values are in [-1, 1] for the bot (`evaluate.ts`): 0 to 1 here. A plan's
+        // lift in a child's prior visits can carry the mean past 1, so it's clamped (#528).
+        winRate:
+          node && visits > 0
+            ? Math.min(1, Math.max(0, (node.value / node.visits + 1) / 2))
+            : null,
       });
     });
     alternatives.sort((a, b) => b.visits - a.visits);

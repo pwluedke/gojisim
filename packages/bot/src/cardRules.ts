@@ -164,6 +164,16 @@ import type { Decklist } from "./types";
  *    opponent's monster is already in zone 8, where its push can't move it. Any deck.
  * 34. #364, #380 (a preference, in the search, not here): a Landing after which this turn's
  *    counter is made is favored (`landingIntoCounter`). Any deck.
+ * 36. #533 (`finalCounter`): with their monster deck empty and the counter not made, a way to it
+ *    this turn wins the game (1.2.1.2): up to 9 plays and invasions are looked at, and the first
+ *    play of the way found is taken before rule 7's block and rules 9 and 20's ways. Any deck.
+ * 35. #501 (Paul, Nov 19; a preference, in the search, not here): a removal card is spent only
+ *    on a target worth its price (`removalPrice`). Target score: the counter power it destroys
+ *    where it sits, +5,000 for a card in their zone 8 while your monster is in zone 6 or beyond
+ *    (it blocks your invasion win), x0.5 for a card
+ *    that comes back from the discard pile (rule 4). Below the price it's argued against, unless
+ *    it wins this turn or stops a loss (their monster in reach of your zone 8 and the counter
+ *    made by it). Start: the Heat Ray family at 5,000. Any deck.
  */
 
 type Json = Record<string, unknown>;
@@ -778,6 +788,8 @@ export function rescuedPlays(
 
 /** Rules 7 and 9's search budget (states visited) for a way to reach their goal this turn. */
 const BLOCK_BUDGET = 400;
+/** #528: each invasion's own look budget (a tester's line needed 8 to 228 states). */
+const INVADE_BUDGET = 250;
 /** Rule 7's search depth (own plays in a row). */
 const BLOCK_DEPTH = 5;
 
@@ -845,15 +857,135 @@ function forcedPlays(
   me: PlayerId,
   options: CardRulesOptions,
 ): Set<Action> {
+  // Rule 36 (#533, `finalCounter`): with their monster deck empty, this turn's counter wins the
+  // game (1.2.1.2): a longer way to it is looked for first, and its first play is taken.
+  if (options.finalCounter !== false) {
+    const final = finalCounterPlays(state, actions, me);
+    if (final.size > 0) return final;
+  }
   const blocks = blockingPlays(state, actions, me, options);
+  // #528 (`counterInvadeFirst`): an invasion is a step toward the counter too, so "invade, then
+  // the King into the zone it opens" is a way, not only plays from the board as it is.
+  const invade = options.counterInvadeFirst !== false;
   // Rule 20: without a block to make, a way to the counter is taken all the same.
   if (blocks.size === 0)
     return options.counterAlways === false
       ? blocks
-      : counterPlays(state, actions, me, true);
+      : counterPlays(state, actions, me, true, invade);
   if (options.counterFirst === false) return blocks;
-  const ways = counterPlays(state, actions, me);
+  const ways = counterPlays(state, actions, me, false, invade);
   return ways.size > 0 ? ways : blocks;
+}
+
+/** Rule 36 (#533): the final counter's look: plays (invasions too) in a row, and its budget. */
+const FINAL_DEPTH = 9;
+const FINAL_BUDGET = 8000;
+
+/**
+ * Rule 36 (#533): with the opponent's monster deck empty and the counter not made, the first play
+ * of a way to it this turn (it wins the game, 1.2.1.2), looked for further than rules 7 and 9 do:
+ * up to 9 of your own plays and invasions, the same move (card and zone) tried once per position.
+ * A tester's line: two Landings, two rage discards, an invasion, Godzilla (2004)'s push, two Kings
+ * and GAM. Empty when there's none within the budget.
+ */
+/** Rule 36: the move (type, card, zone) a play makes, so copies of a card count once. */
+function finalMove(s: GameState, a: Action, me: PlayerId): string {
+  const p = s.players.find((x) => x.id === me);
+  const c =
+    "cardInstanceId" in a
+      ? p?.hand.find((h) => h.instanceId === a.cardInstanceId)
+      : undefined;
+  const n = c ? s.cards[c.cardId]?.deckCardNumber : "";
+  const where = "zone" in a ? a.zone : "";
+  return `${a.type}:${n}:${where}`;
+}
+
+/** Rule 36: one look per position (the root asks through several rules), by move. */
+const finalCache = new WeakMap<GameState, Map<string, Set<string>>>();
+
+export function finalCounterPlays(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+): Set<Action> {
+  let byPlayer = finalCache.get(state);
+  let moves = byPlayer?.get(me);
+  if (!moves) {
+    moves = new Set(
+      // Every legal move, not the caller's list (some callers pass only the moves left).
+      [...finalCounterLook(state, getLegalActions(state, me), me)].map((a) =>
+        finalMove(state, a, me),
+      ),
+    );
+    if (!byPlayer) finalCache.set(state, (byPlayer = new Map()));
+    byPlayer.set(me, moves);
+  }
+  const found = moves;
+  return new Set(actions.filter((a) => found.has(finalMove(state, a, me))));
+}
+
+function finalCounterLook(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+): Set<Action> {
+  const opponent = state.players.find((p) => p.id !== me);
+  if (
+    !opponent ||
+    opponent.monsterDeck.length > 0 ||
+    state.pendingChoice ||
+    state.turnPlayer !== me ||
+    counters(state, me)
+  )
+    return new Set();
+  let budget = FINAL_BUDGET;
+  const mover = (s: GameState, a: Action) => finalMove(s, a, me);
+  const steps = (s: GameState, legal: readonly Action[]) => {
+    const seen = new Set<string>();
+    return legal.filter((a) => {
+      if (!playable(a) && a.type !== "invade") return false;
+      const k = mover(s, a);
+      if (seen.has(k)) return false;
+      seen.add(k);
+      return true;
+    });
+  };
+  const reaches = (s: GameState | null, depth: number): boolean => {
+    if (!s || budget-- <= 0) return false;
+    if (s.result) return s.result.winner === me;
+    const choice = s.pendingChoice;
+    if (choice?.player === me) {
+      const seen = new Set<string>();
+      return getLegalActions(s, me)
+        .filter((a) => {
+          if (a.type !== "choose") return false;
+          const id = choice.options.find((o) => o.id === a.optionId)?.cardId;
+          const k =
+            id === null || id === undefined
+              ? a.optionId
+              : `c${s.cards[id]?.deckCardNumber}`;
+          if (seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        })
+        .some((a) => reaches(step(s, a), depth));
+    }
+    if (choice || s.turnPlayer !== me) return false;
+    if (counters(s, me)) return true;
+    if (depth === 0) return false;
+    return steps(s, getLegalActions(s, me)).some((a) =>
+      reaches(step(s, a), depth - 1),
+    );
+  };
+  const found = new Set<Action>();
+  for (const a of steps(state, actions))
+    if (reaches(step(state, a), FINAL_DEPTH - 1)) {
+      // The same move with another copy of the card is the same way.
+      for (const b of actions)
+        if (mover(state, b) === mover(state, a)) found.add(b);
+      break;
+    }
+  return found;
 }
 
 /** Rule 20: with the counter made, the plays after which it isn't made any more. */
@@ -892,6 +1024,8 @@ export function counterPlays(
   actions: readonly Action[],
   me: PlayerId,
   anyZone = false,
+  /** #528 (`counterInvadeFirst`): an invasion counts as a step toward the counter too. */
+  invade = false,
 ): Set<Action> {
   const opponent = state.players.find((p) => p.id !== me);
   if (
@@ -901,7 +1035,7 @@ export function counterPlays(
     counters(state, me)
   )
     return new Set();
-  return playsReaching(state, actions, me, (s) => counters(s, me));
+  return playsReaching(state, actions, me, (s) => counters(s, me), invade);
 }
 
 const playable = (a: Action) =>
@@ -923,11 +1057,22 @@ function playsReaching(
   actions: readonly Action[],
   me: PlayerId,
   goal: (s: GameState) => boolean,
+  /** #528: invasions are steps too (the invasion that opens a zone, then the play there). */
+  invade = false,
 ): Set<Action> {
   const found = new Set<Action>();
-  const reaches = reacher(me, goal);
+  const reaches = reacher(me, goal, invade);
   for (const a of actions.filter(playable))
     if (reaches(step(state, a), BLOCK_DEPTH - 1)) found.add(a);
+  // #528: each invasion gets a budget of its own (its search picks branch widely), and one more
+  // step, since the invasion itself is one; the plays' look stays as it was without them.
+  if (invade)
+    for (const a of actions)
+      if (
+        a.type === "invade" &&
+        reacher(me, goal, true, INVADE_BUDGET)(step(state, a), BLOCK_DEPTH)
+      )
+        found.add(a);
   return found;
 }
 
@@ -940,8 +1085,13 @@ export function counterReachable(state: GameState, me: PlayerId): boolean {
 }
 
 /** Rules 7 and 9's look, with its own budget: whether `goal` is reached within `depth` plays. */
-function reacher(me: PlayerId, goal: (s: GameState) => boolean) {
-  let budget = BLOCK_BUDGET;
+function reacher(
+  me: PlayerId,
+  goal: (s: GameState) => boolean,
+  invade = false,
+  budgetOf = BLOCK_BUDGET,
+) {
+  let budget = budgetOf;
   // The bot's own answers are tried every way (an overload's keep, 11.5; a target), within the
   // budget, like rule 2's look; a play counts one step of the depth.
   const reaches = (s: GameState | null, depth: number): boolean => {
@@ -955,7 +1105,7 @@ function reacher(me: PlayerId, goal: (s: GameState) => boolean) {
     if (goal(s)) return true;
     if (depth === 0) return false;
     return getLegalActions(s, me)
-      .filter(playable)
+      .filter((a) => playable(a) || (invade && a.type === "invade"))
       .some((a) => reaches(step(s, a), depth - 1));
   };
   return reaches;
@@ -1058,6 +1208,114 @@ function ownPathPlays(
     if (safe) for (const a of plays) if (unsafe(a.zone)) dead.push(a);
   }
   return dead;
+}
+
+/** Rule 35 (#501): each removal card's price in counter power (the Heat Ray family first). */
+export const REMOVAL_PRICE: Readonly<Record<string, number>> = {
+  "ESD01-016": 5000,
+  "EBP04-084": 5000,
+  "EPR-005": 5000,
+  "EBP03-072": 5000,
+  "PR-014": 5000,
+};
+/** Rule 35: a target in their zone 8 blocks your invasion win (5.13.1.1.1). */
+const BLOCKER_BONUS = 5000;
+/** Rule 35: a target that comes back from the discard pile is worth half. */
+const COMES_BACK = 0.5;
+/** Rule 35: from this zone a monster reaches the other side's zone 8 (an invasion of 2). */
+const LOSS_ZONE = 6;
+
+/** Rule 35 (#501): a removal activation's target score, its price, and whether it's allowed anyway. */
+export interface RemovalVerdict {
+  action: Action;
+  card: string;
+  score: number;
+  price: number;
+  /** Wins this turn or stops a loss, whatever the score. */
+  always: boolean;
+}
+
+/** Rule 35 (#501): the priced removal activations among `actions`, each with its target score. */
+export function removalVerdicts(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+): RemovalVerdict[] {
+  if (state.pendingChoice || state.turnPlayer !== me) return [];
+  const player = state.players.find((p) => p.id === me);
+  const opponent = state.players.find((p) => p.id !== me);
+  if (!player || !opponent) return [];
+  const tops = (s: GameState) => {
+    const them = s.players.find((p) => p.id === opponent.id);
+    const out = new Map<
+      string,
+      { zone: number; number: string; power: number }
+    >();
+    for (const [zone, stacks] of Object.entries(them?.zones ?? {}))
+      for (const stack of stacks) {
+        const t = stack[stack.length - 1];
+        const c = t ? s.cards[t.cardId] : undefined;
+        if (t && c?.type === "Battle")
+          out.set(t.instanceId, {
+            zone: Number(zone),
+            number: c.deckCardNumber,
+            power: c.counterOrThreat ?? 0,
+          });
+      }
+    return out;
+  };
+  const before = tops(state);
+  const out: RemovalVerdict[] = [];
+  for (const a of actions) {
+    if (a.type !== "activateStrategy") continue;
+    const c = player.hand.find((h) => h.instanceId === a.cardInstanceId);
+    const card = state.cards[c?.cardId ?? -1]?.deckCardNumber ?? "";
+    const price = REMOVAL_PRICE[card];
+    if (price === undefined) continue;
+    let s: GameState;
+    try {
+      s = advanceToDecision(applyAction(state, a));
+      for (let i = 0; i < 10 && s.pendingChoice?.player === me; i++) {
+        const first = getLegalActions(s, me).find((x) => x.type === "choose");
+        if (!first) break;
+        s = advanceToDecision(applyAction(s, first));
+      }
+    } catch {
+      continue;
+    }
+    const after = tops(s);
+    let score = 0;
+    for (const [id, t] of before) {
+      if (after.has(id)) continue;
+      // A zone 8 card blocks your invasion win only once your monster can reach it.
+      const blocks = t.zone === 8 && (player.monsterPosition ?? 0) >= LOSS_ZONE;
+      const worth = t.power + (blocks ? BLOCKER_BONUS : 0);
+      score += recursFromDiscard(t.number) ? worth * COMES_BACK : worth;
+    }
+    const wins =
+      s.turnPlayer === me &&
+      !s.pendingChoice &&
+      getLegalActions(s, me).some(
+        (x) => x.type === "invade" && winsNow(s, x, me),
+      );
+    const stopsLoss =
+      (opponent.monsterPosition ?? 0) >= LOSS_ZONE &&
+      !counters(state, me) &&
+      counters(s, me);
+    out.push({ action: a, card, score, price, always: wins || stopsLoss });
+  }
+  return out;
+}
+
+/** Rule 35 (#501): the removal activations below their price (and not winning or stopping a loss). */
+export function removalBelowPrice(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+): Action[] {
+  return removalVerdicts(state, actions, me)
+    .filter((v) => !v.always && v.score < v.price)
+    .map((v) => v.action);
 }
 
 /** Rule 26: an [invading] ability's under-count condition (`>= N` cards under it), if it has one. */

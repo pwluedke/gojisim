@@ -50,6 +50,12 @@ Default 1 · kept · from #305, #320
 
 Card rule 7 goes for a counter against the opponent's monster before it puts a battle card in your zone 8 to block their invasion. With this switch off (0), card rule 7 works the old way.
 
+### `counterInvadeFirst`
+
+Default 1 · built · from #528
+
+Card rules 7, 9 and 20 look for a short way to get enough counter power to counter the opponent's monster this turn. With this on, an invasion can be one of its steps, so the bot can see "invade first, then play the card into the zone the invasion opens" (a Godzilla, King of the Monsters onto the back rank, where its protection works) instead of only plays from the board as it is.
+
 ### `coverToken`
 
 Default 1 · built · from #345
@@ -91,6 +97,12 @@ The Red Fest plan's rank II push, an exception to the plan's line 2 (no invasion
 Default 1 · built · from #400
 
 The Red Fest plan's wall-up against Monster X: once you are losing the race to counter (your monster is 2 ranks above theirs, or 1 rank above with your monster in zones 6-8), make no invasion below rank IV unless it wins the game, hold Heat Ray ESD01-016 for the invasion that wins, and don't discard the rank IV Godzilla (2023) EBP01-010 for rage or pay a cost with it. This needs the Red Fest plan (`festPlan`), which is off by default.
+
+### `finalCounter`
+
+Default 1 · built · from #533
+
+Card rule 36: when the opponent's monster deck is empty, countering their monster this turn wins the game. The bot then looks further for a way to get enough counter power (up to 9 of its own plays and invasions, such as two Godzilla Landings, rage discards, an invasion and the battle cards it opens up), and takes the first play of the way it finds before anything else.
 
 ### `keepLowRank`
 
@@ -223,6 +235,12 @@ The deck recognizer: when the bot imagines the opponent's hidden cards, it leans
 Default 1 · built · from #325, #329
 
 Card rule 24: when you pay for an invasion or discard down to your hand size, discard first a card that plays itself back from the discard pile.
+
+### `removalPrice`
+
+Default 1 · built · from #501
+
+Card rule 35: a removal card is spent only on a target worth its price. The target score is the counter power it destroys where it sits, +5,000 for a card in their zone 8 while your monster is in zone 6 or beyond (it blocks your invasion win), and half for a card that comes back from the discard pile. Below the price the search is steered away from it, but may still choose it; winning this turn, or making the counter while their monster can reach your zone 8, always allows it. Starts with the Heat Ray family (ESD01-016, EBP04-084, EPR-005, EBP03-072, PR-014) at 5,000.
 
 ### `revengeStep`
 
@@ -410,11 +428,29 @@ Default 1 · built · from #425
 
 The Wrangler plan's fetch for rage: with Godzilla (2023) ESD01-002 on top of your monster, version 2.2's invasion for its fetch (it brings a rank III Godzilla (2023) to your hand for each zone it invades) also counts a Godzilla, King of the Monsters you will play this turn as one to protect with 3 rage, not only one already in zones 1-5. When such an invasion can be made, tagging out (which gives up the fetch) and ending the turn wait. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
+### `wranglerFetchTake`
+
+Default 1 · built · from #529
+
+The Wrangler plan's fetch: when the invading search of Godzilla (2023) ESD01-002 (your monster) can find a card, the search steers away from finding nothing. The card is free, and it's rage for this turn (the Despair line counts on it). This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
+### `wranglerHold2001`
+
+Default 1 · built · from #532
+
+The Wrangler plan's hold on Godzilla (2001) EBP03-004: while the opponent's Godzilla Against Mechagodzilla can still reset your rage (one on their board with nothing under it, or copies of their list not yet seen), Godzilla (2001), the monster whose rage it can't reset, is steered away from being discarded for rage; with no other rage discard left, ending the turn is allowed. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
 ### `wranglerKeepRankOne`
 
 Default 1 · built · from #428
 
 The Wrangler plan's keep-the-rank-I rule: when you have a Godzilla, King of the Monsters to protect (in play or in hand) and less than 3 rage, don't play a monster card over the rank I Godzilla (1954) EBP01-001, unless the play wins now. Its mill of a monster card in the counter phase adds a rage, and a Burst card played over it covers it through this turn's counter phase. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
+### `wranglerMillChance`
+
+Default 1 · built · from #535
+
+The Wrangler plan's mill chance: with the rank I Godzilla (1954) EBP01-001 on top of your monster, its counter-phase mill adds a rage when it sends a monster card. When at least half your deck is monster cards, and you can't get enough counter power to counter the opponent's monster this turn but could with one more rage, the plays that start that way are favored. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
 ### `wranglerPlan`
 
@@ -428,17 +464,41 @@ Default 1 · built · from #381
 
 The Wrangler plan's push line: a push strategy card (The Slithering Disaster, Godzilla Landing) moves the opponent's monster forward. Take an invasion that reaches the zone a push strategy card needs over discarding for rage or ending the turn, when after it the push and up to 3 battle card plays give you enough counter power to counter the opponent's monster this turn. A push's follow-up counts a counter made by up to 3 plays. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
+### `wranglerRageFirst`
+
+Default 1 · built · from #507
+
+The Wrangler plan's rage-first order: when an invasion that triggers Godzilla Against Mechagodzilla EBP01-073's rage reset gives you enough counter power to counter the opponent's monster right away, a rage gain whose Godzilla (2023) EBP01-010 destroy hits one of their cards now, after which that invasion is still there, goes first and the invasion waits (rage, invade, rage), so both destroys land. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
 ### `wranglerResetLine`
 
 Default 1 · built · from #388
 
 The Wrangler plan's reset line: take an invasion that triggers Godzilla Against Mechagodzilla EBP01-073's rage reset (it sets the opponent's rage to 0, so their Godzilla, King of the Monsters loses its protection) over discarding for rage or ending the turn, when after it a rage gain (Godzilla (2023) EBP01-010's column destroy) and up to 3 battle card plays give you enough counter power to counter the opponent's monster this turn. This goes ahead of version 2.1's rule to raise rage to 3 to protect a Godzilla, King of the Monsters. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
+### `wranglerSafeZone`
+
+Default 0 · measured · from #532
+
+The Wrangler plan's safe zone: a Godzilla Against Mechagodzilla or Godzilla, King of the Monsters is a card to keep. A play of one into a zone in the column of the opponent's monster (where their column removal lines up) is steered away from while the same card can go into an empty zone off your own monster's path and out of that column. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
+### `wranglerSaveGam`
+
+Default 1 · built · from #543
+
+The Wrangler plan's save of Godzilla Against Mechagodzilla: when you can still get enough counter power to counter the opponent's monster this turn without playing a GAM (with Godzilla, King of the Monsters and the plays around it), the GAM plays are steered away from and the plays of that other way are favored. Wrangler wins with protected Kings on the board, and it has more Kings than GAMs. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
 ### `wranglerSpareCost`
 
 Default 1 · built · from #418
 
 The Wrangler plan's spare cost (Nov 16): early on (your monster at rank I or II), an invasion paid with a spare strategy card (The Slithering Disaster, or a Despair beyond the one the plan keeps) is freed from the plan's "don't race" rule (invade only when it wins this turn), to clear the dead card out of your hand. Monster cards still go for rage, and Godzilla Landing is never a spare (card rule 31). This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
+### `wranglerStopChurn`
+
+Default 1 · built · from #537
+
+The Wrangler plan's stop to the churn: once you have enough counter power to counter the opponent's monster, and no Godzilla, King of the Monsters in zones 1-5 still needs 3 rage, the rage discards wait and ending the turn is allowed, so the monster cards stay in hand for later turns. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
 ### `wranglerTagOut`
 

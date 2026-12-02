@@ -15,7 +15,7 @@ import {
   type ZoneNumber,
 } from "@gojisim/engine";
 import { describe, expect, it } from "vitest";
-import { counterPlays } from "./cardRules";
+import { counterPlays, finalCounterPlays } from "./cardRules";
 import { blunderAllowed, ISMCTS_DEFAULTS, withPrunes } from "./ismcts";
 import { counters } from "./rules";
 import type { Decklist } from "./types";
@@ -660,6 +660,298 @@ describe("the Wrangler plan v2", () => {
     expect(prompt(true)).toBe(false);
   });
 
+  it("#532 (a tester's record 96c27a8c moves 73 and 78): a GAM isn't played into their monster's column (4.4.5.4) while a safe zone is open and another card can block zone 8; Godzilla (2001) isn't discarded for rage while their GAM can still reset", () => {
+    // Their monster in zone 8: your zones 3 and 8 are in its column.
+    const keep = (safeZone = true) => {
+      const { state, p1 } = position([GAM, "ESC01-004"], 3, 8);
+      p1.discard = Array.from({ length: 10 }, () =>
+        add(state, real("EBP01-002"), "P1"),
+      );
+      const legal = getLegalActions(state, "P1");
+      const v = wranglerV2Verdict(state, legal, "P1", WRANGLER, undefined, {
+        safeZone,
+      });
+      const gam = (z: number) =>
+        legal.filter(
+          (a) =>
+            a.type === "playBattle" &&
+            a.zone === z &&
+            ofCard(state, p1, a) === GAM,
+        );
+      return { v, gam };
+    };
+    const on = keep();
+    expect(on.gam(8).length).toBeGreaterThan(0);
+    expect(on.gam(6).length).toBeGreaterThan(0);
+    for (const a of on.gam(8)) expect(on.v.pruned?.has(a)).toBe(true);
+    for (const a of on.gam(6)) expect(on.v.pruned?.has(a) ?? false).toBe(false);
+    const off = keep(false);
+    for (const a of off.gam(8))
+      expect(off.v.pruned?.has(a) ?? false).toBe(false);
+
+    // Their GAM on their board with nothing under it: Godzilla (2001) EBP03-004 stays in hand.
+    const hold = (hand: string[], hold2001 = true) => {
+      const { state, p1, p2 } = position(hand, 4, 3);
+      p2.zones[2] = [[add(state, real(GAM), "P2")]];
+      const legal = getLegalActions(state, "P1");
+      // #384's tag-out off: it argues against raging here too, and this test is the hold alone.
+      const v = wranglerV2Verdict(state, legal, "P1", WRANGLER, undefined, {
+        hold2001,
+        tagOut: false,
+      });
+      const rage = (n: string) =>
+        legal.filter(
+          (a) => a.type === "gainRage" && ofCard(state, p1, a) === n,
+        );
+      return { v, rage, legal };
+    };
+    const two = hold(["EBP03-004", "EBP01-002"]);
+    for (const a of two.rage("EBP03-004"))
+      expect(two.v.against.has(a)).toBe(true);
+    // Only Godzilla (2001) left for rage: passing is allowed.
+    const only = hold(["EBP03-004"]);
+    for (const a of only.legal.filter((a) => a.type === "pass"))
+      expect(only.v.rescued.has(a)).toBe(true);
+    // `wranglerHold2001: false` (the paired check's control).
+    const ctl = hold(["EBP03-004", "EBP01-002"], false);
+    for (const a of ctl.rage("EBP03-004"))
+      expect(ctl.v.against.has(a)).toBe(false);
+  });
+
+  it("#528 (`counterInvadeFirst`): an invasion that leads to the counter (here GAM's reset, 7.4.3) is one of rules 7 and 9's ways to it; without the switch, only plays from the board are", () => {
+    const pos = position([LANDING, "EBP01-009", "EBP01-002"], 5, 7, 10);
+    const { state, p1, p2 } = pos;
+    p1.invadingMonsterZone = ["EBP01-001", "ESD01-002", "EBP01-008"].map((n) =>
+      add(state, real(n), "P1"),
+    );
+    p1.zones[2] = [[add(state, real(GAM), "P1")]];
+    p1.zones[8] = [[add(state, real(GAM), "P1")]];
+    p1.discard = Array.from({ length: 10 }, () =>
+      add(state, real("EBP01-002"), "P1"),
+    );
+    p2.rage = 5;
+    const legal = getLegalActions(state, "P1");
+    const invades = legal.filter((a) => a.type === "invade");
+    expect(invades.length).toBeGreaterThan(0);
+    const without = counterPlays(state, legal, "P1", true, false);
+    for (const a of invades) expect(without.has(a)).toBe(false);
+    const withInvade = counterPlays(state, legal, "P1", true, true);
+    expect(invades.some((a) => withInvade.has(a))).toBe(true);
+  });
+
+  it("#535 (a tester's record 46656276 moves 16 and 22): with the rank I mill on top and a deck of monster cards, the plays toward a counter one rage short are favored; not with the odds low, nor with the switch off", () => {
+    const judge = (monsterDeck: boolean, millChance = true) => {
+      const { state, p1, p2 } = position(["ESC01-004", "ESC01-004"], 4, 6);
+      // Your rank I Godzilla (1954) EBP01-001 on top at rage 2: its counter-phase mill would make
+      // it 3, where each Godzilla (2023) ESC01-004 counts 10,000.
+      p1.invadingMonsterZone = [add(state, real("EBP01-001"), "P1")];
+      p1.rage = 2;
+      p1.deck = Array.from({ length: 10 }, () =>
+        add(state, real(monsterDeck ? "EBP01-002" : "ESD01-016"), "P1"),
+      );
+      // Their Godzilla (1989), rank II, threat 15,000: 10,000 now, 20,000 with the third rage.
+      p2.invadingMonsterZone = [add(state, real("ESD02-002"), "P2")];
+      p2.rage = 0;
+      const legal = getLegalActions(state, "P1");
+      const v = wranglerV2Verdict(state, legal, "P1", WRANGLER, undefined, {
+        millChance,
+      });
+      return legal
+        .filter((a) => a.type === "playBattle")
+        .map((a) => v.rescued.has(a));
+    };
+    const on = judge(true);
+    expect(on.length).toBeGreaterThan(0);
+    expect(on.some((d) => d)).toBe(true);
+    // A deck of strategy cards: the mill rarely adds the rage, so nothing is favored for it.
+    for (const d of judge(false)) expect(d).toBe(false);
+    for (const d of judge(true, false)) expect(d).toBe(false);
+  });
+
+  it("#537 (a tester's record 46656276 move 63, Paul's option A): with the counter made (7.4.3), the rage churn stops: rage discards are argued against and passing is allowed; not while a King in zones 1-5 still needs its rage", () => {
+    const judge = (kingZones: ZoneNumber[], stopChurn = true) => {
+      // A battle card in hand (GAM), as in the record, so v2.2's dig (no battle card in hand)
+      // isn't what decides.
+      const { state, p1, p2 } = position(["EBP01-002", "EBP01-003", GAM], 4, 3);
+      // Their Godzilla (1984), rank I, threat 6000, rage 0; your Kings (5000 each) make it.
+      p2.invadingMonsterZone = [add(state, real("ESD02-001"), "P2")];
+      p2.rage = 0;
+      for (const z of kingZones) p1.zones[z] = [[add(state, real(KING), "P1")]];
+      p1.rage = 0;
+      const legal = getLegalActions(state, "P1");
+      const v = wranglerV2Verdict(state, legal, "P1", WRANGLER, undefined, {
+        stopChurn,
+      });
+      return {
+        made: counters(state, "P1"),
+        rage: legal
+          .filter((a) => a.type === "gainRage")
+          .map((a) => v.against.has(a)),
+        passFreed: legal
+          .filter((a) => a.type === "pass")
+          .map((a) => v.rescued.has(a)),
+      };
+    };
+    // Kings in zones 6, 7 and 8 (15,000): the counter is made, no King in zones 1-5.
+    const made = judge([6, 7, 8]);
+    expect(made.made).toBe(true);
+    expect(made.rage.length).toBeGreaterThan(0);
+    for (const d of made.rage) expect(d).toBe(true);
+    for (const d of made.passFreed) expect(d).toBe(true);
+    // A King in zone 1 under 3 rage: its rage comes first, so the churn goes on.
+    const short = judge([1, 7, 8]);
+    expect(short.made).toBe(true);
+    for (const d of short.rage) expect(d).toBe(false);
+    // `wranglerStopChurn: false` (the paired check's control): the churn as before.
+    for (const d of judge([6, 7, 8], false).rage) expect(d).toBe(false);
+  });
+
+  it("#529 (a tester's record 96c27a8c move 36): at Godzilla (2023) ESD01-002's invading search (5.8.1), finding nothing is argued against while a card can be found; another ability's search isn't touched", () => {
+    const { state } = position([], 5, 3);
+    const judge = (abilityId: string, cards: number, fetchTake = true) => {
+      const ids = Array.from({ length: cards }, (_, i) => `c${i}`);
+      state.pendingChoice = {
+        id: 98,
+        player: "P1",
+        kind: "target",
+        rule: "5.8.1",
+        options: [
+          ...ids.map((id) => ({ id, cardId: 129, abilityId })),
+          { id: "done", cardId: null, abilityId },
+        ],
+      } as unknown as GameState["pendingChoice"];
+      const actions: Action[] = [...ids, "done"].map((optionId) => ({
+        type: "choose",
+        player: "P1",
+        choiceId: 98,
+        optionId,
+      }));
+      const v = wranglerV2Verdict(state, actions, "P1", WRANGLER, undefined, {
+        fetchTake,
+      });
+      return {
+        done: v.against.has(actions.at(-1)!),
+        cards: actions.slice(0, -1).map((a) => v.against.has(a)),
+      };
+    };
+    const fetch = judge("ESD01-002#invading-search", 2);
+    expect(fetch.done).toBe(true);
+    for (const d of fetch.cards) expect(d).toBe(false);
+    // Nothing to find: "done" is the only answer, nothing argued against.
+    expect(judge("ESD01-002#invading-search", 0).done).toBe(false);
+    // Another ability's search: not this rule's.
+    expect(judge("EBP02-052#search", 2).done).toBe(false);
+    // `wranglerFetchTake: false` (the paired check's control).
+    expect(judge("ESD01-002#invading-search", 2, false).done).toBe(false);
+  });
+
+  it("#507 (a tester's record b31fa960 move 52): with GAM's reset counter on, a rage whose Godzilla (2023) EBP01-010 destroy hits their card now goes first (rage, invade, rage); Godzilla (2001) stays while another card can go", () => {
+    const setUp = () => {
+      const pos = position(
+        ["EBP01-002", "EBP01-003", "EBP03-004", "EBP01-075"],
+        5,
+        4,
+        11,
+      );
+      const { state, p1, p2 } = pos;
+      p1.zones[2] = [[add(state, real(GAM), "P1")]];
+      p1.zones[8] = [[add(state, real(GAM), "P1")]];
+      p1.discard = Array.from({ length: 10 }, () =>
+        add(state, real("EBP01-002"), "P1"),
+      );
+      // Their Godzilla (2023) battle card where the rage destroy reaches it, as in the record.
+      p2.zones[1] = [[add(state, real("ESC01-004"), "P2")]];
+      p2.rage = 5;
+      return pos;
+    };
+    const { state, p1 } = setUp();
+    const legal = getLegalActions(state, "P1");
+    const named = (type: Action["type"], n?: string) =>
+      legal.filter(
+        (a) =>
+          a.type === type && (n === undefined || ofCard(state, p1, a) === n),
+      );
+    const v = wranglerV2Verdict(state, legal, "P1", WRANGLER);
+    const pruned = (a: Action) => v.pruned?.has(a) ?? false;
+    // #417's reset invasion is there (else this rule has nothing to order).
+    const invades = named("invade");
+    expect(invades.length).toBeGreaterThan(0);
+    const rageFirst = [
+      ...named("gainRage", "EBP01-002"),
+      ...named("gainRage", "EBP01-003"),
+    ];
+    expect(rageFirst.length).toBeGreaterThan(0);
+    for (const a of rageFirst) expect(pruned(a)).toBe(false);
+    for (const a of invades) expect(pruned(a)).toBe(true);
+    // The tag-out card isn't the rage discard while another card can go.
+    for (const a of named("gainRage", "EBP03-004"))
+      expect(pruned(a)).toBe(true);
+    // `wranglerRageFirst: false` (the control): #417 as before, the invasion is taken.
+    const off = wranglerV2Verdict(state, legal, "P1", WRANGLER, undefined, {
+      rageFirst: false,
+    });
+    for (const a of rageFirst) expect(off.pruned?.has(a)).toBe(true);
+    expect(invades.some((a) => !(off.pruned?.has(a) ?? false))).toBe(true);
+  });
+
+  it("#543 (a tester's record 46656276 move 49, Ian): when the King makes the counter (7.4.3) without a GAM, the GAM plays are argued against and the King's are favored", () => {
+    const judge = (saveGam = true) => {
+      const { state, p1, p2 } = position([GAM, KING], 4, 8);
+      p1.discard = Array.from({ length: 10 }, () =>
+        add(state, real("EBP01-002"), "P1"),
+      );
+      // A 1000 card on board; their Godzilla (1984), threat 6000: the King's 5000 makes it.
+      p1.zones[1] = [[add(state, real("ESD02-007"), "P1")]];
+      p2.invadingMonsterZone = [add(state, real("ESD02-001"), "P2")];
+      p2.rage = 0;
+      const legal = getLegalActions(state, "P1");
+      const v = wranglerV2Verdict(state, legal, "P1", WRANGLER, undefined, {
+        saveGam,
+      });
+      const of = (n: string) =>
+        legal.filter(
+          (a) => a.type === "playBattle" && ofCard(state, p1, a) === n,
+        );
+      return { v, gam: of(GAM), king: of(KING) };
+    };
+    const on = judge();
+    expect(on.gam.length).toBeGreaterThan(0);
+    for (const a of on.gam) expect(on.v.against.has(a)).toBe(true);
+    expect(on.king.some((a) => on.v.rescued.has(a))).toBe(true);
+    // `wranglerSaveGam: false` (the control): only v2.3's zone rule speaks against some GAM plays.
+    const off = judge(false);
+    expect(off.gam.every((a) => off.v.against.has(a))).toBe(false);
+  });
+
+  it("#533 (card rule 36, `finalCounter`): with their monster deck empty, a way to the counter that wins the game (1.2.1.2) is found further than rules 7 and 9 look, invasions included; with monster cards left, it isn't looked for", () => {
+    const setUp = (left: boolean) => {
+      const pos = position([LANDING, "EBP01-009", "EBP01-002"], 5, 7, 10);
+      const { state, p1, p2 } = pos;
+      p1.invadingMonsterZone = ["EBP01-001", "ESD01-002", "EBP01-008"].map(
+        (n) => add(state, real(n), "P1"),
+      );
+      p1.zones[2] = [[add(state, real(GAM), "P1")]];
+      p1.zones[8] = [[add(state, real(GAM), "P1")]];
+      p1.discard = Array.from({ length: 10 }, () =>
+        add(state, real("EBP01-002"), "P1"),
+      );
+      p2.rage = 5;
+      if (!left) p2.monsterDeck = [];
+      return pos;
+    };
+    const last = setUp(false);
+    expect(counters(last.state, "P1")).toBe(false);
+    const legal = getLegalActions(last.state, "P1");
+    const final = finalCounterPlays(last.state, legal, "P1");
+    expect(final.size).toBeGreaterThan(0);
+    // Their monster deck not empty: the counter doesn't end the game, so rule 36 stays out.
+    const more = setUp(true);
+    expect(
+      finalCounterPlays(more.state, getLegalActions(more.state, "P1"), "P1")
+        .size,
+    ).toBe(0);
+  });
+
   it("#417 (a tester's record 4fac1b21 move 46): when GAM's reset alone makes the counter, that invasion is taken (every other move pruned, the monster play too), and at the reset's prompt no is pruned", () => {
     const setUp = () => {
       const pos = position([LANDING, "EBP01-009", "EBP01-002"], 5, 7, 10);
@@ -749,6 +1041,8 @@ describe("the Wrangler plan v2", () => {
       ];
       const legal = getLegalActions(state, "P1");
       const v = wranglerV2Verdict(state, legal, "P1", WRANGLER, undefined, {
+        // #532's hold on Godzilla (2001) off: this test is #384's tag-out alone.
+        hold2001: false,
         tagOut: opts.tagOut ?? true,
       });
       const tag = legal.filter(
@@ -820,7 +1114,11 @@ describe("the Wrangler plan v2", () => {
     mainDeck: [],
   } as unknown as Decklist;
   const verdict = (state: GameState, legal: Action[], bio: boolean) =>
-    wranglerV2Verdict(state, legal, "P1", WRANGLER, BIOLLANTE, { bio: bio });
+    // #532's safe zone off: this test is the Biollante rules alone.
+    wranglerV2Verdict(state, legal, "P1", WRANGLER, BIOLLANTE, {
+      bio: bio,
+      safeZone: false,
+    });
 
   it("wranglerBio: Biollante stays at rank I: no King play that makes the counter on its Rose Form", () => {
     const { state, p1, p2 } = position([], 3, 5);
@@ -884,6 +1182,7 @@ describe("the Wrangler plan v2", () => {
   it("wranglerBioHard: the Rose Form counter and the strategy vs rank III EBP02-027 are prunes, the search's and a blunder's; the Kings spread stays an argument", () => {
     const hardVerdict = (state: GameState, legal: Action[], bioHard: boolean) =>
       wranglerV2Verdict(state, legal, "P1", WRANGLER, BIOLLANTE, {
+        safeZone: false,
         bioHard: bioHard,
       }).pruned ?? new Set<Action>();
     // Rose Form: the King play that makes the counter is pruned.

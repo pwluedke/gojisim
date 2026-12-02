@@ -7,6 +7,7 @@ import cfTarget from "./cfTarget";
 import collectorRage from "./collectorRage";
 import counterAlways from "./counterAlways";
 import counterFirst from "./counterFirst";
+import counterInvadeFirst from "./counterInvadeFirst";
 import coverToken from "./coverToken";
 import festEmerges from "./festEmerges";
 import festPlan from "./festPlan";
@@ -14,6 +15,7 @@ import festRankOne from "./festRankOne";
 import festRankThreeSave from "./festRankThreeSave";
 import festRankTwoPush from "./festRankTwoPush";
 import festWall from "./festWall";
+import finalCounter from "./finalCounter";
 import keepLowRank from "./keepLowRank";
 import keepStrategy from "./keepStrategy";
 import landingIntoCounter from "./landingIntoCounter";
@@ -36,6 +38,7 @@ import ownPath from "./ownPath";
 import rageOrStack from "./rageOrStack";
 import recognizer from "./recognizer";
 import recurDiscard from "./recurDiscard";
+import removalPrice from "./removalPrice";
 import revengeStep from "./revengeStep";
 import rules from "./rules";
 import spacegCover from "./spacegCover";
@@ -67,11 +70,18 @@ import wranglerBio from "./wranglerBio";
 import wranglerBioHard from "./wranglerBioHard";
 import wranglerFetchDespair from "./wranglerFetchDespair";
 import wranglerFetchRage from "./wranglerFetchRage";
+import wranglerFetchTake from "./wranglerFetchTake";
+import wranglerHold2001 from "./wranglerHold2001";
 import wranglerKeepRankOne from "./wranglerKeepRankOne";
+import wranglerMillChance from "./wranglerMillChance";
 import wranglerPlan from "./wranglerPlan";
 import wranglerPushLine from "./wranglerPushLine";
+import wranglerRageFirst from "./wranglerRageFirst";
 import wranglerResetLine from "./wranglerResetLine";
+import wranglerSafeZone from "./wranglerSafeZone";
+import wranglerSaveGam from "./wranglerSaveGam";
 import wranglerSpareCost from "./wranglerSpareCost";
+import wranglerStopChurn from "./wranglerStopChurn";
 import wranglerTagOut from "./wranglerTagOut";
 import wranglerV21 from "./wranglerV21";
 import wranglerV22 from "./wranglerV22";
@@ -85,6 +95,7 @@ export const SWITCHES = [
   collectorRage,
   counterAlways,
   counterFirst,
+  counterInvadeFirst,
   coverToken,
   festEmerges,
   festPlan,
@@ -92,6 +103,7 @@ export const SWITCHES = [
   festRankThreeSave,
   festRankTwoPush,
   festWall,
+  finalCounter,
   keepLowRank,
   keepStrategy,
   landingIntoCounter,
@@ -114,6 +126,7 @@ export const SWITCHES = [
   rageOrStack,
   recognizer,
   recurDiscard,
+  removalPrice,
   revengeStep,
   rules,
   spacegCover,
@@ -145,11 +158,18 @@ export const SWITCHES = [
   wranglerBioHard,
   wranglerFetchDespair,
   wranglerFetchRage,
+  wranglerFetchTake,
+  wranglerHold2001,
   wranglerKeepRankOne,
+  wranglerMillChance,
   wranglerPlan,
   wranglerPushLine,
+  wranglerRageFirst,
   wranglerResetLine,
+  wranglerSafeZone,
+  wranglerSaveGam,
   wranglerSpareCost,
+  wranglerStopChurn,
   wranglerTagOut,
   wranglerV21,
   wranglerV22,
