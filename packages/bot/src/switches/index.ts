@@ -75,6 +75,7 @@ import wranglerRageFirst from "./wranglerRageFirst";
 import wranglerResetLine from "./wranglerResetLine";
 import wranglerSaveGam from "./wranglerSaveGam";
 import wranglerSpareCost from "./wranglerSpareCost";
+import wranglerStopChurn from "./wranglerStopChurn";
 import wranglerTagOut from "./wranglerTagOut";
 import wranglerV21 from "./wranglerV21";
 import wranglerV22 from "./wranglerV22";
@@ -156,6 +157,7 @@ export const SWITCHES = [
   wranglerResetLine,
   wranglerSaveGam,
   wranglerSpareCost,
+  wranglerStopChurn,
   wranglerTagOut,
   wranglerV21,
   wranglerV22,

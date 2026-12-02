@@ -290,6 +290,7 @@ export function wranglerV2Verdict(
     fetchRage = true,
     spareCost = true,
     fetchDespair = true,
+    stopChurn = true,
     fetchTake = true,
     rageFirst = true,
     saveGam = true,
@@ -738,7 +739,19 @@ export function wranglerV2Verdict(
   const churn = actions.filter(
     (a) => a.type === "gainRage" && !held(number(a)),
   );
-  if (churn.length > 0) {
+  // #537 (`wranglerStopChurn`, Paul's option A, Dec 1): with the counter made and no King in
+  // zones 1-5 still short of its rage, the churn stops: the rage discards wait, and passing is
+  // allowed again (play rule 3 forbids it while a monster card can go to rage).
+  const kingShort = kingIn([1, 2, 3, 4, 5]) && player.rage < kingRage;
+  if (stopChurn && churn.length > 0 && counters(state, me) && !kingShort) {
+    for (const a of actions)
+      if (a.type === "gainRage")
+        mark(against, a, "Wrangler plan stop churn", "against");
+      else if (a.type === "pass") {
+        mark(rescued, a, "Wrangler plan stop churn", "freed");
+        against.delete(a);
+      }
+  } else if (churn.length > 0) {
     for (const a of churn) mark(rescued, a, "Wrangler plan v2.3", "freed");
     for (const a of actions)
       if (a.type === "pass" || (a.type === "gainRage" && !churn.includes(a)))
