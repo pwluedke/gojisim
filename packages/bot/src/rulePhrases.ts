@@ -304,6 +304,12 @@ export const RULE_PHRASES: Record<string, RulePhrases> = {
     leftOut:
       "the Wrangler plan argues against it: a King in the front zones needs its rage first, or a key card would go while a monster card can",
   },
+  "Wrangler plan stop churn": {
+    chose:
+      "the counter is already made, so it keeps its monster cards for later turns instead of discarding them for rage",
+    leftOut:
+      "the counter is already made: more rage now spends monster cards it will want later",
+  },
   "Wrangler plan fetch": {
     chose:
       "Godzilla (2023)'s search is free: it takes the card, which is rage for this turn",
