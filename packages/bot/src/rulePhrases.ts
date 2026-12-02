@@ -205,6 +205,11 @@ export const RULE_PHRASES: Record<string, RulePhrases> = {
     leftOut:
       "it would skip a Godzilla Landing that sets up this turn's counter",
   },
+  "card rule 35": {
+    chose: "the removal card's target is worth at least its price",
+    leftOut:
+      "the removal card's best target is worth less than its price, so it's kept for a bigger one",
+  },
 
   // Play rules (`rules.ts`).
   "play rule 1": {
@@ -304,6 +309,18 @@ export const RULE_PHRASES: Record<string, RulePhrases> = {
       "the counter is already made, so it keeps its monster cards for later turns instead of discarding them for rage",
     leftOut:
       "the counter is already made: more rage now spends monster cards it will want later",
+  },
+  "Wrangler plan fetch": {
+    chose:
+      "Godzilla (2023)'s search is free: it takes the card, which is rage for this turn",
+    leftOut:
+      "finding nothing gives up a free card that would be rage for this turn",
+  },
+  "Wrangler plan rage first": {
+    chose:
+      "rage first: Godzilla (2023)'s destroy hits their card now, and the invasion after it still resets their rage for the counter",
+    leftOut:
+      "the invasion waits for the rage: raging first lands one destroy now and another on what the invasion exposes",
   },
   "Wrangler plan v2.2": {
     chose:
