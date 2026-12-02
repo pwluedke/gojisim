@@ -660,6 +660,35 @@ describe("the Wrangler plan v2", () => {
     expect(prompt(true)).toBe(false);
   });
 
+  it("#535 (a tester's record 46656276 moves 16 and 22): with the rank I mill on top and a deck of monster cards, the plays toward a counter one rage short are favored; not with the odds low, nor with the switch off", () => {
+    const judge = (monsterDeck: boolean, millChance = true) => {
+      const { state, p1, p2 } = position(["ESC01-004", "ESC01-004"], 4, 6);
+      // Your rank I Godzilla (1954) EBP01-001 on top at rage 2: its counter-phase mill would make
+      // it 3, where each Godzilla (2023) ESC01-004 counts 10,000.
+      p1.invadingMonsterZone = [add(state, real("EBP01-001"), "P1")];
+      p1.rage = 2;
+      p1.deck = Array.from({ length: 10 }, () =>
+        add(state, real(monsterDeck ? "EBP01-002" : "ESD01-016"), "P1"),
+      );
+      // Their Godzilla (1989), rank II, threat 15,000: 10,000 now, 20,000 with the third rage.
+      p2.invadingMonsterZone = [add(state, real("ESD02-002"), "P2")];
+      p2.rage = 0;
+      const legal = getLegalActions(state, "P1");
+      const v = wranglerV2Verdict(state, legal, "P1", WRANGLER, undefined, {
+        millChance,
+      });
+      return legal
+        .filter((a) => a.type === "playBattle")
+        .map((a) => v.rescued.has(a));
+    };
+    const on = judge(true);
+    expect(on.length).toBeGreaterThan(0);
+    expect(on.some((d) => d)).toBe(true);
+    // A deck of strategy cards: the mill rarely adds the rage, so nothing is favored for it.
+    for (const d of judge(false)) expect(d).toBe(false);
+    for (const d of judge(true, false)) expect(d).toBe(false);
+  });
+
   it("#537 (a tester's record 46656276 move 63, Paul's option A): with the counter made (7.4.3), the rage churn stops: rage discards are argued against and passing is allowed; not while a King in zones 1-5 still needs its rage", () => {
     const judge = (kingZones: ZoneNumber[], stopChurn = true) => {
       // A battle card in hand (GAM), as in the record, so v2.2's dig (no battle card in hand)

@@ -304,6 +304,12 @@ export const RULE_PHRASES: Record<string, RulePhrases> = {
     leftOut:
       "the Wrangler plan argues against it: a King in the front zones needs its rage first, or a key card would go while a monster card can",
   },
+  "Wrangler plan mill chance": {
+    chose:
+      "it plays toward a counter one rage short: the rank I Godzilla's mill will likely add that rage",
+    leftOut:
+      "a counter one rage short is likely with the rank I Godzilla's mill, and this play doesn't go toward it",
+  },
   "Wrangler plan save GAM": {
     chose:
       "the counter can be made without another GAM, so it plays toward it with the King and keeps the GAM",

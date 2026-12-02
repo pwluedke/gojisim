@@ -422,6 +422,12 @@ Default 1 · built · from #428
 
 The Wrangler plan's keep-the-rank-I rule: when you have a Godzilla, King of the Monsters to protect (in play or in hand) and less than 3 rage, don't play a monster card over the rank I Godzilla (1954) EBP01-001, unless the play wins now. Its mill of a monster card in the counter phase adds a rage, and a Burst card played over it covers it through this turn's counter phase. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
+### `wranglerMillChance`
+
+Default 1 · built · from #535
+
+The Wrangler plan's mill chance: with the rank I Godzilla (1954) EBP01-001 on top of your monster, its counter-phase mill adds a rage when it sends a monster card. When at least half your deck is monster cards, and you can't get enough counter power to counter the opponent's monster this turn but could with one more rage, the plays that start that way are favored. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
 ### `wranglerPlan`
 
 Default 2 · kept · from #276, #311

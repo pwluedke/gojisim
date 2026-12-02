@@ -136,6 +136,7 @@ const RULE_SWITCH: Record<string, string> = {
   "Wrangler plan v2.1": "wranglerV21",
   "Wrangler plan v2.2": "wranglerV22",
   "Wrangler plan v2.3": "wranglerV23",
+  "Wrangler plan mill chance": "wranglerMillChance",
   "Wrangler plan save GAM": "wranglerSaveGam",
   "Wrangler plan stop churn": "wranglerStopChurn",
   "Wrangler plan fetch": "wranglerFetchTake",

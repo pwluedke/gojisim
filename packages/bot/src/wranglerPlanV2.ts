@@ -91,6 +91,10 @@ const PATH = 2;
 const COLUMN_CLEAR = "EBP01-010";
 /** #384: Godzilla (2001), whose rage the opponent's effects can't reduce from zone 4 (awakening-4). */
 const RAGE_LOCK = "EBP03-004";
+/** #535: the rank I Godzilla (1954) whose counter-phase mill can add a rage. */
+const MILL_MONSTER = "EBP01-001";
+/** #535: the mill's odds of a monster card (its share of your deck) that make its rage count. */
+const MILL_ODDS = 0.5;
 /** #428: the rank I Godzilla (1954), whose counter-phase mill adds a rage on a monster card. */
 const RANK_ONE_MILL = "EBP01-001";
 /** #384: the zone its awakening needs. */
@@ -290,6 +294,7 @@ export function wranglerV2Verdict(
     fetchRage = true,
     spareCost = true,
     fetchDespair = true,
+    millChance = true,
     stopChurn = true,
     fetchTake = true,
     rageFirst = true,
@@ -957,6 +962,35 @@ export function wranglerV2Verdict(
           if (counterPowerOf(state, player) > BIO_III_COUNTER)
             mark(against, a, "Wrangler plan v2.1", "against");
           else hard(a);
+  }
+
+  // #535 (`wranglerMillChance`): with the rank I Godzilla (1954) EBP01-001 on top, its
+  // counter-phase mill adds a rage when it sends a monster card (most of a Wrangler deck). With no
+  // way to the counter now but one with that rage, and the odds at least MILL_ODDS, the plays that
+  // start that way are favored: a counter that likely comes beats giving it up.
+  const millTop =
+    millChance &&
+    state.cards[player.invadingMonsterZone.at(-1)?.cardId ?? -1]
+      ?.deckCardNumber === MILL_MONSTER;
+  if (millTop && !counters(state, me) && player.deck.length > 0) {
+    const odds =
+      player.deck.filter((c) => state.cards[c.cardId]?.type === "Monster")
+        .length / player.deck.length;
+    if (
+      odds >= MILL_ODDS &&
+      counterPlays(state, actions, me, true).size === 0
+    ) {
+      const plus = JSON.parse(JSON.stringify(state)) as GameState;
+      const mine = plus.players.find((p) => p.id === me);
+      if (mine) mine.rage += 1;
+      const ways = counterPlays(plus, actions, me, true);
+      if (ways.size > 0)
+        for (const a of actions)
+          if (ways.has(a))
+            mark(rescued, a, "Wrangler plan mill chance", "freed");
+          else if (a.type !== "concede")
+            mark(against, a, "Wrangler plan mill chance", "against");
+    }
   }
 
   // #543 (`wranglerSaveGam`, Ian): Wrangler wins with protected Kings, and it has more Kings
