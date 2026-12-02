@@ -22,6 +22,8 @@ import { describe, expect, it } from "vitest";
 import {
   blockingPlays,
   cardRulesDead,
+  removalBelowPrice,
+  removalVerdicts,
   enterAwakening,
   hasRevenge,
   landingIntoCounter,
@@ -1114,6 +1116,42 @@ describe(
         ownPath: false,
       });
       for (const a of plays) expect(off.has(a)).toBe(false);
+    });
+
+    it("rule 35 (#501, Paul's Heat Ray on a Kumonga in zone 8): a Heat Ray whose target scores under its 5,000 price is below price; at the price it isn't; a zone 8 card counts +5,000 only once your monster can reach it", () => {
+      const score = (at: ZoneNumber, target: string, zone: ZoneNumber) => {
+        const { state, p1 } = withGodzilla1995();
+        const p2 = state.players[1] as PlayerState;
+        // Your monster in zone 3: Heat Ray ESD01-016 destroys their battle cards in its column
+        // (their zones 2, 3 and 8 on this board).
+        p1.monsterPosition = at;
+        for (const z of [1, 2, 3, 4, 5, 6, 7, 8] as const) {
+          p1.zones[z] = [];
+          p2.zones[z] = [];
+        }
+        p2.zones[zone] = [[add(state, real(target), "P2")]];
+        p1.hand = [add(state, real("ESD01-016"), "P1")];
+        const legal = getLegalActions(state, "P1");
+        const [v] = removalVerdicts(state, legal, "P1");
+        return {
+          v,
+          below: removalBelowPrice(state, legal, "P1").length > 0,
+        };
+      };
+      // Kumonga (2004) EBP04-056, 2000, in their zone 8 with your monster in zone 3: 2000 < 5000.
+      const kumonga = score(3, "EBP04-056", 8);
+      expect(kumonga.v).toMatchObject({
+        card: "ESD01-016",
+        score: 2000,
+        price: 5000,
+      });
+      expect(kumonga.below).toBe(true);
+      // Godzilla, King of the Monsters EBP01-075, 5000: at the price, it's spent.
+      const king = score(3, "EBP01-075", 2);
+      expect(king.v?.score).toBe(5000);
+      expect(king.below).toBe(false);
+      // Nothing in the column: a score of 0, below the price.
+      expect(score(3, "EBP04-056", 5).v?.score).toBe(0);
     });
 
     it("rule 25 (#337, a tester's record 4b49a66b, move 57): with your monster in zone 6, a battle card isn't played into zone 5, where a counter moves it back and crushes it (5.15.1.1), while zone 1 is open", () => {
