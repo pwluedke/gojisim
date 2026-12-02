@@ -689,6 +689,44 @@ describe("the Wrangler plan v2", () => {
     for (const d of judge(true, false)) expect(d).toBe(false);
   });
 
+  it("#537 (a tester's record 46656276 move 63, Paul's option A): with the counter made (7.4.3), the rage churn stops: rage discards are argued against and passing is allowed; not while a King in zones 1-5 still needs its rage", () => {
+    const judge = (kingZones: ZoneNumber[], stopChurn = true) => {
+      // A battle card in hand (GAM), as in the record, so v2.2's dig (no battle card in hand)
+      // isn't what decides.
+      const { state, p1, p2 } = position(["EBP01-002", "EBP01-003", GAM], 4, 3);
+      // Their Godzilla (1984), rank I, threat 6000, rage 0; your Kings (5000 each) make it.
+      p2.invadingMonsterZone = [add(state, real("ESD02-001"), "P2")];
+      p2.rage = 0;
+      for (const z of kingZones) p1.zones[z] = [[add(state, real(KING), "P1")]];
+      p1.rage = 0;
+      const legal = getLegalActions(state, "P1");
+      const v = wranglerV2Verdict(state, legal, "P1", WRANGLER, undefined, {
+        stopChurn,
+      });
+      return {
+        made: counters(state, "P1"),
+        rage: legal
+          .filter((a) => a.type === "gainRage")
+          .map((a) => v.against.has(a)),
+        passFreed: legal
+          .filter((a) => a.type === "pass")
+          .map((a) => v.rescued.has(a)),
+      };
+    };
+    // Kings in zones 6, 7 and 8 (15,000): the counter is made, no King in zones 1-5.
+    const made = judge([6, 7, 8]);
+    expect(made.made).toBe(true);
+    expect(made.rage.length).toBeGreaterThan(0);
+    for (const d of made.rage) expect(d).toBe(true);
+    for (const d of made.passFreed) expect(d).toBe(true);
+    // A King in zone 1 under 3 rage: its rage comes first, so the churn goes on.
+    const short = judge([1, 7, 8]);
+    expect(short.made).toBe(true);
+    for (const d of short.rage) expect(d).toBe(false);
+    // `wranglerStopChurn: false` (the paired check's control): the churn as before.
+    for (const d of judge([6, 7, 8], false).rage) expect(d).toBe(false);
+  });
+
   it("#529 (a tester's record 96c27a8c move 36): at Godzilla (2023) ESD01-002's invading search (5.8.1), finding nothing is argued against while a card can be found; another ability's search isn't touched", () => {
     const { state } = position([], 5, 3);
     const judge = (abilityId: string, cards: number, fetchTake = true) => {

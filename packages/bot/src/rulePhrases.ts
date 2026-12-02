@@ -310,6 +310,12 @@ export const RULE_PHRASES: Record<string, RulePhrases> = {
     leftOut:
       "a counter one rage short is likely with the rank I Godzilla's mill, and this play doesn't go toward it",
   },
+  "Wrangler plan stop churn": {
+    chose:
+      "the counter is already made, so it keeps its monster cards for later turns instead of discarding them for rage",
+    leftOut:
+      "the counter is already made: more rage now spends monster cards it will want later",
+  },
   "Wrangler plan fetch": {
     chose:
       "Godzilla (2023)'s search is free: it takes the card, which is rage for this turn",
