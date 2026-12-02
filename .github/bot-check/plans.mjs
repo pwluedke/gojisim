@@ -1,0 +1,40 @@
+// Bot check: one `bots-plan` file per arm, every matchup of the set in it, written the same way
+// by each play job and by the report job (so they journal and report to the same places).
+import { mkdirSync, writeFileSync } from "node:fs";
+import { join, resolve } from "node:path";
+import { arms, units } from "./matrix.mjs";
+
+/** Writes <repo>/bot-reports/check-plans/<arm>.json; returns { arm: file }. */
+export function writePlans(repo, set, deckRoot, offs, seed, games) {
+  const root = resolve(repo);
+  const decks = resolve(deckRoot);
+  const deck = (d) => {
+    const [file, name] = d.split("#");
+    return `${join(decks, file)}#${name}`;
+  };
+  const work = join(root, "bot-reports", "check-plans");
+  mkdirSync(work, { recursive: true });
+  const all = units(set, offs, games);
+  const files = {};
+  for (const arm of arms(offs)) {
+    const plan = {
+      name: arm.name,
+      // The same defaults as the Mac's check plans: Hard against Hard, no clock (tries, not
+      // seconds), the seed `<seed>-<matchup id>` per matchup.
+      defaults: { a: "hard", b: "hard", seed, workers: 4, deterministic: true },
+      matchups: all
+        .filter((u) => u.arm === arm.name)
+        .map((u) => ({
+          id: u.matchup.id,
+          aDeck: deck(u.matchup.aDeck),
+          bDeck: deck(u.matchup.bDeck),
+          games: u.matchup.games,
+          ...(u.settings ? { aSettings: u.settings } : {}),
+        })),
+    };
+    const file = join(work, `${arm.name}.json`);
+    writeFileSync(file, JSON.stringify(plan, null, 2));
+    files[arm.name] = file;
+  }
+  return files;
+}

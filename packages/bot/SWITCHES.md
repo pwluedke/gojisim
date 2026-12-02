@@ -218,6 +218,12 @@ Default 1 · built · from #325, #329
 
 Card rule 24: when you pay for an invasion or discard down to your hand size, discard first a card that plays itself back from the discard pile.
 
+### `removalPrice`
+
+Default 1 · built · from #501
+
+Card rule 35: a removal card is spent only on a target worth its price. The target score is the counter power it destroys where it sits, +5,000 for a card in their zone 8 while your monster is in zone 6 or beyond (it blocks your invasion win), and half for a card that comes back from the discard pile. Below the price the search is steered away from it, but may still choose it; winning this turn, or making the counter while their monster can reach your zone 8, always allows it. Starts with the Heat Ray family (ESD01-016, EBP04-084, EPR-005, EBP03-072, PR-014) at 5,000.
+
 ### `revengeStep`
 
 Default 1 · built · from #339
@@ -236,6 +242,18 @@ Default 1 · built · from #408
 
 The SpaceGodzilla plan's rule 3 (with its addendum): before ending the turn, play another rank 3 SpaceGodzilla EBP02-054 from your hand on top of the one in play (for 2 more Crystals), but wait for this turn's invasion while it can still be made (invade first, then play on top, so the Crystals land behind SpaceGodzilla). This needs the SpaceGodzilla plan (`spacegPlan`).
 
+### `spacegCrystalCost`
+
+Default 1 · built · from #497
+
+The SpaceG plan's rule 7: when SpaceGodzilla Flying Form EBP02-052 discards a card to make a Crystal, discard a monster card while you have one, and never God of Destruction's Counterattack EBP02-072.
+
+### `spacegEarlyRage`
+
+Default 1 · built · from #497
+
+Card rule 14 (no rage discards on turns 1 and 2 unless they're needed) doesn't apply to a SpaceGodzilla deck: it discards its monster cards for rage from turn 1, as its plan asks (the SpaceG plan's rule 3).
+
 ### `spacegInvade`
 
 Default 0 (measured worse against Despangler, Nov 18) · measured · from #408
@@ -247,6 +265,12 @@ The SpaceGodzilla plan's rule 1: at ranks 1 and 2 (SpaceGodzilla Flying Form EBP
 Default 1 · built · from #478
 
 The SpaceG plan's rule 5: never discard God of Destruction's Counterattack EBP02-072 to pay for an invasion or to gain rage, unless that invasion wins the game. Needs `spacegPlan`.
+
+### `spacegMonsterCost`
+
+Default 0 · measured · from #497
+
+The SpaceG plan's rule 6: pay an invasion with a monster card when one with the same invasion icons can pay it, not with a battle or strategy card, whose value is in your hand. GAM EBP01-073 or another card pays only when no monster card can.
 
 ### `spacegPlan`
 
@@ -409,6 +433,12 @@ The Wrangler plan: 2 uses version 2 (`wranglerPlanV2.ts`, with the card rules), 
 Default 1 · built · from #381
 
 The Wrangler plan's push line: a push strategy card (The Slithering Disaster, Godzilla Landing) moves the opponent's monster forward. Take an invasion that reaches the zone a push strategy card needs over discarding for rage or ending the turn, when after it the push and up to 3 battle card plays give you enough counter power to counter the opponent's monster this turn. A push's follow-up counts a counter made by up to 3 plays. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
+### `wranglerRageFirst`
+
+Default 1 · built · from #507
+
+The Wrangler plan's rage-first order: when an invasion that triggers Godzilla Against Mechagodzilla EBP01-073's rage reset gives you enough counter power to counter the opponent's monster right away, a rage gain whose Godzilla (2023) EBP01-010 destroy hits one of their cards now, after which that invasion is still there, goes first and the invasion waits (rage, invade, rage), so both destroys land. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
 ### `wranglerResetLine`
 
