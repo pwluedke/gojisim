@@ -118,9 +118,10 @@ import type { Decklist } from "./types";
  *    advance or invasion crushes it there, 11.3) while that card has a legal play into an empty
  *    zone off the path; [revenge] cards excepted (rule 17 wants them crushed), and not while your
  *    monster can neither advance nor invade. Any deck.
- * 21b. #392 (`ownPathToken`): the same for your own token's zone (9.1.2, a SpaceGodzilla
- *    Crystal): not into your monster's next two zones while a zone off them is offered (11.3).
- *    Any deck.
+ * 21b. #392 (`ownPathToken`; narrowed, Paul, Dec 1): your own token (9.1.2, a SpaceGodzilla
+ *    Crystal) not into a zone this turn's invasion would crush it in (11.3): on your turn with the
+ *    invasion not used (8.6.2), your monster's next N zones, N the largest invasion icon in your
+ *    hand (8.6.1.2); while a zone off them is offered. Otherwise the search places it. Any deck.
  * 24. #325, #327, #329 ("Orange" is King Ghidorah (1998) EBP03-063): a card that
  *    plays itself back from the discard pile (rule 4) is the one to discard. Paying for an
  *    invasion, or discarding down (5.7.2), the others are left out while it can go. Any deck.
@@ -1045,7 +1046,12 @@ function ownPathPlays(
   return dead;
 }
 
-/** Rule 21b (#392): your own token's zone picks (9.1.2) on your monster's path, while one is off it. */
+/**
+ * Rule 21b (#392; narrowed, Paul, Dec 1): your own token's zone picks (9.1.2) where this turn's
+ * invasion would crush it (11.3), while one is off them. Only on your turn with the invasion not
+ * used yet (8.6.2): the zones it can reach are your monster's next N, N the largest invasion icon
+ * among the cards in your hand (8.6.1.2). Otherwise the search places the token.
+ */
 function ownPathTokens(
   state: GameState,
   actions: readonly Action[],
@@ -1060,25 +1066,32 @@ function ownPathTokens(
     choice.rule !== "9.1.2" ||
     !player ||
     !top ||
-    player.monsterPosition === null
+    player.monsterPosition === null ||
+    state.turnPlayer !== me ||
+    state.turnFlags.invasionUsed
   )
     return [];
   if (
-    hasFlag(state, top, "cannotAdvance") &&
+    hasFlag(state, top, "cannotAdvance") ||
     hasFlag(state, top, "cannotInvade")
   )
     return [];
+  const reach = Math.max(
+    0,
+    ...player.hand.map((c) => state.cards[c.cardId]?.invadeZones ?? 0),
+  );
+  if (reach === 0) return [];
   const at = player.monsterPosition;
   const zoneOf = (a: Action) =>
     a.type === "choose" && a.optionId.startsWith(`${me}:`)
       ? Number(a.optionId.split(":")[1])
       : null;
   const picks = actions.filter((a) => zoneOf(a) !== null);
-  const onPath = (a: Action) => {
+  const crushed = (a: Action) => {
     const zone = zoneOf(a) ?? 0;
-    return zone > at && zone <= at + OWN_PATH;
+    return zone > at && zone <= at + reach;
   };
-  return picks.some((a) => !onPath(a)) ? picks.filter(onPath) : [];
+  return picks.some((a) => !crushed(a)) ? picks.filter(crushed) : [];
 }
 
 /** Rule 26: an [invading] ability's under-count condition (`>= N` cards under it), if it has one. */

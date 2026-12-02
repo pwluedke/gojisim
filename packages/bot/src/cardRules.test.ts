@@ -1113,12 +1113,16 @@ describe(
       for (const a of plays) expect(off.has(a)).toBe(false);
     });
 
-    it("rule 21b (#392, a tester's record 322113fc move 10): your own token (a SpaceGodzilla Crystal, 9.1.2) doesn't go into your monster's next two zones (11.3) while a zone off them is offered", () => {
+    it("rule 21b (#392, a tester's record 322113fc move 10; narrowed, Paul, Dec 1): your own token (a SpaceGodzilla Crystal, 9.1.2) doesn't go where this turn's invasion would crush it (11.3): your monster's next N zones, N the largest invasion icon in your hand (8.6.1.2), while the invasion isn't used (8.6.2) and a zone off them is offered", () => {
       const { state, p1 } = withGodzilla1995();
-      // Your monster in zone 4, as in the record: zones 5 and 6 are its path.
+      // Your monster in zone 4, as in the record; your turn, the invasion not used yet.
       p1.monsterPosition = 4;
+      state.turnPlayer = "P1";
+      state.turnFlags.invasionUsed = false;
+      // An invasion icon of 2 in hand (King of the Monsters EBP01-075): zones 5 and 6 in reach.
+      p1.hand = [add(state, real("EBP01-075"), "P1")];
       const zones = [1, 2, 3, 5, 6, 7, 8];
-      const pick = (offered: number[]) => {
+      const pick = (offered: number[], options = {}) => {
         state.pendingChoice = {
           id: 97,
           player: "P1",
@@ -1136,22 +1140,33 @@ describe(
           choiceId: 97,
           optionId: `P1:${z}`,
         }));
-        return { actions, dead: cardRulesDead(state, actions, "P1") };
+        return {
+          actions,
+          dead: cardRulesDead(state, actions, "P1", undefined, options),
+        };
       };
-      const all = pick(zones);
-      all.actions.forEach((a, i) =>
-        expect(all.dead.has(a)).toBe(zones[i] === 5 || zones[i] === 6),
-      );
-      // Only path zones offered: nothing is left out.
-      const onlyPath = pick([5, 6]);
-      expect(onlyPath.dead.size).toBe(0);
+      const deadZones = (r: ReturnType<typeof pick>) =>
+        zones.filter((_, i) => r.dead.has(r.actions[i]!));
+      expect(deadZones(pick(zones))).toEqual([5, 6]);
+      // Only reach zones offered: nothing is left out.
+      expect(pick([5, 6]).dead.size).toBe(0);
+      // An icon of 1 (Godzilla (Fest Godzilla) EBP01-012): only zone 5.
+      p1.hand = [add(state, real("EBP01-012"), "P1")];
+      expect(deadZones(pick(zones))).toEqual([5]);
+      // The invasion used this turn: the search places the token.
+      state.turnFlags.invasionUsed = true;
+      expect(pick(zones).dead.size).toBe(0);
+      state.turnFlags.invasionUsed = false;
+      // Not your turn: no invasion this turn, nothing left out.
+      state.turnPlayer = "P2";
+      expect(pick(zones).dead.size).toBe(0);
+      state.turnPlayer = "P1";
+      // No invasion icon in hand: nothing left out.
+      p1.hand = [];
+      expect(pick(zones).dead.size).toBe(0);
       // `ownPathToken: false` (the paired check's control).
-      state.pendingChoice = null;
-      const again = pick(zones);
-      const off = cardRulesDead(state, again.actions, "P1", undefined, {
-        ownPathToken: false,
-      });
-      for (const a of again.actions) expect(off.has(a)).toBe(false);
+      p1.hand = [add(state, real("EBP01-075"), "P1")];
+      expect(pick(zones, { ownPathToken: false }).dead.size).toBe(0);
     });
 
     it("rule 25 (#337, a tester's record 4b49a66b, move 57): with your monster in zone 6, a battle card isn't played into zone 5, where a counter moves it back and crushes it (5.15.1.1), while zone 1 is open", () => {
