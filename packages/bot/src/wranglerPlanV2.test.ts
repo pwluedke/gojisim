@@ -786,6 +786,35 @@ describe("the Wrangler plan v2", () => {
     expect(invades.some((a) => !(off.pruned?.has(a) ?? false))).toBe(true);
   });
 
+  it("#543 (a tester's record 46656276 move 49, Ian): when the King makes the counter (7.4.3) without a GAM, the GAM plays are argued against and the King's are favored", () => {
+    const judge = (saveGam = true) => {
+      const { state, p1, p2 } = position([GAM, KING], 4, 8);
+      p1.discard = Array.from({ length: 10 }, () =>
+        add(state, real("EBP01-002"), "P1"),
+      );
+      // A 1000 card on board; their Godzilla (1984), threat 6000: the King's 5000 makes it.
+      p1.zones[1] = [[add(state, real("ESD02-007"), "P1")]];
+      p2.invadingMonsterZone = [add(state, real("ESD02-001"), "P2")];
+      p2.rage = 0;
+      const legal = getLegalActions(state, "P1");
+      const v = wranglerV2Verdict(state, legal, "P1", WRANGLER, undefined, {
+        saveGam,
+      });
+      const of = (n: string) =>
+        legal.filter(
+          (a) => a.type === "playBattle" && ofCard(state, p1, a) === n,
+        );
+      return { v, gam: of(GAM), king: of(KING) };
+    };
+    const on = judge();
+    expect(on.gam.length).toBeGreaterThan(0);
+    for (const a of on.gam) expect(on.v.against.has(a)).toBe(true);
+    expect(on.king.some((a) => on.v.rescued.has(a))).toBe(true);
+    // `wranglerSaveGam: false` (the control): only v2.3's zone rule speaks against some GAM plays.
+    const off = judge(false);
+    expect(off.gam.every((a) => off.v.against.has(a))).toBe(false);
+  });
+
   it("#417 (a tester's record 4fac1b21 move 46): when GAM's reset alone makes the counter, that invasion is taken (every other move pruned, the monster play too), and at the reset's prompt no is pruned", () => {
     const setUp = () => {
       const pos = position([LANDING, "EBP01-009", "EBP01-002"], 5, 7, 10);

@@ -446,6 +446,12 @@ Default 1 · built · from #388
 
 The Wrangler plan's reset line: take an invasion that triggers Godzilla Against Mechagodzilla EBP01-073's rage reset (it sets the opponent's rage to 0, so their Godzilla, King of the Monsters loses its protection) over discarding for rage or ending the turn, when after it a rage gain (Godzilla (2023) EBP01-010's column destroy) and up to 3 battle card plays give you enough counter power to counter the opponent's monster this turn. This goes ahead of version 2.1's rule to raise rage to 3 to protect a Godzilla, King of the Monsters. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
+### `wranglerSaveGam`
+
+Default 1 · built · from #543
+
+The Wrangler plan's save of Godzilla Against Mechagodzilla: when you can still get enough counter power to counter the opponent's monster this turn without playing a GAM (with Godzilla, King of the Monsters and the plays around it), the GAM plays are steered away from and the plays of that other way are favored. Wrangler wins with protected Kings on the board, and it has more Kings than GAMs. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
 ### `wranglerSpareCost`
 
 Default 1 · built · from #418
