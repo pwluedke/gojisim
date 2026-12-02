@@ -182,6 +182,12 @@ Default 1 · measured · from #370
 
 The Monster X plan's rule from #370 (report R-3): discard the white Monster X EBP03-067 for Manda (2004)'s discount only when the battle cards in your zones have 2 or more colors (so its ability fires) or when it gives you this turn's counter, never just to add a new color to your discard pile. Measured: about even (64 vs 65 wins of 108 games), and its mistakes fell from 5 to 2, so it ships on (Nov 15).
 
+### `noPlanEarlyRage`
+
+Default 1 · built · from #534
+
+Card rule 14 holds rage discards on turns 1 and 2 unless the rage is needed. With this on, a deck the bot has no plan for (such as the starter decks) may discard for rage from turn 1, so its monster's higher threat keeps it out of an easy counter.
+
 ### `noPlanInvade`
 
 Default 1 · built · from #460

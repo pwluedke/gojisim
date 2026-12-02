@@ -1755,6 +1755,24 @@ describe(
       expect(at(3)).toEqual({ dead: false, passFreed: false });
     });
 
+    it("rule 14, #534 (`noPlanEarlyRage`): for a deck with no plan (the search sets the flag), a rage discard on turn 2 isn't left out; without the flag, the hold stands", () => {
+      const { state, p1 } = withGodzilla1995();
+      state.turn = 2;
+      (state.players[1] as PlayerState).monsterPosition = 2;
+      p1.hand = [add(state, real("EBP01-008"), "P1")];
+      const legal = getLegalActions(state, "P1");
+      const rage = legal.filter((a) => a.type === "gainRage");
+      expect(rage.length).toBeGreaterThan(0);
+      const noPlan = cardRulesDead(state, legal, "P1", undefined, {
+        noPlanEarlyRage: true,
+      });
+      for (const a of rage) expect(noPlan.has(a)).toBe(false);
+      const planned = cardRulesDead(state, legal, "P1", undefined, {
+        noPlanEarlyRage: false,
+      });
+      for (const a of rage) expect(planned.has(a)).toBe(true);
+    });
+
     it("rule 15 (#264): Godzilla (1954) EBP01-004 (on reaching zone 8, destroy all) isn't stacked while the monster can't reach zone 8 this turn; from zone 6 it can (invasion to 7, end-phase advance to 8)", () => {
       expect(reachZone("EBP01-004")).toBe(8);
       expect(reachZone("ESD01-004")).toBeNull();
