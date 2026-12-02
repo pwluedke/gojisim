@@ -205,6 +205,12 @@ export const RULE_PHRASES: Record<string, RulePhrases> = {
     leftOut:
       "it would skip a Godzilla Landing that sets up this turn's counter",
   },
+  "card rule 36": {
+    chose:
+      "their monster deck is empty, so this turn's counter wins the game, and this play starts a way to it",
+    leftOut:
+      "their monster deck is empty and a way to the counter that wins the game starts with another play",
+  },
   "card rule 35": {
     chose: "the removal card's target is worth at least its price",
     leftOut:
