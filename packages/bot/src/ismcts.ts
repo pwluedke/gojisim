@@ -41,6 +41,7 @@ import {
   type CardRulesOptions,
   cardRulesDead,
   landingIntoCounter,
+  removalBelowPrice,
   rescuedPlays,
 } from "./cardRules";
 import { type FestOptions, festVerdict } from "./festPlan";
@@ -679,6 +680,20 @@ export function search(input: BotInput, settings: IsmctsSettings) {
           actionKey(first, a),
           Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
         );
+    }
+    // Card rule 35 (#501): a removal card below its price is argued against, a preference.
+    if (iterations === 1 && settings.rules > 0 && settings.removalPrice > 0) {
+      const first = state;
+      const below = removalBelowPrice(first, input.legalActions, me);
+      if (below.length > 0) {
+        input.trace?.rule("card rule 35", "against", below);
+        for (const a of input.legalActions)
+          if (a.type !== "concede" && !below.includes(a))
+            favored.set(
+              actionKey(first, a),
+              Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
+            );
+      }
     }
     // The Tangler plan (#403), a preference like the Wrangler plan.
     if (iterations === 1 && settings.rules > 0 && settings.tanglerPlan > 0) {

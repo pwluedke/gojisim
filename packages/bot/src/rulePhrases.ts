@@ -205,6 +205,11 @@ export const RULE_PHRASES: Record<string, RulePhrases> = {
     leftOut:
       "it would skip a Godzilla Landing that sets up this turn's counter",
   },
+  "card rule 35": {
+    chose: "the removal card's target is worth at least its price",
+    leftOut:
+      "the removal card's best target is worth less than its price, so it's kept for a bigger one",
+  },
 
   // Play rules (`rules.ts`).
   "play rule 1": {
@@ -304,6 +309,12 @@ export const RULE_PHRASES: Record<string, RulePhrases> = {
       "the counter can be made without another GAM, so it plays toward it with the King and keeps the GAM",
     leftOut:
       "the counter can be made without this GAM; Wrangler wins with Kings on the board, and its GAMs are fewer",
+  },
+  "Wrangler plan fetch": {
+    chose:
+      "Godzilla (2023)'s search is free: it takes the card, which is rage for this turn",
+    leftOut:
+      "finding nothing gives up a free card that would be rage for this turn",
   },
   "Wrangler plan rage first": {
     chose:

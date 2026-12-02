@@ -218,6 +218,12 @@ Default 1 · built · from #325, #329
 
 Card rule 24: when you pay for an invasion or discard down to your hand size, discard first a card that plays itself back from the discard pile.
 
+### `removalPrice`
+
+Default 1 · built · from #501
+
+Card rule 35: a removal card is spent only on a target worth its price. The target score is the counter power it destroys where it sits, +5,000 for a card in their zone 8 while your monster is in zone 6 or beyond (it blocks your invasion win), and half for a card that comes back from the discard pile. Below the price the search is steered away from it, but may still choose it; winning this turn, or making the counter while their monster can reach your zone 8, always allows it. Starts with the Heat Ray family (ESD01-016, EBP04-084, EPR-005, EBP03-072, PR-014) at 5,000.
+
 ### `revengeStep`
 
 Default 1 · built · from #339
@@ -403,6 +409,12 @@ The Wrangler plan's Despair rage rule: with Godzilla (2023) ESD01-002 on top of 
 Default 1 · built · from #425
 
 The Wrangler plan's fetch for rage: with Godzilla (2023) ESD01-002 on top of your monster, version 2.2's invasion for its fetch (it brings a rank III Godzilla (2023) to your hand for each zone it invades) also counts a Godzilla, King of the Monsters you will play this turn as one to protect with 3 rage, not only one already in zones 1-5. When such an invasion can be made, tagging out (which gives up the fetch) and ending the turn wait. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
+### `wranglerFetchTake`
+
+Default 1 · built · from #529
+
+The Wrangler plan's fetch: when the invading search of Godzilla (2023) ESD01-002 (your monster) can find a card, the search steers away from finding nothing. The card is free, and it's rage for this turn (the Despair line counts on it). This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
 ### `wranglerKeepRankOne`
 
