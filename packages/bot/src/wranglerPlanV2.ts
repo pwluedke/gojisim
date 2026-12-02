@@ -91,6 +91,8 @@ const PATH = 2;
 const COLUMN_CLEAR = "EBP01-010";
 /** #384: Godzilla (2001), whose rage the opponent's effects can't reduce from zone 4 (awakening-4). */
 const RAGE_LOCK = "EBP03-004";
+/** #532: the most copies of a card a deck may hold, for a list that isn't known. */
+const MAX_COPIES = 4;
 /** #535: the rank I Godzilla (1954) whose counter-phase mill can add a rage. */
 const MILL_MONSTER = "EBP01-001";
 /** #535: the mill's odds of a monster card (its share of your deck) that make its rage count. */
@@ -294,6 +296,8 @@ export function wranglerV2Verdict(
     fetchRage = true,
     spareCost = true,
     fetchDespair = true,
+    safeZone = true,
+    hold2001 = true,
     millChance = true,
     stopChurn = true,
     fetchTake = true,
@@ -962,6 +966,92 @@ export function wranglerV2Verdict(
           if (counterPowerOf(state, player) > BIO_III_COUNTER)
             mark(against, a, "Wrangler plan v2.1", "against");
           else hard(a);
+  }
+
+  // #532 (`wranglerSafeZone`): a GAM or a King is a card to keep. A play of one into a zone in
+  // their monster's column (4.4.5.4: where their column removal lines up) is pruned while the
+  // same card can go into an empty zone off your monster's path and out of that column.
+  const theirAt = opponent.monsterPosition;
+  if (safeZone && theirAt !== null) {
+    const exposed = (z: number) =>
+      sameColumn(
+        { player: me, zone: z as ZoneNumber },
+        { player: opponent.id, zone: theirAt as ZoneNumber },
+      );
+    const myAt = player.monsterPosition ?? 0;
+    const safe = (z: number) =>
+      !exposed(z) &&
+      player.zones[z as ZoneNumber].length === 0 &&
+      !(z > myAt && z <= myAt + 2);
+    for (const n of [GAM, KING]) {
+      const plays = actions.filter(
+        (a): a is Extract<Action, { type: "playBattle" }> =>
+          a.type === "playBattle" && number(a) === n,
+      );
+      // A hard rule (the search's value for a zone 8 block outweighs a preference), but zone 8
+      // stays open as a block when it's needed (their monster in reach of your zone 8, the counter
+      // neither made nor reachable this turn) and no other battle card can block there.
+      const blockNeeded =
+        (opponent.monsterPosition ?? 0) >= 6 &&
+        !counters(state, me) &&
+        counterPlays(state, actions, me).size === 0;
+      // Another battle card (not one to keep) that can block zone 8 instead.
+      const otherBlock = actions.some(
+        (a) =>
+          a.type === "playBattle" &&
+          a.zone === 8 &&
+          number(a) !== GAM &&
+          number(a) !== KING,
+      );
+      if (plays.some((a) => safe(a.zone)))
+        for (const a of plays)
+          if (
+            exposed(a.zone) &&
+            !(a.zone === 8 && blockNeeded && !otherBlock)
+          ) {
+            mark(against, a, "Wrangler plan keep safe", "against");
+            rescued.delete(a);
+            pruned.add(a);
+          }
+    }
+  }
+  // #532 (`wranglerHold2001`): while their GAM can still reset your rage (one on their board with
+  // nothing under it, or copies of their list not yet seen), Godzilla (2001) EBP03-004, the
+  // monster whose rage it can't reset, isn't discarded for rage; with no other rage left, passing
+  // is allowed.
+  if (hold2001) {
+    const theirGams = Object.values(opponent.zones).flatMap((stacks) =>
+      stacks.filter(
+        (stack) =>
+          state.cards[stack.at(-1)?.cardId ?? -1]?.deckCardNumber === GAM,
+      ),
+    );
+    const armed = theirGams.some((stack) => stack.length === 1);
+    const seen =
+      theirGams.length +
+      opponent.discard.filter(
+        (c) => state.cards[c.cardId]?.deckCardNumber === GAM,
+      ).length;
+    // Their list when it's known; else, a deck that has shown a GAM may hold up to 4 (3.2.1).
+    const listed = theirs
+      ? theirs.mainDeck.filter((c) => c.deckCardNumber === GAM).length
+      : seen > 0
+        ? MAX_COPIES
+        : 0;
+    if (armed || listed > seen) {
+      const rage = actions.filter((a) => a.type === "gainRage");
+      const lock = rage.filter((a) => number(a) === RAGE_LOCK);
+      for (const a of lock) {
+        rescued.delete(a);
+        mark(against, a, "Wrangler plan hold 2001", "against");
+      }
+      if (lock.length > 0 && lock.length === rage.length)
+        for (const a of actions)
+          if (a.type === "pass") {
+            against.delete(a);
+            mark(rescued, a, "Wrangler plan hold 2001", "freed");
+          }
+    }
   }
 
   // #535 (`wranglerMillChance`): with the rank I Godzilla (1954) EBP01-001 on top, its

@@ -310,6 +310,18 @@ export const RULE_PHRASES: Record<string, RulePhrases> = {
     leftOut:
       "the Wrangler plan argues against it: a King in the front zones needs its rage first, or a key card would go while a monster card can",
   },
+  "Wrangler plan keep safe": {
+    chose:
+      "it puts the card it wants to keep out of their monster's column, where their removal lines up",
+    leftOut:
+      "that zone is in their monster's column, where their removal lines up, and a safer zone is open",
+  },
+  "Wrangler plan hold 2001": {
+    chose:
+      "it keeps Godzilla (2001), whose rage their GAM can't reset, while that reset is still coming",
+    leftOut:
+      "it would discard Godzilla (2001), the answer to their GAM's rage reset, while that reset is still coming",
+  },
   "Wrangler plan mill chance": {
     chose:
       "it plays toward a counter one rage short: the rank I Godzilla's mill will likely add that rage",

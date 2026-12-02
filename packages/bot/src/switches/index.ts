@@ -70,12 +70,14 @@ import wranglerBioHard from "./wranglerBioHard";
 import wranglerFetchDespair from "./wranglerFetchDespair";
 import wranglerFetchRage from "./wranglerFetchRage";
 import wranglerFetchTake from "./wranglerFetchTake";
+import wranglerHold2001 from "./wranglerHold2001";
 import wranglerKeepRankOne from "./wranglerKeepRankOne";
 import wranglerMillChance from "./wranglerMillChance";
 import wranglerPlan from "./wranglerPlan";
 import wranglerPushLine from "./wranglerPushLine";
 import wranglerRageFirst from "./wranglerRageFirst";
 import wranglerResetLine from "./wranglerResetLine";
+import wranglerSafeZone from "./wranglerSafeZone";
 import wranglerSaveGam from "./wranglerSaveGam";
 import wranglerSpareCost from "./wranglerSpareCost";
 import wranglerStopChurn from "./wranglerStopChurn";
@@ -155,12 +157,14 @@ export const SWITCHES = [
   wranglerFetchDespair,
   wranglerFetchRage,
   wranglerFetchTake,
+  wranglerHold2001,
   wranglerKeepRankOne,
   wranglerMillChance,
   wranglerPlan,
   wranglerPushLine,
   wranglerRageFirst,
   wranglerResetLine,
+  wranglerSafeZone,
   wranglerSaveGam,
   wranglerSpareCost,
   wranglerStopChurn,

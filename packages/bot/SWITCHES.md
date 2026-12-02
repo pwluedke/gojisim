@@ -428,6 +428,12 @@ Default 1 · built · from #529
 
 The Wrangler plan's fetch: when the invading search of Godzilla (2023) ESD01-002 (your monster) can find a card, the search steers away from finding nothing. The card is free, and it's rage for this turn (the Despair line counts on it). This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
+### `wranglerHold2001`
+
+Default 1 · built · from #532
+
+The Wrangler plan's hold on Godzilla (2001) EBP03-004: while the opponent's Godzilla Against Mechagodzilla can still reset your rage (one on their board with nothing under it, or copies of their list not yet seen), Godzilla (2001), the monster whose rage it can't reset, is steered away from being discarded for rage; with no other rage discard left, ending the turn is allowed. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
 ### `wranglerKeepRankOne`
 
 Default 1 · built · from #428
@@ -463,6 +469,12 @@ The Wrangler plan's rage-first order: when an invasion that triggers Godzilla Ag
 Default 1 · built · from #388
 
 The Wrangler plan's reset line: take an invasion that triggers Godzilla Against Mechagodzilla EBP01-073's rage reset (it sets the opponent's rage to 0, so their Godzilla, King of the Monsters loses its protection) over discarding for rage or ending the turn, when after it a rage gain (Godzilla (2023) EBP01-010's column destroy) and up to 3 battle card plays give you enough counter power to counter the opponent's monster this turn. This goes ahead of version 2.1's rule to raise rage to 3 to protect a Godzilla, King of the Monsters. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
+### `wranglerSafeZone`
+
+Default 0 · measured · from #532
+
+The Wrangler plan's safe zone: a Godzilla Against Mechagodzilla or Godzilla, King of the Monsters is a card to keep. A play of one into a zone in the column of the opponent's monster (where their column removal lines up) is steered away from while the same card can go into an empty zone off your own monster's path and out of that column. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
 ### `wranglerSaveGam`
 
