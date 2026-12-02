@@ -298,6 +298,7 @@ export function wranglerV2Verdict(
     stopChurn = true,
     fetchTake = true,
     rageFirst = true,
+    saveGam = true,
   } = options;
   if (!isWranglerDeck(own)) return { against: new Set(), rescued: new Set() };
   // Line 1 (v1's Despair line) goes first.
@@ -989,6 +990,28 @@ export function wranglerV2Verdict(
             mark(rescued, a, "Wrangler plan mill chance", "freed");
           else if (a.type !== "concede")
             mark(against, a, "Wrangler plan mill chance", "against");
+  // #543 (`wranglerSaveGam`, Ian): Wrangler wins with protected Kings, and it has more Kings
+  // than GAMs. When a way to the counter remains with no GAM played (counted on a copy of the
+  // position without the GAMs in hand), the GAM plays wait and that way's first plays are
+  // favored: the King (and the push that lets it be played) makes the counter, the GAMs stay.
+  const gamPlays = actions.filter(
+    (a) => a.type === "playBattle" && number(a) === GAM,
+  );
+  if (saveGam && gamPlays.length > 0 && !counters(state, me)) {
+    // (Without the GAMs the look has fewer branches, so a way it finds there is a way at all.)
+    const noGam = JSON.parse(JSON.stringify(state)) as GameState;
+    const mine = noGam.players.find((p) => p.id === me);
+    if (mine)
+      mine.hand = mine.hand.filter(
+        (c) => noGam.cards[c.cardId]?.deckCardNumber !== GAM,
+      );
+    const rest = actions.filter((a) => !gamPlays.includes(a));
+    const without = counterPlays(noGam, rest, me, true);
+    if (without.size > 0) {
+      for (const a of gamPlays)
+        mark(against, a, "Wrangler plan save GAM", "against");
+      for (const a of without)
+        mark(rescued, a, "Wrangler plan save GAM", "freed");
     }
   }
 
