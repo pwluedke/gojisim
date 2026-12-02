@@ -35,6 +35,7 @@ import ownPath from "./ownPath";
 import rageOrStack from "./rageOrStack";
 import recognizer from "./recognizer";
 import recurDiscard from "./recurDiscard";
+import removalPrice from "./removalPrice";
 import revengeStep from "./revengeStep";
 import rules from "./rules";
 import spacegCover from "./spacegCover";
@@ -66,10 +67,12 @@ import wranglerBio from "./wranglerBio";
 import wranglerBioHard from "./wranglerBioHard";
 import wranglerFetchDespair from "./wranglerFetchDespair";
 import wranglerFetchRage from "./wranglerFetchRage";
+import wranglerFetchTake from "./wranglerFetchTake";
 import wranglerKeepRankOne from "./wranglerKeepRankOne";
 import wranglerMillChance from "./wranglerMillChance";
 import wranglerPlan from "./wranglerPlan";
 import wranglerPushLine from "./wranglerPushLine";
+import wranglerRageFirst from "./wranglerRageFirst";
 import wranglerResetLine from "./wranglerResetLine";
 import wranglerSpareCost from "./wranglerSpareCost";
 import wranglerTagOut from "./wranglerTagOut";
@@ -113,6 +116,7 @@ export const SWITCHES = [
   rageOrStack,
   recognizer,
   recurDiscard,
+  removalPrice,
   revengeStep,
   rules,
   spacegCover,
@@ -144,10 +148,12 @@ export const SWITCHES = [
   wranglerBioHard,
   wranglerFetchDespair,
   wranglerFetchRage,
+  wranglerFetchTake,
   wranglerKeepRankOne,
   wranglerMillChance,
   wranglerPlan,
   wranglerPushLine,
+  wranglerRageFirst,
   wranglerResetLine,
   wranglerSpareCost,
   wranglerTagOut,
