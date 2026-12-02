@@ -2,3 +2,4 @@
 packages/bot/src/switches/index.ts merge=union
 # and the generated switch list, a section per switch (after a merge, `pnpm switches` re-sorts it).
 packages/bot/SWITCHES.md merge=union
+union-trial/union.txt merge=union
