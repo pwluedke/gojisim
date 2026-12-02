@@ -923,8 +923,12 @@ function explain(input: BotInput, decision: Omit<Decision, "trace">): Decision {
       alternatives.push({
         action,
         visits,
-        // The search's values are in [-1, 1] for the bot (`evaluate.ts`): 0 to 1 here.
-        winRate: node && visits > 0 ? (node.value / node.visits + 1) / 2 : null,
+        // The search's values are in [-1, 1] for the bot (`evaluate.ts`): 0 to 1 here. A plan's
+        // lift in a child's prior visits can carry the mean past 1, so it's clamped (#528).
+        winRate:
+          node && visits > 0
+            ? Math.min(1, Math.max(0, (node.value / node.visits + 1) / 2))
+            : null,
       });
     });
     alternatives.sort((a, b) => b.visits - a.visits);
