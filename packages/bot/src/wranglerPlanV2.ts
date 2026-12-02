@@ -990,6 +990,9 @@ export function wranglerV2Verdict(
             mark(rescued, a, "Wrangler plan mill chance", "freed");
           else if (a.type !== "concede")
             mark(against, a, "Wrangler plan mill chance", "against");
+    }
+  }
+
   // #543 (`wranglerSaveGam`, Ian): Wrangler wins with protected Kings, and it has more Kings
   // than GAMs. When a way to the counter remains with no GAM played (counted on a copy of the
   // position without the GAMs in hand), the GAM plays wait and that way's first plays are
