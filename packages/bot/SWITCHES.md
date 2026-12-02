@@ -218,6 +218,12 @@ Default 1 · built · from #325, #329
 
 Card rule 24: when you pay for an invasion or discard down to your hand size, discard first a card that plays itself back from the discard pile.
 
+### `removalPrice`
+
+Default 1 · built · from #501
+
+Card rule 35: a removal card is spent only on a target worth its price. The target score is the counter power it destroys where it sits, +5,000 for a card in their zone 8 while your monster is in zone 6 or beyond (it blocks your invasion win), and half for a card that comes back from the discard pile. Below the price the search is steered away from it, but may still choose it; winning this turn, or making the counter while their monster can reach your zone 8, always allows it. Starts with the Heat Ray family (ESD01-016, EBP04-084, EPR-005, EBP03-072, PR-014) at 5,000.
+
 ### `revengeStep`
 
 Default 1 · built · from #339

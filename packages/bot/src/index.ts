@@ -19,7 +19,7 @@ export const BOT_PACKAGE = "@gojisim/bot";
  * agreement by version. Bumped (to the day's date, with a letter for a second change that day)
  * by every PR that changes how the bot plays (`SWITCHES.md`).
  */
-export const BOT_VERSION = "2026-12-01h";
+export const BOT_VERSION = "2026-12-01k";
 
 export const BOT_DEPENDENCIES: readonly string[] = [
   ENGINE_PACKAGE,

@@ -163,6 +163,13 @@ import type { Decklist } from "./types";
  *    opponent's monster is already in zone 8, where its push can't move it. Any deck.
  * 34. #364, #380 (a preference, in the search, not here): a Landing after which this turn's
  *    counter is made is favored (`landingIntoCounter`). Any deck.
+ * 35. #501 (Paul, Nov 19; a preference, in the search, not here): a removal card is spent only
+ *    on a target worth its price (`removalPrice`). Target score: the counter power it destroys
+ *    where it sits, +5,000 for a card in their zone 8 while your monster is in zone 6 or beyond
+ *    (it blocks your invasion win), x0.5 for a card
+ *    that comes back from the discard pile (rule 4). Below the price it's argued against, unless
+ *    it wins this turn or stops a loss (their monster in reach of your zone 8 and the counter
+ *    made by it). Start: the Heat Ray family at 5,000. Any deck.
  */
 
 type Json = Record<string, unknown>;
@@ -1057,6 +1064,114 @@ function ownPathPlays(
     if (safe) for (const a of plays) if (unsafe(a.zone)) dead.push(a);
   }
   return dead;
+}
+
+/** Rule 35 (#501): each removal card's price in counter power (the Heat Ray family first). */
+export const REMOVAL_PRICE: Readonly<Record<string, number>> = {
+  "ESD01-016": 5000,
+  "EBP04-084": 5000,
+  "EPR-005": 5000,
+  "EBP03-072": 5000,
+  "PR-014": 5000,
+};
+/** Rule 35: a target in their zone 8 blocks your invasion win (5.13.1.1.1). */
+const BLOCKER_BONUS = 5000;
+/** Rule 35: a target that comes back from the discard pile is worth half. */
+const COMES_BACK = 0.5;
+/** Rule 35: from this zone a monster reaches the other side's zone 8 (an invasion of 2). */
+const LOSS_ZONE = 6;
+
+/** Rule 35 (#501): a removal activation's target score, its price, and whether it's allowed anyway. */
+export interface RemovalVerdict {
+  action: Action;
+  card: string;
+  score: number;
+  price: number;
+  /** Wins this turn or stops a loss, whatever the score. */
+  always: boolean;
+}
+
+/** Rule 35 (#501): the priced removal activations among `actions`, each with its target score. */
+export function removalVerdicts(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+): RemovalVerdict[] {
+  if (state.pendingChoice || state.turnPlayer !== me) return [];
+  const player = state.players.find((p) => p.id === me);
+  const opponent = state.players.find((p) => p.id !== me);
+  if (!player || !opponent) return [];
+  const tops = (s: GameState) => {
+    const them = s.players.find((p) => p.id === opponent.id);
+    const out = new Map<
+      string,
+      { zone: number; number: string; power: number }
+    >();
+    for (const [zone, stacks] of Object.entries(them?.zones ?? {}))
+      for (const stack of stacks) {
+        const t = stack[stack.length - 1];
+        const c = t ? s.cards[t.cardId] : undefined;
+        if (t && c?.type === "Battle")
+          out.set(t.instanceId, {
+            zone: Number(zone),
+            number: c.deckCardNumber,
+            power: c.counterOrThreat ?? 0,
+          });
+      }
+    return out;
+  };
+  const before = tops(state);
+  const out: RemovalVerdict[] = [];
+  for (const a of actions) {
+    if (a.type !== "activateStrategy") continue;
+    const c = player.hand.find((h) => h.instanceId === a.cardInstanceId);
+    const card = state.cards[c?.cardId ?? -1]?.deckCardNumber ?? "";
+    const price = REMOVAL_PRICE[card];
+    if (price === undefined) continue;
+    let s: GameState;
+    try {
+      s = advanceToDecision(applyAction(state, a));
+      for (let i = 0; i < 10 && s.pendingChoice?.player === me; i++) {
+        const first = getLegalActions(s, me).find((x) => x.type === "choose");
+        if (!first) break;
+        s = advanceToDecision(applyAction(s, first));
+      }
+    } catch {
+      continue;
+    }
+    const after = tops(s);
+    let score = 0;
+    for (const [id, t] of before) {
+      if (after.has(id)) continue;
+      // A zone 8 card blocks your invasion win only once your monster can reach it.
+      const blocks = t.zone === 8 && (player.monsterPosition ?? 0) >= LOSS_ZONE;
+      const worth = t.power + (blocks ? BLOCKER_BONUS : 0);
+      score += recursFromDiscard(t.number) ? worth * COMES_BACK : worth;
+    }
+    const wins =
+      s.turnPlayer === me &&
+      !s.pendingChoice &&
+      getLegalActions(s, me).some(
+        (x) => x.type === "invade" && winsNow(s, x, me),
+      );
+    const stopsLoss =
+      (opponent.monsterPosition ?? 0) >= LOSS_ZONE &&
+      !counters(state, me) &&
+      counters(s, me);
+    out.push({ action: a, card, score, price, always: wins || stopsLoss });
+  }
+  return out;
+}
+
+/** Rule 35 (#501): the removal activations below their price (and not winning or stopping a loss). */
+export function removalBelowPrice(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+): Action[] {
+  return removalVerdicts(state, actions, me)
+    .filter((v) => !v.always && v.score < v.price)
+    .map((v) => v.action);
 }
 
 /** Rule 26: an [invading] ability's under-count condition (`>= N` cards under it), if it has one. */
