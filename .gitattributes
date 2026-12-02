@@ -2,3 +2,5 @@
 packages/bot/src/switches/index.ts merge=union
 # and the generated switch list, a section per switch (after a merge, `pnpm switches` re-sorts it).
 packages/bot/SWITCHES.md merge=union
+# Paul, Dec 2: the rule registry, one line per rule import and per list entry (`src/rules/`).
+packages/bot/src/registry/rules.ts merge=union

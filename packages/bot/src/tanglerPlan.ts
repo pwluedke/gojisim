@@ -1,4 +1,5 @@
 import { mark } from "./trace";
+import { runPlanRules } from "./registry/run";
 import type {
   Action,
   CardInstance,
@@ -125,7 +126,7 @@ const isLowEvolution = (state: GameState, card: CardInstance | undefined) => {
 };
 
 /** The moves the Tangler plan argues against, and the ones it frees. */
-export function tanglerVerdict(
+function tanglerVerdictBody(
   state: GameState,
   actions: readonly Action[],
   me: PlayerId,
@@ -397,4 +398,25 @@ export function tanglerVerdict(
   if (actions.every((a) => a.type === "concede" || against.has(a)))
     against.clear();
   return { against, rescued };
+}
+
+/**
+ * The Tangler plan's verdict: its own rules (`tanglerVerdictBody`), then the rules registered for it in
+ * their own files (`registry/rules.ts`).
+ */
+export function tanglerVerdict(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+  own: Decklist | undefined,
+  options: TanglerOptions = {},
+): { against: Set<Action>; rescued: Set<Action> } {
+  const verdict = tanglerVerdictBody(state, actions, me, own, options);
+  if (!isTanglerDeck(own)) return verdict;
+  return runPlanRules(
+    "tangler",
+    verdict,
+    { state, actions, me, own, theirs: undefined },
+    options,
+  );
 }

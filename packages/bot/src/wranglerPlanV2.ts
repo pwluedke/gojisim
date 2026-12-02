@@ -1,4 +1,5 @@
 import { mark } from "./trace";
+import { runPlanRules } from "./registry/run";
 import {
   type Action,
   advanceToDecision,
@@ -273,7 +274,7 @@ function after(
 /** The Wrangler plan v2's switches (#402): one key per `wrangler` switch file, each on by default. */
 export type WranglerOptions = GroupOptions<"wrangler">;
 
-export function wranglerV2Verdict(
+function wranglerV2Body(
   state: GameState,
   actions: readonly Action[],
   me: PlayerId,
@@ -1192,4 +1193,28 @@ export function wranglerV2Verdict(
   if (actions.every((a) => a.type === "concede" || pruned.has(a)))
     pruned.clear();
   return { against, rescued, pruned };
+}
+
+/**
+ * The Wrangler plan v2's verdict: its own rules (`wranglerV2Body`), then the rules registered for
+ * it in their own files (`registry/rules.ts`, Paul's Dec 2 no-conflict plan).
+ */
+export function wranglerV2Verdict(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+  own: Decklist | undefined,
+  /** The opponent's decklist (public), when known. */
+  theirs?: Decklist,
+  /** The plan's switches (#402: `groupOptions(settings, "wrangler")`); each defaults to on. */
+  options: WranglerOptions = {},
+): { against: Set<Action>; rescued: Set<Action>; pruned?: Set<Action> } {
+  const verdict = wranglerV2Body(state, actions, me, own, theirs, options);
+  if (!isWranglerDeck(own)) return verdict;
+  return runPlanRules(
+    "wrangler",
+    verdict,
+    { state, actions, me, own, theirs },
+    options,
+  );
 }

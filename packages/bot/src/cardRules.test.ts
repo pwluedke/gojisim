@@ -1,19 +1,13 @@
-import { readFileSync } from "node:fs";
 import { type Card, getTokenCard } from "@gojisim/cards";
-import { parseDeckList } from "@gojisim/cards/deck-lists";
-import { getAllCards } from "@gojisim/cards/test-decks";
 import {
   advanceToDecision,
   counterPowerOf,
   getThreat,
   type Action,
   applyAction,
-  type CardInstance,
   type GameState,
   getLegalActions,
-  type PlayerSetup,
   type PlayerState,
-  startGame,
   type ZoneNumber,
   hasFlag,
   sameColumn,
@@ -39,29 +33,9 @@ import { difficultySettings, PRESETS } from "./difficulty";
 import { botInput, decklistsOf, seededRng } from "./input";
 import { decide } from "./ismcts";
 import { counters } from "./rules";
+import { add, DECKS, real, withGodzilla1995 } from "./testkit/cardRules";
 
 /** The card-play rules for Medium and Hard (Nov 12), on built positions at P1's play timing. */
-
-function official(file: string): Omit<PlayerSetup, "id"> {
-  const url = new URL(`../../cards/data/decks/${file}`, import.meta.url);
-  const deck = parseDeckList(readFileSync(url, "utf8")).decks[0];
-  if (!deck) throw new Error(file);
-  return { monsterDeck: deck.monsterDeck, mainDeck: deck.mainDeck };
-}
-const DECKS: [PlayerSetup, PlayerSetup] = [
-  { id: "P1", ...official("esd01-starter.txt") },
-  { id: "P2", ...official("esd02-starter.txt") },
-];
-const real = (number: string): Card =>
-  getAllCards().find(
-    (c) => c.cardNumber === number && c.parentId === null,
-  ) as Card;
-
-let nextId = 970000;
-function add(state: GameState, card: Card, owner: string): CardInstance {
-  state.cards = { ...state.cards, [card.id]: card };
-  return { instanceId: `c${nextId++}`, cardId: card.id, owner };
-}
 
 /** The decklists, with the cards the positions add, so the bot's own hidden cards fit its list. */
 const LISTS = decklistsOf([
@@ -105,61 +79,6 @@ const LISTS_305 = decklistsOf([
   },
   { ...DECKS[1], monsterDeck: [...DECKS[1].monsterDeck, real("EBP02-047")] },
 ]);
-
-/**
- * P1's main phase play timing: Godzilla (2023) ESD01-004 (rank IV) as its monster in zone 6, and
- * Godzilla (1995) EBP03-013 (rank IV, a Godzilla: 8.5.1) in hand, no strategy card anywhere.
- */
-function withGodzilla1995() {
-  let state = advanceToDecision(
-    startGame({ seed: "card-rules", decks: DECKS }),
-  );
-  while (state.turnPlayer !== "P1" || state.pendingChoice) {
-    const decider = state.pendingChoice?.player ?? state.turnPlayer;
-    const choice = state.pendingChoice;
-    state = advanceToDecision(
-      applyAction(
-        state,
-        choice
-          ? {
-              type: "choose",
-              player: decider,
-              choiceId: choice.id,
-              optionId: choice.options[0]!.id,
-            }
-          : { type: "pass", player: decider },
-      ),
-    );
-  }
-  const [p1] = state.players as [PlayerState, PlayerState];
-  p1.monsterPosition = 6;
-  p1.discard.push(...p1.hand);
-  p1.hand = [];
-  for (const zone of p1.strategyZones) zone.length = 0;
-  // This turn's monster play (8.5) is still to come.
-  state.turnFlags = { ...state.turnFlags, monsterPlayed: false };
-  p1.invadingMonsterZone.push(add(state, real("ESD01-004"), "P1"));
-  const godzilla1995 = add(state, real("EBP03-013"), "P1");
-  p1.hand.push(godzilla1995);
-  /** Whether the card rules leave out playing it (the same action objects as `getLegalActions`). */
-  const ruledOut = () => {
-    const legal = getLegalActions(state, "P1");
-    const action = legal.find(
-      (a) =>
-        a.type === "playMonster" &&
-        a.cardInstanceId === godzilla1995.instanceId,
-    );
-    if (!action) throw new Error("Godzilla (1995) can't be played here");
-    return cardRulesDead(state, legal, "P1").has(action);
-  };
-  const play = () =>
-    getLegalActions(state, "P1").find(
-      (a) =>
-        a.type === "playMonster" &&
-        a.cardInstanceId === godzilla1995.instanceId,
-    );
-  return { state, p1, play, ruledOut };
-}
 
 // Some tests run the search (24 decisions), which takes seconds on a slow CI runner.
 describe(

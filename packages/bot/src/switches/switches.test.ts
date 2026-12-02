@@ -67,13 +67,26 @@ const BEFORE: Record<string, number | string> = {
   wranglerV23: 1,
 };
 
+/** A file's lines, sorted. */
+const lines = (text: string) => text.split("\n").sort();
+/** A markdown file's sections (split at its headings), sorted. */
+const sections = (text: string) =>
+  text
+    .split(/\n(?=#+ )/)
+    .map((s) => s.trim())
+    .sort();
+
 describe("bot switches, one file each (#402)", () => {
   it("the index lists every switch file (run `pnpm switches` after adding one)", () => {
     const names = readdirSync(DIR)
       .filter((f) => f.endsWith(".ts") && !f.includes(".test."))
       .map((f) => f.replace(/\.ts$/, ""))
       .filter((n) => !NOT_SWITCHES.has(n));
-    expect(readFileSync(`${DIR}index.ts`, "utf8")).toBe(renderIndex(names));
+    // The same lines in any order: a merge (`merge=union`) keeps both sides' new lines but not
+    // their sorting, and that's still a correct index (Paul, Dec 2: no step after a merge).
+    expect(lines(readFileSync(`${DIR}index.ts`, "utf8"))).toEqual(
+      lines(renderIndex(names)),
+    );
     // Each file's switch is named after it, and no two share a name.
     for (const s of SWITCHES) expect(names).toContain(s.name);
     expect(new Set(SWITCHES.map((s) => s.name)).size).toBe(SWITCHES.length);
@@ -84,7 +97,8 @@ describe("bot switches, one file each (#402)", () => {
       ...(await resolveConfig(MD)),
       parser: "markdown",
     });
-    expect(readFileSync(MD, "utf8")).toBe(text);
+    // The same sections in any order (a merge keeps both sides' new ones unsorted).
+    expect(sections(readFileSync(MD, "utf8"))).toEqual(sections(text));
   });
 
   it("every setting from before #402 keeps its name and default (new switches add to them)", () => {

@@ -1,0 +1,71 @@
+import type { Action } from "@gojisim/engine";
+import {
+  type CardRule,
+  type CardRuleContext,
+  type PlanRule,
+  type PlanRuleContext,
+  type Rule,
+  ruleOn,
+} from "../rules/defineRule";
+import { RULES } from "./rules";
+
+/** The registered rules of one place, switched on, lowest `order` first. */
+function rulesAt<W extends Rule["where"]>(
+  where: W,
+  options: Readonly<Record<string, unknown>> | undefined,
+  rules: readonly Rule[],
+): Extract<Rule, { where: W }>[] {
+  return rules
+    .filter((r): r is Extract<Rule, { where: W }> => r.where === where)
+    .filter((r) => ruleOn(r, options))
+    .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+}
+
+/**
+ * A plan's registered rules, after its own body: each adds to the verdict. Then the plan's own
+ * guards again: never argue against, nor prune, every move but conceding. With no rules
+ * registered for the plan, the verdict is returned as it came.
+ */
+export function runPlanRules<
+  V extends {
+    against: Set<Action>;
+    rescued: Set<Action>;
+    pruned?: Set<Action>;
+  },
+>(
+  where: PlanRule["where"],
+  verdict: V,
+  ctx: Omit<PlanRuleContext, "against" | "rescued" | "pruned">,
+  options: Readonly<Record<string, unknown>> | undefined,
+  rules: readonly Rule[] = RULES,
+): V {
+  const mine = rulesAt(where, options, rules);
+  if (mine.length === 0) return verdict;
+  // Only a plan with hard rules (the Wrangler plan) has a pruned set; the search reads no other.
+  const { pruned } = verdict;
+  for (const rule of mine)
+    rule.apply({
+      ...ctx,
+      against: verdict.against,
+      rescued: verdict.rescued,
+      pruned,
+    });
+  const { actions } = ctx;
+  if (actions.every((a) => a.type === "concede" || verdict.against.has(a)))
+    verdict.against.clear();
+  if (pruned && actions.every((a) => a.type === "concede" || pruned.has(a)))
+    pruned.clear();
+  return verdict;
+}
+
+/** The card rules' registered removals, each with its id (for the trace's `add`). */
+export function cardRuleRemovals(
+  ctx: CardRuleContext,
+  options: Readonly<Record<string, unknown>> | undefined,
+  rules: readonly Rule[] = RULES,
+): [id: string, removed: Iterable<Action>][] {
+  return rulesAt("cardRulesDead", options, rules).map((rule: CardRule) => [
+    rule.id,
+    rule.apply(ctx),
+  ]);
+}

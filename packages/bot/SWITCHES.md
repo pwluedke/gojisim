@@ -529,4 +529,5 @@ Version 2.3 of the Wrangler plan (from a tester's review of the Wrangler play gu
 1. Add its file in `src/switches/` (`defineSwitch`: name, default (on), group, what it turns on, where it came from, status **built**), then run `pnpm switches` to update the index and this list. Its group's code reads it: a card rule from `CardRuleOptions`, a plan from its options object, the search from `IsmctsSettings`.
 2. Add a test that the switch's off position is the old behavior.
 3. Measure with the switch off as the control, then set the status from the result.
-4. Nothing to bump: `BOT_VERSION` comes from the commit at build time (`apps/web/botVersion.ts`), so Kaiju Classroom's agreement on `/results` (#365) shows each release.
+4. A rule behind the switch goes in its own file: `src/rules/README.md`.
+5. Nothing to bump: `BOT_VERSION` comes from the commit at build time (`apps/web/botVersion.ts`), so Kaiju Classroom's agreement on `/results` (#365) shows each release.
