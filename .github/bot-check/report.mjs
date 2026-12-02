@@ -35,6 +35,16 @@ const labels = Object.entries(set.labels ?? {}).flatMap(([k, v]) => [
   `${k}=${v}`,
 ]);
 
+// Every matchup in every arm, or nothing is posted (a timed-out job leaves gaps).
+const gaps = arms(offs).flatMap((arm) => {
+  const got = arm.name === "on" ? on : load(arm.name);
+  return set.matchups.filter((m) => !got[m.id]).map(() => arm.name);
+}).length;
+if (gaps > 0) {
+  console.error(`${gaps} reports missing: nothing added up or posted`);
+  process.exit(1);
+}
+
 const pub = [];
 const slack = [];
 for (const [i, arm] of offArms.entries()) {
