@@ -204,7 +204,7 @@ Card rule 21: don't play a battle card into the next two zones your own monster 
 
 Default 1 · built · from #392
 
-Card rule 21b: when you choose the zone for one of your own tokens (a SpaceGodzilla Crystal), don't put it into the next two zones your own monster will move into (its advance or invasion would crush it there) while a zone outside them is offered.
+Card rule 21b (narrowed, Paul, Dec 1): when you choose the zone for one of your own tokens (a SpaceGodzilla Crystal) on your turn before you invade, don't put it where this turn's invasion would crush it (your monster's next N zones, N the largest invasion icon in your hand) while a zone outside them is offered. Otherwise the search places it.
 
 ### `rageOrStack`
 
