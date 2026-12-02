@@ -873,7 +873,6 @@ describe("the Wrangler plan v2", () => {
     ).toBe(0);
   });
 
-
   it("#417 (a tester's record 4fac1b21 move 46): when GAM's reset alone makes the counter, that invasion is taken (every other move pruned, the monster play too), and at the reset's prompt no is pruned", () => {
     const setUp = () => {
       const pos = position([LANDING, "EBP01-009", "EBP01-002"], 5, 7, 10);
