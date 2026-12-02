@@ -11,6 +11,7 @@ import { classroomStore } from "../server/src/classroom.js";
 import { devAccounts, type DevAccounts } from "../server/src/devAccounts.js";
 import { devDeckResults } from "./devDeckResults";
 import { devPlayerOf, devSignIn } from "./devSignIn";
+import { botVersion } from "./botVersion";
 
 /** The dev server's records folder (Playwright sets `RECORDS_DIR`). */
 const recordsDir = () =>
@@ -26,6 +27,8 @@ const devAccountsOnce = () =>
   (accounts ??= devAccounts(devPlayerOf, recordsDir()));
 
 export default defineConfig({
+  // The bot version saved in records (`BOT_VERSION`), from the commit (`botVersion.ts`).
+  define: { __BOT_VERSION__: JSON.stringify(botVersion()) },
   plugins: [
     react(),
     {

@@ -35,7 +35,7 @@ const TAIL = `## Adding a switch
 1. Add its file in \`src/switches/\` (\`defineSwitch\`: name, default (on), group, what it turns on, where it came from, status **built**), then run \`pnpm switches\` to update the index and this list. Its group's code reads it: a card rule from \`CardRuleOptions\`, a plan from its options object, the search from \`IsmctsSettings\`.
 2. Add a test that the switch's off position is the old behavior.
 3. Measure with the switch off as the control, then set the status from the result.
-4. Bump \`BOT_VERSION\` (\`src/index.ts\`) in the PR that changes how the bot plays, so Kaiju Classroom's agreement on \`/results\` (#365) shows the change.
+4. Nothing to bump: \`BOT_VERSION\` comes from the commit at build time (\`apps/web/botVersion.ts\`), so Kaiju Classroom's agreement on \`/results\` (#365) shows each release.
 `;
 
 /**

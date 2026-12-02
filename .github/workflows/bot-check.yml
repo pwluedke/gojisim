@@ -41,6 +41,10 @@ on:
         description: Jobs to split the check across (at most 16 run at once)
         required: false
         default: "16"
+      post:
+        description: "no: print the totals and fingerprints in the log only (no /results upload, PR comment or Slack), for a replay such as a no-play-change check"
+        required: false
+        default: "yes"
       resume_run:
         description: A run of this same check to go on from (its finished matchups and games are kept; the rest are dealt over the jobs)
         required: false
@@ -178,4 +182,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           RESULTS_UPLOAD_TOKEN: ${{ secrets.RESULTS_UPLOAD_TOKEN }}
           SLACK_DEV_WEBHOOK: ${{ secrets.SLACK_DEV_WEBHOOK }}
+          CHECK_DRY: ${{ inputs.post == 'no' && '1' || '' }}
         run: node tool/.github/bot-check/report.mjs . "private/bot-check/sets/${{ inputs.set }}.json" "${{ inputs.offs }}" "${{ inputs.id }}" "${{ inputs.change }}" "${{ inputs.commit }}" "${{ inputs.pr }}"
