@@ -2,7 +2,7 @@ name: Bot check
 
 # A paired bot check (Paul, Dec 1: checks run here, not on the Mac). Started by hand: the
 # tested commit plays both arms (all switches on, and each listed switch off) on one deck set
-# with the same seeds, split across up to 20 jobs. The bot runs without a clock (it counts
+# with the same seeds, its games dealt over the jobs' lanes (4 per job), each game alone. The bot runs without a clock (it counts
 # tries), so a job's machine doesn't change a game. Scripts: .github/bot-check/.
 #
 # Private data stays private: the deck lists come from gojisim-private (read-only deploy key)
@@ -41,12 +41,17 @@ on:
         description: Jobs to split the check across (at most 16 run at once)
         required: false
         default: "16"
+      resume_run:
+        description: A run of this same check to go on from (its finished matchups and games are kept; the rest are dealt over the jobs)
+        required: false
+        default: ""
       private_ref:
         description: Branch of gojisim-private with bot-check/
         required: false
         default: bot-check-data
 
 permissions:
+  actions: read
   contents: read
   pull-requests: write
 
@@ -103,7 +108,25 @@ jobs:
           path: private
           sparse-checkout: bot-check
       - uses: ./.github/actions/setup
-      - name: Play this job's matchups (output kept out of the log)
+      - name: Get the run to go on from
+        if: inputs.resume_run != ''
+        uses: actions/download-artifact@v8
+        with:
+          run-id: ${{ inputs.resume_run }}
+          github-token: ${{ github.token }}
+          pattern: reports-*
+          merge-multiple: true
+          path: prior
+      - name: Decrypt the run to go on from
+        if: inputs.resume_run != ''
+        env:
+          CHECK_ARTIFACT_KEY: ${{ secrets.CHECK_ARTIFACT_KEY }}
+        run: |
+          for f in prior/*.enc; do openssl enc -d -aes-256-cbc -pbkdf2 -pass env:CHECK_ARTIFACT_KEY -in "$f" | tar -xzf -; done
+          # Its journal files keep their games under new names, apart from this run's own.
+          for f in bot-reports/runs/*/shard-*.jsonl; do [ -e "$f" ] && mv "$f" "$(dirname "$f")/prior-$(basename "$f")"; done
+          echo "reports kept: $(find bot-reports/plans -name '*.json' | wc -l)"
+      - name: Play this job's games (output kept out of the log)
         run: node tool/.github/bot-check/job.mjs . "private/bot-check/sets/${{ inputs.set }}.json" private/bot-check/decks "${{ inputs.offs }}" "${{ inputs.jobs }}" "${{ matrix.job }}" "${{ inputs.seed }}" "${{ inputs.games }}"
       - name: Encrypt the reports
         if: always()
@@ -148,6 +171,8 @@ jobs:
         env:
           CHECK_ARTIFACT_KEY: ${{ secrets.CHECK_ARTIFACT_KEY }}
         run: for f in enc/*.enc; do openssl enc -d -aes-256-cbc -pbkdf2 -pass env:CHECK_ARTIFACT_KEY -in "$f" | tar -xzf -; done
+      - name: Check every game is in and write the reports
+        run: node tool/.github/bot-check/finish.mjs . "private/bot-check/sets/${{ inputs.set }}.json" private/bot-check/decks "${{ inputs.offs }}" "${{ inputs.seed }}" "${{ inputs.games }}"
       - name: Add up, upload to /results, post
         env:
           GH_TOKEN: ${{ github.token }}

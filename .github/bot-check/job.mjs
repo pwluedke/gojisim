@@ -1,64 +1,80 @@
-// Bot check on Actions: one matrix job plays its share of the units with the tested commit's own
-// `pnpm bots-plan` (as the Mac does from a pinned worktree), so a check at an older commit plays
-// that commit's bot. Reports land in <repo>/bot-reports/plans/<arm>/<matchup>.json.
+// Bot check on Actions: one matrix job plays its lanes' games (matrix.mjs `deal`) with the tested
+// commit's own bot runner, each game alone (`--shard g/<games>`), so a check at an older commit
+// plays that commit's bot. The games journal in <repo>/bot-reports/runs/; the report job turns
+// the journals into reports (finish.mjs).
 //
 // node .github/bot-check/job.mjs <repo> <set.json> <deckRoot> <offs> <jobs> <job> <seed> [games]
 //
-// The plan runs quietly: its output (matchup ids, deck names) goes to a file that is encrypted
-// with the reports, never to the job log. The log gets counts only.
-import { spawnSync } from "node:child_process";
-import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { join, resolve } from "node:path";
-import { split, units } from "./matrix.mjs";
+// The runner's output (matchup ids, deck names) goes to a file that is encrypted with the
+// journals, never to the job log. The log gets counts and times only.
+import { spawn, spawnSync } from "node:child_process";
+import { appendFileSync, existsSync, readFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { deal, units } from "./matrix.mjs";
+import { writePlans } from "./plans.mjs";
 
 const [repo, setFile, deckRoot, offs, jobs, job, seed, games = "0"] =
   process.argv.slice(2);
 const set = JSON.parse(readFileSync(setFile, "utf8"));
-const mine = split(units(set, offs, games), jobs)[Number(job)] ?? [];
 const root = resolve(repo);
-const decks = resolve(deckRoot);
-const deck = (d) => {
-  const [file, name] = d.split("#");
-  return `${join(decks, file)}#${name}`;
-};
-const work = join(root, "bot-reports", "check-plans");
-mkdirSync(work, { recursive: true });
-const byArm = new Map();
-for (const u of mine) byArm.set(u.arm, [...(byArm.get(u.arm) ?? []), u]);
-let failed = 0;
-for (const [arm, list] of byArm) {
-  const plan = {
-    name: arm,
-    // The same defaults as the Mac's check plans: Hard against Hard, no clock (tries, not
-    // seconds), the seed `<seed>-<matchup id>` per matchup.
-    defaults: { a: "hard", b: "hard", seed, workers: 4, deterministic: true },
-    matchups: list.map((u) => ({
-      id: u.matchup.id,
-      aDeck: deck(u.matchup.aDeck),
-      bDeck: deck(u.matchup.bDeck),
-      games: u.matchup.games,
-      ...(u.settings ? { aSettings: u.settings } : {}),
-    })),
-  };
-  const file = join(work, `${arm}-job${job}.json`);
-  writeFileSync(file, JSON.stringify(plan, null, 2));
-  const r = spawnSync(
-    join(root, "tools", "bots", "node_modules", ".bin", "tsx"),
-    [join(root, "tools", "bots", "src", "plan.ts"), file],
-    {
-      cwd: join(root, "tools", "bots"),
-      env: { ...process.env, INIT_CWD: root, GOJISIM_FREEZE: "1" },
-      encoding: "utf8",
-      maxBuffer: 64 * 1024 * 1024,
-    },
-  );
-  writeFileSync(
-    join(root, "bot-reports", `job${job}-${arm}.log`),
-    `${r.stdout ?? ""}${r.stderr ?? ""}`,
-  );
-  if (r.status !== 0) failed++;
-  console.log(
-    `job ${job}: arm ${arm}: ${list.length} matchups, exit ${r.status}`,
-  );
+const all = units(set, offs, games);
+const lanes = deal(all, jobs)[Number(job)] ?? [];
+const files = writePlans(root, set, deckRoot, offs, seed, games);
+const tsx = join(root, "tools", "bots", "node_modules", ".bin", "tsx");
+const here = dirname(fileURLToPath(import.meta.url));
+// Each matchup's arguments from the tested commit's plan runner.
+const got = spawnSync(
+  tsx,
+  [join(here, "args.mts"), root, ...Object.values(files)],
+  { encoding: "utf8", maxBuffer: 16 * 1024 * 1024 },
+);
+if (got.status !== 0) {
+  console.error(`job ${job}: the plan runner's arguments failed`);
+  process.exit(1);
 }
+const args = JSON.parse(got.stdout);
+const log = join(root, "bot-reports", `job${job}.log`);
+const env = { ...process.env, INIT_CWD: root, GOJISIM_FREEZE: "1" };
+
+const play = (unit, game) =>
+  new Promise((done) => {
+    const u = all[unit];
+    const a = args[files[u.arm]][u.matchup.id];
+    // A matchup already reported (a resumed check) needs none of its games.
+    const report = a[a.indexOf("--report") + 1];
+    if (report && existsSync(resolve(root, report))) return done(0);
+    const child = spawn(
+      tsx,
+      [
+        join(root, "tools", "bots", "src", "main.ts"),
+        ...a,
+        "--shard",
+        `${game}/${u.matchup.games}`,
+      ],
+      { cwd: join(root, "tools", "bots"), env },
+    );
+    const keep = (d) => appendFileSync(log, d);
+    child.stdout.on("data", keep);
+    child.stderr.on("data", keep);
+    child.on("exit", (code) => done(code));
+  });
+
+const started = Date.now();
+const mins = () => Math.round((Date.now() - started) / 6000) / 10;
+let failed = 0;
+await Promise.all(
+  lanes.map(async (lane, w) => {
+    for (const { unit, game } of lane) {
+      const code = await play(unit, game);
+      if (code !== 0) failed++;
+    }
+    console.log(
+      `job ${job} lane ${w}: ${lane.length} games done at ${mins()} min`,
+    );
+  }),
+);
+console.log(
+  `job ${job}: ${lanes.flat().length} games in ${mins()} min, ${failed} failed`,
+);
 if (failed > 0) process.exit(1);
