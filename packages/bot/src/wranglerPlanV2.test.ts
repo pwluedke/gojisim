@@ -658,7 +658,9 @@ describe("the Wrangler plan v2", () => {
       }).against.has(yes);
     };
     expect(prompt(true)).toBe(false);
-  });
+    // Several searches of the reset line: about 5.1 s on CI's runners (past the 5 s default on
+    // #550's first run), so 20 s.
+  }, 20_000);
 
   it("#532 (a tester's record 96c27a8c moves 73 and 78): a GAM isn't played into their monster's column (4.4.5.4) while a safe zone is open and another card can block zone 8; Godzilla (2001) isn't discarded for rage while their GAM can still reset", () => {
     // Their monster in zone 8: your zones 3 and 8 are in its column.

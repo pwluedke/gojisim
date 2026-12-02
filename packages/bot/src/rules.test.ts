@@ -329,9 +329,10 @@ describe("#189 gaps in the play rules", () => {
       });
     expect(picks(1)).not.toContain("pass");
     expect(picks(0)).toContain("pass");
-    // 200 decisions, each through the card rules (card rule 20's look for the counter included):
-    // about 6 s on CI's runners, past the 5 s default.
-  }, 30_000);
+    // 200 decisions, each through the card rules (card rule 20's look for the counter included,
+    // and since #531 and #538 invasions and the final counter too): 30 to 41 s on CI's
+    // runners (timed out at 30 s on main at a4a2076 and on #550), so 90 s.
+  }, 90_000);
 });
 
 describe("#189 rule 6: the prune only for a plain stat boost", () => {
