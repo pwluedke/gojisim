@@ -410,6 +410,12 @@ Default 1 · built · from #425
 
 The Wrangler plan's fetch for rage: with Godzilla (2023) ESD01-002 on top of your monster, version 2.2's invasion for its fetch (it brings a rank III Godzilla (2023) to your hand for each zone it invades) also counts a Godzilla, King of the Monsters you will play this turn as one to protect with 3 rage, not only one already in zones 1-5. When such an invasion can be made, tagging out (which gives up the fetch) and ending the turn wait. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
+### `wranglerFetchTake`
+
+Default 1 · built · from #529
+
+The Wrangler plan's fetch: when the invading search of Godzilla (2023) ESD01-002 (your monster) can find a card, the search steers away from finding nothing. The card is free, and it's rage for this turn (the Despair line counts on it). This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
 ### `wranglerKeepRankOne`
 
 Default 1 · built · from #428

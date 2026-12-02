@@ -67,6 +67,7 @@ import wranglerBio from "./wranglerBio";
 import wranglerBioHard from "./wranglerBioHard";
 import wranglerFetchDespair from "./wranglerFetchDespair";
 import wranglerFetchRage from "./wranglerFetchRage";
+import wranglerFetchTake from "./wranglerFetchTake";
 import wranglerKeepRankOne from "./wranglerKeepRankOne";
 import wranglerPlan from "./wranglerPlan";
 import wranglerPushLine from "./wranglerPushLine";
@@ -146,6 +147,7 @@ export const SWITCHES = [
   wranglerBioHard,
   wranglerFetchDespair,
   wranglerFetchRage,
+  wranglerFetchTake,
   wranglerKeepRankOne,
   wranglerPlan,
   wranglerPushLine,

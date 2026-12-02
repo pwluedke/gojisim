@@ -136,6 +136,7 @@ const RULE_SWITCH: Record<string, string> = {
   "Wrangler plan v2.1": "wranglerV21",
   "Wrangler plan v2.2": "wranglerV22",
   "Wrangler plan v2.3": "wranglerV23",
+  "Wrangler plan fetch": "wranglerFetchTake",
   "Wrangler plan rage first": "wranglerRageFirst",
 };
 
