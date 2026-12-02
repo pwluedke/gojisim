@@ -50,6 +50,12 @@ Default 1 · kept · from #305, #320
 
 Card rule 7 goes for a counter against the opponent's monster before it puts a battle card in your zone 8 to block their invasion. With this switch off (0), card rule 7 works the old way.
 
+### `counterInvadeFirst`
+
+Default 1 · built · from #528
+
+Card rules 7, 9 and 20 look for a short way to get enough counter power to counter the opponent's monster this turn. With this on, an invasion can be one of its steps, so the bot can see "invade first, then play the card into the zone the invasion opens" (a Godzilla, King of the Monsters onto the back rank, where its protection works) instead of only plays from the board as it is.
+
 ### `coverToken`
 
 Default 1 · built · from #345

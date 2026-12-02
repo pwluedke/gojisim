@@ -660,6 +660,27 @@ describe("the Wrangler plan v2", () => {
     expect(prompt(true)).toBe(false);
   });
 
+  it("#528 (`counterInvadeFirst`): an invasion that leads to the counter (here GAM's reset, 7.4.3) is one of rules 7 and 9's ways to it; without the switch, only plays from the board are", () => {
+    const pos = position([LANDING, "EBP01-009", "EBP01-002"], 5, 7, 10);
+    const { state, p1, p2 } = pos;
+    p1.invadingMonsterZone = ["EBP01-001", "ESD01-002", "EBP01-008"].map((n) =>
+      add(state, real(n), "P1"),
+    );
+    p1.zones[2] = [[add(state, real(GAM), "P1")]];
+    p1.zones[8] = [[add(state, real(GAM), "P1")]];
+    p1.discard = Array.from({ length: 10 }, () =>
+      add(state, real("EBP01-002"), "P1"),
+    );
+    p2.rage = 5;
+    const legal = getLegalActions(state, "P1");
+    const invades = legal.filter((a) => a.type === "invade");
+    expect(invades.length).toBeGreaterThan(0);
+    const without = counterPlays(state, legal, "P1", true, false);
+    for (const a of invades) expect(without.has(a)).toBe(false);
+    const withInvade = counterPlays(state, legal, "P1", true, true);
+    expect(invades.some((a) => withInvade.has(a))).toBe(true);
+  });
+
   it("#535 (a tester's record 46656276 moves 16 and 22): with the rank I mill on top and a deck of monster cards, the plays toward a counter one rage short are favored; not with the odds low, nor with the switch off", () => {
     const judge = (monsterDeck: boolean, millChance = true) => {
       const { state, p1, p2 } = position(["ESC01-004", "ESC01-004"], 4, 6);

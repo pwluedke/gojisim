@@ -596,6 +596,9 @@ describe(
           iterations: 60,
           maxMs: 1e9,
           blunder: 0,
+          // The block alone: with #528's `counterInvadeFirst`, an invasion here leads to the
+          // counter, which rule 7 takes first (#305).
+          counterInvadeFirst: 0,
         }),
       ).action;
       expect(action.type).toBe("gainRage");
