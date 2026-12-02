@@ -784,6 +784,8 @@ export function rescuedPlays(
 
 /** Rules 7 and 9's search budget (states visited) for a way to reach their goal this turn. */
 const BLOCK_BUDGET = 400;
+/** #528: each invasion's own look budget (a tester's line needed 8 to 228 states). */
+const INVADE_BUDGET = 250;
 /** Rule 7's search depth (own plays in a row). */
 const BLOCK_DEPTH = 5;
 
@@ -852,13 +854,16 @@ function forcedPlays(
   options: CardRulesOptions,
 ): Set<Action> {
   const blocks = blockingPlays(state, actions, me, options);
+  // #528 (`counterInvadeFirst`): an invasion is a step toward the counter too, so "invade, then
+  // the King into the zone it opens" is a way, not only plays from the board as it is.
+  const invade = options.counterInvadeFirst !== false;
   // Rule 20: without a block to make, a way to the counter is taken all the same.
   if (blocks.size === 0)
     return options.counterAlways === false
       ? blocks
-      : counterPlays(state, actions, me, true);
+      : counterPlays(state, actions, me, true, invade);
   if (options.counterFirst === false) return blocks;
-  const ways = counterPlays(state, actions, me);
+  const ways = counterPlays(state, actions, me, false, invade);
   return ways.size > 0 ? ways : blocks;
 }
 
@@ -898,6 +903,8 @@ export function counterPlays(
   actions: readonly Action[],
   me: PlayerId,
   anyZone = false,
+  /** #528 (`counterInvadeFirst`): an invasion counts as a step toward the counter too. */
+  invade = false,
 ): Set<Action> {
   const opponent = state.players.find((p) => p.id !== me);
   if (
@@ -907,7 +914,7 @@ export function counterPlays(
     counters(state, me)
   )
     return new Set();
-  return playsReaching(state, actions, me, (s) => counters(s, me));
+  return playsReaching(state, actions, me, (s) => counters(s, me), invade);
 }
 
 const playable = (a: Action) =>
@@ -929,11 +936,22 @@ function playsReaching(
   actions: readonly Action[],
   me: PlayerId,
   goal: (s: GameState) => boolean,
+  /** #528: invasions are steps too (the invasion that opens a zone, then the play there). */
+  invade = false,
 ): Set<Action> {
   const found = new Set<Action>();
-  const reaches = reacher(me, goal);
+  const reaches = reacher(me, goal, invade);
   for (const a of actions.filter(playable))
     if (reaches(step(state, a), BLOCK_DEPTH - 1)) found.add(a);
+  // #528: each invasion gets a budget of its own (its search picks branch widely), and one more
+  // step, since the invasion itself is one; the plays' look stays as it was without them.
+  if (invade)
+    for (const a of actions)
+      if (
+        a.type === "invade" &&
+        reacher(me, goal, true, INVADE_BUDGET)(step(state, a), BLOCK_DEPTH)
+      )
+        found.add(a);
   return found;
 }
 
@@ -946,8 +964,13 @@ export function counterReachable(state: GameState, me: PlayerId): boolean {
 }
 
 /** Rules 7 and 9's look, with its own budget: whether `goal` is reached within `depth` plays. */
-function reacher(me: PlayerId, goal: (s: GameState) => boolean) {
-  let budget = BLOCK_BUDGET;
+function reacher(
+  me: PlayerId,
+  goal: (s: GameState) => boolean,
+  invade = false,
+  budgetOf = BLOCK_BUDGET,
+) {
+  let budget = budgetOf;
   // The bot's own answers are tried every way (an overload's keep, 11.5; a target), within the
   // budget, like rule 2's look; a play counts one step of the depth.
   const reaches = (s: GameState | null, depth: number): boolean => {
@@ -961,7 +984,7 @@ function reacher(me: PlayerId, goal: (s: GameState) => boolean) {
     if (goal(s)) return true;
     if (depth === 0) return false;
     return getLegalActions(s, me)
-      .filter(playable)
+      .filter((a) => playable(a) || (invade && a.type === "invade"))
       .some((a) => reaches(step(s, a), depth - 1));
   };
   return reaches;
