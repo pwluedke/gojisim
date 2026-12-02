@@ -14,12 +14,18 @@ import type { Bot } from "./types";
 
 export const BOT_PACKAGE = "@gojisim/bot";
 
+/** Set at build time from the commit (`apps/web/botVersion.ts`, Vite's `define`). */
+declare const __BOT_VERSION__: string | undefined;
+
 /**
  * #365: the bot's version, saved with each Kaiju Classroom turn so `/results` can chart the
- * agreement by version. Bumped (to the day's date, with a letter for a second change that day)
- * by every PR that changes how the bot plays (`SWITCHES.md`).
+ * agreement by version: `<commit date>-<short SHA>` of the build (`2026-12-02-4b11814`), set by
+ * the web app's build, not edited by hand (two bot PRs that each bumped it always conflicted).
+ * `dev` where nothing sets it (the bot's own tests, the bot tools). Old records keep the
+ * versions they were saved with (`2026-12-02zc` and before).
  */
-export const BOT_VERSION = "2026-12-02zc";
+export const BOT_VERSION: string =
+  typeof __BOT_VERSION__ === "string" ? __BOT_VERSION__ : "dev";
 
 export const BOT_DEPENDENCIES: readonly string[] = [
   ENGINE_PACKAGE,
