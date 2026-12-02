@@ -43,12 +43,14 @@ import {
   finalCounterPlays,
   landingIntoCounter,
   winsNow,
+  removalBelowPrice,
   rescuedPlays,
 } from "./cardRules";
 import { type FestOptions, festVerdict } from "./festPlan";
 import { noPlanVerdict } from "./noPlan";
 import {
   type SpaceGOptions,
+  spacegCostDead,
   spacegKeepGodDead,
   spacegVerdict,
 } from "./spacegPlan";
@@ -232,9 +234,26 @@ function planDead(
       ? spacegKeepGodDead(state, actions, me, own)
       : [];
   report("SpaceG plan 5", "removed", keepGod);
+  // The SpaceG plan's rules 6 and 7 (#497): costs paid with monster cards first.
+  const spaceg = groupOptions(settings, "spaceg") as SpaceGOptions;
+  const costs =
+    settings.spacegPlan > 0
+      ? spacegCostDead(state, actions, me, own, {
+          monsterCost: spaceg.monsterCost !== false,
+          crystalCost: spaceg.crystalCost !== false,
+        })
+      : { invasions: [], crystals: [] };
+  report("SpaceG plan 6", "removed", costs.invasions);
+  report("SpaceG plan 7", "removed", costs.crystals);
   report("Constructed Future plan", "removed", cf);
   report("Final Wars ruling", "removed", finalWars);
-  return new Set<Action>([...cf, ...finalWars, ...keepGod]);
+  return new Set<Action>([
+    ...cf,
+    ...finalWars,
+    ...keepGod,
+    ...costs.invasions,
+    ...costs.crystals,
+  ]);
 }
 
 /**
@@ -678,6 +697,20 @@ export function search(input: BotInput, settings: IsmctsSettings) {
           actionKey(first, a),
           Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
         );
+    }
+    // Card rule 35 (#501): a removal card below its price is argued against, a preference.
+    if (iterations === 1 && settings.rules > 0 && settings.removalPrice > 0) {
+      const first = state;
+      const below = removalBelowPrice(first, input.legalActions, me);
+      if (below.length > 0) {
+        input.trace?.rule("card rule 35", "against", below);
+        for (const a of input.legalActions)
+          if (a.type !== "concede" && !below.includes(a))
+            favored.set(
+              actionKey(first, a),
+              Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
+            );
+      }
     }
     // The Tangler plan (#403), a preference like the Wrangler plan.
     if (iterations === 1 && settings.rules > 0 && settings.tanglerPlan > 0) {

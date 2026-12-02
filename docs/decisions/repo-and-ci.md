@@ -84,3 +84,8 @@ Accepted by Monarch in the Discord #bugs post review (PR #203).
 Accepted by Monarch in the hourly digest review (PR #208).
 
 804. The schedule is in UTC, set for Central standard time. In daylight time (from March) every run comes an hour later in Central.
+
+805. Paired bot checks run on GitHub Actions (`.github/workflows/bot-check.yml`, started by hand), not on the Mac. The deck lists come from gojisim-private (branch `bot-check-data`) through a read-only deploy key and never reach a log or a plain artifact; each job's reports are encrypted (`CHECK_ARTIFACT_KEY`) between jobs; the PR gets the totals, Slack #gojisim-dev the per-matchup lines.
+806. Test in the pipeline, not locally, whenever the pipeline can do it: local runs are the affected tests for quick feedback, and CI runs the full suite (CLAUDE.md, Testing).
+
+Accepted by Paul with the paired checks on Actions (PR #545).

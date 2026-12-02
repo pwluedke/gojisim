@@ -91,6 +91,10 @@ const PATH = 2;
 const COLUMN_CLEAR = "EBP01-010";
 /** #384: Godzilla (2001), whose rage the opponent's effects can't reduce from zone 4 (awakening-4). */
 const RAGE_LOCK = "EBP03-004";
+/** #535: the rank I Godzilla (1954) whose counter-phase mill can add a rage. */
+const MILL_MONSTER = "EBP01-001";
+/** #535: the mill's odds of a monster card (its share of your deck) that make its rage count. */
+const MILL_ODDS = 0.5;
 /** #428: the rank I Godzilla (1954), whose counter-phase mill adds a rage on a monster card. */
 const RANK_ONE_MILL = "EBP01-001";
 /** #384: the zone its awakening needs. */
@@ -290,6 +294,11 @@ export function wranglerV2Verdict(
     fetchRage = true,
     spareCost = true,
     fetchDespair = true,
+    millChance = true,
+    stopChurn = true,
+    fetchTake = true,
+    rageFirst = true,
+    saveGam = true,
   } = options;
   if (!isWranglerDeck(own)) return { against: new Set(), rescued: new Set() };
   // Line 1 (v1's Despair line) goes first.
@@ -377,6 +386,22 @@ export function wranglerV2Verdict(
       for (const a of picks)
         if (!best.includes(a))
           mark(against, a, "Wrangler plan Line 1", "against");
+    return { against, rescued };
+  }
+  // #529 (`wranglerFetchTake`): Godzilla (2023) ESD01-002's invading search is free, and the
+  // card it finds is rage (or the line #442's Despair counts on): while it can find one, "done"
+  // waits.
+  if (
+    fetchTake &&
+    choice?.player === me &&
+    choice.rule === "5.8.1" &&
+    choice.options.some((o) => o.abilityId?.startsWith(`${FETCH_MONSTER}#`))
+  ) {
+    const done = actions.filter(
+      (a) => a.type === "choose" && a.optionId === "done",
+    );
+    if (actions.some((a) => a.type === "choose" && a.optionId !== "done"))
+      for (const a of done) mark(against, a, "Wrangler plan fetch", "against");
     return { against, rescued };
   }
   if (v21 && choice?.player === me && choice.rule === "5.7.2") {
@@ -719,7 +744,19 @@ export function wranglerV2Verdict(
   const churn = actions.filter(
     (a) => a.type === "gainRage" && !held(number(a)),
   );
-  if (churn.length > 0) {
+  // #537 (`wranglerStopChurn`, Paul's option A, Dec 1): with the counter made and no King in
+  // zones 1-5 still short of its rage, the churn stops: the rage discards wait, and passing is
+  // allowed again (play rule 3 forbids it while a monster card can go to rage).
+  const kingShort = kingIn([1, 2, 3, 4, 5]) && player.rage < kingRage;
+  if (stopChurn && churn.length > 0 && counters(state, me) && !kingShort) {
+    for (const a of actions)
+      if (a.type === "gainRage")
+        mark(against, a, "Wrangler plan stop churn", "against");
+      else if (a.type === "pass") {
+        mark(rescued, a, "Wrangler plan stop churn", "freed");
+        against.delete(a);
+      }
+  } else if (churn.length > 0) {
     for (const a of churn) mark(rescued, a, "Wrangler plan v2.3", "freed");
     for (const a of actions)
       if (a.type === "pass" || (a.type === "gainRage" && !churn.includes(a)))
@@ -927,20 +964,137 @@ export function wranglerV2Verdict(
           else hard(a);
   }
 
+  // #535 (`wranglerMillChance`): with the rank I Godzilla (1954) EBP01-001 on top, its
+  // counter-phase mill adds a rage when it sends a monster card (most of a Wrangler deck). With no
+  // way to the counter now but one with that rage, and the odds at least MILL_ODDS, the plays that
+  // start that way are favored: a counter that likely comes beats giving it up.
+  const millTop =
+    millChance &&
+    state.cards[player.invadingMonsterZone.at(-1)?.cardId ?? -1]
+      ?.deckCardNumber === MILL_MONSTER;
+  if (millTop && !counters(state, me) && player.deck.length > 0) {
+    const odds =
+      player.deck.filter((c) => state.cards[c.cardId]?.type === "Monster")
+        .length / player.deck.length;
+    if (
+      odds >= MILL_ODDS &&
+      counterPlays(state, actions, me, true).size === 0
+    ) {
+      const plus = JSON.parse(JSON.stringify(state)) as GameState;
+      const mine = plus.players.find((p) => p.id === me);
+      if (mine) mine.rage += 1;
+      const ways = counterPlays(plus, actions, me, true);
+      if (ways.size > 0)
+        for (const a of actions)
+          if (ways.has(a))
+            mark(rescued, a, "Wrangler plan mill chance", "freed");
+          else if (a.type !== "concede")
+            mark(against, a, "Wrangler plan mill chance", "against");
+    }
+  }
+
+  // #543 (`wranglerSaveGam`, Ian): Wrangler wins with protected Kings, and it has more Kings
+  // than GAMs. When a way to the counter remains with no GAM played (counted on a copy of the
+  // position without the GAMs in hand), the GAM plays wait and that way's first plays are
+  // favored: the King (and the push that lets it be played) makes the counter, the GAMs stay.
+  const gamPlays = actions.filter(
+    (a) => a.type === "playBattle" && number(a) === GAM,
+  );
+  if (saveGam && gamPlays.length > 0 && !counters(state, me)) {
+    // (Without the GAMs the look has fewer branches, so a way it finds there is a way at all.)
+    const noGam = JSON.parse(JSON.stringify(state)) as GameState;
+    const mine = noGam.players.find((p) => p.id === me);
+    if (mine)
+      mine.hand = mine.hand.filter(
+        (c) => noGam.cards[c.cardId]?.deckCardNumber !== GAM,
+      );
+    const rest = actions.filter((a) => !gamPlays.includes(a));
+    const without = counterPlays(noGam, rest, me, true);
+    if (without.size > 0) {
+      for (const a of gamPlays)
+        mark(against, a, "Wrangler plan save GAM", "against");
+      for (const a of without)
+        mark(rescued, a, "Wrangler plan save GAM", "freed");
+    }
+  }
+
   // #417: a reset invasion that makes the counter now is taken, as card rule 7 takes a way to
   // the counter: every other move is pruned (an invasion that wins now aside), the monster plays
   // too (as a preference, the search took a monster play over it).
-  if (resetCounters.size > 0)
+  // #507 (`wranglerRageFirst`): rage, invade, rage. A rage gain whose Godzilla (2023)
+  // EBP01-010 destroy hits one of their cards now, after which that reset invasion is still there,
+  // goes first: the invasion waits for it, then its reset still makes the counter, and the rage
+  // after it hits what it exposed. (The search's play-outs rarely find the invasion after the
+  // rage, so it can't see this order by itself.)
+  const zoneCards = (s: GameState) =>
+    Object.values(s.players.find((p) => p.id !== me)?.zones ?? {}).reduce(
+      (n, stacks) => n + stacks.length,
+      0,
+    );
+  const rageFirstPlay = (a: Action): boolean => {
+    if (a.type !== "gainRage") return false;
+    const budget = { n: RESET_NODES };
+    let lands: GameState[];
+    try {
+      lands = settled(advanceToDecision(applyAction(state, a)), me, budget);
+    } catch {
+      return false;
+    }
+    return lands.some(
+      (t) =>
+        t.turnPlayer === me &&
+        !t.pendingChoice &&
+        zoneCards(t) < zoneCards(state) &&
+        rageOf(t, opponent.id) > 0 &&
+        getLegalActions(t, me).some((x) => {
+          if (x.type !== "invade" || budget.n <= 0) return false;
+          try {
+            return settled(
+              advanceToDecision(applyAction(t, x)),
+              me,
+              budget,
+            ).some((u) => rageOf(u, opponent.id) === 0 && counters(u, me));
+          } catch {
+            return false;
+          }
+        }),
+    );
+  };
+  // Of those, Godzilla (2001) EBP03-004 stays while another card can go: it's the tag-out whose
+  // rage the opponent's resets can't lower (#384, #507).
+  const allRageFirst =
+    rageFirst && resetCounters.size > 0 ? actions.filter(rageFirstPlay) : [];
+  const notTagOut = allRageFirst.filter(
+    (a) =>
+      a.type !== "gainRage" ||
+      state.cards[
+        player?.hand.find((c) => c.instanceId === a.cardInstanceId)?.cardId ??
+          -1
+      ]?.deckCardNumber !== RAGE_LOCK,
+  );
+  const rageFirstPlays = notTagOut.length > 0 ? notTagOut : allRageFirst;
+  const taken =
+    rageFirstPlays.length > 0 ? new Set(rageFirstPlays) : resetCounters;
+  if (taken.size > 0)
     for (const a of actions)
       if (
         a.type !== "concede" &&
-        !resetCounters.has(a) &&
+        !taken.has(a) &&
         !(a.type === "invade" && winsNow(state, a, me))
       ) {
-        mark(against, a, "Wrangler plan v2.1", "against");
+        mark(
+          against,
+          a,
+          rageFirstPlays.length > 0
+            ? "Wrangler plan rage first"
+            : "Wrangler plan v2.1",
+          "against",
+        );
         rescued.delete(a);
         pruned.add(a);
       }
+  for (const a of rageFirstPlays)
+    mark(rescued, a, "Wrangler plan rage first", "freed");
   // Never argue against everything.
   if (actions.every((a) => a.type === "concede" || against.has(a)))
     against.clear();
