@@ -20,6 +20,7 @@ import {
   counterOnly,
   counters,
 } from "./rules";
+import { isSpaceGDeck } from "./spacegDeck";
 import type { TraceSink } from "./trace";
 import type { Decklist } from "./types";
 
@@ -84,7 +85,8 @@ import type { Decklist } from "./types";
  *    waits while your monster is short of N and an invasion this turn takes it there: invade
  *    first, then play it (combos.md #7, the Cadmium Barrage order).
  * 14. #263 (Nov 12): no rage discards on turns 1-2 unless the rage is needed (it's on a
- *    way to the counter or to a zone 8 block); passing is freed from play rule 3 then.
+ *    way to the counter or to a zone 8 block); passing is freed from play rule 3 then. #497
+ *    (`spacegEarlyRage`): not for a SpaceG list, which rages from turn 1.
  * 15. #264 (Nov 12): play into your monster cards' abilities. A monster card whose ability
  *    fires on reaching a zone (Godzilla (1954) EBP01-004: on advancing into zone 8, destroy all
  *    battle cards) isn't stacked on a turn your monster can't reach that zone (its invasion, then
@@ -165,6 +167,13 @@ import type { Decklist } from "./types";
  *    opponent's monster is already in zone 8, where its push can't move it. Any deck.
  * 34. #364, #380 (a preference, in the search, not here): a Landing after which this turn's
  *    counter is made is favored (`landingIntoCounter`). Any deck.
+ * 35. #501 (Paul, Nov 19; a preference, in the search, not here): a removal card is spent only
+ *    on a target worth its price (`removalPrice`). Target score: the counter power it destroys
+ *    where it sits, +5,000 for a card in their zone 8 while your monster is in zone 6 or beyond
+ *    (it blocks your invasion win), x0.5 for a card
+ *    that comes back from the discard pile (rule 4). Below the price it's argued against, unless
+ *    it wins this turn or stops a loss (their monster in reach of your zone 8 and the counter
+ *    made by it). Start: the Heat Ray family at 5,000. Any deck.
  */
 
 type Json = Record<string, unknown>;
@@ -772,7 +781,7 @@ export function rescuedPlays(
   );
   // Rule 14: with the early rage discards held, passing is allowed (play rule 3 forbids it
   // while a monster card can go to rage).
-  if (earlyRage(state, actions, me).length > 0)
+  if (earlyRage(state, actions, me, own, options).length > 0)
     for (const a of actions) if (a.type === "pass") freed.add(a);
   return freed;
 }
@@ -905,6 +914,19 @@ export function counterPlays(
   return playsReaching(state, actions, me, (s) => counters(s, me));
 }
 
+const playable = (a: Action) =>
+  a.type === "gainRage" ||
+  a.type === "playBattle" ||
+  a.type === "activateStrategy" ||
+  a.type === "playMonster";
+const step = (s: GameState, a: Action) => {
+  try {
+    return advanceToDecision(applyAction(s, a));
+  } catch {
+    return null;
+  }
+};
+
 /** Rules 7 and 9: the first plays of the short sequences of own plays that reach `goal` this turn. */
 function playsReaching(
   state: GameState,
@@ -913,19 +935,23 @@ function playsReaching(
   goal: (s: GameState) => boolean,
 ): Set<Action> {
   const found = new Set<Action>();
+  const reaches = reacher(me, goal);
+  for (const a of actions.filter(playable))
+    if (reaches(step(state, a), BLOCK_DEPTH - 1)) found.add(a);
+  return found;
+}
+
+/**
+ * #510: whether this turn's counter can still be made from `state` (the bot's own answer
+ * pending, or its main phase) with a short sequence of own plays, the same look as rules 7 and 9.
+ */
+export function counterReachable(state: GameState, me: PlayerId): boolean {
+  return reacher(me, (s) => counters(s, me))(state, BLOCK_DEPTH - 1);
+}
+
+/** Rules 7 and 9's look, with its own budget: whether `goal` is reached within `depth` plays. */
+function reacher(me: PlayerId, goal: (s: GameState) => boolean) {
   let budget = BLOCK_BUDGET;
-  const playable = (a: Action) =>
-    a.type === "gainRage" ||
-    a.type === "playBattle" ||
-    a.type === "activateStrategy" ||
-    a.type === "playMonster";
-  const step = (s: GameState, a: Action) => {
-    try {
-      return advanceToDecision(applyAction(s, a));
-    } catch {
-      return null;
-    }
-  };
   // The bot's own answers are tried every way (an overload's keep, 11.5; a target), within the
   // budget, like rule 2's look; a play counts one step of the depth.
   const reaches = (s: GameState | null, depth: number): boolean => {
@@ -942,9 +968,7 @@ function playsReaching(
       .filter(playable)
       .some((a) => reaches(step(s, a), depth - 1));
   };
-  for (const a of actions.filter(playable))
-    if (reaches(step(state, a), BLOCK_DEPTH - 1)) found.add(a);
-  return found;
+  return reaches;
 }
 
 /** Rule 19: activations of strategies that would only add statuses already in force. */
@@ -1044,6 +1068,114 @@ function ownPathPlays(
     if (safe) for (const a of plays) if (unsafe(a.zone)) dead.push(a);
   }
   return dead;
+}
+
+/** Rule 35 (#501): each removal card's price in counter power (the Heat Ray family first). */
+export const REMOVAL_PRICE: Readonly<Record<string, number>> = {
+  "ESD01-016": 5000,
+  "EBP04-084": 5000,
+  "EPR-005": 5000,
+  "EBP03-072": 5000,
+  "PR-014": 5000,
+};
+/** Rule 35: a target in their zone 8 blocks your invasion win (5.13.1.1.1). */
+const BLOCKER_BONUS = 5000;
+/** Rule 35: a target that comes back from the discard pile is worth half. */
+const COMES_BACK = 0.5;
+/** Rule 35: from this zone a monster reaches the other side's zone 8 (an invasion of 2). */
+const LOSS_ZONE = 6;
+
+/** Rule 35 (#501): a removal activation's target score, its price, and whether it's allowed anyway. */
+export interface RemovalVerdict {
+  action: Action;
+  card: string;
+  score: number;
+  price: number;
+  /** Wins this turn or stops a loss, whatever the score. */
+  always: boolean;
+}
+
+/** Rule 35 (#501): the priced removal activations among `actions`, each with its target score. */
+export function removalVerdicts(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+): RemovalVerdict[] {
+  if (state.pendingChoice || state.turnPlayer !== me) return [];
+  const player = state.players.find((p) => p.id === me);
+  const opponent = state.players.find((p) => p.id !== me);
+  if (!player || !opponent) return [];
+  const tops = (s: GameState) => {
+    const them = s.players.find((p) => p.id === opponent.id);
+    const out = new Map<
+      string,
+      { zone: number; number: string; power: number }
+    >();
+    for (const [zone, stacks] of Object.entries(them?.zones ?? {}))
+      for (const stack of stacks) {
+        const t = stack[stack.length - 1];
+        const c = t ? s.cards[t.cardId] : undefined;
+        if (t && c?.type === "Battle")
+          out.set(t.instanceId, {
+            zone: Number(zone),
+            number: c.deckCardNumber,
+            power: c.counterOrThreat ?? 0,
+          });
+      }
+    return out;
+  };
+  const before = tops(state);
+  const out: RemovalVerdict[] = [];
+  for (const a of actions) {
+    if (a.type !== "activateStrategy") continue;
+    const c = player.hand.find((h) => h.instanceId === a.cardInstanceId);
+    const card = state.cards[c?.cardId ?? -1]?.deckCardNumber ?? "";
+    const price = REMOVAL_PRICE[card];
+    if (price === undefined) continue;
+    let s: GameState;
+    try {
+      s = advanceToDecision(applyAction(state, a));
+      for (let i = 0; i < 10 && s.pendingChoice?.player === me; i++) {
+        const first = getLegalActions(s, me).find((x) => x.type === "choose");
+        if (!first) break;
+        s = advanceToDecision(applyAction(s, first));
+      }
+    } catch {
+      continue;
+    }
+    const after = tops(s);
+    let score = 0;
+    for (const [id, t] of before) {
+      if (after.has(id)) continue;
+      // A zone 8 card blocks your invasion win only once your monster can reach it.
+      const blocks = t.zone === 8 && (player.monsterPosition ?? 0) >= LOSS_ZONE;
+      const worth = t.power + (blocks ? BLOCKER_BONUS : 0);
+      score += recursFromDiscard(t.number) ? worth * COMES_BACK : worth;
+    }
+    const wins =
+      s.turnPlayer === me &&
+      !s.pendingChoice &&
+      getLegalActions(s, me).some(
+        (x) => x.type === "invade" && winsNow(s, x, me),
+      );
+    const stopsLoss =
+      (opponent.monsterPosition ?? 0) >= LOSS_ZONE &&
+      !counters(state, me) &&
+      counters(s, me);
+    out.push({ action: a, card, score, price, always: wins || stopsLoss });
+  }
+  return out;
+}
+
+/** Rule 35 (#501): the removal activations below their price (and not winning or stopping a loss). */
+export function removalBelowPrice(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+): Action[] {
+  return removalVerdicts(state, actions, me)
+    .filter((v) => !v.always && v.score < v.price)
+    .map((v) => v.action);
 }
 
 /**
@@ -1651,8 +1783,12 @@ function earlyRage(
   state: GameState,
   actions: readonly Action[],
   me: PlayerId,
+  own: Decklist | undefined,
+  options: CardRulesOptions,
 ): Action[] {
   if (state.pendingChoice || state.turnPlayer !== me) return [];
+  // #497: a SpaceG list rages from turn 1 (its plan's rule 3).
+  if (options.spacegEarlyRage !== false && isSpaceGDeck(own)) return [];
   if (state.turn > EARLY_RAGE_TURNS) return [];
   const rages = actions.filter((a) => a.type === "gainRage");
   if (rages.length === 0) return [];
@@ -1923,7 +2059,7 @@ export function cardRulesDead(
   add("card rule 10", unsafeAdvances(state, actions, me));
   add("card rule 12", weakEvolutions(state, actions, me));
   add("card rule 13", earlyAwakenings(state, actions, me));
-  add("card rule 14", earlyRage(state, actions, me));
+  add("card rule 14", earlyRage(state, actions, me, own, options));
   add("card rule 15", heldMonsters(state, actions, me));
   add("card rule 16", idleModes(state, actions, me));
   add("card rule 18", millModes(state, actions, me));

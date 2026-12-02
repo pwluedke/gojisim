@@ -306,22 +306,63 @@ describe("Casual undo boundaries (M5e)", () => {
     );
   });
 
-  it("5.8.1.2: a search that finds nothing is a boundary (ESD01-002 with no target in the deck)", () => {
+  it("5.8.1.2, #445 (Paul, Nov 30): Undo may cross a search that found nothing and its own shuffle (ESD01-002 with no target in the deck)", () => {
+    const run = (deck: string[]) => {
+      const state = atPlayTiming();
+      const me = turnPlayer(state);
+      monster(state, me, real("ESD01-002"), 2);
+      me.deck = deck.map((n) => addCard(state, real(n), me.id));
+      const card = inHand(
+        state,
+        me,
+        battleCard({ id: 976003, invadeZones: 1 }),
+      );
+      const action: Action = {
+        type: "invade",
+        player: me.id,
+        cardInstanceId: card.instanceId,
+      };
+      return { state, me, action, next: after(state, action) };
+    };
+    // One card: the shuffle draws no random number.
+    const one = run(["ESD01-003"]);
+    expect(
+      one.next.log.find((e) => e.type === "search")?.payload,
+    ).toMatchObject({ found: 0 });
+    expect(undoBoundary(one.state, one.next, one.action, one.me.id)).toBe(null);
+    // Three cards: the search's own shuffle (5.3.1) draws 2 random numbers, and nothing else does.
+    const three = run(["ESD01-003", "ESD01-003", "ESD01-003"]);
+    expect(three.next.log.map((e) => e.type)).toContain("shuffleDeck");
+    expect(three.next.rngState).not.toBe(three.state.rngState);
+    expect(
+      undoBoundary(three.state, three.next, three.action, three.me.id),
+    ).toBe(null);
+    // Any other random number drawn on the way is still a random result.
+    const extra = { ...three.next, rngState: (three.next.rngState + 1) >>> 0 };
+    expect(undoBoundary(three.state, extra, three.action, three.me.id)).toBe(
+      "random",
+    );
+  });
+
+  it("5.8.1, #445: a search that found a card is still a boundary", () => {
     const state = atPlayTiming();
     const me = turnPlayer(state);
-    monster(state, me, real("ESD01-002"), 2);
-    me.deck = [addCard(state, real("ESD01-003"), me.id)];
-    const card = inHand(state, me, battleCard({ id: 976003, invadeZones: 1 }));
-    const action: Action = {
-      type: "invade",
-      player: me.id,
-      cardInstanceId: card.instanceId,
-    };
+    const action: Action = { type: "pass", player: me.id };
     const next = after(state, action);
-    expect(next.log.find((e) => e.type === "search")?.payload).toMatchObject({
-      found: 0,
-    });
-    expect(undoBoundary(state, next, action, me.id)).toBe("search");
+    const found = {
+      ...next,
+      log: [
+        ...next.log.slice(0, state.log.length),
+        {
+          seq: 0,
+          type: "search",
+          player: me.id,
+          payload: { rule: "5.8.1", found: 1, abilityId: "x" },
+        },
+      ],
+      rngState: state.rngState,
+    };
+    expect(undoBoundary(state, found, action, me.id)).toBe("search");
   });
 
   it("5.8.1: an open search pick is a boundary: the searcher has seen the deck", () => {
