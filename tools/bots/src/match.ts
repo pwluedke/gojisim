@@ -13,10 +13,13 @@ import {
   advanceToDecision,
   applyAction,
   detectCombos,
+  type GameRecord,
   type GameState,
   newComboTracker,
   getLegalActions,
   type PlayerSetup,
+  replay,
+  reseedHidden,
   startGame,
 } from "@gojisim/engine";
 import { officialDeck } from "@gojisim/stress";
@@ -69,6 +72,11 @@ export interface GameResult {
   times?: { a: number[]; b: number[] };
   /** Combos each bot completed (M5g), by combo id. */
   combos: { a: Record<string, number>; b: Record<string, number> };
+  /**
+   * A position game's first move by bot a (JSON), to tell whether a rule fires there: the arms
+   * of a check differ at the position when their first moves do (Paul, Dec 2).
+   */
+  first?: string;
 }
 
 /**
@@ -112,6 +120,13 @@ export interface MatchOptions {
    * ordered pairing with the seats swapped, cycling through every ordered pair.
    */
   meta?: NamedDeck[];
+  /**
+   * Position checks (Paul, Dec 2): every game starts from this record cut before action `at`,
+   * its main decks reshuffled with the game's seed (`reseedHidden`). Bot a sits in the seat that
+   * decides there, the recorded bot's, in every game (a one-sided board isn't swapped); the
+   * record's decks are both sides' lists.
+   */
+  position?: { record: GameRecord; at: number };
 }
 
 /** The `meta` source's two decks for a game (P1's, P2's): both games of a pair play the same. */
@@ -146,7 +161,17 @@ export function playMatchGame(
   options: MatchOptions = {},
 ): GameResult {
   const seed = `${runSeed}-${game}`;
-  const aSeat = game % 2 === 0 ? "P1" : "P2";
+  const at = options.position
+    ? reseedHidden(
+        replay(options.position.record, options.position.at),
+        `${seed}-position`,
+      )
+    : null;
+  const aSeat: "P1" | "P2" = at
+    ? ((at.pendingChoice?.player ?? at.turnPlayer) as "P1" | "P2")
+    : game % 2 === 0
+      ? "P1"
+      : "P2";
   const meta =
     !options.fixed && source === "meta"
       ? metaPairFor(game, options.meta?.length ?? 0).map(
@@ -155,15 +180,17 @@ export function playMatchGame(
       : null;
   if (source === "meta" && !options.fixed && (options.meta?.length ?? 0) < 2)
     throw new Error("--decks meta needs at least 2 decks");
-  const decks = options.fixed
-    ? fixedDecks(options.fixed, aSeat)
-    : meta
-      ? (meta.map((deck, i) => ({
-          id: `P${i + 1}`,
-          monsterDeck: deck.monsterDeck,
-          mainDeck: deck.mainDeck,
-        })) as [PlayerSetup, PlayerSetup])
-      : decksFor(runSeed, game, source);
+  const decks = options.position
+    ? options.position.record.decks
+    : options.fixed
+      ? fixedDecks(options.fixed, aSeat)
+      : meta
+        ? (meta.map((deck, i) => ({
+            id: `P${i + 1}`,
+            monsterDeck: deck.monsterDeck,
+            mainDeck: deck.mainDeck,
+          })) as [PlayerSetup, PlayerSetup])
+        : decksFor(runSeed, game, source);
   const lists = decklistsOf(decks);
   const seats = {
     [aSeat]: { side: "a" as const, ...a, rng: seededRng(`${seed}-a`) },
@@ -177,13 +204,15 @@ export function playMatchGame(
     game,
     seed,
     aSeat,
-    decks: options.fixed
-      ? aSeat === "P1"
-        ? [options.fixed.a.name, options.fixed.b.name]
-        : [options.fixed.b.name, options.fixed.a.name]
-      : meta
-        ? [meta[0]?.name ?? "", meta[1]?.name ?? ""]
-        : setsFor(game, source),
+    decks: options.position
+      ? ["position P1", "position P2"]
+      : options.fixed
+        ? aSeat === "P1"
+          ? [options.fixed.a.name, options.fixed.b.name]
+          : [options.fixed.b.name, options.fixed.a.name]
+        : meta
+          ? [meta[0]?.name ?? "", meta[1]?.name ?? ""]
+          : setsFor(game, source),
     winner: null,
     reason: "unfinished",
     turns: 0,
@@ -192,7 +221,7 @@ export function playMatchGame(
     times: { a: [], b: [] },
     combos: { a: {}, b: {} },
   };
-  let state: GameState = advanceToDecision(startGame({ seed, decks }));
+  let state: GameState = at ?? advanceToDecision(startGame({ seed, decks }));
   const played: Action[] = [];
   const tracker = newComboTracker();
   let step = 0;
@@ -245,11 +274,14 @@ export function playMatchGame(
       const counts = result.combos[side];
       counts[hit.comboId] = (counts[hit.comboId] ?? 0) + 1;
     }
+    if (at && seat.side === "a" && result.first === undefined)
+      result.first = JSON.stringify(action);
     played.push(action);
     state = next;
   }
   result.turns = state.turn;
-  if (options.recordDir) {
+  // A position game's replay wouldn't reproduce its reshuffle, so it isn't written as a record.
+  if (options.recordDir && !at) {
     // #170: the game as a record, to mine its lines and replay a decision (`pnpm bot-explain`).
     mkdirSync(options.recordDir, { recursive: true });
     const seatOf = (bot: SeatedBot) => ({

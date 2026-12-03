@@ -48,7 +48,11 @@ if (gaps > 0) {
 const pub = [];
 const slack = [];
 for (const [i, arm] of offArms.entries()) {
-  const off = load(arm.name);
+  // An arm that sets its switch to 1 turns on a rule that's off by default: there the arm is
+  // "on" and the base is "off" (position checks of measured-off rules, Paul, Dec 2).
+  const flip = /^[^,=]+=1(,|$)/.test(arm.settings);
+  const [onRep, offRep] = flip ? [load(arm.name), on] : [on, load(arm.name)];
+  const off = offRep;
   let a = 0;
   let b = 0;
   let ma = 0;
@@ -58,7 +62,7 @@ for (const [i, arm] of offArms.entries()) {
   let differ = 0;
   const rows = [];
   for (const m of set.matchups) {
-    const x = on[m.id];
+    const x = onRep[m.id];
     const y = off[m.id];
     if (!x || !y) {
       rows.push(`${m.id} missing`);
@@ -67,6 +71,19 @@ for (const [i, arm] of offArms.entries()) {
     const wa = x.summary.wins.a;
     const wb = y.summary.wins.a;
     const n = x.games.length;
+    // A position: the share of seeds whose first move differs between the arms. Under half, the
+    // rule doesn't fire there and the position isn't counted (Paul, Dec 2).
+    if (m.position) {
+      const fires =
+        x.games.filter((g, k) => g.first !== y.games[k]?.first).length /
+        Math.max(1, n);
+      const pct = `fires ${Math.round(fires * 100)}%`;
+      if (fires < 0.5) {
+        rows.push(`${m.id} ${wa}–${wb} (${pct}, not counted)`);
+        continue;
+      }
+      rows.push(`${m.id} ${wa}–${wb} (${pct})`);
+    }
     differ += x.games.filter(
       (g, k) =>
         g.winner !== y.games[k]?.winner || g.turns !== y.games[k]?.turns,
@@ -80,14 +97,14 @@ for (const [i, arm] of offArms.entries()) {
       b += wb;
       games += n;
     }
-    rows.push(`${m.id} ${wa}–${wb}`);
+    if (!m.position) rows.push(`${m.id} ${wa}–${wb}`);
   }
   const total = `${a + ma} vs ${b + mb} of ${games + mg} (${a + ma - b - mb >= 0 ? "+" : ""}${a + ma - b - mb})`;
   const split = mg
     ? `; non-mirror ${a} vs ${b} of ${games}, mirror ${ma} vs ${mb} of ${mg}`
     : "";
   pub.push(
-    `- \`${sw(arm.settings)}\` on vs off: **${total}**${split}; ${differ} games differ. Fingerprints: on \`${fingerprint(on)}\`, off \`${fingerprint(off)}\`.`,
+    `- \`${sw(arm.settings)}\` on vs off: **${total}**${split}; ${differ} games differ. Fingerprints: on \`${fingerprint(onRep)}\`, off \`${fingerprint(off)}\`.`,
   );
   slack.push(
     `• \`${sw(arm.settings)}\`: *${total}*${split}; ${differ} differ.\n  ${rows.join(", ")}`,
@@ -100,9 +117,9 @@ for (const [i, arm] of offArms.entries()) {
       "results",
       "check",
       "--a",
-      "on",
+      flip ? arm.name : "on",
       "--b",
-      arm.name,
+      flip ? "on" : arm.name,
       "--id",
       offArms.length > 1 ? `${id}-${i + 1}` : id,
       "--change",

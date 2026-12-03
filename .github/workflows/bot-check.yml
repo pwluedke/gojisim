@@ -15,7 +15,7 @@ on:
         description: The commit to test, its full 40-character SHA (a short one reads as a branch)
         required: true
       set:
-        description: Deck set in gojisim-private bot-check/sets (wrangler, guard, guard-wrangler, spaceg, tangler)
+        description: Set in gojisim-private bot-check/sets (wrangler, guard, guard-wrangler, spaceg, tangler, or a position set such as positions-506)
         required: true
       offs:
         description: Each switch-off arm's settings, ";"-separated (wranglerPushPurpose=0 or a=0;b=0)

@@ -44,6 +44,12 @@ interface Matchup extends Run {
   /** Each bot's deck; leave both out to play `decks` (#175: new vs old Hard on mixed decks). */
   aDeck?: string;
   bDeck?: string;
+  /**
+   * Position checks (Paul, Dec 2): a game record to start every game from, cut before action
+   * `at` (`--position`, `--at`). Its decks are both sides' lists, so no `aDeck`/`bDeck`.
+   */
+  position?: string;
+  at?: number;
 }
 
 export interface Plan {
@@ -66,9 +72,11 @@ export function matchupArgs(plan: Plan, m: Matchup): string[] {
     ...["--a", run.a ?? "hard", "--b", run.b ?? "hard"],
     ...(run.aSettings ? ["--a-settings", run.aSettings] : []),
     ...(run.bSettings ? ["--b-settings", run.bSettings] : []),
-    ...(m.aDeck && m.bDeck
-      ? ["--a-deck", m.aDeck, "--b-deck", m.bDeck]
-      : ["--decks", run.decks ?? "official"]),
+    ...(m.position !== undefined && m.at !== undefined
+      ? ["--position", m.position, "--at", String(m.at)]
+      : m.aDeck && m.bDeck
+        ? ["--a-deck", m.aDeck, "--b-deck", m.bDeck]
+        : ["--decks", run.decks ?? "official"]),
     ...(run.metaDecks && !(m.aDeck && m.bDeck)
       ? ["--meta-decks", run.metaDecks]
       : []),
