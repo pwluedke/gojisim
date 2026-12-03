@@ -53,6 +53,8 @@ function battleIn(state: GameState, player: PlayerState, zone: 8): boolean {
 export interface EvalOptions {
   /** #516 (`blockerThreat`): a zone 8 blocker is worth the attacker's real invasion threat. */
   blockerThreat?: boolean;
+  /** #517 (`counterEdgeMeasured`): the counterEdge scale measured from game records. */
+  counterEdgeMeasured?: boolean;
 }
 
 /**
@@ -75,6 +77,35 @@ export function invasionThreat(
       : 0.5;
   if (at === 5) return 0.25;
   return 0;
+}
+
+/** The counterEdge scale before #517: a margin of 20,000 counter power reads as a full edge. */
+export const COUNTER_EDGE_SCALE = 20000;
+
+/**
+ * #517 (R-59, BFW182): the counterEdge scale measured from game records (`pnpm counter-scale`,
+ * Dec 3: 471 tester records and 1 in 20 kept bot games, 3,314 games): the 90th percentile of the
+ * margin itself (a player's counter power minus the opponent's threat, 7.4.3) at each turn's
+ * start, 16,000 overall. The first anchor tried, the 90th percentile of a turn's swing in that
+ * margin (29,000; 24,000 to 33,000 by archetype), read 230 vs 239 of 396 against 20,000; the best
+ * single card on the board read 46,000 (one outlier; 14,000 to 28,000 by archetype).
+ * This one read 223 vs 233 of 396 (-10) against 20,000 too, so with the looser and the tighter
+ * measured anchor both worse, 20,000 stays the default (`counterEdgeMeasured` off, Dec 3).
+ * Rerun `pnpm counter-scale` when a new card set enters the pool, and check the scale again.
+ */
+export const COUNTER_EDGE_SCALE_MEASURED = 16000;
+
+/** The counterEdge measure at a scale. */
+function counterEdgeAt(
+  s: GameState,
+  me: PlayerState,
+  opponent: PlayerState,
+  scale: number,
+): number {
+  return Math.max(
+    -1,
+    Math.min(1, (counterPowerOf(s, me) - getThreat(s, opponent.id)) / scale),
+  );
 }
 
 /**
@@ -108,10 +139,7 @@ export const MEASURES: Record<
   },
   /** Your counter power against the opponent's threat (7.4.3), clamped to [-1, 1]. */
   counterEdge: (s, me, opponent) =>
-    Math.max(
-      -1,
-      Math.min(1, (counterPowerOf(s, me) - getThreat(s, opponent.id)) / 20000),
-    ),
+    counterEdgeAt(s, me, opponent, COUNTER_EDGE_SCALE),
   /** A legal next monster for a counter exists (5.15.1.2); none means the next counter loses. */
   nextMonster: (s, me) => (nextMonsterCandidates(s, me).length > 0 ? 1 : 0),
   /** Rage raises threat (+5,000 each, 3.4.5) and stays through the opponent's turn. */
@@ -133,7 +161,7 @@ export const MEASURES: Record<
     me.strategyZones.filter((z) => z.length === 0).length / 2,
 };
 
-/** A measure under the score's options (#516's blocker scaled by the attacker's threat). */
+/** A measure under the score's options (#516's blocker by the attacker's threat, #517's scale). */
 function measure(
   f: Feature,
   state: GameState,
@@ -143,6 +171,8 @@ function measure(
 ): number {
   if (f === "blocker" && options.blockerThreat)
     return battleIn(state, me, 8) ? invasionThreat(state, opponent) : 0;
+  if (f === "counterEdge" && options.counterEdgeMeasured)
+    return counterEdgeAt(state, me, opponent, COUNTER_EDGE_SCALE_MEASURED);
   return MEASURES[f](state, me, opponent);
 }
 
