@@ -89,7 +89,9 @@ export const COUNTER_EDGE_SCALE = 20000;
  * start, 16,000 overall. The first anchor tried, the 90th percentile of a turn's swing in that
  * margin (29,000; 24,000 to 33,000 by archetype), read 230 vs 239 of 396 against 20,000; the best
  * single card on the board read 46,000 (one outlier; 14,000 to 28,000 by archetype).
- * Rerun `pnpm counter-scale` when a new card set enters the pool, and set this again.
+ * This one read 223 vs 233 of 396 (-10) against 20,000 too, so with the looser and the tighter
+ * measured anchor both worse, 20,000 stays the default (`counterEdgeMeasured` off, Dec 3).
+ * Rerun `pnpm counter-scale` when a new card set enters the pool, and check the scale again.
  */
 export const COUNTER_EDGE_SCALE_MEASURED = 16000;
 
