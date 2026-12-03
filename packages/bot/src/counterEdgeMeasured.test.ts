@@ -9,9 +9,9 @@ import { SWITCH_DEFAULTS } from "./switches/settings";
 import { add, position, real } from "./testkit/wrangler";
 
 describe("#517 (R-59): the counterEdge scale measured from game records (7.4.3)", () => {
-  it("the measured scale is 29,000, the old one 20,000, and the switch is on by default", () => {
+  it("the measured scale is 16,000, the old one 20,000, and the switch is on by default", () => {
     expect(COUNTER_EDGE_SCALE).toBe(20000);
-    expect(COUNTER_EDGE_SCALE_MEASURED).toBe(29000);
+    expect(COUNTER_EDGE_SCALE_MEASURED).toBe(16000);
     expect(SWITCH_DEFAULTS.counterEdgeMeasured).toBe(1);
   });
 
@@ -34,9 +34,9 @@ describe("#517 (R-59): the counterEdge scale measured from game records (7.4.3)"
     expect(features(state, "P1").counterEdge).toBeCloseTo(expected(20000));
     expect(
       features(state, "P1", { counterEdgeMeasured: true }).counterEdge,
-    ).toBeCloseTo(expected(29000));
+    ).toBeCloseTo(expected(16000));
     expect(
       features(state, "P2", { counterEdgeMeasured: true }).counterEdge,
-    ).toBeCloseTo(-expected(29000));
+    ).toBeCloseTo(-expected(16000));
   });
 });

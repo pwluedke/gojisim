@@ -54,7 +54,7 @@ Card rule 20: wherever the opponent's monster is, and when card rule 7 doesn't a
 
 Default 1 · built · from #517
 
-The Level 100 position score's counterEdge term (your counter power minus the opponent's threat) is divided by 29,000, measured from game records (the 90th percentile of a turn's swing in that margin, `pnpm counter-scale`), instead of the hand-picked 20,000. A margin of 29,000 reads as a full edge.
+The Level 100 position score's counterEdge term (your counter power minus the opponent's threat) is divided by 16,000, measured from game records (the 90th percentile of that margin at each turn's start, `pnpm counter-scale`), instead of the hand-picked 20,000. A margin of 16,000 reads as a full edge.
 
 ### `counterFirst`
 

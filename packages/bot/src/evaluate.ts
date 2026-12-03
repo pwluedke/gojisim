@@ -84,13 +84,14 @@ export const COUNTER_EDGE_SCALE = 20000;
 
 /**
  * #517 (R-59, BFW182): the counterEdge scale measured from game records (`pnpm counter-scale`,
- * Dec 3: 471 tester records and 1 in 20 kept bot games, 3,314 games). It's the 90th percentile of
- * the positive swings in a turn player's margin (its counter power minus the opponent's threat,
- * 7.4.3) over its own turn: 29,000 overall, 24,000 to 33,000 by archetype. The other anchor, the
- * best single card on the board, read 46,000 (one outlier; 14,000 to 28,000 by archetype).
+ * Dec 3: 471 tester records and 1 in 20 kept bot games, 3,314 games): the 90th percentile of the
+ * margin itself (a player's counter power minus the opponent's threat, 7.4.3) at each turn's
+ * start, 16,000 overall. The first anchor tried, the 90th percentile of a turn's swing in that
+ * margin (29,000; 24,000 to 33,000 by archetype), read 230 vs 239 of 396 against 20,000; the best
+ * single card on the board read 46,000 (one outlier; 14,000 to 28,000 by archetype).
  * Rerun `pnpm counter-scale` when a new card set enters the pool, and set this again.
  */
-export const COUNTER_EDGE_SCALE_MEASURED = 29000;
+export const COUNTER_EDGE_SCALE_MEASURED = 16000;
 
 /** The counterEdge measure at a scale. */
 function counterEdgeAt(
