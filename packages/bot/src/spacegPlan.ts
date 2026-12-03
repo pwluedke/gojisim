@@ -1,4 +1,5 @@
 import { mark } from "./trace";
+import { runPlanRules } from "./registry/run";
 import type { Action, GameState, PlayerId } from "@gojisim/engine";
 import { counterPowerOf, getThreat } from "@gojisim/engine";
 import { playOut } from "./counterReach";
@@ -155,7 +156,7 @@ export function spacegCostDead(
 export type SpaceGOptions = GroupOptions<"spaceg">;
 
 /** The moves the SpaceG plan argues against, and the ones it frees. */
-export function spacegVerdict(
+function spacegVerdictBody(
   state: GameState,
   actions: readonly Action[],
   me: PlayerId,
@@ -261,4 +262,25 @@ export function spacegVerdict(
   if (actions.every((a) => a.type === "concede" || against.has(a)))
     against.clear();
   return { against, rescued };
+}
+
+/**
+ * The SpaceG plan's verdict: its own rules (`spacegVerdictBody`), then the rules registered for it in
+ * their own files (`registry/rules.ts`).
+ */
+export function spacegVerdict(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+  own: Decklist | undefined,
+  options: SpaceGOptions = {},
+): { against: Set<Action>; rescued: Set<Action> } {
+  const verdict = spacegVerdictBody(state, actions, me, own, options);
+  if (!isSpaceGDeck(own)) return verdict;
+  return runPlanRules(
+    "spaceg",
+    verdict,
+    { state, actions, me, own, theirs: undefined },
+    options,
+  );
 }

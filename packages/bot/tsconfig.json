@@ -7,6 +7,6 @@
     "resolveJsonModule": true
   },
   "include": ["src", "data/*.json"],
-  "exclude": ["src/**/*.test.ts"],
+  "exclude": ["src/**/*.test.ts", "src/testkit"],
   "references": [{ "path": "../cards" }, { "path": "../engine" }]
 }

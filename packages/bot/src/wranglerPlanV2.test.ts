@@ -1,23 +1,24 @@
-import { readFileSync } from "node:fs";
-import type { Card } from "@gojisim/cards";
-import { parseDeckList } from "@gojisim/cards/deck-lists";
-import { getAllCards } from "@gojisim/cards/test-decks";
 import {
   type Action,
   advanceToDecision,
   applyAction,
-  type CardInstance,
   type GameState,
   getLegalActions,
-  type PlayerSetup,
   type PlayerState,
-  startGame,
   type ZoneNumber,
 } from "@gojisim/engine";
 import { describe, expect, it } from "vitest";
 import { counterPlays, finalCounterPlays } from "./cardRules";
 import { blunderAllowed, ISMCTS_DEFAULTS, withPrunes } from "./ismcts";
 import { counters } from "./rules";
+import {
+  add,
+  ofCard,
+  official,
+  position,
+  real,
+  WRANGLER,
+} from "./testkit/wrangler";
 import type { Decklist } from "./types";
 import { DESPAIR, GAM } from "./wranglerPlan";
 import {
@@ -29,85 +30,6 @@ import {
 } from "./wranglerPlanV2";
 
 /** The Wrangler plan v2 (Nov 13): its lines on built positions. */
-
-function official(file: string): Omit<PlayerSetup, "id"> {
-  const url = new URL(`../../cards/data/decks/${file}`, import.meta.url);
-  const deck = parseDeckList(readFileSync(url, "utf8")).decks[0];
-  if (!deck) throw new Error(file);
-  return { monsterDeck: deck.monsterDeck, mainDeck: deck.mainDeck };
-}
-const real = (number: string): Card =>
-  getAllCards().find(
-    (c) => c.cardNumber === number && c.parentId === null,
-  ) as Card;
-
-/** 2N1XB's shape: the Wrangler monster deck and core cards. */
-const WRANGLER: Decklist = (() => {
-  const main = [
-    "EBP01-075",
-    "EBP01-073",
-    "ESC01-004",
-    "EBP01-030",
-    "EBP03-004",
-    "EBP01-015",
-    "EBP01-004",
-  ].flatMap((n) => [real(n), real(n), real(n)]);
-  while (main.length < 50) main.push(real("EBP01-002"));
-  return {
-    monsterDeck: ["EBP01-001", "ESD01-002", "EBP01-008", "EBP01-010"].map(real),
-    mainDeck: main,
-  };
-})();
-
-let nextId = 960000;
-function add(state: GameState, card: Card, owner: string): CardInstance {
-  state.cards = { ...state.cards, [card.id]: card };
-  return { instanceId: `w${nextId++}`, cardId: card.id, owner };
-}
-
-/** P1's main phase on `turn`: P1's monster in `at` (top EBP01-010), P2's in `oppAt`, P1's hand. */
-function position(hand: string[], at: ZoneNumber, oppAt: ZoneNumber, turn = 5) {
-  const decks: [PlayerSetup, PlayerSetup] = [
-    { id: "P1", ...official("esd01-starter.txt") },
-    { id: "P2", ...official("esd02-starter.txt") },
-  ];
-  let state = advanceToDecision(startGame({ seed: "wrangler-v2", decks }));
-  while (state.turnPlayer !== "P1" || state.pendingChoice) {
-    const decider = state.pendingChoice?.player ?? state.turnPlayer;
-    const choice = state.pendingChoice;
-    state = advanceToDecision(
-      applyAction(
-        state,
-        choice
-          ? {
-              type: "choose",
-              player: decider,
-              choiceId: choice.id,
-              optionId: choice.options[0]!.id,
-            }
-          : { type: "pass", player: decider },
-      ),
-    );
-  }
-  const [p1, p2] = state.players as [PlayerState, PlayerState];
-  state.turn = turn;
-  p1.invadingMonsterZone = [add(state, real("EBP01-010"), "P1")];
-  p1.monsterPosition = at;
-  p1.hand = hand.map((n) => add(state, real(n), "P1"));
-  for (const z of [1, 2, 3, 4, 5, 6, 7, 8] as const) {
-    p1.zones[z] = [];
-    p2.zones[z] = [];
-  }
-  p2.monsterPosition = oppAt;
-  return { state, p1, p2 };
-}
-
-const ofCard = (state: GameState, p1: PlayerState, a: Action) =>
-  "cardInstanceId" in a
-    ? state.cards[
-        p1.hand.find((c) => c.instanceId === a.cardInstanceId)?.cardId ?? -1
-      ]?.deckCardNumber
-    : undefined;
 
 describe("the Wrangler plan v2", () => {
   it("don't race: an invasion that doesn't win this turn is argued against; one that wins isn't", () => {

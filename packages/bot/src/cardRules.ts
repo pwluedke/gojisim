@@ -1,4 +1,5 @@
 import { getCardAbilities } from "@gojisim/cards";
+import { cardRuleRemovals } from "./registry/run";
 import type { GroupOptions } from "./switches/settings";
 import {
   type Action,
@@ -2199,6 +2200,12 @@ export function cardRulesDead(
     add("card rule 23b", ownCoverPlays(state, actions, me, true));
   if (options.landingZone8 !== false)
     add("card rule 33", landingAtZone8(state, actions, me));
+  // The card rules registered in their own files (`registry/rules.ts`), before rule 7's ways.
+  for (const [id, removed] of cardRuleRemovals(
+    { state, actions, me, own },
+    options,
+  ))
+    add(id, removed);
   // Rule 7: a way to make the counter (#305), else to block zone 8, is taken: every other move
   // waits (but an invasion that wins now), and it outranks the others' holds. (Rule 9 alone only
   // frees holds, in `rescuedPlays`.)

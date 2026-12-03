@@ -22,3 +22,5 @@ packages/cards/test/fixtures/decklog-*.json
 tools/bots/positions/*.json
 records/
 apps/web/e2e-records/
+# One line per entry, never wrapped: git merges it line by line (`merge=union`).
+packages/bot/src/registry/rules.ts
