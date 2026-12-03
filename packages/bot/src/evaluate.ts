@@ -49,6 +49,34 @@ function battleIn(state: GameState, player: PlayerState, zone: 8): boolean {
   });
 }
 
+/** The score's options (switches the search passes; all off by default). */
+export interface EvalOptions {
+  /** #516 (`blockerThreat`): a zone 8 blocker is worth the attacker's real invasion threat. */
+  blockerThreat?: boolean;
+}
+
+/**
+ * #516 (R-58, BFW182): how close `attacker` is to winning by invasion on its next turn, in
+ * [0, 1]. An invasion wins when it steps out of zone 8 with no battle card in the defender's
+ * zone 8 (5.13.1.1.2); the turn's advance moves the monster 1 zone first (5.13.1), then the
+ * invasion moves it by the paying card's icon (8.6.1.2). So from zone 7 or 8 any invasion wins;
+ * from zone 6 only an icon of 2 does (0.5 without one in hand: they may draw one); from zone 5
+ * it takes help beyond one turn (0.25); further back, none.
+ */
+export function invasionThreat(
+  state: GameState,
+  attacker: PlayerState,
+): number {
+  const at = attacker.monsterPosition ?? 0;
+  if (at >= 7) return 1;
+  if (at === 6)
+    return attacker.hand.some((c) => state.cards[c.cardId]?.invadeZones === 2)
+      ? 1
+      : 0.5;
+  if (at === 5) return 0.25;
+  return 0;
+}
+
 /**
  * Per-player measures, each in about [0, 1] (counter edge in [-1, 1]). A feature is the player's
  * measure minus the opponent's.
@@ -105,16 +133,31 @@ export const MEASURES: Record<
     me.strategyZones.filter((z) => z.length === 0).length / 2,
 };
 
+/** A measure under the score's options (#516's blocker scaled by the attacker's threat). */
+function measure(
+  f: Feature,
+  state: GameState,
+  me: PlayerState,
+  opponent: PlayerState,
+  options: EvalOptions,
+): number {
+  if (f === "blocker" && options.blockerThreat)
+    return battleIn(state, me, 8) ? invasionThreat(state, opponent) : 0;
+  return MEASURES[f](state, me, opponent);
+}
+
 /** Each feature's value for `player`: own measure minus the opponent's. */
 export function features(
   state: GameState,
   player: PlayerId,
+  options: EvalOptions = {},
 ): Record<Feature, number> {
   const [me, opponent] = players(state, player);
   return Object.fromEntries(
     FEATURES.map((f) => [
       f,
-      MEASURES[f](state, me, opponent) - MEASURES[f](state, opponent, me),
+      measure(f, state, me, opponent, options) -
+        measure(f, state, opponent, me, options),
     ]),
   ) as Record<Feature, number>;
 }
@@ -124,12 +167,13 @@ export function evaluate(
   state: GameState,
   player: PlayerId,
   weights: Weights = DEFAULT_WEIGHTS,
+  options: EvalOptions = {},
 ): number {
   if (state.result !== null) {
     if (state.result.winner === null) return 0;
     return state.result.winner === player ? 1 : -1;
   }
-  const values = features(state, player);
+  const values = features(state, player, options);
   let sum = 0;
   for (const f of FEATURES) sum += weights[f] * values[f];
   return Math.tanh(sum);
