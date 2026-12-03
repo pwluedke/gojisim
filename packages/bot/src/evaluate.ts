@@ -51,8 +51,32 @@ function battleIn(state: GameState, player: PlayerState, zone: 8): boolean {
 
 /** The score's options (switches the search passes; all off by default). */
 export interface EvalOptions {
+  /** #516 (`blockerThreat`): a zone 8 blocker is worth the attacker's real invasion threat. */
+  blockerThreat?: boolean;
   /** #517 (`counterEdgeMeasured`): the counterEdge scale measured from game records. */
   counterEdgeMeasured?: boolean;
+}
+
+/**
+ * #516 (R-58, BFW182): how close `attacker` is to winning by invasion on its next turn, in
+ * [0, 1]. An invasion wins when it steps out of zone 8 with no battle card in the defender's
+ * zone 8 (5.13.1.1.2); the turn's advance moves the monster 1 zone first (5.13.1), then the
+ * invasion moves it by the paying card's icon (8.6.1.2). So from zone 7 or 8 any invasion wins;
+ * from zone 6 only an icon of 2 does (0.5 without one in hand: they may draw one); from zone 5
+ * it takes help beyond one turn (0.25); further back, none.
+ */
+export function invasionThreat(
+  state: GameState,
+  attacker: PlayerState,
+): number {
+  const at = attacker.monsterPosition ?? 0;
+  if (at >= 7) return 1;
+  if (at === 6)
+    return attacker.hand.some((c) => state.cards[c.cardId]?.invadeZones === 2)
+      ? 1
+      : 0.5;
+  if (at === 5) return 0.25;
+  return 0;
 }
 
 /** The counterEdge scale before #517: a margin of 20,000 counter power reads as a full edge. */
@@ -134,7 +158,7 @@ export const MEASURES: Record<
     me.strategyZones.filter((z) => z.length === 0).length / 2,
 };
 
-/** A measure under the score's options (#517's measured counterEdge scale). */
+/** A measure under the score's options (#516's blocker by the attacker's threat, #517's scale). */
 function measure(
   f: Feature,
   state: GameState,
@@ -142,6 +166,8 @@ function measure(
   opponent: PlayerState,
   options: EvalOptions,
 ): number {
+  if (f === "blocker" && options.blockerThreat)
+    return battleIn(state, me, 8) ? invasionThreat(state, opponent) : 0;
   if (f === "counterEdge" && options.counterEdgeMeasured)
     return counterEdgeAt(state, me, opponent, COUNTER_EDGE_SCALE_MEASURED);
   return MEASURES[f](state, me, opponent);

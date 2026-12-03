@@ -14,6 +14,12 @@ Default 1 · built · from #328
 
 Card rule 26: when the [invading] ability of your top monster card is active (enough cards are under it, as with EBP03-029) and you can invade, don't play a monster card without an [invading] ability on top of it, unless that play wins the game now or gives you enough counter power to counter the opponent's monster this turn.
 
+### `blockerThreat`
+
+Default 1 · built · from #516
+
+The Level 100 position score's blocker term (a battle card in your zone 8) is worth the opponent's real invasion threat instead of a flat 1: 1 when their monster is in zone 7 or 8 (any invasion next turn wins), from zone 6 1 with an invasion icon of 2 in hand and 0.5 without, 0.25 from zone 5, and nothing further back. The term's weight (0.4) is unchanged.
+
 ### `cardRules`
 
 Default 0; 1 from Medium · kept · from Nov 12

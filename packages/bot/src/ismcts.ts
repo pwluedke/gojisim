@@ -417,9 +417,12 @@ const playable = (state: GameState): Action[] =>
  * The evaluation weights, with any single weights overridden by `w.<feature>` settings (M13a
  * tuning, e.g. `w.position=0.8`).
  */
-/** The score's options from the search's switches (#517's `counterEdgeMeasured`). */
+/** The score's options from the search's switches (#516's `blockerThreat`, #517's `counterEdgeMeasured`). */
 function evalOptionsOf(settings: IsmctsSettings): EvalOptions {
-  return { counterEdgeMeasured: Number(settings.counterEdgeMeasured) > 0 };
+  return {
+    blockerThreat: Number(settings.blockerThreat) > 0,
+    counterEdgeMeasured: Number(settings.counterEdgeMeasured) > 0,
+  };
 }
 
 function weightsOf(settings: IsmctsSettings): Weights {
