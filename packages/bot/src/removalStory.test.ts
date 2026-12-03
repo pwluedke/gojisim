@@ -45,6 +45,7 @@ describe("the Advisor's removal price line (#501 step 3, card rule 35)", () => {
       trace: trace(use),
       own: undefined,
       legal,
+      settings: { removalPriceMeasured: 0 },
     });
     expect(story).toContain(
       "Heat Ray on Godzilla, King of the Monsters: worth about 5,000, at the 5,000 price.",
@@ -61,6 +62,7 @@ describe("the Advisor's removal price line (#501 step 3, card rule 35)", () => {
       trace: trace(use),
       own: undefined,
       legal,
+      settings: { removalPriceMeasured: 0 },
     });
     expect(story).toContain(
       "Heat Ray on Kumonga (2004): worth about 2,000, under the 5,000 price, but the search found it worth spending now.",
@@ -76,9 +78,41 @@ describe("the Advisor's removal price line (#501 step 3, card rule 35)", () => {
       trace: trace(pass),
       own: undefined,
       legal,
+      settings: { removalPriceMeasured: 0 },
     });
     expect(story).toContain(
       "It holds Heat Ray: its best target is worth about 2,000, under the 5,000 price.",
+    );
+  });
+
+  it("#555: by default it states the measured 10,000 price the search uses", () => {
+    // GAM EBP01-073: 10,000, at the measured price.
+    const gam = heatRay("EBP01-073");
+    expect(
+      adviceStory({
+        start: gam.state,
+        me: "P1",
+        line: [{ action: gam.use, state: gam.state }],
+        trace: trace(gam.use),
+        own: undefined,
+        legal: gam.legal,
+      }),
+    ).toContain(
+      "Heat Ray on Godzilla Against Mechagodzilla: worth about 10,000, at the 10,000 price.",
+    );
+    // Godzilla, King of the Monsters: 5,000, under it.
+    const king = heatRay("EBP01-075");
+    expect(
+      adviceStory({
+        start: king.state,
+        me: "P1",
+        line: [{ action: king.use, state: king.state }],
+        trace: trace(king.use),
+        own: undefined,
+        legal: king.legal,
+      }),
+    ).toContain(
+      "worth about 5,000, under the 10,000 price, but the search found it worth spending now.",
     );
   });
 
