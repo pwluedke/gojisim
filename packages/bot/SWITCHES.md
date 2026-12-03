@@ -14,6 +14,12 @@ Default 1 · built · from #328
 
 Card rule 26: when the [invading] ability of your top monster card is active (enough cards are under it, as with EBP03-029) and you can invade, don't play a monster card without an [invading] ability on top of it, unless that play wins the game now or gives you enough counter power to counter the opponent's monster this turn.
 
+### `blockerThreat`
+
+Default 1 · built · from #516
+
+The Level 100 position score's blocker term (a battle card in your zone 8) is worth the opponent's real invasion threat instead of a flat 1: 1 when their monster is in zone 7 or 8 (any invasion next turn wins), from zone 6 1 with an invasion icon of 2 in hand and 0.5 without, 0.25 from zone 5, and nothing further back. The term's weight (0.4) is unchanged.
+
 ### `cardRules`
 
 Default 0; 1 from Medium · kept · from Nov 12
@@ -43,6 +49,12 @@ Play rule 2 (keep one monster card per rank in hand to play on top later) doesn'
 Default 1 · built · from #324, #327
 
 Card rule 20: wherever the opponent's monster is, and when card rule 7 doesn't apply, take a play that gives you enough counter power to counter the opponent's monster this turn. Once you have that counter power, leave out any play that would lose it.
+
+### `counterEdgeMeasured`
+
+Default 0 · measured · from #517
+
+The Level 100 position score's counterEdge term (your counter power minus the opponent's threat) is divided by 16,000, measured from game records (the 90th percentile of that margin at each turn's start, `pnpm counter-scale`), instead of the hand-picked 20,000. A margin of 16,000 reads as a full edge.
 
 ### `counterFirst`
 
@@ -292,7 +304,7 @@ The SpaceG plan's rule 5: never discard God of Destruction's Counterattack EBP02
 
 ### `spacegMonsterCost`
 
-Default 0 · measured · from #497
+Default 1 · kept · from #497
 
 The SpaceG plan's rule 6: pay an invasion with a monster card when one with the same invasion icons can pay it, not with a battle or strategy card, whose value is in your hand. GAM EBP01-073 or another card pays only when no monster card can.
 
@@ -421,6 +433,12 @@ The Wrangler play guide's rules against Biollante: don't counter Biollante Rose 
 Default 0 · measured · from Nov 15
 
 Three of the Biollante rules (`wranglerBio`) become hard limits that neither the search nor a random mistake can override: no strategy card when Biollante's rank III EBP02-027 can reach zone 6 or beyond, unless your counter beats 40,000; no counter on Biollante Rose Form; and no push out of zone 5. This needs `wranglerBio`. Off by default: its check came out worse (40 wins of 160 vs 63 of 160, Nov 15).
+
+### `wranglerCounteredAnyway`
+
+Default 1 · built · from #457
+
+The Wrangler plan's rule for a turn that's countered anyway: when the opponent's counter power is at least the highest threat the bot can reach this turn (its best monster play plus 5,000 for each monster card left to rage), rage discards and passing are argued against and invasions are freed. It stays out while a removal card could lower their counter power, and while a rage discard would reach 3 rage with a King on the board or in hand, or 2 rage with Despair and a battle card of theirs to hit. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
 ### `wranglerFetchDespair`
 

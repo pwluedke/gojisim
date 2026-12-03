@@ -35,7 +35,12 @@ import { determinize } from "./determinize";
 import { seededRng } from "./input";
 import { finalWarsDead, mxPlanVerdict } from "./mxPlan";
 import { type MxPlanOptions, mxPlanV2Verdict } from "./mxPlanV2";
-import { DEFAULT_WEIGHTS, evaluate, type Weights } from "./evaluate";
+import {
+  DEFAULT_WEIGHTS,
+  type EvalOptions,
+  evaluate,
+  type Weights,
+} from "./evaluate";
 import { deadKeys } from "./prune";
 import {
   type CardRulesOptions,
@@ -412,6 +417,14 @@ const playable = (state: GameState): Action[] =>
  * The evaluation weights, with any single weights overridden by `w.<feature>` settings (M13a
  * tuning, e.g. `w.position=0.8`).
  */
+/** The score's options from the search's switches (#516's `blockerThreat`, #517's `counterEdgeMeasured`). */
+function evalOptionsOf(settings: IsmctsSettings): EvalOptions {
+  return {
+    blockerThreat: Number(settings.blockerThreat) > 0,
+    counterEdgeMeasured: Number(settings.counterEdgeMeasured) > 0,
+  };
+}
+
 function weightsOf(settings: IsmctsSettings): Weights {
   const weights = DEFAULT_WEIGHTS;
   const overrides = (settings as unknown as { overrides?: Partial<Weights> })
@@ -427,8 +440,9 @@ function rollout(
   input: BotInput,
 ): number {
   const weights = weightsOf(settings);
+  const evalOptions = evalOptionsOf(settings);
   if (settings.rollout === "none" || start.result !== null)
-    return evaluate(start, me, weights);
+    return evaluate(start, me, weights, evalOptions);
   const pick = pickWith(input.rng);
   let state = start;
   let opponentTurnsEnded = 0;
@@ -443,6 +457,7 @@ function rollout(
           advanceToDecision(applyAction(state, a)),
           decider(state),
           weights,
+          evalOptions,
         ),
       );
       const best = Math.max(...scores);
@@ -458,7 +473,7 @@ function rollout(
       if (opponentTurnsEnded >= settings.rolloutTurns) break;
     }
   }
-  return evaluate(state, me, weights);
+  return evaluate(state, me, weights, evalOptions);
 }
 
 /** UCB1 with availability counts, from the deciding player's side. */
@@ -855,7 +870,12 @@ export function search(input: BotInput, settings: IsmctsSettings) {
         state = advanceToDecision(applyAction(state, next.action));
         if (settings.priorVisits > 0) {
           // Its static value from the side of the player who chose it, as visits store it.
-          const v = evaluate(state, me, weightsOf(settings));
+          const v = evaluate(
+            state,
+            me,
+            weightsOf(settings),
+            evalOptionsOf(settings),
+          );
           // #175: a root action a rule prefers starts a little ahead (`rules.ts`).
           const lift =
             node === root
