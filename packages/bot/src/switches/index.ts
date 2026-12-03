@@ -72,6 +72,7 @@ import targetCheck from "./targetCheck";
 import targetKey from "./targetKey";
 import wranglerBio from "./wranglerBio";
 import wranglerBioHard from "./wranglerBioHard";
+import wranglerCounteredAnyway from "./wranglerCounteredAnyway";
 import wranglerFetchDespair from "./wranglerFetchDespair";
 import wranglerFetchRage from "./wranglerFetchRage";
 import wranglerFetchTake from "./wranglerFetchTake";
@@ -164,6 +165,7 @@ export const SWITCHES = [
   targetKey,
   wranglerBio,
   wranglerBioHard,
+  wranglerCounteredAnyway,
   wranglerFetchDespair,
   wranglerFetchRage,
   wranglerFetchTake,
