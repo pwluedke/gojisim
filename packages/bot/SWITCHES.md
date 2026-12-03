@@ -242,6 +242,12 @@ Default 1 · built · from #501
 
 Card rule 35: a removal card is spent only on a target worth its price. The target score is the counter power it destroys where it sits, +5,000 for a card in their zone 8 while your monster is in zone 6 or beyond (it blocks your invasion win), and half for a card that comes back from the discard pile. Below the price the search is steered away from it, but may still choose it; winning this turn, or making the counter while their monster can reach your zone 8, always allows it. Starts with the Heat Ray family (ESD01-016, EBP04-084, EPR-005, EBP03-072, PR-014) at 5,000.
 
+### `removalPriceMeasured`
+
+Default 1 · built · from #501
+
+Card rule 35's price for the Heat Ray family (ESD01-016, EBP04-084, EPR-005, EBP03-072, PR-014), measured from game records: 10,000 counter power instead of the 5,000 estimate. Spends under 3,000 went with clearly worse results and spends of 10,000 and over with clearly better; 5,000 to 9,999 sat below average for the bot. Needs `removalPrice` on.
+
 ### `revengeStep`
 
 Default 1 · built · from #339

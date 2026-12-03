@@ -39,6 +39,7 @@ import rageOrStack from "./rageOrStack";
 import recognizer from "./recognizer";
 import recurDiscard from "./recurDiscard";
 import removalPrice from "./removalPrice";
+import removalPriceMeasured from "./removalPriceMeasured";
 import revengeStep from "./revengeStep";
 import rules from "./rules";
 import spacegCover from "./spacegCover";
@@ -127,6 +128,7 @@ export const SWITCHES = [
   recognizer,
   recurDiscard,
   removalPrice,
+  removalPriceMeasured,
   revengeStep,
   rules,
   spacegCover,

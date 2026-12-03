@@ -1219,6 +1219,19 @@ export const REMOVAL_PRICE: Readonly<Record<string, number>> = {
   "EBP03-072": 5000,
   "PR-014": 5000,
 };
+/**
+ * Rule 35 (#501 step 2, `removalPriceMeasured`): the Heat Ray family's price measured from game
+ * records (Nov 30: 2,524 spends in 2,945 games). Spends under 3,000 went with clearly worse
+ * results, 10,000 and over with clearly better, and 5,000 to 9,999 sat below average for the bot,
+ * so the measured price is 10,000, against the 5,000 estimate.
+ */
+export const REMOVAL_PRICE_MEASURED: Readonly<Record<string, number>> = {
+  "ESD01-016": 10000,
+  "EBP04-084": 10000,
+  "EPR-005": 10000,
+  "EBP03-072": 10000,
+  "PR-014": 10000,
+};
 /** Rule 35: a target in their zone 8 blocks your invasion win (5.13.1.1.1). */
 const BLOCKER_BONUS = 5000;
 /** Rule 35: a target that comes back from the discard pile is worth half. */
@@ -1243,6 +1256,8 @@ export function removalVerdicts(
   state: GameState,
   actions: readonly Action[],
   me: PlayerId,
+  /** Each removal card's price (`REMOVAL_PRICE`, or `REMOVAL_PRICE_MEASURED`). */
+  prices: Readonly<Record<string, number>> = REMOVAL_PRICE,
 ): RemovalVerdict[] {
   if (state.pendingChoice || state.turnPlayer !== me) return [];
   const player = state.players.find((p) => p.id === me);
@@ -1274,7 +1289,7 @@ export function removalVerdicts(
     if (a.type !== "activateStrategy") continue;
     const c = player.hand.find((h) => h.instanceId === a.cardInstanceId);
     const card = state.cards[c?.cardId ?? -1]?.deckCardNumber ?? "";
-    const price = REMOVAL_PRICE[card];
+    const price = prices[card];
     if (price === undefined) continue;
     let s: GameState;
     try {
@@ -1325,8 +1340,9 @@ export function removalBelowPrice(
   state: GameState,
   actions: readonly Action[],
   me: PlayerId,
+  prices: Readonly<Record<string, number>> = REMOVAL_PRICE,
 ): Action[] {
-  return removalVerdicts(state, actions, me)
+  return removalVerdicts(state, actions, me, prices)
     .filter((v) => !v.always && v.score < v.price)
     .map((v) => v.action);
 }

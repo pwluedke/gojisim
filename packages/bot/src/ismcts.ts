@@ -43,6 +43,8 @@ import {
   finalCounterPlays,
   landingIntoCounter,
   winsNow,
+  REMOVAL_PRICE,
+  REMOVAL_PRICE_MEASURED,
   removalBelowPrice,
   rescuedPlays,
 } from "./cardRules";
@@ -706,7 +708,15 @@ export function search(input: BotInput, settings: IsmctsSettings) {
     // Card rule 35 (#501): a removal card below its price is argued against, a preference.
     if (iterations === 1 && settings.rules > 0 && settings.removalPrice > 0) {
       const first = state;
-      const below = removalBelowPrice(first, input.legalActions, me);
+      // #501 step 2: the measured price (10,000) unless `removalPriceMeasured` is off (5,000).
+      const below = removalBelowPrice(
+        first,
+        input.legalActions,
+        me,
+        settings.removalPriceMeasured > 0
+          ? REMOVAL_PRICE_MEASURED
+          : REMOVAL_PRICE,
+      );
       if (below.length > 0) {
         input.trace?.rule("card rule 35", "against", below);
         for (const a of input.legalActions)
