@@ -14,11 +14,17 @@ export default defineConfig({
     // Card animations and sound are off in every spec unless it says otherwise (M5f): the m5f spec
     // tests animations, sound.spec.ts the sounds.
     storageState: "e2e/animation-off.json",
+    // #564: a test that fails keeps a trace of its first retry (network, console, page snapshots),
+    // in the shard's blob report.
+    trace: "on-first-retry",
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
     command: `pnpm dev --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
+    // #564: on CI the dev server's own messages (a dependency re-optimized, a page reload) go into
+    // the job log; locally they stay out of the list reporter.
+    stdout: process.env.CI ? "pipe" : "ignore",
     // Uploads (M13b) go to a gitignored folder the specs read, never the repository's records/.
     env: {
       RECORDS_DIR: "e2e-records",
