@@ -152,6 +152,12 @@ Default 1 · built · from #386
 
 Card rule 30: when you make a choice while resolving a strategy card that only destroys (such as the mode and then the zone of Godzilla vs. Megaguirus EBP01-064), don't pick an answer that can destroy fewer of the opponent's cards than another answer.
 
+### `mxEvolutionMeasured`
+
+Default 1 · built · from #568
+
+The Monster X plan's Evolution rule (rule 11), measured (#568): it plays both answers to a Monster X EBP04-047 Evolution out and argues against Yes only when Yes lowers your threat or your counter power. Without it, Yes is argued against whenever the evolving card is your only blue battle card or has more counter power than Kaizer Ghidorah EBP04-068, even when the evolution costs nothing (your monster's threat doesn't count your board's colors) and its rank cut makes strategy cards playable. This needs version 2 of the Monster X plan (`mxPlan` set to 2).
+
 ### `mxFearReach`
 
 Default 1 · built · from #373
@@ -337,6 +343,12 @@ The SpaceGodzilla plan's positioning rule (Nov 16): aim to end the turn in zone 
 Default 1 · built · from #478
 
 Play rule 1, every turn: when you can play a monster card on top of your monster this turn, the bot favors doing it, even when no card needs a bigger stack. A deck with GAM EBP01-073 doesn't: it would rather discard its monster cards toward GAM's 8 or more, so it stacks only when a card needs the bigger stack.
+
+### `takeAfterYes`
+
+Default 1 · built · from #566
+
+Card rule 38: at an Evolution search of your deck (12.6.2), which only your Yes to the Evolution starts, take a card when one can be taken: finding nothing is removed. The Yes already chose to evolve; finding nothing after it is a No that also shuffles your deck. Any deck.
 
 ### `tanglerBuild`
 

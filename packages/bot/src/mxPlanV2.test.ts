@@ -18,6 +18,7 @@ import {
 } from "@gojisim/engine";
 import { describe, expect, it } from "vitest";
 import { actionKey, mxPlanFavored } from "./ismcts";
+import { playOut } from "./mxPlan";
 import { mxPlanV2Verdict, wipesBoard } from "./mxPlanV2";
 
 // The Monster X plan v2 (`mxPlan=2`, Nov 9, 2026, the play guide's edit): every position below
@@ -731,5 +732,61 @@ describe("The Monster X plan v2 (mxPlan=2)", () => {
       oppZones: { 8: "EBP04-038" },
     });
     for (const a of fearPlays(plain)) expect(against(plain).has(a)).toBe(false);
+  });
+});
+
+/**
+ * P1's main phase begins again (7.3.1, the step before its play timing), so the Monster X
+ * Evolution (12.6, "at the beginning of your main phase") asks (10.5.4).
+ */
+function toEvolution(start: GameState): GameState {
+  const state = advanceToDecision({ ...start, step: "7.3.1" });
+  const choice = state.pendingChoice;
+  if (
+    choice?.player !== "P1" ||
+    !choice.options.some((o) => o.abilityId === "EBP04-047#evolution")
+  )
+    throw new Error("no Evolution prompt");
+  return state;
+}
+
+describe("#568 (a tester's record d8e97483 move 54): rule 11 measures the Evolution (12.6) instead of guessing", () => {
+  /**
+   * P1 with a Monster X EBP04-047 (blue) and King Caesar (2004) EBP04-057 in its zones, Kaizer
+   * Ghidorah EBP04-068 in its deck, `monster` on top; at its next main phase the Evolution asks.
+   */
+  const evolution = (monster: string) => {
+    const s = position({
+      turn: 5,
+      position: 3,
+      oppPosition: 3,
+      monster,
+      deck: ["EBP04-038", "EBP04-038", "EBP04-038", "EBP04-038", "EBP04-068"],
+      zones: { 1: "EBP04-047", 2: "EBP04-057" },
+    });
+    const state = toEvolution(s.state);
+    const legal = getLegalActions(state, "P1");
+    const yes = legal.find((a) => a.type === "choose" && a.optionId === "yes")!;
+    // The premise: Yes really evolves the zone 1 Monster X into Kaizer Ghidorah (5.17.1).
+    const evolved = playOut(state, yes)?.players[0]?.zones[1][0]?.at(-1);
+    expect(evolved && state.cards[evolved.cardId]?.deckCardNumber).toBe(
+      "EBP04-068",
+    );
+    const verdict = (on: boolean) =>
+      mxPlanV2Verdict(state, legal, "P1", { evolutionMeasured: on }).has(yes);
+    return { verdict };
+  };
+
+  it("with a Kaizer Ghidorah EBP04-035 monster (its threat doesn't count your board's colors), Yes is free: it lowers neither the threat nor the counter power", () => {
+    const e = evolution("EBP04-035");
+    expect(e.verdict(true)).toBe(false);
+    // `mxEvolutionMeasured` off: the old guess, the only blue battle card, argues against it.
+    expect(e.verdict(false)).toBe(true);
+  });
+
+  it("with a Monster X EBP04-032 monster (10,000 threat a color on your board), covering the only blue card lowers the threat: Yes is still argued against", () => {
+    const e = evolution("EBP04-032");
+    expect(e.verdict(true)).toBe(true);
+    expect(e.verdict(false)).toBe(true);
   });
 });
