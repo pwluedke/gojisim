@@ -89,3 +89,9 @@ Accepted by Monarch in the hourly digest review (PR #208).
 806. Test in the pipeline, not locally, whenever the pipeline can do it: local runs are the affected tests for quick feedback, and CI runs the full suite (CLAUDE.md, Testing).
 
 Accepted by Paul with the paired checks on Actions (PR #545).
+
+807. Position checks (Paul, Dec 2): a rule can also be checked from testers' recorded positions. Every game replays the record to the reported move, reshuffles both main decks with the game's seed (`reseedHidden`), and plays on with bots: the recorded side as bot a with the arm's settings, in its recorded seat only (no seat swap), the other side the default bot. Same seeds in both arms, on GitHub Actions (`bot-check.yml` with a set whose entries name a `position` and `at` instead of decks). The records stay private, in gojisim-private beside the deck lists.
+808. A position fires when the first move differs between the arms on 50% or more of its seeds; a position under that isn't counted. The report gives each position's share.
+809. Ship rule for a rule with a position check (Paul, Dec 2, 19:57): it ships only when both hold. (1) The position check: it fires, and on that issue's counted positions it wins more with the rule on than off (on > off). (2) The full-game check: no worse than −6 of 228, or the same share for another set size; inside that limit counts as a chance swing. If either fails, the rule stays off by default and both results are posted. Without a position check, the full-game rule is unchanged: level or better (−2).
+
+Accepted by Paul with the position checks (PR #557).

@@ -79,6 +79,7 @@ export {
 export { canUndo, type UndoBoundary, undoBoundary, undoLast } from "./undo";
 export { isFreezeGuardOn, setFreezeGuard } from "./freeze";
 export { normalizeSeed } from "./rng";
+export { reseedHidden } from "./reseed";
 export {
   type CreateGameOptions,
   createGame,

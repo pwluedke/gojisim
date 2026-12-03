@@ -26,8 +26,14 @@ export function writePlans(repo, set, deckRoot, offs, seed, games) {
         .filter((u) => u.arm === arm.name)
         .map((u) => ({
           id: u.matchup.id,
-          aDeck: deck(u.matchup.aDeck),
-          bDeck: deck(u.matchup.bDeck),
+          // A position check's entry names a record (in the private data, beside `decks/`) and
+          // the move it's cut before; a matchup names two decks.
+          ...(u.matchup.position
+            ? {
+                position: join(decks, "..", u.matchup.position),
+                at: u.matchup.at,
+              }
+            : { aDeck: deck(u.matchup.aDeck), bDeck: deck(u.matchup.bDeck) }),
           games: u.matchup.games,
           ...(u.settings ? { aSettings: u.settings } : {}),
         })),

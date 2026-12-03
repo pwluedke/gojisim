@@ -1,10 +1,11 @@
 import { spawn } from "node:child_process";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { BOTS, type BotSettings } from "@gojisim/bot";
 import { formatDeckList } from "@gojisim/cards/deck-lists";
+import type { GameRecord } from "@gojisim/engine";
 import {
   defaultMetaDecks,
   loadDeck,
@@ -71,6 +72,9 @@ const { values } = parseArgs({
     "b-deck": { type: "string" },
     "keep-records": { type: "string" },
     report: { type: "string" },
+    // Position checks (Paul, Dec 2): every game from this record cut before action `--at`.
+    position: { type: "string" },
+    at: { type: "string" },
   },
 });
 const a = BOTS[values.a];
@@ -113,7 +117,24 @@ const fixed =
         b: loadDeck(values["b-deck"], values.out, values.seed),
       }
     : undefined;
+if (!values.position !== !values.at)
+  throw new Error("--position and --at go together");
+const position =
+  values.position && values.at
+    ? {
+        record: JSON.parse(
+          readFileSync(resolve(values.out, values.position), "utf8"),
+        ) as GameRecord,
+        at: Number(values.at),
+      }
+    : undefined;
+if (
+  position &&
+  !(position.at >= 0 && position.at <= position.record.actions.length)
+)
+  throw new Error(`--at must be 0 to ${position.record.actions.length}`);
 const options: MatchOptions = {
+  ...(position ? { position } : {}),
   ...(fixed ? { fixed } : {}),
   ...(values["keep-records"]
     ? { recordDir: resolve(values.out, values["keep-records"]) }
@@ -157,6 +178,14 @@ const journal =
     decks,
     games,
     turnCap: values["turn-cap"],
+    // A position check's record and cut, so another position is another run.
+    ...(position
+      ? {
+          position: String(position.record.seed),
+          at: position.at,
+          record: position.record.actions.length,
+        }
+      : {}),
     // The meta list's decks, so a changed top-tier list is a new run.
     ...(meta ? { meta: formatDeckList(meta) } : {}),
     // The decks' lists, so a changed variant is a new run.
