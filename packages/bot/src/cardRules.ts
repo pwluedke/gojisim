@@ -1234,6 +1234,8 @@ export interface RemovalVerdict {
   price: number;
   /** Wins this turn or stops a loss, whatever the score. */
   always: boolean;
+  /** The names of the cards it destroys, for the Advisor's line (#501 step 3). */
+  targets: string[];
 }
 
 /** Rule 35 (#501): the priced removal activations among `actions`, each with its target score. */
@@ -1250,7 +1252,7 @@ export function removalVerdicts(
     const them = s.players.find((p) => p.id === opponent.id);
     const out = new Map<
       string,
-      { zone: number; number: string; power: number }
+      { zone: number; number: string; power: number; name: string }
     >();
     for (const [zone, stacks] of Object.entries(them?.zones ?? {}))
       for (const stack of stacks) {
@@ -1261,6 +1263,7 @@ export function removalVerdicts(
             zone: Number(zone),
             number: c.deckCardNumber,
             power: c.counterOrThreat ?? 0,
+            name: c.name,
           });
       }
     return out;
@@ -1286,8 +1289,10 @@ export function removalVerdicts(
     }
     const after = tops(s);
     let score = 0;
+    const targets: string[] = [];
     for (const [id, t] of before) {
       if (after.has(id)) continue;
+      targets.push(t.name);
       // A zone 8 card blocks your invasion win only once your monster can reach it.
       const blocks = t.zone === 8 && (player.monsterPosition ?? 0) >= LOSS_ZONE;
       const worth = t.power + (blocks ? BLOCKER_BONUS : 0);
@@ -1303,7 +1308,14 @@ export function removalVerdicts(
       (opponent.monsterPosition ?? 0) >= LOSS_ZONE &&
       !counters(state, me) &&
       counters(s, me);
-    out.push({ action: a, card, score, price, always: wins || stopsLoss });
+    out.push({
+      action: a,
+      card,
+      score,
+      price,
+      always: wins || stopsLoss,
+      targets,
+    });
   }
   return out;
 }
