@@ -74,6 +74,12 @@ Default 1 · built · from #345
 
 Card rule 23b: when there is no empty zone left outside the next two zones your monster will move into, but you can legally play over one of your own tokens, don't play over one of your own battle cards.
 
+### `discardKeepsCounter`
+
+Default 1 · built · from #477
+
+Card rule 37: at a discard pick from your hand (5.7.1) on your turn, without this turn's counter made, don't discard the card your counter needs. A pick after which no single play (a battle card, a monster or a strategy card) makes this turn's counter is removed, while another pick leaves one. Any deck.
+
 ### `festEmerges`
 
 Default 1 · built · from #406
