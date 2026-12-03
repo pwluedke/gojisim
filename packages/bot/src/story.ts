@@ -1,4 +1,8 @@
-import { removalVerdicts } from "./cardRules";
+import {
+  REMOVAL_PRICE,
+  REMOVAL_PRICE_MEASURED,
+  removalVerdicts,
+} from "./cardRules";
 import { RULES } from "./registry/rules";
 import {
   type Action,
@@ -180,9 +184,14 @@ function removalLine(input: StoryInput): string | null {
     Number(settings?.["removalPrice"] ?? 1) <= 0
   )
     return null;
+  // The price the search used: the measured one unless `removalPriceMeasured` is off (#555).
+  const prices =
+    Number(settings?.["removalPriceMeasured"] ?? 1) > 0
+      ? REMOVAL_PRICE_MEASURED
+      : REMOVAL_PRICE;
   for (const step of line) {
     if (step.action.type !== "activateStrategy") continue;
-    const [v] = removalVerdicts(step.state, [step.action], me);
+    const [v] = removalVerdicts(step.state, [step.action], me, prices);
     if (!v) continue;
     const card = nameOf(step.state, step.action.cardInstanceId);
     const on = v.targets.length > 0 ? list(v.targets) : "nothing";
@@ -196,7 +205,7 @@ function removalLine(input: StoryInput): string | null {
           : ", but the search found it worth spending now";
     return `${card} on ${on}: worth about ${about(v.score)}, ${vs} the ${number(v.price)} price${tail}.`;
   }
-  const held = removalVerdicts(start, legal, me);
+  const held = removalVerdicts(start, legal, me, prices);
   const best = held.reduce<(typeof held)[number] | undefined>(
     (a, b) => (!a || b.score > a.score ? b : a),
     undefined,
