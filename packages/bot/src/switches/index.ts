@@ -6,6 +6,7 @@ import cfPlan from "./cfPlan";
 import cfTarget from "./cfTarget";
 import collectorRage from "./collectorRage";
 import counterAlways from "./counterAlways";
+import counterEdgeMeasured from "./counterEdgeMeasured";
 import counterFirst from "./counterFirst";
 import counterInvadeFirst from "./counterInvadeFirst";
 import coverToken from "./coverToken";
@@ -95,6 +96,7 @@ export const SWITCHES = [
   cfTarget,
   collectorRage,
   counterAlways,
+  counterEdgeMeasured,
   counterFirst,
   counterInvadeFirst,
   coverToken,
