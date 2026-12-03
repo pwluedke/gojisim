@@ -56,6 +56,7 @@ worker.onmessage = (event) => {
               trace: decision.trace,
               own: traced.knowledge.decks[me],
               legal: traced.legalActions,
+              settings: traced.settings,
             })
           : undefined;
       worker.postMessage({

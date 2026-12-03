@@ -1,3 +1,4 @@
+import { removalVerdicts } from "./cardRules";
 import { RULES } from "./registry/rules";
 import {
   type Action,
@@ -40,6 +41,8 @@ export interface StoryInput {
   own: Decklist | undefined;
   /** The legal moves at the advised position. */
   legal: readonly Action[];
+  /** The search's settings, for the rules the story reports with numbers (card rule 35). */
+  settings?: Readonly<Record<string, unknown>>;
 }
 
 /** Monster cards in a main deck at or above which a deck with no plan reads as an invasion deck. */
@@ -162,6 +165,49 @@ function rulesForPick(trace: DecisionTrace) {
   );
 }
 
+/** A score in round thousands ("about 18,000"). */
+const about = (n: number) => number(Math.round(n / 1000) * 1000);
+
+/**
+ * #501 step 3: what the turn does with a priced removal card (card rule 35), with its numbers:
+ * the card it spends and what it hits against its price, or the card it holds and its best
+ * target. `null` with no priced removal card in play, or with the rule off.
+ */
+function removalLine(input: StoryInput): string | null {
+  const { start, me, line, legal, settings } = input;
+  if (
+    Number(settings?.["rules"] ?? 1) <= 0 ||
+    Number(settings?.["removalPrice"] ?? 1) <= 0
+  )
+    return null;
+  for (const step of line) {
+    if (step.action.type !== "activateStrategy") continue;
+    const [v] = removalVerdicts(step.state, [step.action], me);
+    if (!v) continue;
+    const card = nameOf(step.state, step.action.cardInstanceId);
+    const on = v.targets.length > 0 ? list(v.targets) : "nothing";
+    const vs =
+      v.score > v.price ? "over" : v.score === v.price ? "at" : "under";
+    const tail =
+      vs !== "under"
+        ? ""
+        : v.always
+          ? ", but it wins the game or stops a loss this turn"
+          : ", but the search found it worth spending now";
+    return `${card} on ${on}: worth about ${about(v.score)}, ${vs} the ${number(v.price)} price${tail}.`;
+  }
+  const held = removalVerdicts(start, legal, me);
+  const best = held.reduce<(typeof held)[number] | undefined>(
+    (a, b) => (!a || b.score > a.score ? b : a),
+    undefined,
+  );
+  if (!best || best.action.type !== "activateStrategy") return null;
+  const card = nameOf(start, best.action.cardInstanceId);
+  return best.score < best.price
+    ? `It holds ${card}: its best target is worth about ${about(best.score)}, under the ${number(best.price)} price.`
+    : `It holds ${card} although its best target, worth about ${about(best.score)}, meets the ${number(best.price)} price: the search scored its other moves higher.`;
+}
+
 /** The no-rule line (#478, Nov 19): the search picked the move on its own. */
 export function noRuleLine(trace: DecisionTrace): string {
   const best = trace.alternatives[0]?.winRate;
@@ -252,6 +298,10 @@ export function adviceStory(input: StoryInput): string {
         : `It doesn't invade: the search scored its other moves higher.${stance ? ` In general, ${stance}.` : ""}`,
     );
   }
+
+  // A removal card spent or held, with its price (#501 step 3).
+  const removal = removalLine(input);
+  if (removal) sentences.push(removal);
 
   // What the turn sets up: the end phase's draw.
   if (last?.action.type === "pass") {
