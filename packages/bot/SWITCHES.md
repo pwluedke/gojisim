@@ -434,6 +434,12 @@ Default 0 · measured · from Nov 15
 
 Three of the Biollante rules (`wranglerBio`) become hard limits that neither the search nor a random mistake can override: no strategy card when Biollante's rank III EBP02-027 can reach zone 6 or beyond, unless your counter beats 40,000; no counter on Biollante Rose Form; and no push out of zone 5. This needs `wranglerBio`. Off by default: its check came out worse (40 wins of 160 vs 63 of 160, Nov 15).
 
+### `wranglerCounteredAnyway`
+
+Default 1 · built · from #457
+
+The Wrangler plan's rule for a turn that's countered anyway: when the opponent's counter power is at least the highest threat the bot can reach this turn (its best monster play plus 5,000 for each monster card left to rage), rage discards and passing are argued against and invasions are freed. It stays out while a removal card could lower their counter power, and while a rage discard would reach 3 rage with a King on the board or in hand, or 2 rage with Despair and a battle card of theirs to hit. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
 ### `wranglerFetchDespair`
 
 Default 1 · built · from #442
