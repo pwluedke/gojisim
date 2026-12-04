@@ -29,6 +29,7 @@ import mxEvolutionMeasured from "./mxEvolutionMeasured";
 import mxFearReach from "./mxFearReach";
 import mxFillBoard from "./mxFillBoard";
 import mxLanding from "./mxLanding";
+import mxLandingCounter from "./mxLandingCounter";
 import mxManda from "./mxManda";
 import mxPlan from "./mxPlan";
 import mxProtectZones from "./mxProtectZones";
@@ -125,6 +126,7 @@ export const SWITCHES = [
   mxFearReach,
   mxFillBoard,
   mxLanding,
+  mxLandingCounter,
   mxManda,
   mxPlan,
   mxProtectZones,
