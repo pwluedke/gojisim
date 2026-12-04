@@ -1,0 +1,4 @@
+{
+  "ESD03-001": {"deckCardNumber": "ESD03-001", "status": "implemented", "abilities": [{"kind": "triggered", "id": "invading-rage", "trigger": {"on": "invading", "as": "paid"}, "condition": {"count": {"owner": "you", "area": "bound", "bind": "paid", "type": "Monster"}, "op": ">=", "value": 1}, "effects": [{"effect": "rage", "player": "you", "delta": 1}]}], "notes": "T7: the card discarded for this invade action (8.6.1.1); the invading event fires once per zone advanced (Q4), so 2 zones raise the rage twice."},
+  "ESD03-002": {"deckCardNumber": "ESD03-002", "status": "implemented", "abilities": [{"kind": "triggered", "id": "enter-destroy", "trigger": {"on": "enter"}, "effects": [{"effect": "destroy", "target": {"select": {"owner": "any", "area": "zones", "type": "Battle", "rank": {"op": "<=", "value": 3}}, "count": "all", "chooser": "you"}}]}], "notes": "Both players' rank 3 or lower battle cards (5.12)."}
+}

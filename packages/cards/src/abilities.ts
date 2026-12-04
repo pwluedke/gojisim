@@ -7,6 +7,8 @@ import esc01 from "../data/abilities/ESC01.json";
 import fc01 from "../data/abilities/FC01.json";
 import esd01 from "../data/abilities/ESD01.json";
 import esd02 from "../data/abilities/ESD02.json";
+import esd03 from "../data/abilities/ESD03.json";
+import esd04 from "../data/abilities/ESD04.json";
 import esd05 from "../data/abilities/ESD05.json";
 import pr from "../data/abilities/PR.json";
 
@@ -1413,6 +1415,8 @@ export const ABILITY_FILES: Record<string, unknown> = {
   ESC01: esc01,
   ESD01: esd01,
   ESD02: esd02,
+  ESD03: esd03,
+  ESD04: esd04,
   FC01: fc01,
   PR: pr,
   ESD05: esd05,
