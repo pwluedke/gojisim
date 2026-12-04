@@ -1,14 +1,9 @@
-// Every rule in its own file (`src/rules/`, `defineRule`). One import line and one list line per
-// rule, each sorted by name. Git merges this file line by line (`merge=union` in
-// `.gitattributes`), so two PRs that each add a rule don't conflict here, and Prettier leaves it
-// alone (`.prettierignore`) so no entry ever spans two lines. Keep every entry on one line.
-import type { Rule } from "../rules/defineRule";
-import discardKeepsCounter from "../rules/discardKeepsCounter";
-import takeAfterYes from "../rules/takeAfterYes";
-import wranglerCounteredAnyway from "../rules/wranglerCounteredAnyway";
-
-export const RULES: readonly Rule[] = [
-  discardKeepsCounter,
-  takeAfterYes,
-  wranglerCounteredAnyway,
-];
+// Every rule in its own file (`src/rules/`, `defineRule`), which registers itself when it's
+// imported. This file is only those imports, one line per rule, sorted by name, and nothing else:
+// no list, no header line and no closing line, so a line-by-line merge (`merge=union` in
+// `.gitattributes`) can only add whole lines, and a line that comes in twice does nothing. The run
+// order comes from each rule's `order`, never from this file. Prettier leaves it alone
+// (`.prettierignore`).
+import "../rules/discardKeepsCounter";
+import "../rules/takeAfterYes";
+import "../rules/wranglerCounteredAnyway";

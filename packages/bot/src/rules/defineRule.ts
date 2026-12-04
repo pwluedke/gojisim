@@ -1,4 +1,5 @@
 import type { Action, GameState, PlayerId } from "@gojisim/engine";
+import { registerRule } from "../registry/store";
 import { SWITCHES } from "../switches";
 import type { Decklist } from "../types";
 
@@ -58,11 +59,13 @@ export interface CardRule extends RuleBase {
 export type Rule = PlanRule | CardRule;
 
 /**
- * A rule in its own file (Paul, Dec 2): adding one touches only new files plus one import line
- * and one entry in `registry/rules.ts`, a list git merges line by line (`merge=union`). Its
- * phrases and switch live here, not in `RULE_PHRASES` or the trace's switch map.
+ * A rule in its own file (Paul, Dec 2): adding one touches only new files plus one import line in
+ * `registry/rules.ts` (`import "../rules/<file>";`), a file of import lines alone that git merges
+ * line by line (`merge=union`). Defining the rule registers it. Its phrases and switch live here,
+ * not in `RULE_PHRASES` or the trace's switch map.
  */
 export function defineRule<R extends Rule>(rule: R): R {
+  registerRule(rule);
   return rule;
 }
 

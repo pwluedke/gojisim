@@ -1,12 +1,13 @@
 import { readdirSync, readFileSync } from "node:fs";
 import type { Action, GameState } from "@gojisim/engine";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { RULE_PHRASES } from "../rulePhrases";
 import { mark } from "../trace";
-import { defineRule, type Rule } from "../rules/defineRule";
+import type { Rule } from "../rules/defineRule";
 import { SWITCHES } from "../switches";
-import { RULES } from "./rules";
+import "./rules";
 import { cardRuleRemovals, runPlanRules } from "./run";
+import { allRules, registerRule } from "./store";
 
 const RULES_DIR = new URL("../rules/", import.meta.url).pathname;
 const REGISTRY = new URL("./rules.ts", import.meta.url).pathname;
@@ -31,18 +32,30 @@ const fresh = () => ({
 // A real switch name, so `ruleOn` finds its option key.
 const SWITCH = SWITCHES.find((s) => s.group === "wrangler")!;
 const OPTION: string = (SWITCH as { option?: string }).option ?? SWITCH.name;
+// A stand-in rule, not registered (`defineRule` would add it to the store the plans read).
+const defineRule = <R extends Rule>(rule: R): R => rule;
+/** The rule files in src/rules/, by name. */
+const ruleFiles = () =>
+  readdirSync(RULES_DIR)
+    .filter((f) => f.endsWith(".ts") && !f.includes(".test."))
+    .map((f) => f.replace(/\.ts$/, ""))
+    .filter((n) => n !== "defineRule");
 
 describe("the rule registry (Paul, Dec 2: a rule in its own file, no conflicts)", () => {
-  it("every rule file in src/rules/ is registered, each id once, with a real switch and its own phrases", () => {
-    const files = readdirSync(RULES_DIR)
-      .filter((f) => f.endsWith(".ts") && !f.includes(".test."))
-      .map((f) => f.replace(/\.ts$/, ""))
-      .filter((n) => n !== "defineRule");
+  it("every rule file in src/rules/ is imported and registered, each id once, with a real switch and its own phrases", async () => {
     const registry = readFileSync(REGISTRY, "utf8");
-    for (const name of files)
-      expect(registry).toContain(`from "../rules/${name}";`);
-    expect(new Set(RULES.map((r) => r.id)).size).toBe(RULES.length);
-    for (const r of RULES) {
+    const ids: string[] = [];
+    for (const name of ruleFiles()) {
+      expect(registry).toContain(`import "../rules/${name}";`);
+      const rule = ((await import(`../rules/${name}.ts`)) as { default: Rule })
+        .default;
+      ids.push(rule.id);
+      expect(allRules()).toContain(rule);
+    }
+    // No two files share an id (a second registration of an id would be dropped).
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(allRules().length).toBe(ids.length);
+    for (const r of allRules()) {
       expect(SWITCHES.map((s) => s.name)).toContain(r.switch);
       // Its phrases live in its file, not also in the shared table.
       expect(RULE_PHRASES[r.id]).toBeUndefined();
@@ -53,10 +66,61 @@ describe("the rule registry (Paul, Dec 2: a rule in its own file, no conflicts)"
     }
   });
 
-  it("the registry keeps one entry per line, so a line-by-line merge can't break it", () => {
+  it("the registry is import lines alone, so a line-by-line merge can only add whole lines", () => {
     for (const line of readFileSync(REGISTRY, "utf8").split("\n"))
-      if (line.startsWith("import ") || line.startsWith("  "))
-        expect(line).toMatch(/;$|,$/);
+      if (line !== "")
+        expect(line).toMatch(/^\/\/ |^import "\.\.\/rules\/[A-Za-z0-9]+";$/);
+  });
+
+  it("a registration that comes in twice (a duplicated import line) changes nothing", () => {
+    const before = allRules();
+    for (const r of before) registerRule({ ...r, order: r.order + 100 });
+    expect(allRules()).toEqual(before);
+    expect(allRules().map((r) => r.order)).toEqual(before.map((r) => r.order));
+  });
+
+  it("the run order comes from each rule's order, never from import order (Monarch, Dec 3)", async () => {
+    // The real rules plus two for one place, whose order is the reverse of their ids'.
+    const seen: string[] = [];
+    const extra: Rule[] = [
+      ["a", 2],
+      ["b", 1],
+    ].map(([x, order]) =>
+      defineRule({
+        id: `test rule ${x}`,
+        where: "spaceg",
+        order: order as number,
+        switch: SWITCH.name,
+        chose: String(x),
+        leftOut: String(x),
+        apply: () => void seen.push(String(x)),
+      }),
+    );
+    const rules = [...allRules(), ...extra];
+    // Registered into a fresh store in `list`'s order, as shuffled import lines would.
+    const runIn = async (list: Rule[]) => {
+      vi.resetModules();
+      const store = await import("./store");
+      for (const r of list) store.registerRule(r);
+      const run = await import("./run");
+      seen.length = 0;
+      run.runPlanRules("spaceg", fresh(), ctx, {});
+      return { ids: store.allRules().map((r) => r.id), seen: [...seen] };
+    };
+    const first = await runIn(rules);
+    expect(first.seen).toEqual(["b", "a"]);
+    let seed = 7;
+    const rand = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+    for (let k = 0; k < 6; k++) {
+      const shuffled = rules
+        .map((r) => [rand(), r] as const)
+        .sort((x, y) => x[0] - y[0])
+        .map(([, r]) => r);
+      const again = await runIn(k === 0 ? [...rules].reverse() : shuffled);
+      expect(again.ids).toEqual(first.ids);
+      expect(again.seen).toEqual(["b", "a"]);
+    }
+    vi.resetModules();
   });
 
   it("a plan's rules run after its body, lowest order first, only with their switch on", () => {
