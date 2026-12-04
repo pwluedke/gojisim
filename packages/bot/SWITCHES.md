@@ -518,6 +518,12 @@ Default 1 · built · from #507
 
 The Wrangler plan's rage-first order: when an invasion that triggers Godzilla Against Mechagodzilla EBP01-073's rage reset gives you enough counter power to counter the opponent's monster right away, a rage gain whose Godzilla (2023) EBP01-010 destroy hits one of their cards now, after which that invasion is still there, goes first and the invasion waits (rage, invade, rage), so both destroys land. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
+### `wranglerResetDespair`
+
+Default 1 · built · from #322
+
+The Wrangler plan's reset-then-Despair line (#322): with Despair EBP02-018 in hand and nothing it can hit (the opponent's 3 rage protects their Kings), an invasion that makes Godzilla Against Mechagodzilla EBP01-073 lower their rage, after which Despair has a target no card rule removes, is freed from the plan's holds (measured by playing the invasion out). An invasion paid with Despair or Godzilla Against Mechagodzilla stays held.
+
 ### `wranglerResetLine`
 
 Default 1 · built · from #388
