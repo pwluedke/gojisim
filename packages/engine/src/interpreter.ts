@@ -3223,9 +3223,18 @@ function perform(state: GameState, effect: Effect): Outcome {
         state.revealed.push(...added.map((c) => c.instanceId));
         bindCards(ctx, effect.as, added);
       }
-      const rest = top
-        .filter((c) => !takenIds.includes(c.instanceId))
-        .map((card) => toDiscard(state, card));
+      const left = top.filter((c) => !takenIds.includes(c.instanceId));
+      if (effect.rest === "shuffleIntoDeck") {
+        // ESD03-004: the rest go back into the deck, which is shuffled (5.3), so they're hidden
+        // again.
+        const leftIds = left.map((c) => c.instanceId);
+        state.revealed = state.revealed.filter((id) => !leftIds.includes(id));
+        me.deck.push(...left);
+        shuffleInPlace(state, me.deck);
+        appendLog(state, "shuffleDeck", me.id, { rule: "5.3.1", abilityId });
+        return "done";
+      }
+      const rest = left.map((card) => toDiscard(state, card));
       if (rest.length > 0)
         appendLog(state, "mill", me.id, {
           rule: "5.10",

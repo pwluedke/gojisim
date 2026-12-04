@@ -90,6 +90,43 @@ describe("ESD03–ESD05 engine pieces", () => {
     expect(deck - self(after, me).deck.length).toBe(4);
   });
 
+  it("revealTop's rest shuffled into the deck (ESD03-004 5.10, 5.3): the cards not taken go back into the deck, hidden again", () => {
+    const { state, me } = setup(3);
+    monster(state, me, monsterCard(2, { traits: ["Godzilla"] }), 3);
+    const taken = onDeck(state, me, monsterCard(4, { id: 968011 }));
+    const left = onDeck(state, me, battleCard({ id: 968012 }));
+    const deck = self(state, me).deck.length;
+    const reveal = withData(monsterCard(2, { traits: ["Godzilla"] }), [
+      {
+        kind: "triggered",
+        id: "enter-reveal",
+        trigger: { on: "enter" },
+        effects: [
+          {
+            effect: "revealTop",
+            player: "you",
+            count: 2,
+            take: {
+              filter: { owner: "you", area: "deck", type: "Monster" },
+              count: { upTo: 1 },
+            },
+            rest: "shuffleIntoDeck",
+          },
+        ],
+      },
+    ]);
+    const after = settle(playMonster(state, me, inHand(state, me, reveal)));
+    const p = self(after, me);
+    expect(p.hand.map((c) => c.cardId)).toContain(taken.cardId);
+    // The battle card is back in the deck (one card fewer: the monster card taken), not in the
+    // discard pile, and no longer revealed.
+    expect(p.deck.length).toBe(deck - 1);
+    expect(p.deck.map((c) => c.cardId)).toContain(left.cardId);
+    expect(p.discard.map((c) => c.cardId)).not.toContain(left.cardId);
+    expect(after.revealed).not.toContain(left.instanceId);
+    expect(after.log.some((l) => l.type === "shuffleDeck")).toBe(true);
+  });
+
   it("maxTotalRank as a bound card's rank (ESD05-002 5.12, 10.5.3): any number of cards whose total rank is at most the milled card's", () => {
     const { state, me, opp } = setup(3);
     // The milled card: rank 5.

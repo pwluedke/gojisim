@@ -17,5 +17,6 @@
   "EBP04-027#main-counter",
   "EBP04-043#counter-under",
   "EPR-016#counter-place",
-  "ESD02-004#invading-destroy"
+  "ESD02-004#invading-destroy",
+  "ESD04-001#end-cycle"
 ]
