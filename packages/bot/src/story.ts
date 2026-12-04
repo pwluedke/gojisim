@@ -3,7 +3,8 @@ import {
   REMOVAL_PRICE_MEASURED,
   removalVerdicts,
 } from "./cardRules";
-import { RULES } from "./registry/rules";
+import "./registry/rules";
+import { allRules } from "./registry/store";
 import {
   type Action,
   advanceToDecision,
@@ -155,8 +156,10 @@ function list(items: string[]): string {
 
 /** The phrase a rule gives for a move it pushed (`chose`) or one it held back (`leftOut`). */
 function phrase(id: string, kind: "chose" | "leftOut"): string | undefined {
-  // A rule in its own file carries its phrases there (`registry/rules.ts`).
-  return RULE_PHRASES[id]?.[kind] ?? RULES.find((r) => r.id === id)?.[kind];
+  // A rule in its own file carries its phrases there (`registry/rules.ts` imports it).
+  return (
+    RULE_PHRASES[id]?.[kind] ?? allRules().find((r) => r.id === id)?.[kind]
+  );
 }
 
 /** The rules that pushed the pick: forced, favored or freed it. */

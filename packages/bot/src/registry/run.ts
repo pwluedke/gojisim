@@ -7,7 +7,8 @@ import {
   type Rule,
   ruleOn,
 } from "../rules/defineRule";
-import { RULES } from "./rules";
+import "./rules";
+import { allRules } from "./store";
 
 /** The registered rules of one place, switched on, lowest `order` first. */
 function rulesAt<W extends Rule["where"]>(
@@ -37,7 +38,7 @@ export function runPlanRules<
   verdict: V,
   ctx: Omit<PlanRuleContext, "against" | "rescued" | "pruned">,
   options: Readonly<Record<string, unknown>> | undefined,
-  rules: readonly Rule[] = RULES,
+  rules: readonly Rule[] = allRules(),
 ): V {
   const mine = rulesAt(where, options, rules);
   if (mine.length === 0) return verdict;
@@ -65,7 +66,7 @@ export function runPlanRules<
 export function cardRuleRemovals(
   ctx: CardRuleContext,
   options: Readonly<Record<string, unknown>> | undefined,
-  rules: readonly Rule[] = RULES,
+  rules: readonly Rule[] = allRules(),
 ): [id: string, removed: Action[], outranksRule7: boolean][] {
   return rulesAt("cardRulesDead", options, rules).map((rule: CardRule) => [
     rule.id,

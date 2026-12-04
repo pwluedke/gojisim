@@ -1,5 +1,6 @@
 import type { Action } from "@gojisim/engine";
-import { RULES } from "./registry/rules";
+import "./registry/rules";
+import { allRules } from "./registry/store";
 import { SWITCHES } from "./switches";
 
 /**
@@ -240,8 +241,8 @@ const RULE_TEXT: Record<string, string> = {
 
 /** A rule's sentence and switch. */
 export function ruleInfo(id: string): RuleInfo {
-  // A rule in its own file names its switch there (`registry/rules.ts`).
-  const name = RULE_SWITCH[id] ?? RULES.find((r) => r.id === id)?.switch;
+  // A rule in its own file names its switch there (`registry/rules.ts` imports it).
+  const name = RULE_SWITCH[id] ?? allRules().find((r) => r.id === id)?.switch;
   const sw = name ? SWITCHES.find((s) => s.name === name) : undefined;
   const text =
     sw?.what ??

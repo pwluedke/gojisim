@@ -206,6 +206,7 @@ export function mxPlanV2Verdict(
     fearReach = true,
     protectZones = true,
     fillBoard = true,
+    evolutionMeasured = true,
   } = options;
   const dead = new Map<Action, number>();
   const kill = (a: Action, rule: number) => {
@@ -245,9 +246,29 @@ export function mxPlanV2Verdict(
       const stronger =
         evolving.length > 0 &&
         evolving.every((t) => getCounterPower(state, t.card) > kaizerPower);
-      if (onlyBlue || stronger)
-        for (const a of actions)
-          if (a.type === "choose" && a.optionId === "yes") kill(a, 11);
+      // #568: measured, not guessed: play both answers out, and argue against Yes only when it
+      // lowers your threat or your counter power (the only blue card matters to a Monster X
+      // monster's threat, not to every monster's, and Kaizer Ghidorah's rank cut can make
+      // strategy cards playable).
+      const yes = actions.find(
+        (a) => a.type === "choose" && a.optionId === "yes",
+      );
+      const no = actions.find(
+        (a) => a.type === "choose" && a.optionId === "no",
+      );
+      let against = onlyBlue || stronger;
+      if (against && evolutionMeasured && yes && no) {
+        const y = playOut(state, yes);
+        const n = playOut(state, no);
+        const meIn = (s: GameState) => s.players.find((p) => p.id === player);
+        const yMe = y && meIn(y);
+        const nMe = n && meIn(n);
+        if (y && n && yMe && nMe)
+          against =
+            getThreat(y, player) < getThreat(n, player) ||
+            counterPowerOf(y, yMe) < counterPowerOf(n, nMe);
+      }
+      if (against && yes) kill(yes, 11);
     }
     // Rule 16 (#352): a choice among the opponent's zones or battle cards goes for their Monster X
     // and Kaizer Ghidorah first, the most of them first.

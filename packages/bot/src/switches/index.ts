@@ -25,6 +25,7 @@ import keepStrategy from "./keepStrategy";
 import landingIntoCounter from "./landingIntoCounter";
 import landingZone8 from "./landingZone8";
 import modeBest from "./modeBest";
+import mxEvolutionMeasured from "./mxEvolutionMeasured";
 import mxFearReach from "./mxFearReach";
 import mxFillBoard from "./mxFillBoard";
 import mxLanding from "./mxLanding";
@@ -56,6 +57,7 @@ import spacegPlan from "./spacegPlan";
 import spacegRage from "./spacegRage";
 import spacegZone from "./spacegZone";
 import stackEveryTurn from "./stackEveryTurn";
+import takeAfterYes from "./takeAfterYes";
 import tanglerBuild from "./tanglerBuild";
 import tanglerDiscard from "./tanglerDiscard";
 import tanglerEarly from "./tanglerEarly";
@@ -119,6 +121,7 @@ export const SWITCHES = [
   landingIntoCounter,
   landingZone8,
   modeBest,
+  mxEvolutionMeasured,
   mxFearReach,
   mxFillBoard,
   mxLanding,
@@ -150,6 +153,7 @@ export const SWITCHES = [
   spacegRage,
   spacegZone,
   stackEveryTurn,
+  takeAfterYes,
   tanglerBuild,
   tanglerDiscard,
   tanglerEarly,

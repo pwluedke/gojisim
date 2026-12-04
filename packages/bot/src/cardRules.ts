@@ -1829,7 +1829,7 @@ function unsafeAdvances(
 }
 
 /** Rule 12: Evolution picks no stronger than the card they'd stack on. */
-function weakEvolutions(
+export function weakEvolutions(
   state: GameState,
   actions: readonly Action[],
   me: PlayerId,
