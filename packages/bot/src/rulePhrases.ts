@@ -265,11 +265,11 @@ export const RULE_PHRASES: Record<string, RulePhrases> = {
     leftOut:
       "another place for the revealed cards gives more counter power in total",
   },
-  "Constructed Future plan": {
+  "Engineered Future plan": {
     chose:
-      "Constructed Future is played when it brings back a battle card worth having, in the order that helps most",
+      "Engineered Future is played when it brings back a battle card worth having, in the order that helps most",
     leftOut:
-      "Constructed Future would bring back nothing worth having now, or it would break this turn's counter",
+      "Engineered Future would bring back nothing worth having now, or it would break this turn's counter",
   },
 
   // Monster X (`mxPlan.ts`, `mxPlanV2.ts`).
@@ -512,8 +512,8 @@ export const DECK_GOALS: Record<string, string> = {
     "SpaceGodzilla invades and discards for rage every turn to make Crystals, which power its destroys and the big God of Destruction's Counterattack counter.",
   "Red Fest":
     "Red Fest counters early for cards, pushes the opponent to zone 6 and beyond and keeps them there, then switches to invading once its monster reaches rank IV.",
-  "Constructed Future":
-    "This deck fills its discard pile with big battle cards such as Mecha-King Ghidorah, then plays Constructed Future to bring them back for the counter.",
+  "Engineered Future":
+    "This deck fills its discard pile with big battle cards such as Mecha-King Ghidorah, then plays Engineered Future to bring them back for the counter.",
 };
 
 /** For a deck with no plan, by type. */

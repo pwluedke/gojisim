@@ -1,0 +1,11 @@
+Card: EPR-004 Heat Ray, entered by hand (godzillatcgdb.com doesn't list this print yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-04.
+  Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=918
+  Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/EPR-004ol.png
+Released in: English starter ESD03 ("Battle Begins!"), Dec 4, 2026.
+Linked to: ESD01-016 (the same card; Paul, Dec 4).
+
+Card type: Strategy   Color: White   Rank: 1   Invade: 1   Film: GODZILLA MINUS ONE(2023)
+Official English text (verbatim):
+⁅破壊＠⁆ all of your opponent’s battle cards in the same column as your monster card.
+

@@ -167,8 +167,8 @@ const PLAN_TEXT: [prefix: string, text: string][] = [
     "The Monster X plan (`mxPlan`): the moves its rules want get a head start in the search.",
   ],
   [
-    "Constructed Future plan",
-    "The Constructed Future rules (`cfPlan`, `cfTarget`): Constructed Future is played only when it has a target to bring back.",
+    "Engineered Future plan",
+    "The Engineered Future rules (`cfPlan`, `cfTarget`): Engineered Future is played only when it has a target to bring back.",
   ],
   [
     "Final Wars ruling",

@@ -12,19 +12,19 @@ import {
   setup,
 } from "./fixtures/play";
 
-// SD05-005 Constructed Future (Japanese SD05, Nov 6, 2026; the community's name; Paul's translation and rulings, Nov 4).
+// ESD05-005 Engineered Future (English starter ESD05, Dec 4, 2026; first entered from the Japanese SD05-005 with Paul's translation and rulings, Nov 4).
 
 const CRYSTALS = "EBP02-T03";
 const MECHA_KING = "EBP02-068"; // Mecha-King Ghidorah, battle card, rank 23
 const MINILLA = "EBP01-024"; // Minilla (2004), rank 6: [enter] the opponent loses 1 rage
 
 const constructed = (state: GameState, me: PlayerState) =>
-  activate(state, me, inHand(state, me, real("SD05-005")));
+  activate(state, me, inHand(state, me, real("ESD05-005")));
 const discardIds = (state: GameState, me: PlayerState) =>
   self(state, me).discard.map((c) => c.cardId);
 
-describe("SD05-005 Constructed Future", () => {
-  it("SD05-005 5.12, 9.1.4.2, 5.11.1: 3 Crystals (rank 1) are destroyed and banished, then Mecha-King Ghidorah (rank 23) is played from the discard pile", () => {
+describe("ESD05-005 Engineered Future", () => {
+  it("ESD05-005 5.12, 9.1.4.2, 5.11.1: 3 Crystals (rank 1) are destroyed and banished, then Mecha-King Ghidorah (rank 23) is played from the discard pile", () => {
     const { state, me } = setup();
     for (const zone of [1, 2, 3] as const)
       place(state, me, real(CRYSTALS), zone);
@@ -45,7 +45,7 @@ describe("SD05-005 Constructed Future", () => {
     expect(discardIds(after, me)).not.toContain(real(CRYSTALS).id);
   });
 
-  it("SD05-005 5.12: with fewer than 3 battle cards, those are destroyed and nothing is played", () => {
+  it("ESD05-005 5.12: with fewer than 3 battle cards, those are destroyed and nothing is played", () => {
     const { state, me } = setup();
     const a = place(state, me, battleCard({ rank: 2 }), 1);
     const b = place(state, me, battleCard({ rank: 5 }), 2);
@@ -57,7 +57,7 @@ describe("SD05-005 Constructed Future", () => {
     );
   });
 
-  it("SD05-005 10.5.3: a tie at the lowest rank is the player's pick; higher ranks wait their turn", () => {
+  it("ESD05-005 10.5.3: a tie at the lowest rank is the player's pick; higher ranks wait their turn", () => {
     const { state, me } = setup();
     const low = place(state, me, battleCard({ rank: 1 }), 1);
     const tied = ([2, 3, 4] as const).map((zone) =>
@@ -94,7 +94,7 @@ describe("SD05-005 Constructed Future", () => {
     expect(left).not.toContain(tied[2]?.instanceId);
   });
 
-  it("SD05-005: 3 Crystals destroyed with no battle card in the discard pile play nothing", () => {
+  it("ESD05-005: 3 Crystals destroyed with no battle card in the discard pile play nothing", () => {
     const { state, me } = setup();
     for (const zone of [1, 2, 3] as const)
       place(state, me, real(CRYSTALS), zone);
@@ -104,7 +104,7 @@ describe("SD05-005 Constructed Future", () => {
     expect(self(after, me).discard).toEqual([]);
   });
 
-  it("SD05-005 5.11.1: the played card's [enter] triggers (Minilla (2004): the opponent loses 1 rage)", () => {
+  it("ESD05-005 5.11.1: the played card's [enter] triggers (Minilla (2004): the opponent loses 1 rage)", () => {
     const { state, me, opp } = setup();
     for (const zone of [1, 2, 3] as const)
       place(state, me, real(CRYSTALS), zone);
@@ -117,7 +117,7 @@ describe("SD05-005 Constructed Future", () => {
     expect(opponentOf(after, me).rage).toBe(2);
   });
 
-  it("SD05-005 5.11.1: a tie at the highest printed rank is the player's pick", () => {
+  it("ESD05-005 5.11.1: a tie at the highest printed rank is the player's pick", () => {
     const { state, me } = setup();
     for (const zone of [1, 2, 3] as const)
       place(state, me, real(CRYSTALS), zone);
@@ -135,7 +135,7 @@ describe("SD05-005 Constructed Future", () => {
     expect(zones).toEqual([second.cardId]);
   });
 
-  it("SD05-005 10.9: a card a replacement keeps from being destroyed isn't one of the 3, so nothing is played", () => {
+  it("ESD05-005 10.9: a card a replacement keeps from being destroyed isn't one of the 3, so nothing is played", () => {
     const { state, me } = setup();
     for (const zone of [1, 2] as const) place(state, me, real(CRYSTALS), zone);
     // ESD01-011 (rank 5) goes to the bottom of the deck instead of being destroyed.
@@ -147,7 +147,7 @@ describe("SD05-005 Constructed Future", () => {
     expect(discardIds(after, me)).toContain(king.cardId);
   });
 
-  it("SD05-005 12.7.2: a destroyed Revenge card's ability triggers, after the play from the discard pile (official FAQ)", () => {
+  it("ESD05-005 12.7.2: a destroyed Revenge card's ability triggers, after the play from the discard pile (official FAQ)", () => {
     const { state, me } = setup();
     for (const zone of [1, 2] as const) place(state, me, real(CRYSTALS), zone);
     // Dorat (EBP02-058, rank 2): [revenge] return up to 1 [king-ghidorah] monster card.

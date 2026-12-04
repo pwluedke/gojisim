@@ -1,0 +1,17 @@
+Card: ESD03-006 Godzilla (2023), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-04.
+  Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=933
+  Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-006ol.png
+Released: English starter deck ESD03 ("Battle Begins!"), Dec 4, 2026.
+
+Number: ESD03-006   Name: Godzilla(2023)   Card type: Battle   Color: Red
+Rank: ③   Threat/counter: 2000+   Invade: 2
+Traits: 《Godzilla》   Rarity: SD   Film: GODZILLA MINUS ONE(2023)
+
+Official English text (verbatim, icons as on the card list):
+⁅出現時＠⁆ Reduce your opponent's rank Ⅰ monster card's ⁅怒り＠⁆ by 1.
+⁅圧倒＠⁆ This card gains +3000 counter power. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card.)
+
+As entered (icons mapped to our tokens):
+[enter] Reduce your opponent's rank Ⅰ monster card's [rage] by 1.
+[dominate] This card gains +3000 counter power. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card.)

@@ -1,0 +1,18 @@
+Card: ESD03-003 Godzilla (2026), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-04.
+  Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=927
+  Image (SP ESD03-003+): https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-003_2.png
+  Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-003ol.png
+Released: English starter deck ESD03 ("Battle Begins!"), Dec 4, 2026.
+
+Number: ESD03-003   Name: Godzilla(2026)   Card type: Monster   Color: Red
+Rank: Ⅲ   Threat/counter: 21000   Invade: 1
+Traits: 《Godzilla》《MINUS ZERO》   Rarity: SD   Film: GODZILLA MINUS ZERO(2026)
+
+Official English text (verbatim, icons as on the card list):
+⁅出現時＠⁆ Reveal the top card of your deck. If it is a monster card, add it to your hand. Otherwise, send it to your discard pile.
+⁅相手のターン中＠⁆ ⁅圧倒＠⁆ At the beginning of the counter phase, ⁅破壊＠⁆ all of your opponent’s rank 6 or lower battle cards in the same column as this card. (Active if this card is in the same zone as or a zone ahead of your opponent's monster card.)
+
+As entered (icons mapped to our tokens):
+[enter] Reveal the top card of your deck. If it is a monster card, add it to your hand. Otherwise, send it to your discard pile.
+[opponent-turn] [dominate] At the beginning of the counter phase, [destroy] all of your opponent’s rank 6 or lower battle cards in the same column as this card. (Active if this card is in the same zone as or a zone ahead of your opponent's monster card.)

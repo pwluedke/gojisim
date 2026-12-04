@@ -1,0 +1,16 @@
+Card: ESD04-005 Godzilla (1995), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-04.
+  Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=962
+  Image (SP ESD04-005+): https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-005_2.png
+  Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-005ol.png
+Released: English starter deck ESD04 ("Battle Begins!"), Dec 4, 2026.
+
+Number: ESD04-005   Name: Godzilla(1995)   Card type: Battle   Color: Blue
+Rank: ⑦   Threat/counter: 12000   Invade: 2
+Traits: 《Godzilla》   Rarity: SD   Film: Godzilla vs. Destoroyah(1995)
+
+Official English text (verbatim, icons as on the card list):
+⁅相手のターン中＠⁆ At the beginning of the counter phase, if there are no cards in your strategy zones, ⁅破壊＠⁆ all battle cards in your zones. (This card is also destroyed.)
+
+As entered (icons mapped to our tokens):
+[opponent-turn] At the beginning of the counter phase, if there are no cards in your strategy zones, [destroy] all battle cards in your zones. (This card is also destroyed.)

@@ -1,3 +1,18 @@
+Card: ESD05-005 Engineered Future (English starter ESD05, Dec 4, 2026); the Japanese print is
+SD05-005 仕組まれた未来 (SD05, Nov 6, 2026), entered by hand on Nov 4 as "Constructed Future".
+Paul, Dec 4, 2026: ESD05-005 is the main number, SD05-005 a linked print; legal from Dec 4.
+
+English card (official English card list, retrieved 2026-12-04):
+  Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=991 (SP: id 992)
+  Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD05/ESD05-005ol.png
+  Image (ESD05-005+): https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD05/ESD05-005_2.png
+  Name: Engineered Future   Card type: Strategy   Color: White   Rank: 6   Invade: 2   Rarity: SD (SP for ESD05-005+)
+  Film: Godzilla vs. King Ghidorah (1991)
+  Official English text (verbatim, icons as on the card list):
+  ⁅破壊＠⁆ 3 of your battle cards in your zones, starting with the lowest rank. If you ⁅破壊＠⁆ 3 cards this way, play 1 battle card with the highest rank from your discard pile.
+  As entered: [destroy] 3 of your battle cards in your zones, starting with the lowest rank. If you [destroy] 3 cards this way, play 1 battle card with the highest rank from your discard pile.
+
+The Japanese card, as entered on Nov 4, 2026 (kept for the record):
 Card: SD05-005 Constructed Future (仕組まれた未来), entered by hand (godzillatcgdb.com doesn't list it; the English card isn't out).
 Source images (official Japanese site, retrieved 2026-11-04):
   Normal: https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/SD05-005.png

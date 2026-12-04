@@ -1,0 +1,15 @@
+Card: ESD04-006 Godzilla vs. Destoroyah, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-04.
+  Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=964
+  Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-006ol.png
+Released: English starter deck ESD04 ("Battle Begins!"), Dec 4, 2026.
+
+Number: ESD04-006   Name: Godzilla vs. Destoroyah   Card type: Strategy   Color: Blue
+Rank: 5   Threat/counter: -   Invade: 2
+Traits:    Rarity: SD   Film: Godzilla vs. Destoroyah(1995)
+
+Official English text (verbatim, icons as on the card list):
+⁅相手のターン中＠⁆ Your monster card gains +5000 threat level for each ⁅《Destoroyah》＠⁆ battle card in your zones. (Cards stacked by evolution are treated as 1 card.)
+
+As entered (icons mapped to our tokens):
+[opponent-turn] Your monster card gains +5000 threat level for each [destoroyah] battle card in your zones. (Cards stacked by evolution are treated as 1 card.)

@@ -30,13 +30,13 @@ The card-play rules (`cardRules.ts`) are on. They also come on with the play rul
 
 Default 1 · kept · from Nov 5
 
-The Constructed Future plan (`cfPlan.ts`) is used together with the play rules (`rules`).
+The Engineered Future plan (`cfPlan.ts`) is used together with the play rules (`rules`).
 
 ### `cfTarget`
 
 Default `auto` · kept · from Nov 4
 
-In the Constructed Future test setting (`cfTarget.ts`), this chooses which card the bot discards for costs, since Constructed Future brings back the highest-rank battle card in the discard pile.
+In the Engineered Future test setting (`cfTarget.ts`), this chooses which card the bot discards for costs, since Engineered Future brings back the highest-rank battle card in the discard pile.
 
 ### `collectorRage`
 

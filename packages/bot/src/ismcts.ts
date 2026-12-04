@@ -147,7 +147,7 @@ export function ismctsSettings(settings: BotSettings): IsmctsSettings {
 }
 
 /**
- * The plans' kills at the root (Constructed Future, the Final Wars ruling), kept apart from the
+ * The plans' kills at the root (Engineered Future, the Final Wars ruling), kept apart from the
  * general rules' so they can win a conflict (`combineDead`).
  */
 /** How many guesses of the opponent's hand play rule 3's rage test reads (the first is the search's own). */
@@ -225,7 +225,7 @@ function planDead(
   /** The bot's own decklist (the SpaceG plan's rule 5 reads it). */
   own: Decklist | undefined,
 ): Set<Action> {
-  // The Constructed Future rules (all cfTarget modes): play it only for a target; with
+  // The Engineered Future rules (all cfTarget modes): play it only for a target; with
   // cfPlan on (the default), the plan (cfPlan.ts).
   const cf = [
     ...constructedFutureDead(state, actions, me),
@@ -252,7 +252,7 @@ function planDead(
       : { invasions: [], crystals: [] };
   report("SpaceG plan 6", "removed", costs.invasions);
   report("SpaceG plan 7", "removed", costs.crystals);
-  report("Constructed Future plan", "removed", cf);
+  report("Engineered Future plan", "removed", cf);
   report("Final Wars ruling", "removed", finalWars);
   return new Set<Action>([
     ...cf,
@@ -295,7 +295,7 @@ export function mxPlanFavored(
 
 /**
  * The root's dead actions from the prune (`prune.ts`), the general play rules (`rules.ts`) and the
- * plans (Constructed Future, the Final Wars ruling): all of them while they leave an action that
+ * plans (Engineered Future, the Final Wars ruling): all of them while they leave an action that
  * isn't conceding (#189, the search never concedes). When the general rules and a plan together
  * leave none, the plan wins: its kills stay and the general rules' go. `null` keeps only the prune.
  */

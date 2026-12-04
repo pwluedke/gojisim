@@ -1,0 +1,17 @@
+Card: ESD03-008 Humanity's Crime and Punishment., entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-04.
+  Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=935
+  Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-008ol.png
+Released: English starter deck ESD03 ("Battle Begins!"), Dec 4, 2026.
+
+Number: ESD03-008   Name: Humanity's Crime and Punishment.   Card type: Strategy   Color: Red
+Rank: 7   Threat/counter: -   Invade: 1
+Traits: 《MINUS ZERO》   Rarity: SD   Film: GODZILLA MINUS ZERO(2026)
+
+Official English text (verbatim, icons as on the card list):
+If your monster card is rank III or higher, each player chooses 1 battle card in their zones, and ⁅破壊＠⁆ all other battle cards. (First, you declare the battle card you will keep in your zones.)
+If your monster card has 3 or more ⁅怒り＠⁆, your opponent discards cards until they have 2 cards remaining in their hand.
+
+As entered (icons mapped to our tokens):
+If your monster card is rank III or higher, each player chooses 1 battle card in their zones, and [destroy] all other battle cards. (First, you declare the battle card you will keep in your zones.)
+If your monster card has 3 or more [rage], your opponent discards cards until they have 2 cards remaining in their hand.

@@ -1,0 +1,16 @@
+Card: ESD05-001 King Ghidorah (1991), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-04.
+  Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=985
+  Image (SP ESD05-001+): https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD05/ESD05-001_2.png
+  Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD05/ESD05-001ol.png
+Released: English starter deck ESD05 ("Battle Begins!"), Dec 4, 2026.
+
+Number: ESD05-001   Name: King Ghidorah(1991)   Card type: Monster   Color: Green
+Rank: Ⅲ   Threat/counter: 19000   Invade: 1
+Traits: 《King Ghidorah》   Rarity: SD   Film: Godzilla vs. King Ghidorah(1991)
+
+Official English text (verbatim, icons as on the card list):
+⁅出現時＠⁆ Send a number of cards equal to the number of the zone this card occupies from the top of your deck to your discard pile.
+
+As entered (icons mapped to our tokens):
+[enter] Send a number of cards equal to the number of the zone this card occupies from the top of your deck to your discard pile.

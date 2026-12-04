@@ -18,7 +18,7 @@ import { describe, expect, it } from "vitest";
 import { decide } from "./ismcts";
 import { botInput, decklistsOf, seededRng } from "./input";
 
-// The combo (Nov 5, 2026): Constructed Future (SD05-005) brings back King Ghidorah (2024)
+// The combo (Nov 5, 2026): Engineered Future (ESD05-005) brings back King Ghidorah (2024)
 // (EBP01-074), which lets Gravity Beam (EPR-019) be played at rank 4; with Gravity Beam in play
 // King Ghidorah (2024) has 28,000 counter power, enough to counter (7.4.3) where nothing else is.
 
@@ -33,11 +33,11 @@ const real = (number: string): Card =>
     (c) => c.cardNumber === number && c.parentId === null,
   ) as Card;
 
-/** ESD01 with three of its cards made Constructed Future, Gravity Beam and King Ghidorah (2024). */
+/** ESD01 with three of its cards made Engineered Future, Gravity Beam and King Ghidorah (2024). */
 function decks(): [PlayerSetup, PlayerSetup] {
   const esd01 = official("esd01-starter.txt");
   const main = [...esd01.mainDeck];
-  for (const n of ["SD05-005", "EPR-019", "EBP01-074"]) {
+  for (const n of ["ESD05-005", "EPR-019", "EBP01-074"]) {
     const i = main.findIndex((c) => c.deckCardNumber === "ESD01-012");
     main[i] = real(n);
   }
@@ -48,7 +48,7 @@ function decks(): [PlayerSetup, PlayerSetup] {
 }
 
 /**
- * P1's main phase, monster in zone 6: Constructed Future and Gravity Beam in hand, King Ghidorah
+ * P1's main phase, monster in zone 6: Engineered Future and Gravity Beam in hand, King Ghidorah
  * (2024) in the discard pile, three Shinseimaru (2,000 each) in zones 1 to 3. P2's invading
  * monster is Godzilla (1992), threat 18,000. Every card comes from P1's decklist.
  */
@@ -89,7 +89,7 @@ function position() {
     if (i < 0) throw new Error(`no ${n} in P1's deck`);
     return p1.deck.splice(i, 1)[0]!;
   };
-  p1.hand = [take("SD05-005"), take("EPR-019")];
+  p1.hand = [take("ESD05-005"), take("EPR-019")];
   p1.discard = [take("EBP01-074")];
   for (const z of [1, 2, 3] as const) p1.zones[z] = [[take("ESD01-008")]];
   p1.monsterPosition = 6;
@@ -133,20 +133,20 @@ const play = (state: GameState, number: string): GameState => {
   return s;
 };
 
-describe("The combo: Constructed Future → King Ghidorah (2024) → Gravity Beam (Nov 5, 2026)", () => {
+describe("The combo: Engineered Future → King Ghidorah (2024) → Gravity Beam (Nov 5, 2026)", () => {
   it("7.4.3: the combo makes the counter (28,000 against 18,000); without it, 6,000 doesn't", () => {
     const { state } = position();
     const p1 = state.players[0] as PlayerState;
     expect(getThreat(state, "P2")).toBe(18000);
     expect(counterPowerOf(state, p1)).toBe(6000);
-    const afterCf = play(state, "SD05-005");
+    const afterCf = play(state, "ESD05-005");
     const afterGb = play(afterCf, "EPR-019");
     expect(counterPowerOf(afterGb, afterGb.players[0] as PlayerState)).toBe(
       28000,
     );
   });
 
-  it("Hard's search activates Constructed Future first", () => {
+  it("Hard's search activates Engineered Future first", () => {
     const { state, setups } = position();
     const lists = decklistsOf(setups);
     const picks: string[] = [];
@@ -170,12 +170,12 @@ describe("The combo: Constructed Future → King Ghidorah (2024) → Gravity Bea
         card ? (state.cards[card.cardId]?.deckCardNumber ?? a.type) : a.type,
       );
     }
-    expect(picks).toEqual(Array(5).fill("SD05-005"));
+    expect(picks).toEqual(Array(5).fill("ESD05-005"));
   }, 120000);
 
-  it("after Constructed Future brings back King Ghidorah (2024), the search plays Gravity Beam", () => {
+  it("after Engineered Future brings back King Ghidorah (2024), the search plays Gravity Beam", () => {
     const { state, setups } = position();
-    const after = play(state, "SD05-005");
+    const after = play(state, "ESD05-005");
     const lists = decklistsOf(setups);
     const p1 = after.players[0] as PlayerState;
     const picks: string[] = [];
@@ -199,7 +199,7 @@ describe("The combo: Constructed Future → King Ghidorah (2024) → Gravity Bea
     expect(picks).toEqual(Array(5).fill("EPR-019"));
   }, 120000);
 
-  it("The play rule: with a target to bring back, Hard activates Constructed Future before its turn ends", () => {
+  it("The play rule: with a target to bring back, Hard activates Engineered Future before its turn ends", () => {
     const { setups } = position();
     const lists = decklistsOf(setups);
     for (let seed = 0; seed < 3; seed++) {
@@ -225,7 +225,7 @@ describe("The combo: Constructed Future → King Ghidorah (2024) → Gravity Bea
           const card = (state.players[0] as PlayerState).hand.find(
             (c) => c.instanceId === action.cardInstanceId,
           );
-          if (state.cards[card?.cardId ?? -1]?.deckCardNumber === "SD05-005")
+          if (state.cards[card?.cardId ?? -1]?.deckCardNumber === "ESD05-005")
             played = true;
         }
         state = advanceToDecision(applyAction(state, action));

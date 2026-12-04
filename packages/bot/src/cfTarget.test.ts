@@ -12,7 +12,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { cfTargetDead } from "./cfTarget";
 
-// The Constructed Future test setting (Nov 4, 2026): which card cost discards aim SD05-005 at.
+// The Engineered Future test setting (Nov 4, 2026): which card cost discards aim ESD05-005 at.
 
 function official(file: string): Omit<PlayerSetup, "id"> {
   const url = new URL(`../../cards/data/decks/${file}`, import.meta.url);
@@ -26,7 +26,7 @@ const real = (number: string): Card =>
   ) as Card;
 
 let nextId = 960000;
-/** P1 holding exactly `hand`, with Constructed Future in its deck when `future`. */
+/** P1 holding exactly `hand`, with Engineered Future in its deck when `future`. */
 function holding(hand: string[], future: boolean) {
   const state = startGame({
     seed: "cf",
@@ -42,7 +42,7 @@ function holding(hand: string[], future: boolean) {
   };
   const p1 = state.players[0]!;
   p1.hand = hand.map(add);
-  if (future) p1.deck.push(add("SD05-005"));
+  if (future) p1.deck.push(add("ESD05-005"));
   return { state, cards: p1.hand };
 }
 const invades = (cards: CardInstance[]): Action[] =>
@@ -91,7 +91,7 @@ describe("cfTarget (tools-only Hard rules setting)", () => {
     ).toEqual([GAM]);
   });
 
-  it("gam: GAM pays first; without GAM, Mecha-King Ghidorah is kept while a Constructed Future is in hand or deck", () => {
+  it("gam: GAM pays first; without GAM, Mecha-King Ghidorah is kept while a Engineered Future is in hand or deck", () => {
     const one = holding([MK, GAM, OTHER], true);
     expect(
       numbers(
@@ -106,7 +106,7 @@ describe("cfTarget (tools-only Hard rules setting)", () => {
         cfTargetDead(two.state, invades(two.cards), "P1", "gam"),
       ),
     ).toEqual([MK]);
-    // No Constructed Future left: Mecha-King Ghidorah may pay.
+    // No Engineered Future left: Mecha-King Ghidorah may pay.
     const three = holding([MK, OTHER], false);
     expect(
       cfTargetDead(three.state, invades(three.cards), "P1", "gam").size,

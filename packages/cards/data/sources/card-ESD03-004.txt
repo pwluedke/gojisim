@@ -1,0 +1,16 @@
+Card: ESD03-004 Godzilla (2026), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-04.
+  Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=929
+  Image (SP ESD03-004+): https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-004_2.png
+  Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-004ol.png
+Released: English starter deck ESD03 ("Battle Begins!"), Dec 4, 2026.
+
+Number: ESD03-004   Name: Godzilla(2026)   Card type: Monster   Color: Red
+Rank: Ⅳ   Threat/counter: 35000   Invade: 1
+Traits: 《Godzilla》《MINUS ZERO》   Rarity: SD   Film: GODZILLA MINUS ZERO(2026)
+
+Official English text (verbatim, icons as on the card list):
+⁅出現時＠⁆ Reveal from the top of your deck a number of cards equal to the number of the zone this card occupies. Add up to 1 red ⁅《ゴジラ》＠⁆ monster card from among them to your hand, then return the rest to your deck and shuffle.
+
+As entered (icons mapped to our tokens):
+[enter] Reveal from the top of your deck a number of cards equal to the number of the zone this card occupies. Add up to 1 red [godzilla] monster card from among them to your hand, then return the rest to your deck and shuffle.

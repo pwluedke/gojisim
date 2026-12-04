@@ -1,0 +1,18 @@
+Card: ESD04-003 Destoroyah Flying Form, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-04.
+  Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=958
+  Image (SP ESD04-003+): https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-003_2.png
+  Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-003ol.png
+Released: English starter deck ESD04 ("Battle Begins!"), Dec 4, 2026.
+
+Number: ESD04-003   Name: Destoroyah Flying Form   Card type: Monster   Color: Blue
+Rank: Ⅲ   Threat/counter: 21000   Invade: 1
+Traits: 《Destoroyah》   Rarity: SD   Film: Godzilla vs. Destoroyah(1995)
+
+Official English text (verbatim, icons as on the card list):
+⁅出現時＠⁆ Return 1 card named "Godzilla vs. Destoroyah" from your discard pile to your hand.
+⁅進攻時＠⁆ Place 1 ⁅《Destoroyah》＠⁆ battle card from your discard pile on the bottom of your deck. (If you invaded 2 zones, activate this effect 2 times.)
+
+As entered (icons mapped to our tokens):
+[enter] Return 1 card named "Godzilla vs. Destoroyah" from your discard pile to your hand.
+[invading] Place 1 [destoroyah] battle card from your discard pile on the bottom of your deck. (If you invaded 2 zones, activate this effect 2 times.)

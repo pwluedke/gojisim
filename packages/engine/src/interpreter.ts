@@ -2459,7 +2459,7 @@ function perform(state: GameState, effect: Effect): Outcome {
       candidates = candidates.filter(
         (c) => !playRuleOf(state, c.card, me.id).forbidden,
       );
-      // "The highest rank": printed rank, ties to the player (SD05-005, Paul's ruling).
+      // "The highest rank": printed rank, ties to the player (ESD05-005, Paul's ruling).
       if (effect.order === "highestRank" && candidates.length > 0) {
         const printed = (c: Located) => cardOf(state, c.card).rank ?? -Infinity;
         const best = Math.max(...candidates.map(printed));
