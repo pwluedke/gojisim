@@ -278,6 +278,12 @@ Default 1 · built · from #501
 
 Card rule 35's price for the Heat Ray family (ESD01-016, EBP04-084, EPR-005, EBP03-072, PR-014), measured from game records: 10,000 counter power instead of the 5,000 estimate. Spends under 3,000 went with clearly worse results and spends of 10,000 and over with clearly better; 5,000 to 9,999 sat below average for the bot. Needs `removalPrice` on.
 
+### `removalThreatIfLeft`
+
+Default 1 · built · from #501
+
+Card rule 35's threat if left (Paul, Nov 20, from BFW182): a removal target scores the larger of its counter power now and what it's worth if left: its next form (the highest counter power its [evolution] can bring from their hand or deck), +total counter power it turns on (a strategy card such as Godzilla vs. Destoroyah that needs a battle card with its trait, when it's their only one), and the rage its effects take from you (5,000 per rage). The opponent's hidden cards are the bot's guess, never their real order. Needs `removalPrice` on.
+
 ### `revengeStep`
 
 Default 1 · built · from #339
