@@ -195,7 +195,7 @@ describe("ismcts (M6c)", { timeout: 60_000 }, () => {
     expect(action.type).toBe("invade");
   });
 
-  it("must block: the opponent is in zone 8 and its own zone 8 is open, so by the end of its turn it has a battle card there", () => {
+  it("must block: the opponent is in zone 8 and its own zone 8 is open, so by the end of its turn it has a battle card there, or its counter (7.4.3) moved their monster out of zone 8 (5.15.1.1)", () => {
     let state = start();
     const [p1, p2] = state.players;
     p1.monsterPosition = 5;
@@ -222,12 +222,14 @@ describe("ismcts (M6c)", { timeout: 60_000 }, () => {
       state = advanceToDecision(applyIt(state, action));
     }
     const zone8 = state.players[0].zones[8];
-    expect(
-      zone8.some(
-        (stack) =>
-          state.cards[stack[stack.length - 1]?.cardId ?? 0]?.type === "Battle",
-      ),
-    ).toBe(true);
+    const blocked = zone8.some(
+      (stack) =>
+        state.cards[stack[stack.length - 1]?.cardId ?? 0]?.type === "Battle",
+    );
+    // Dec 4 (#579): the search blocks, then counters; their new monster, behind in zone 3, destroys
+    // the blocker with its enter (ESD02-002). The invasion threat is gone either way.
+    const countered = state.players[1].monsterPosition !== 8;
+    expect(blocked || countered).toBe(true);
     expect(state.result).toBeNull();
   });
 
