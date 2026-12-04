@@ -452,6 +452,17 @@ export function selectAmong(
     if (selector.this && card.instanceId !== ctx.sourceInstanceId) return false;
     if (selector.other && card.instanceId === ctx.sourceInstanceId)
       return false;
+    // ESD03-008: not a card bound under these names (the kept ones).
+    if (
+      selector.notBound?.some((name) => {
+        const binding = ctx.bindings[name];
+        return (
+          binding?.kind === "cards" &&
+          binding.cards.some((c) => c.instanceId === card.instanceId)
+        );
+      })
+    )
+      return false;
     // A token is a battle card (Q39, 9.1.4.1).
     if (selector.type && typeOf(data) !== selector.type) return false;
     if (selector.name && data.name !== selector.name) return false;
@@ -608,6 +619,26 @@ export function countOf(ctx: Context, selector: Selector): number {
   return found + extra.length;
 }
 
+/**
+ * The number of the zone the ability's source card occupies (ESD03-004, ESD05-001): the zone of
+ * a battle card on the field, or the zone its master's monster occupies for the invading monster
+ * card (3.2.3.1); `null` anywhere else.
+ */
+function zoneOfSource(ctx: Context): number | null {
+  for (const player of ctx.state.players) {
+    if (topOf(player.invadingMonsterZone)?.instanceId === ctx.sourceInstanceId)
+      return player.monsterPosition;
+    for (const zone of ZONE_NUMBERS)
+      if (
+        player.zones[zone].some((stack) =>
+          stack.some((c) => c.instanceId === ctx.sourceInstanceId),
+        )
+      )
+        return zone;
+  }
+  return null;
+}
+
 export function amountOf(ctx: Context, amount: Amount): number {
   if (typeof amount === "number") return amount;
   if ("per" in amount)
@@ -651,6 +682,7 @@ export function amountOf(ctx: Context, amount: Amount): number {
           isPlayer(amount.invasionAdvancesThisTurn, e.player, ctx.master),
       )
       .reduce((total, e) => total + Number(e.payload["advances"] ?? 0), 0);
+  if ("zoneOf" in amount) return zoneOfSource(ctx) ?? 0;
   if ("unoccupiedZonesOf" in amount)
     return (
       sum(
@@ -756,6 +788,20 @@ export function gatesOpen(
   return (gates ?? []).every((gate) => {
     if (gate.gate === "turn")
       return (state.turnPlayer === master) === (gate.whose === "yours");
+    if (gate.gate === "dominate") {
+      // Dominate (the cards' reminder text; Paul's ruling, Dec 4, decision 896): your monster card
+      // in the same zone as, or a zone ahead of, your opponent's monster card.
+      const mine = getPlayer(state, master).monsterPosition;
+      const theirs = state.players.find(
+        (p) => p.id !== master,
+      )?.monsterPosition;
+      return (
+        mine !== null &&
+        theirs !== null &&
+        theirs !== undefined &&
+        mine >= theirs
+      );
+    }
     const position = getPlayer(state, master).monsterPosition;
     return position !== null && position >= gate.zone;
   });
@@ -2035,7 +2081,12 @@ function pickDestroyTargets(
 ): Located[] | "paused" {
   const { state } = ctx;
   const r = state.resolution as NonNullable<GameState["resolution"]>;
-  const { count, order, maxTotalRank } = target;
+  const { count, order } = target;
+  // A number, or a bound card's value (ESD05-002: the milled card's rank).
+  const maxTotalRank =
+    target.maxTotalRank === undefined || typeof target.maxTotalRank === "number"
+      ? target.maxTotalRank
+      : boundValue(ctx, target.maxTotalRank);
   if (count === "anyNumber") {
     const chosen = located(
       state,
@@ -2881,12 +2932,29 @@ function perform(state: GameState, effect: Effect): Outcome {
       }
       return "done";
     }
+    case "chooseCards": {
+      // ESD03-008: the chooser picks; the cards are only bound (10.5.3).
+      const picked = pickCards(
+        ctx,
+        select(ctx, effect.target),
+        effect.count,
+        chooserOf(effect.chooser),
+        "10.5.3",
+      );
+      if (picked === "paused") return "paused";
+      bindCards(
+        ctx,
+        effect.as,
+        picked.map((l) => l.card),
+      );
+      return "done";
+    }
     case "mill": {
       // E2 (5.7.3): the top cards go to the discard pile, which is public; an empty deck has
       // nothing to send.
       const sent: CardInstance[] = [];
       for (const player of players(ctx, effect.player)) {
-        const cards = player.deck.splice(0, effect.count);
+        const cards = player.deck.splice(0, amountOf(ctx, effect.count));
         const discarded = cards.map((card) => toDiscard(state, card));
         sent.push(...discarded);
         appendLog(state, "mill", player.id, {

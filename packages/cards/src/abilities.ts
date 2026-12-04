@@ -108,6 +108,11 @@ export const SelectorSchema = z.strictObject({
   this: z.literal(true).optional(),
   /** Excludes the source card (Q6). */
   other: z.literal(true).optional(),
+  /**
+   * Not a card bound under any of these names (ESD03-008: "destroy all other battle cards" than
+   * the ones each player chose to keep).
+   */
+  notBound: z.array(z.string().min(1)).min(1).optional(),
   type: z.enum(["Monster", "Battle", "Strategy"]).optional(),
   name: z.string().min(1).optional(),
   /** Every listed trait must be present. */
@@ -170,6 +175,11 @@ const AmountReadSchema = z.union([
   z.strictObject({ boundCount: z.string().min(1) }),
   /** C4: distinct colors among the cards a selector picks, White included (EBP03-067). */
   z.strictObject({ colorsAmong: SelectorSchema, times: z.number().int() }),
+  /**
+   * The number of the zone this card occupies (ESD03-004, ESD05-001): its zone on the field, or
+   * the zone its master's monster occupies for an invading monster card (3.2.3.1).
+   */
+  z.strictObject({ zoneOf: z.literal("this") }),
   /** Per zone of a player's with no card, not counting the zone their monster occupies. */
   z.strictObject({
     unoccupiedZonesOf: PlayerRefSchema,
@@ -197,6 +207,12 @@ export const ChooserSchema = z.enum(["you", "opponent"]);
 export const GateSchema = z.discriminatedUnion("gate", [
   z.strictObject({ gate: z.literal("turn"), whose: WhoseSchema }),
   z.strictObject({ gate: z.literal("awakening"), zone: ZoneSchema }),
+  /**
+   * Dominate (ESD03–ESD05, Dec 4, 2026): active while your monster card is in the same zone as, or
+   * a zone ahead of, your opponent's monster card (the cards' reminder text; Paul's ruling, Dec 4,
+   * decision 896; the CR doesn't cover it yet).
+   */
+  z.strictObject({ gate: z.literal("dominate") }),
 ]);
 export type Gate = z.infer<typeof GateSchema>;
 
@@ -402,8 +418,13 @@ const DestroyTargetSchema = z.strictObject({
   order: z
     .enum(["lowestRank", "leftmost", "rightmost", "lowestZone"])
     .optional(),
-  /** X: with `count: "anyNumber"`, the picked cards' ranks total at most this (EBP04-024). */
-  maxTotalRank: z.number().int().positive().optional(),
+  /**
+   * X: with `count: "anyNumber"`, the picked cards' ranks total at most this (EBP04-024): a number,
+   * or a bound card's value ("the rank of the discarded card", ESD05-002).
+   */
+  maxTotalRank: z
+    .union([z.number().int().positive(), ValueRefSchema])
+    .optional(),
 });
 
 /** Every effect may bind what it touched with `as`, for later effects of one resolution. */
@@ -523,9 +544,21 @@ export type Effect =
       as?: string | undefined;
     }
   | {
+      /**
+       * ESD03-008: a player picks cards and they're bound under `as`, nothing more; a later effect
+       * uses the binding ("each player chooses 1 battle card …").
+       */
+      effect: "chooseCards";
+      target: Selector;
+      count: Count;
+      chooser: "you" | "opponent";
+      as: string;
+    }
+  | {
       effect: "mill";
       player: EffectPlayer;
-      count: number;
+      /** ESD05-001: the number of the zone this card occupies (`zoneOf`). */
+      count: Amount;
       as?: string | undefined;
     }
   | {
@@ -816,9 +849,16 @@ export const EffectSchema: z.ZodType<Effect> = z.lazy(() =>
       ...asField,
     }),
     z.strictObject({
+      effect: z.literal("chooseCards"),
+      target: SelectorSchema,
+      count: CountSchema,
+      chooser: ChooserSchema,
+      as: z.string().min(1),
+    }),
+    z.strictObject({
       effect: z.literal("mill"),
       player: EffectPlayerSchema,
-      count: z.number().int().positive(),
+      count: AmountSchema,
       ...asField,
     }),
     /** E3: reveal the top N; take the matching cards into the hand, the rest to the discard pile. */

@@ -307,3 +307,7 @@ Accepted by Monarch in the Chainsaw on Crystals review (PR #222).
 Accepted by Monarch in the Manda cost play review (PR #239).
 
 893. An optional play cost that reduces a card's rank (EBP04-045's and ESC01-001's `costCardInstanceId`) is offered whenever the reduced rank can be played, beside the plain play when that's legal too ("you may", Paul's report, Nov 11). It's still one action per different paying card. This replaces decision 432's and decision 503's "offered only when the plain play can't be made / is too high".
+
+894. Dominate (ESD03–ESD05) is active while your monster card is in the same zone as, or a zone ahead of, your opponent's monster card (its zone number the same or higher), as the cards' reminder text says; an ability gate `{ gate: "dominate" }` (Paul's ruling, Dec 4, 2026; the Comprehensive Rules don't cover Dominate yet).
+
+Paul's ruling, relayed by Monarch (PR #578).
