@@ -903,3 +903,22 @@ type KeywordAbility = ...
 
 In card text, keyword abilities ([burst-N], [evolution], [awakening-N], [base], [revenge], [resonance],
 [bully], [buddy]) show as a bordered tag in the preview, the Deckbuilder detail and the text cards.
+
+### ESD03–ESD05 (Dec 4, 2026): Dominate, zoneOf, a bound total rank, chooseCards
+
+The English starters' pieces (Paul's approval, Dec 4):
+
+```ts
+type Gate = /* … */ | { gate: "dominate" };      // your monster in the same zone as, or ahead of, the opponent's
+type AmountRead = /* … */ | { zoneOf: "this" };  // the number of the zone this card occupies (its monster's, for the invading monster card)
+// mill.count is now an Amount ("send cards equal to the zone number", ESD05-001).
+// destroy.target.maxTotalRank: number | ValueRef ("total rank ≤ the discarded card's rank", ESD05-002).
+type Effect = /* … */ | {
+  effect: "chooseCards";                         // a player picks cards; they're only bound under `as`
+  target: Selector; count: Count; chooser: "you" | "opponent"; as: string;
+};
+type Selector = { /* … */ notBound?: string[] };  // not a card bound under these names (ESD03-008's kept cards)
+```
+
+- **Dominate** isn't in the Comprehensive Rules yet. It follows the cards' reminder text ("Active if … in the same zone as or a zone ahead of your opponent's monster card") and is flagged for a ruling. The Deckbuilder's keyword filter lists it from the gate.
+- **ESD03-008** ("each player chooses 1 battle card … and [destroy] all other battle cards. First, you declare …") is `chooseCards` for you, then for the opponent, then a `destroy` of every battle card `notBound` to either, all at once.
