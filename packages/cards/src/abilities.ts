@@ -571,7 +571,8 @@ export type Effect =
         | { filter: Selector; count: Count }
         | { filter: Selector; count: Count }[];
       keep?: boolean | undefined;
-      rest: "discard";
+      /** ESD03-004: the rest back into the deck, then shuffled. */
+      rest: "discard" | "shuffleIntoDeck";
       as?: string | undefined;
     }
   | {
@@ -880,7 +881,11 @@ export const EffectSchema: z.ZodType<Effect> = z.lazy(() =>
        * (EBP04-079 plays them); otherwise they go to the hand.
        */
       keep: z.boolean().optional(),
-      rest: z.literal("discard"),
+      /**
+       * Where the cards not taken go: the discard pile, or back into the deck, which is then
+       * shuffled (ESD03-004, 5.10, 5.3; Dec 4, 2026).
+       */
+      rest: z.enum(["discard", "shuffleIntoDeck"]),
       ...asField,
     }),
     /**
