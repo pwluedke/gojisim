@@ -212,7 +212,7 @@ describe("the rule registry (Paul, Dec 2: a rule in its own file, no conflicts)"
       apply: ({ actions: list }) => list.filter((a) => a.type === "pass"),
     });
     expect(cardRuleRemovals(ctx, {}, [rule])).toEqual([
-      ["test card rule", [pass]],
+      ["test card rule", [pass], false],
     ]);
     expect(cardRuleRemovals(ctx, { [OPTION]: false }, [rule])).toEqual([]);
   });
