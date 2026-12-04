@@ -122,6 +122,12 @@ Default 1 · built · from #533
 
 Card rule 36: when the opponent's monster deck is empty, countering their monster this turn wins the game. The bot then looks further for a way to get enough counter power (up to 9 of its own plays and invasions, such as two Godzilla Landings, rage discards, an invasion and the battle cards it opens up), and takes the first play of the way it finds before anything else.
 
+### `invadeDisrupts`
+
+Default 1 · built · from #448
+
+Card rule 39: on your turn, an invasion whose [invading] ability destroys battle cards of the opponent's or cuts their hand, and takes away their counter (their counter power reached your threat before and falls below it after), is taken: every other move waits, and card rule 7's ways to make your own counter stand down. Measured by playing the invasion out (its choices on their first option). Any deck.
+
 ### `keepLowRank`
 
 Default 1 · built · from #326

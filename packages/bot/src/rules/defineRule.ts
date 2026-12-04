@@ -53,6 +53,11 @@ export interface PlanRule extends RuleBase {
 export interface CardRule extends RuleBase {
   where: "cardRulesDead";
   apply(ctx: CardRuleContext): Iterable<Action>;
+  /**
+   * When this rule removes a move, card rule 7 (take a way to make the counter or block zone 8)
+   * stands down for this decision: the rule's pick outranks those ways (#448).
+   */
+  outranksRule7?: true;
 }
 
 export type Rule = PlanRule | CardRule;

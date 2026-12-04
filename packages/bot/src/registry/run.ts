@@ -58,14 +58,18 @@ export function runPlanRules<
   return verdict;
 }
 
-/** The card rules' registered removals, each with its id (for the trace's `add`). */
+/**
+ * The card rules' registered removals, each with its id (for the trace's `add`) and whether it
+ * outranks card rule 7 (`outranksRule7`).
+ */
 export function cardRuleRemovals(
   ctx: CardRuleContext,
   options: Readonly<Record<string, unknown>> | undefined,
   rules: readonly Rule[] = RULES,
-): [id: string, removed: Iterable<Action>][] {
+): [id: string, removed: Action[], outranksRule7: boolean][] {
   return rulesAt("cardRulesDead", options, rules).map((rule: CardRule) => [
     rule.id,
-    rule.apply(ctx),
+    [...rule.apply(ctx)],
+    rule.outranksRule7 === true,
   ]);
 }
