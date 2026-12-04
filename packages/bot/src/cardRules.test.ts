@@ -1492,6 +1492,33 @@ describe(
       expect(dead.has(play(7)!)).toBe(false);
     });
 
+    it("rule 23 (#405): Godzilla Jr. EBP03-051's play on top of your Little Godzilla (3.2.5, its card text) is kept; its plain play there, which destroys the Little Godzilla (11.5), is removed", () => {
+      const { state, p1 } = withGodzilla1995();
+      const opp = state.players[1] as PlayerState;
+      // Your monster in zone 3 (its path is 4 and 5); theirs in zone 7, so rank 7 can be played.
+      p1.monsterPosition = 3;
+      opp.monsterPosition = 7;
+      for (const z of [1, 2, 3, 4, 5, 6, 7, 8] as const) p1.zones[z] = [];
+      p1.zones[6] = [[add(state, real("EBP02-033"), "P1")]];
+      const junior = add(state, real("EBP03-051"), "P1");
+      p1.hand = [junior];
+      const legal = getLegalActions(state, "P1");
+      const play = (zone: number, onTop: boolean) =>
+        legal.find(
+          (a) =>
+            a.type === "playBattle" &&
+            a.cardInstanceId === junior.instanceId &&
+            a.zone === zone &&
+            !!a.onTop === onTop,
+        );
+      expect(play(6, true)).toBeDefined();
+      expect(play(6, false)).toBeDefined();
+      expect(play(7, false)).toBeDefined();
+      const dead = cardRulesDead(state, legal, "P1");
+      expect(dead.has(play(6, true)!)).toBe(false);
+      expect(dead.has(play(6, false)!)).toBe(true);
+    });
+
     it("rule 23b (#345, a tester's record 68a648ca, move 48): with no empty zone, Destoroyah Aggregate Form EBP01-049 goes over a Tentacles token, not over its own Aggregate in zone 8", () => {
       const { state, p1 } = withGodzilla1995();
       const opp = state.players[1] as PlayerState;
