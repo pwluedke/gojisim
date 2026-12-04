@@ -153,7 +153,8 @@ try {
   // No git history here: the short SHA alone.
 }
 const run = `${process.env.GITHUB_SERVER_URL}/${process.env.GITHUB_REPOSITORY}/actions/runs/${process.env.GITHUB_RUN_ID}`;
-const head = `Paired check \`${id}\` at ${commit.slice(0, 7)}, bot version \`${version}\` (GitHub Actions, [run](${run})), same seeds in both arms:`;
+const date = process.env.BOT_CHECK_DATE;
+const head = `Paired check \`${id}\` at ${commit.slice(0, 7)}, bot version \`${version}\`${date ? `, the bots' date \`${date}\`` : ""} (GitHub Actions, [run](${run})), same seeds in both arms:`;
 console.log([head, ...pub].join("\n"));
 if (dry) {
   // The per-matchup lines name decks: never in an Actions log, only in a local try.
@@ -172,7 +173,7 @@ if (pr)
   ]);
 const hook = process.env.SLACK_DEV_WEBHOOK;
 if (hook) {
-  const text = `[Mecha] Bot check on Actions: \`${id}\`${pr ? ` (PR #${pr})` : ""} at \`${commit.slice(0, 7)}\` (bot version \`${version}\`):\n${slack.join("\n")}\n<${run}|run>`;
+  const text = `[Mecha] Bot check on Actions: \`${id}\`${pr ? ` (PR #${pr})` : ""} at \`${commit.slice(0, 7)}\` (bot version \`${version}\`${date ? `, date \`${date}\`` : ""}):\n${slack.join("\n")}\n<${run}|run>`;
   const res = await fetch(hook, {
     method: "POST",
     headers: { "content-type": "application/json" },

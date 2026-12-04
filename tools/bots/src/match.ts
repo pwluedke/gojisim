@@ -127,6 +127,11 @@ export interface MatchOptions {
    * record's decks are both sides' lists.
    */
   position?: { record: GameRecord; at: number };
+  /**
+   * The bots' "today" (`YYYY-MM-DD`, Dec 4): the cards legal then make up the decks they guess for
+   * the opponent (Q42). Pinned, a check plays the same whatever day each game runs; today if absent.
+   */
+  asOf?: string;
 }
 
 /** The `meta` source's two decks for a game (P1's, P2's): both games of a pair play the same. */
@@ -231,10 +236,17 @@ export function playMatchGame(
     if (!seat) throw new Error(`No bot for ${decider}`);
     // Q42: only bots registered as knowing decklists (`hard-m12`, `hard-open`) or run with
     // `knowsDecklists=true` see their opponent's list; `botInput` drops it otherwise.
-    const input = botInput(state, decider, lists, seat.rng, {
-      ...(seat.bot.knowsDecklists ? { knowsDecklists: true } : {}),
-      ...seat.settings,
-    });
+    const input = botInput(
+      state,
+      decider,
+      lists,
+      seat.rng,
+      {
+        ...(seat.bot.knowsDecklists ? { knowsDecklists: true } : {}),
+        ...seat.settings,
+      },
+      options.asOf,
+    );
     const start = performance.now();
     let action;
     try {

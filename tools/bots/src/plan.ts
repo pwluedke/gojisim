@@ -37,6 +37,11 @@ interface Run {
   decks?: string;
   /** The `meta` source's deck-list file (default `local-decks/meta.txt`). */
   metaDecks?: string;
+  /**
+   * The bots' "today" (`YYYY-MM-DD`, Dec 4): the cards legal then make up the decks they guess for
+   * the opponent. A check pins it so a card release mid-run can't change some games but not others.
+   */
+  date?: string;
 }
 
 interface Matchup extends Run {
@@ -85,6 +90,7 @@ export function matchupArgs(plan: Plan, m: Matchup): string[] {
     ...["--workers", String(run.workers ?? 1)],
     ...(run.deterministic ? ["--deterministic"] : []),
     ...(run.turnCap ? ["--turn-cap", String(run.turnCap)] : []),
+    ...(run.date ? ["--date", run.date] : []),
     ...(run.keepRecords ? ["--keep-records", join(dir, "records", m.id)] : []),
     ...["--report", join(dir, `${m.id}.json`)],
     ...["--progress", "10"],

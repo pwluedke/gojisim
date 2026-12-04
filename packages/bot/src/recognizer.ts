@@ -58,13 +58,19 @@ export const COMMON_IN = 0.5;
 const CORE_COUNT: [number, number] = [2, 3];
 const COMMON_COUNT: [number, number] = [1, 2];
 
-let loaded: Archetype[] | null = null;
-/** The catalog with its card numbers resolved to cards. */
-export function archetypes(): Archetype[] {
-  if (loaded) return loaded;
+/** The resolved catalog per day (`YYYY-MM-DD`): a trait entry's cards depend on what's legal then. */
+const loaded = new Map<string, Archetype[]>();
+/**
+ * The catalog with its card numbers resolved to cards, as of `asOf` (today by default): a trait
+ * entry draws from the monster cards legal that day (`release-dates.json`).
+ */
+export function archetypes(asOf: Date = new Date()): Archetype[] {
+  const day = asOf.toISOString().slice(0, 10);
+  const hit = loaded.get(day);
+  if (hit) return hit;
   const monsters = (trait: string) => {
     const byNumber = new Map<string, Card>();
-    for (const n of allMonsterNumbers()) {
+    for (const n of allMonsterNumbers(asOf)) {
       const card = findCardByNumber(n);
       if (card && getCardTraits(card).includes(trait))
         byNumber.set(card.deckCardNumber, card);
@@ -81,7 +87,7 @@ export function archetypes(): Archetype[] {
         }),
     count: e.count ?? count,
   });
-  loaded = (catalog.archetypes as ArchetypeData[]).map((a) => {
+  const resolved = (catalog.archetypes as ArchetypeData[]).map((a) => {
     const core = a.core.map((e) => entry(e, CORE_COUNT));
     const common = a.common.map((e) => entry(e, COMMON_COUNT));
     const numbers = (entries: Entry[]) =>
@@ -95,12 +101,13 @@ export function archetypes(): Archetype[] {
       commonNumbers: numbers(common),
     };
   });
-  return loaded;
+  loaded.set(day, resolved);
+  return resolved;
 }
 
-/** Monster deck card numbers in the English pool (for trait entries). */
-function allMonsterNumbers(): string[] {
-  return candidatePool(undefined, new Date())
+/** Monster deck card numbers in the English pool on `asOf` (for trait entries). */
+function allMonsterNumbers(asOf: Date): string[] {
+  return candidatePool(undefined, asOf)
     .filter((c) => c.type === "Monster")
     .map((c) => c.deckCardNumber);
 }
@@ -134,7 +141,7 @@ export function archetypeWeights(
   const pool = new Set(
     candidatePool(rankOne, asOf).map((c) => c.deckCardNumber),
   );
-  const all = archetypes();
+  const all = archetypes(asOf);
   const raw: Weighted[] = all.map((a) => {
     const core = [...a.coreNumbers];
     const legal = core.filter((n) => pool.has(n)).length / (core.length || 1);

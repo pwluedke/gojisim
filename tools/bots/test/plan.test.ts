@@ -101,6 +101,20 @@ describe("#170 deck-vs-deck", () => {
     expect(args).toContain("--deterministic");
   });
 
+  it("Dec 4: a plan's date reaches every matchup as --date (the bots' today); without one, none", () => {
+    const with_: Plan = {
+      name: "check",
+      defaults: { a: "hard", b: "hard", date: "2026-12-03" },
+      matchups: [{ id: "A01", aDeck: "x.txt#A", bDeck: "y.txt#B" }],
+    };
+    const args = matchupArgs(with_, with_.matchups[0] as Plan["matchups"][0]);
+    expect(args[args.indexOf("--date") + 1]).toBe("2026-12-03");
+    const without: Plan = { ...with_, defaults: { a: "hard", b: "hard" } };
+    expect(
+      matchupArgs(without, without.matchups[0] as Plan["matchups"][0]),
+    ).not.toContain("--date");
+  });
+
   it("#175: a matchup without fixed decks plays the plan's deck source, with each bot's settings", () => {
     const plan: Plan = {
       name: "rules",
