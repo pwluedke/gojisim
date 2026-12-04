@@ -62,11 +62,12 @@ describe("card rule 39 (#448, a tester's record 330ee5c5 move 57): an invasion t
     expect(disruptingInvasions(b.state, b.legal, "P1")).toEqual(
       invades(b.legal),
     );
-    const dead = cardRulesDead(b.state, b.legal, "P1");
+    const on = { invadeDisrupts: true };
+    const dead = cardRulesDead(b.state, b.legal, "P1", undefined, on);
     for (const a of b.legal)
       if (a.type !== "concede") expect(dead.has(a)).toBe(a.type !== "invade");
     // Rules 7 and 9 stand down: they free nothing here.
-    expect(rescuedPlays(b.state, b.legal, "P1").size).toBe(0);
+    expect(rescuedPlays(b.state, b.legal, "P1", undefined, on).size).toBe(0);
     // `invadeDisrupts` off: the invasions aren't taken by it.
     const off = cardRulesDead(b.state, b.legal, "P1", undefined, {
       invadeDisrupts: false,
@@ -77,7 +78,9 @@ describe("card rule 39 (#448, a tester's record 330ee5c5 move 57): an invasion t
   it("with 5 cards under it (6 once the invasion's cost goes under), the invading ability can't fire: the crush of the zone it enters (11.3) doesn't count, and nothing is taken", () => {
     const b = board(5);
     expect(disruptingInvasions(b.state, b.legal, "P1")).toEqual([]);
-    const dead = cardRulesDead(b.state, b.legal, "P1");
+    const dead = cardRulesDead(b.state, b.legal, "P1", undefined, {
+      invadeDisrupts: true,
+    });
     const on = new Set(b.legal.filter((a) => dead.has(a)));
     const off = cardRulesDead(b.state, b.legal, "P1", undefined, {
       invadeDisrupts: false,

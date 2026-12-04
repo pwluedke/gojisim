@@ -124,7 +124,7 @@ Card rule 36: when the opponent's monster deck is empty, countering their monste
 
 ### `invadeDisrupts`
 
-Default 1 · built · from #448
+Default 0 · measured · from #448
 
 Card rule 39: on your turn, an invasion whose [invading] ability destroys battle cards of the opponent's or cuts their hand, and takes away their counter (their counter power reached your threat before and falls below it after), is taken: every other move waits, and card rule 7's ways to make your own counter stand down. Measured by playing the invasion out (its choices on their first option). Any deck.
 
