@@ -760,6 +760,12 @@ export function winsNow(
 }
 
 /**
+ * The removal sets from `cardRulesDead` where a registered rule that outranks rule 7
+ * (`outranksRule7`, #448) removed moves: rules 7 and 9 free nothing there either.
+ */
+const RULE7_STOOD_DOWN = new WeakSet<Set<Action>>();
+
+/**
  * Rules 7 and 9: the plays freed from the play rules' holds: a block's (rule 7), else the counter's
  * (rule 9) that the card rules themselves don't leave out.
  */
@@ -771,6 +777,7 @@ export function rescuedPlays(
   options: CardRulesOptions = {},
 ): Set<Action> {
   const dead = cardRulesDead(state, actions, me, own, options);
+  if (RULE7_STOOD_DOWN.has(dead)) return new Set();
   const blocks = forcedPlays(state, actions, me, options);
   if (blocks.size > 0) {
     // As in `cardRulesDead`: the ways the card rules leave standing, or all of them.
@@ -2229,15 +2236,23 @@ export function cardRulesDead(
   if (options.landingZone8 !== false)
     add("card rule 33", landingAtZone8(state, actions, me));
   // The card rules registered in their own files (`registry/rules.ts`), before rule 7's ways.
-  for (const [id, removed] of cardRuleRemovals(
+  let rule7StandsDown = false;
+  for (const [id, removed, outranksRule7] of cardRuleRemovals(
     { state, actions, me, own },
     options,
-  ))
+  )) {
     add(id, removed);
+    if (outranksRule7 && removed.length > 0) rule7StandsDown = true;
+  }
   // Rule 7: a way to make the counter (#305), else to block zone 8, is taken: every other move
   // waits (but an invasion that wins now), and it outranks the others' holds. (Rule 9 alone only
   // frees holds, in `rescuedPlays`.)
-  const blocks = forcedPlays(state, actions, me, options);
+  // A registered rule that outranks rule 7 (`outranksRule7`) and removed moves here: rule 7
+  // stands down (#448).
+  if (rule7StandsDown) RULE7_STOOD_DOWN.add(dead);
+  const blocks = rule7StandsDown
+    ? new Set<Action>()
+    : forcedPlays(state, actions, me, options);
   if (blocks.size > 0) {
     // The ways the other card rules leave standing; all of them only when they leave none.
     const kept = [...blocks].filter((a) => !dead.has(a));

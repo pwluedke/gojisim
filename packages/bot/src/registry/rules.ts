@@ -5,5 +5,6 @@
 // order comes from each rule's `order`, never from this file. Prettier leaves it alone
 // (`.prettierignore`).
 import "../rules/discardKeepsCounter";
+import "../rules/invadeDisrupts";
 import "../rules/takeAfterYes";
 import "../rules/wranglerCounteredAnyway";
