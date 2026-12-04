@@ -1,0 +1,11 @@
+Card: EPR-014 Anti-Gravity Beam, entered by hand (godzillatcgdb.com doesn't list this print yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-04.
+  Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=984
+  Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD05/EPR-014ol.png
+Released in: English starter ESD05 ("Battle Begins!"), Dec 4, 2026.
+Linked to: PR-014 (the same card; Paul, Dec 4).
+
+Card type: Strategy   Color: Green   Rank: 1   Invade: 1   Film: Rebirth of Mothra 3 (1998)
+Official English text (verbatim):
+⁅破壊＠⁆ all of your opponent’s battle cards in the same column as your monster card.
+

@@ -1,0 +1,26 @@
+[deck] Starter Deck - Destoroyah・Blue (ESD04)
+# origin: official English starter ESD04, Battle Begins! Starter Deck "Destoroyah・Blue" (Dec 4, 2026)
+# Card counts pending (Paul, Dec 4): neither official site publishes them. When they come,
+# each card below becomes a line `<count> <number>` under [monster deck] (4 cards) or
+# [main deck] (50 cards). Not loaded by the app until then.
+# Cards in the deck (from the official English card list, Dec 4, 2026):
+#   EBP01-049  Battle   Destoroyah Aggregate Form
+#   EBP01-054  Battle   Destoroyah Flying Form
+#   EBP01-059  Battle   Fire Rodan
+#   EBP01-060  Battle   Destoroyah Perfect Form
+#   EBP01-062  Strategy Godzilla vs. Destoroyah
+#   EBP01-064  Strategy Godzilla vs. Megaguirus
+#   EBP01-065  Strategy Godzilla vs. Destoroyah
+#   EBP01-077  Strategy Oxygen Destroyer
+#   EBP02-030  Battle   Baby Godzilla
+#   EBP02-033  Battle   Little Godzilla
+#   EBP02-034  Battle   Super X3
+#   EBP02-037  Battle   Destoroyah Perfect Form
+#   ESD04-001  Monster  Destoroyah Larva form
+#   ESD04-002  Monster  Destoroyah Aggregate Form
+#   ESD04-003  Monster  Destoroyah Flying Form
+#   ESD04-004  Monster  Destoroyah Perfect Form
+#   ESD04-005  Battle   Godzilla(1995)
+#   ESD04-006  Strategy Godzilla vs. Destoroyah
+[monster deck]
+[main deck]

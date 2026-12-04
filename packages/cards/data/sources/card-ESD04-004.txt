@@ -1,0 +1,18 @@
+Card: ESD04-004 Destoroyah Perfect Form, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-04.
+  Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=960
+  Image (SP ESD04-004+): https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-004_2.png
+  Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-004ol.png
+Released: English starter deck ESD04 ("Battle Begins!"), Dec 4, 2026.
+
+Number: ESD04-004   Name: Destoroyah Perfect Form   Card type: Monster   Color: Blue
+Rank: Ⅳ   Threat/counter: 35000   Invade: 2
+Traits: 《Destoroyah》   Rarity: SD   Film: Godzilla vs. Destoroyah(1995)
+
+Official English text (verbatim, icons as on the card list):
+⁅出現時＠⁆ You may discard 1 strategy card from your hand. If you do, reduce your opponent's ⁅怒り＠⁆ by 1.
+⁅圧倒＠⁆ If you have a strategy card named "Godzilla vs. Destoroyah" in play, increase your total counter power by +10,000. (Active if this card is in the same zone as or a zone ahead of your opponent's monster card.)
+
+As entered (icons mapped to our tokens):
+[enter] You may discard 1 strategy card from your hand. If you do, reduce your opponent's [rage] by 1.
+[dominate] If you have a strategy card named "Godzilla vs. Destoroyah" in play, increase your total counter power by +10,000. (Active if this card is in the same zone as or a zone ahead of your opponent's monster card.)

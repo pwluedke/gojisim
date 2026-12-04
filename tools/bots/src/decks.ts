@@ -110,7 +110,7 @@ export function loadDeck(spec: string, base: string, seed: string): NamedDeck {
     throw new Error(
       `"${name}" doesn't parse: ${errors.map((e) => `line ${e.line}: ${e.reason}`).join("; ")}`,
     );
-  // Checked for the tournament: on the day every card in the data is legal (SD05-005 from Dec 4,
+  // Checked for the tournament: on the day every card in the data is legal (ESD05-005 from Dec 4,
   // 2026), so decks with a card out in Japan only can play now.
   const check = validateDeck(deck, allCardsLegalFrom(new Date()));
   if (!check.legal)

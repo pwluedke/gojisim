@@ -70,7 +70,7 @@ function englishPool(): Card[] {
 
 /**
  * A card number's copy limit on `asOf`: 4, a lower restriction, or none ("any number"); 0 before
- * the card is tournament-legal (SD05-005 until Dec 4, 2026).
+ * the card is tournament-legal (ESD05-005 until Dec 4, 2026).
  */
 function copyLimit(card: Card, asOf: Date): number {
   if (getNotYetLegal(card.deckCardNumber, asOf)) return 0;

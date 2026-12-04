@@ -7,7 +7,7 @@ import {
 } from "@gojisim/engine";
 
 /**
- * The play rule for Constructed Future (SD05-005, Nov 5, 2026), part of the Hard rules layer:
+ * The play rule for Engineered Future (ESD05-005, Nov 5, 2026), part of the Hard rules layer:
  * activating it is dead unless resolving it would play a target: Mecha-King Ghidorah
  * (EBP02-068), King Ghidorah (2024) (EBP01-074; it turns on Gravity Beam, EPR-019), Godzilla, King
  * of the Monsters (EBP01-075), M.O.G.U.E.R.A. (EBP02-067) or GAM (EBP01-073; the engine plays GAM
@@ -17,8 +17,8 @@ import {
  * from the engine's resolution, choices answered with their first option, not guessed from the
  * discard pile.
  */
-export const CONSTRUCTED_FUTURE = "SD05-005";
-const ABILITY = "SD05-005#constructed-future";
+export const ENGINEERED_FUTURE = "ESD05-005";
+const ABILITY = "ESD05-005#engineered-future";
 export const WORTH_IT = new Set([
   "EBP02-068",
   "EBP01-074",
@@ -29,7 +29,7 @@ export const WORTH_IT = new Set([
 /** Choices a simulated resolution may answer before it gives up (then the play is kept). */
 const MAX_CHOICES = 30;
 
-/** The deck card number Constructed Future's resolution plays, `null` for none, `undefined` if unknown. */
+/** The deck card number Engineered Future's resolution plays, `null` for none, `undefined` if unknown. */
 export function constructedFuturePlays(
   state: GameState,
   action: Action,
@@ -38,7 +38,7 @@ export function constructedFuturePlays(
 }
 
 /**
- * Constructed Future's resolution in the engine, choices answered with their first option: what
+ * Engineered Future's resolution in the engine, choices answered with their first option: what
  * it plays (`null` for none, `undefined` if the simulation can't follow it) and the state then.
  */
 export function simulateConstructedFuture(
@@ -82,7 +82,7 @@ export function simulateConstructedFuture(
   return { plays: undefined, after: null };
 }
 
-/** The Constructed Future activations the play rule rules out. */
+/** The Engineered Future activations the play rule rules out. */
 export function constructedFutureDead(
   state: GameState,
   actions: readonly Action[],
@@ -94,10 +94,7 @@ export function constructedFutureDead(
   for (const action of actions) {
     if (action.type !== "activateStrategy") continue;
     const card = me.hand.find((c) => c.instanceId === action.cardInstanceId);
-    if (
-      !card ||
-      state.cards[card.cardId]?.deckCardNumber !== CONSTRUCTED_FUTURE
-    )
+    if (!card || state.cards[card.cardId]?.deckCardNumber !== ENGINEERED_FUTURE)
       continue;
     const plays = constructedFuturePlays(state, action);
     if (plays !== undefined && (plays === null || !WORTH_IT.has(plays)))
@@ -108,7 +105,7 @@ export function constructedFutureDead(
 
 /**
  * The rule "if it can bring back a target, play it" (Nov 5, 2026): in the player's main phase, with
- * a Constructed Future activation that would bring back a target, ending the main phase (`pass`)
+ * a Engineered Future activation that would bring back a target, ending the main phase (`pass`)
  * is dead. Other plays stay, so a card that makes it resolvable (a third battle card) can go first.
  */
 export function constructedFuturePassDead(
@@ -128,10 +125,7 @@ export function constructedFuturePassDead(
   const ready = actions.some((action) => {
     if (action.type !== "activateStrategy") return false;
     const card = me.hand.find((c) => c.instanceId === action.cardInstanceId);
-    if (
-      !card ||
-      state.cards[card.cardId]?.deckCardNumber !== CONSTRUCTED_FUTURE
-    )
+    if (!card || state.cards[card.cardId]?.deckCardNumber !== ENGINEERED_FUTURE)
       return false;
     const plays = constructedFuturePlays(state, action);
     return plays !== undefined && plays !== null && WORTH_IT.has(plays);

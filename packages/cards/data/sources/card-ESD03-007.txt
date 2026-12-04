@@ -1,0 +1,17 @@
+Card: ESD03-007 Godzilla (2026), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-04.
+  Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=934
+  Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-007ol.png
+Released: English starter deck ESD03 ("Battle Begins!"), Dec 4, 2026.
+
+Number: ESD03-007   Name: Godzilla(2026)   Card type: Battle   Color: Red
+Rank: ⑥   Threat/counter: 5000+   Invade: 1
+Traits: 《Godzilla》《MINUS ZERO》   Rarity: SD   Film: GODZILLA MINUS ZERO(2026)
+
+Official English text (verbatim, icons as on the card list):
+⁅覚醒６＠⁆ This card gains +3000 counter power. (Active if your monster card is in zone 6 or beyond.)
+⁅圧倒＠⁆ If your monster card invaded this turn, you can play this card from your hand with its rank reduced by 1. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card. After being played, this card is rank 6.)
+
+As entered (icons mapped to our tokens):
+[awakening-6] This card gains +3000 counter power. (Active if your monster card is in zone 6 or beyond.)
+[dominate] If your monster card invaded this turn, you can play this card from your hand with its rank reduced by 1. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card. After being played, this card is rank 6.)
