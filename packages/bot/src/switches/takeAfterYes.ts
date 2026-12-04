@@ -2,7 +2,8 @@ import { defineSwitch } from "./define";
 
 /**
  * Card rule 38 (#566): 1 takes a card at an Evolution search; 0 (the default since its position
- * check: at d8e97483@31 it fired on 48% of seeds, under the 50% line, 40 vs 40) off.
+ * check: at d8e97483@31 it fired on 48% of seeds, under the 50% line, 40 vs 40) off. Its full-game
+ * arm on the mx set read 112 vs 108 of 216 (+4); there was no guard-set arm.
  */
 export default defineSwitch({
   name: "takeAfterYes",
