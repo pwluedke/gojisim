@@ -139,6 +139,7 @@ function tanglerVerdictBody(
     discard = true,
     stop = true,
     save = true,
+    saveDeck = true,
     highRank = true,
     zoneFive = true,
     gigan = true,
@@ -209,7 +210,26 @@ function tanglerVerdictBody(
   const kept = player.hand.filter((c) =>
     DESTOROYAH_KEPT.has(cardData(state, c)?.deckCardNumber ?? ""),
   );
-  const keep = !onField && kept.length === 1 ? [kept[0]!.instanceId] : [];
+  // #483 (`tanglerSaveDeck`): the last copy you can still get, not just the last in hand. The
+  // copies still to come are the decklist's count minus every copy seen (contents, never order).
+  const keptCopies = (cards: readonly CardInstance[]) =>
+    cards.filter((c) =>
+      DESTOROYAH_KEPT.has(cardData(state, c)?.deckCardNumber ?? ""),
+    ).length;
+  const inList =
+    own?.mainDeck.filter((c) => DESTOROYAH_KEPT.has(c.deckCardNumber)).length ??
+    0;
+  const seen =
+    keptCopies(player.hand) +
+    keptCopies(player.discard) +
+    keptCopies(player.invadingMonsterZone) +
+    Object.values(player.zones).reduce(
+      (n, stacks) => n + stacks.reduce((m, stack) => m + keptCopies(stack), 0),
+      0,
+    );
+  const moreToCome = saveDeck && inList - seen > 0;
+  const keep =
+    !onField && kept.length === 1 && !moreToCome ? [kept[0]!.instanceId] : [];
 
   // Rule 1: spare Entangling Fears are kept (fewer than 3 in hand: none goes).
   if (fear && fears < FEAR_SPARES)
