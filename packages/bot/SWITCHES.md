@@ -346,7 +346,7 @@ Play rule 1, every turn: when you can play a monster card on top of your monster
 
 ### `takeAfterYes`
 
-Default 1 · built · from #566
+Default 0 · measured · from #566
 
 Card rule 38: at an Evolution search of your deck (12.6.2), which only your Yes to the Evolution starts, take a card when one can be taken: finding nothing is removed. The Yes already chose to evolve; finding nothing after it is a No that also shuffles your deck. Any deck.
 

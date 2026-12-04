@@ -44,7 +44,12 @@ describe("card rule 38 (#566, a tester's record d8e97483 move 31): after Yes to 
     const { s, legal } = search(["EBP04-068", "EBP04-038", "EBP04-038"]);
     expect(s.pendingChoice?.rule).toBe("12.6.2");
     expect(picks(legal, new Set())).toEqual(["card", "done"]);
-    expect(picks(legal, cardRulesDead(s, legal, "P1"))).toEqual(["card"]);
+    expect(
+      picks(
+        legal,
+        cardRulesDead(s, legal, "P1", undefined, { takeAfterYes: true }),
+      ),
+    ).toEqual(["card"]);
     expect(
       picks(
         legal,

@@ -1633,13 +1633,16 @@ describe(
       });
       expect([...dead]).toEqual([actions[0]]);
       // With card rule 38 (#566): after the Yes, Battra (Imago) is taken, so done goes too.
-      expect([...cardRulesDead(state, actions, "P1")]).toEqual([
+      const on = { takeAfterYes: true };
+      expect([...cardRulesDead(state, actions, "P1", undefined, on)]).toEqual([
         actions[0],
         actions[2],
       ]);
       // Only the weak pick and done: rule 38 doesn't count the weak pick, so done stays.
       const weakOnly = [actions[0], actions[2]] as typeof actions;
-      expect([...cardRulesDead(state, weakOnly, "P1")]).toEqual([actions[0]]);
+      expect([...cardRulesDead(state, weakOnly, "P1", undefined, on)]).toEqual([
+        actions[0],
+      ]);
     });
 
     it("rule 13 (#131): Super-X ESD02-009 ([enter] needs Awakening 4) waits while an invasion can take the monster from zone 3 to 4; in zone 4 it's played", () => {
