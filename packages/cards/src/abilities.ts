@@ -209,8 +209,8 @@ export const GateSchema = z.discriminatedUnion("gate", [
   z.strictObject({ gate: z.literal("awakening"), zone: ZoneSchema }),
   /**
    * Dominate (ESD03–ESD05, Dec 4, 2026): active while your monster card is in the same zone as, or
-   * a zone ahead of, your opponent's monster card (the card's reminder text; the CR doesn't cover
-   * it yet).
+   * a zone ahead of, your opponent's monster card (the cards' reminder text; Paul's ruling, Dec 4,
+   * decision 896; the CR doesn't cover it yet).
    */
   z.strictObject({ gate: z.literal("dominate") }),
 ]);

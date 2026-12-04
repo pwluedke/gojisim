@@ -920,5 +920,5 @@ type Effect = /* … */ | {
 type Selector = { /* … */ notBound?: string[] };  // not a card bound under these names (ESD03-008's kept cards)
 ```
 
-- **Dominate** isn't in the Comprehensive Rules yet. It follows the cards' reminder text ("Active if … in the same zone as or a zone ahead of your opponent's monster card") and is flagged for a ruling. The Deckbuilder's keyword filter lists it from the gate.
+- **Dominate** isn't in the Comprehensive Rules yet. It follows the cards' reminder text ("Active if … in the same zone as or a zone ahead of your opponent's monster card"), Paul's ruling of Dec 4 (decision 896). The Deckbuilder's keyword filter lists it from the gate.
 - **ESD03-008** ("each player chooses 1 battle card … and [destroy] all other battle cards. First, you declare …") is `chooseCards` for you, then for the opponent, then a `destroy` of every battle card `notBound` to either, all at once.

@@ -789,8 +789,8 @@ export function gatesOpen(
     if (gate.gate === "turn")
       return (state.turnPlayer === master) === (gate.whose === "yours");
     if (gate.gate === "dominate") {
-      // Dominate (Dec 4, 2026; the card's reminder text): your monster card in the same zone as,
-      // or a zone ahead of, your opponent's monster card.
+      // Dominate (the cards' reminder text; Paul's ruling, Dec 4, decision 896): your monster card
+      // in the same zone as, or a zone ahead of, your opponent's monster card.
       const mine = getPlayer(state, master).monsterPosition;
       const theirs = state.players.find(
         (p) => p.id !== master,

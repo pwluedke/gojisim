@@ -21,8 +21,8 @@ import {
 import { battleCard, monsterCard } from "./fixtures/state";
 
 // Dec 4, 2026: the engine pieces the English starters ESD03–ESD05 need (Paul's approval), each on
-// a made-up card with test abilities. Dominate isn't in the Comprehensive Rules yet: its tests
-// cite the cards' reminder text and are flagged for a ruling.
+// a made-up card with test abilities. Dominate isn't in the Comprehensive Rules yet: its test cites
+// the cards' reminder text and Paul's ruling (Dec 4, decision 896).
 
 describe("ESD03–ESD05 engine pieces", () => {
   const numbers: string[] = [];
@@ -41,7 +41,7 @@ describe("ESD03–ESD05 engine pieces", () => {
   const allIds = (player: PlayerState) =>
     Object.values(zoneCardIds(player)).flat();
 
-  it("Dominate (the card's reminder text, ESD03-006; flagged for a ruling): active while your monster is in the same zone as, or ahead of, the opponent's monster", () => {
+  it("Dominate (the card's reminder text, ESD03-006; Paul's ruling, Dec 4): active while your monster is in the same zone as, or ahead of, the opponent's monster", () => {
     const counter = (mine: number, theirs: number) => {
       const { state, me, opp } = setup();
       me.monsterPosition = mine as 1;
