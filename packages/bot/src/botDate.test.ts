@@ -29,10 +29,10 @@ afterEach(() => {
 });
 
 describe("the bots' date (Dec 4: a card release mid-check split a no-play-change replay)", () => {
-  it("the premise: the cards a guessed deck draws from change on a release day (SD05-005, legal from 2026-12-04)", () => {
+  it("the premise: the cards a guessed deck draws from change on a release day (ESD05-005, legal from 2026-12-04)", () => {
     const has = (day: string) =>
       candidatePool(undefined, new Date(`${day}T12:00:00Z`)).some(
-        (c) => c.deckCardNumber === "SD05-005",
+        (c) => c.deckCardNumber === "ESD05-005",
       );
     expect(has("2026-12-03")).toBe(false);
     expect(has("2026-12-04")).toBe(true);

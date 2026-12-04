@@ -20,7 +20,7 @@ import {
   constructedFuturePlays,
 } from "./cfPlay";
 
-// The Constructed Future play rule (Nov 5, 2026): play it only for Mecha-King Ghidorah or a
+// The Engineered Future play rule (Nov 5, 2026): play it only for Mecha-King Ghidorah or a
 // GAM whose own condition is met (8.2, M2: 8+ monster cards in the discard pile).
 
 function official(file: string): Omit<PlayerSetup, "id"> {
@@ -41,7 +41,7 @@ function add(state: GameState, number: string, owner: string): CardInstance {
   return { instanceId: `c${nextId++}`, cardId: card.id, owner };
 }
 
-/** P1's main phase, monster in zone 6, `crystals` Crystals in its zones, Constructed Future in hand. */
+/** P1's main phase, monster in zone 6, `crystals` Crystals in its zones, Engineered Future in hand. */
 function base(discard: string[], crystals = 3, hand: string[] = []) {
   let state = advanceToDecision(
     startGame({
@@ -76,7 +76,7 @@ function base(discard: string[], crystals = 3, hand: string[] = []) {
   p1.discard = discard.map((n) => add(state, n, "P1"));
   for (const zone of ([1, 2, 3] as const).slice(0, crystals))
     p1.zones[zone] = [[add(state, "EBP02-T03", "P1")]];
-  const cf = add(state, "SD05-005", "P1");
+  const cf = add(state, "ESD05-005", "P1");
   p1.hand = [cf, ...hand.map((n) => add(state, n, "P1"))];
   const activate = getLegalActions(state, "P1").find(
     (a) => a.type === "activateStrategy" && a.cardInstanceId === cf.instanceId,
@@ -85,7 +85,7 @@ function base(discard: string[], crystals = 3, hand: string[] = []) {
 }
 const monsters = (n: number) => Array<string>(n).fill("EBP02-045");
 
-describe("Constructed Future: the play rule (Hard rules layer)", () => {
+describe("Engineered Future: the play rule (Hard rules layer)", () => {
   it("Mecha-King Ghidorah in the discard pile: the play is kept", () => {
     const { state, activate } = base(["EBP02-068", "EBP02-061"]);
     expect(constructedFuturePlays(state, activate)).toBe("EBP02-068");

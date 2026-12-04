@@ -14,9 +14,9 @@ import { describe, expect, it } from "vitest";
 import { botInput, decklistsOf, seededRng } from "./input";
 import { decide, ismctsSettings } from "./ismcts";
 
-// The full-turn position for the Constructed Future plan (Nov 5, 2026): Flying Form IV, 3
-// Crystals; Constructed Future, 2 monster cards and GoD in hand; King Ghidorah (2024) in the
-// discard pile. The plan: Constructed Future (the 3 Crystals go, KG (2024) comes back), then 2
+// The full-turn position for the Engineered Future plan (Nov 5, 2026): Flying Form IV, 3
+// Crystals; Engineered Future, 2 monster cards and GoD in hand; King Ghidorah (2024) in the
+// discard pile. The plan: Engineered Future (the 3 Crystals go, KG (2024) comes back), then 2
 // rage discards (8.4; Flying Form IV makes 2 Crystals each: 4), then the counter with GoD (7.4.3).
 
 function official(file: string): Omit<PlayerSetup, "id"> {
@@ -38,7 +38,7 @@ function decks(): [PlayerSetup, PlayerSetup] {
   );
   const main = [...esd01.mainDeck];
   for (const n of [
-    "SD05-005",
+    "ESD05-005",
     "EBP02-072",
     "EBP02-045",
     "EBP02-046",
@@ -103,7 +103,7 @@ function position() {
     return p1.deck.splice(i, 1)[0]!;
   };
   p1.hand = [
-    take("SD05-005"),
+    take("ESD05-005"),
     take("EBP02-072"),
     take("EBP02-045"),
     take("EBP02-046"),
@@ -146,13 +146,13 @@ function position() {
   return { state, setups };
 }
 
-describe("The Constructed Future plan: the full turn", () => {
+describe("The Engineered Future plan: the full turn", () => {
   it("cfPlan defaults to 1 and cfPlan=0 turns it off", () => {
     expect(ismctsSettings({}).cfPlan).toBe(1);
     expect(ismctsSettings({ cfPlan: "0" }).cfPlan).toBe(0);
   });
 
-  it("Constructed Future before the rage discards, then 2 rage discards (4 Crystals), GoD, and the counter (7.4.3)", () => {
+  it("Engineered Future before the rage discards, then 2 rage discards (4 Crystals), GoD, and the counter (7.4.3)", () => {
     const { setups } = position();
     const lists = decklistsOf(setups);
     for (let seed = 0; seed < 3; seed++) {
@@ -197,8 +197,8 @@ describe("The Constructed Future plan: the full turn", () => {
       const check = state.log
         .filter((e) => e.type === "counterCheck" && e.player === "P1")
         .at(-1);
-      // Constructed Future before any rage discard (GoD may go down before or after it).
-      const cf = seq.indexOf("activateStrategy:SD05-005");
+      // Engineered Future before any rage discard (GoD may go down before or after it).
+      const cf = seq.indexOf("activateStrategy:ESD05-005");
       const firstRage = seq.findIndex((x) => x.startsWith("gainRage"));
       expect(cf, `seed ${seed}: ${seq.join(", ")}`).toBeGreaterThanOrEqual(0);
       expect(firstRage, `seed ${seed}: ${seq.join(", ")}`).toBeGreaterThan(cf);

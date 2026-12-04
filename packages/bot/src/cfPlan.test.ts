@@ -16,7 +16,7 @@ import {
 import { describe, expect, it } from "vitest";
 import { cfPlanDead, crystalBonus, crystalsOn } from "./cfPlan";
 
-// The Constructed Future plan (`cfPlan=1`, Nov 5, 2026): play it for a target, before the
+// The Engineered Future plan (`cfPlan=1`, Nov 5, 2026): play it for a target, before the
 // Crystals rebuild, unless it breaks the GoD counter; first KG (2024) / MKG pay invade costs;
 // Gravity Beam only for the counter or as disruption.
 
@@ -102,7 +102,7 @@ const of = (state: GameState, p1: PlayerState, a: Action) => {
 };
 const types = (s: Set<Action>) => [...s].map((a) => a.type).sort();
 
-describe("The Constructed Future plan (cfPlan=1)", () => {
+describe("The Engineered Future plan (cfPlan=1)", () => {
   it("ability data: Flying Form IV makes 2 Crystals per rage increase, EBP04-026 3 on invading; GoD +20,000 with 3", () => {
     expect(crystalsOn("EBP02-057", "rageChanged")).toBe(2);
     expect(crystalsOn("EBP04-026", "invading")).toBe(3);
@@ -110,24 +110,24 @@ describe("The Constructed Future plan (cfPlan=1)", () => {
     expect(crystalBonus("EBP02-072")).toEqual({ amount: 20000, need: 3 });
   });
 
-  it("with a target, pass is dead and Flying Form IV's rage discards wait for Constructed Future (order)", () => {
+  it("with a target, pass is dead and Flying Form IV's rage discards wait for Engineered Future (order)", () => {
     const { state, p1, legal } = position({
       monster: "EBP02-057",
       crystals: 3,
-      hand: ["SD05-005", "EBP02-045"],
+      hand: ["ESD05-005", "EBP02-045"],
       discard: ["EBP02-068"],
     });
     const dead = cfPlanDead(state, legal, "P1");
     expect(legal.some((a) => a.type === "gainRage")).toBe(true);
     expect(types(dead)).toEqual(["gainRage", "pass"]);
-    expect([...dead].some((a) => of(state, p1, a) === "SD05-005")).toBe(false);
+    expect([...dead].some((a) => of(state, p1, a) === "ESD05-005")).toBe(false);
   });
 
-  it("with EBP04-026 as the monster, invading waits for Constructed Future", () => {
+  it("with EBP04-026 as the monster, invading waits for Engineered Future", () => {
     const { state, legal } = position({
       monster: "EBP04-026",
       crystals: 3,
-      hand: ["SD05-005", "ESD01-008"],
+      hand: ["ESD05-005", "ESD01-008"],
       discard: ["EBP02-068"],
     });
     expect(legal.some((a) => a.type === "invade")).toBe(true);
@@ -141,43 +141,43 @@ describe("The Constructed Future plan (cfPlan=1)", () => {
     const { state, p1, legal } = position({
       monster: "EBP02-057",
       crystals: 3,
-      hand: ["SD05-005", "EBP02-072"],
+      hand: ["ESD05-005", "EBP02-072"],
       discard: ["EBP02-068"],
       oppMonster: "ESD02-002",
     });
     state.turnFlags.invasionUsed = true;
     const dead = cfPlanDead(state, legal, "P1");
-    expect([...dead].some((a) => of(state, p1, a) === "SD05-005")).toBe(true);
+    expect([...dead].some((a) => of(state, p1, a) === "ESD05-005")).toBe(true);
     expect(types(dead)).not.toContain("pass");
   });
 
-  it("GoD: with 2 monster cards in hand, Flying Form IV rebuilds 4 Crystals, so Constructed Future is played", () => {
+  it("GoD: with 2 monster cards in hand, Flying Form IV rebuilds 4 Crystals, so Engineered Future is played", () => {
     const { state, p1, legal } = position({
       monster: "EBP02-057",
       crystals: 3,
-      hand: ["SD05-005", "EBP02-072", "EBP02-045", "EBP02-046"],
+      hand: ["ESD05-005", "EBP02-072", "EBP02-045", "EBP02-046"],
       discard: ["EBP02-068"],
       oppMonster: "ESD02-002",
     });
     state.turnFlags.invasionUsed = true;
     const dead = cfPlanDead(state, legal, "P1");
-    expect([...dead].some((a) => of(state, p1, a) === "SD05-005")).toBe(false);
+    expect([...dead].some((a) => of(state, p1, a) === "ESD05-005")).toBe(false);
     expect(types(dead)).toContain("pass");
   });
 
-  it("GoD: not needed for the counter, Constructed Future is played", () => {
+  it("GoD: not needed for the counter, Engineered Future is played", () => {
     // Godzilla (1984), threat 6,000: GoD's +20,000 isn't what makes the counter.
     const { state, p1, legal } = position({
       monster: "EBP02-057",
       crystals: 3,
-      hand: ["SD05-005", "EBP02-072", "ESD01-012"],
+      hand: ["ESD05-005", "EBP02-072", "ESD01-012"],
       discard: ["EBP02-068"],
       oppMonster: "ESD02-001",
     });
     p1.zones[4] = [[add(state, "ESD01-012", "P1")]];
     state.turnFlags.invasionUsed = true;
     const dead = cfPlanDead(state, getLegalActions(state, "P1"), "P1");
-    expect([...dead].some((a) => of(state, p1, a) === "SD05-005")).toBe(false);
+    expect([...dead].some((a) => of(state, p1, a) === "ESD05-005")).toBe(false);
     void legal;
   });
 
@@ -185,7 +185,7 @@ describe("The Constructed Future plan (cfPlan=1)", () => {
     const first = position({
       monster: "EBP02-052",
       hand: ["EBP01-074", "ESD01-008"],
-      deck: ["SD05-005"],
+      deck: ["ESD05-005"],
     });
     const deadFirst = cfPlanDead(first.state, first.legal, "P1");
     const invades = first.legal.filter((a) => a.type === "invade");
@@ -197,7 +197,7 @@ describe("The Constructed Future plan (cfPlan=1)", () => {
     const later = position({
       monster: "EBP02-052",
       hand: ["EBP01-074", "ESD01-008"],
-      deck: ["SD05-005"],
+      deck: ["ESD05-005"],
       discard: ["EBP01-074"],
     });
     const deadLater = cfPlanDead(later.state, later.legal, "P1");
@@ -229,17 +229,17 @@ describe("The Constructed Future plan (cfPlan=1)", () => {
   });
 
   describe("rank 8 ties (Nov 6): King Ghidorah (2024) when a Gravity Beam is in hand", () => {
-    /** Constructed Future played on 3 Crystals, up to the pick between two rank 8 cards. */
+    /** Engineered Future played on 3 Crystals, up to the pick between two rank 8 cards. */
     const tiePick = (hand: string[]) => {
       const { state } = position({
         monster: "EBP02-057",
         crystals: 3,
-        hand: ["SD05-005", ...hand],
+        hand: ["ESD05-005", ...hand],
         discard: ["EBP01-074", "EBP03-066"],
       });
       const p1 = state.players[0] as PlayerState;
       const cf = p1.hand.find(
-        (c) => state.cards[c.cardId]?.deckCardNumber === "SD05-005",
+        (c) => state.cards[c.cardId]?.deckCardNumber === "ESD05-005",
       )!;
       const activate = getLegalActions(state, "P1").find(
         (a) =>

@@ -10,13 +10,13 @@ import {
   type PlayerState,
 } from "@gojisim/engine";
 import {
-  CONSTRUCTED_FUTURE,
+  ENGINEERED_FUTURE,
   simulateConstructedFuture,
   WORTH_IT,
 } from "./cfPlay";
 
 /**
- * The Constructed Future plan (`cfPlan=1`, Nov 5, 2026), part of the Hard rules layer. Every
+ * The Engineered Future plan (`cfPlan=1`, Nov 5, 2026), part of the Hard rules layer. Every
  * card fact is read from ability data or the engine's resolution; every prune keeps one move.
  * - Play it when it brings back a target: the main phase doesn't end (`pass`) while it could.
  * - Order: play it before the Crystals that rebuild after it: before rage discards while the
@@ -27,13 +27,13 @@ import {
  * - Stages: pay invade costs with the first King Ghidorah (2024) and the first Mecha-King
  *   Ghidorah (so it has a target), keep later copies; hold Gravity Beam unless King Ghidorah
  *   (2024)'s +20,000 makes this turn's counter or the opponent has 6+ cards in hand.
- * - Rank 8 ties (Nov 6): with a Gravity Beam in hand, Constructed Future's play takes King
+ * - Rank 8 ties (Nov 6): with a Gravity Beam in hand, Engineered Future's play takes King
  *   Ghidorah (2024) over another rank 8 card; without one, the search picks.
  */
 const KG_2024 = "EBP01-074";
 const MECHA_KING = "EBP02-068";
 const GRAVITY_BEAM = "EPR-019";
-const CONSTRUCTED_FUTURE_ABILITY = "SD05-005#constructed-future";
+const ENGINEERED_FUTURE_ABILITY = "ESD05-005#engineered-future";
 /** Choices a simulated Gravity Beam may answer before it gives up. */
 const MAX_CHOICES = 30;
 
@@ -93,7 +93,7 @@ export function crystalBonus(
   return null;
 }
 
-/** A Constructed Future activation that brings back a target, with the state after it. */
+/** A Engineered Future activation that brings back a target, with the state after it. */
 function readyConstructedFuture(
   state: GameState,
   actions: readonly Action[],
@@ -102,7 +102,7 @@ function readyConstructedFuture(
   for (const action of actions) {
     if (action.type !== "activateStrategy") continue;
     const card = me.hand.find((c) => c.instanceId === action.cardInstanceId);
-    if (!card || numberOf(state, card.cardId) !== CONSTRUCTED_FUTURE) continue;
+    if (!card || numberOf(state, card.cardId) !== ENGINEERED_FUTURE) continue;
     const { plays, after } = simulateConstructedFuture(state, action);
     if (plays && WORTH_IT.has(plays)) return { action, after };
   }
@@ -110,8 +110,8 @@ function readyConstructedFuture(
 }
 
 /**
- * Whether Constructed Future breaks the GoD counter: a Crystals bonus card (in play or in hand)
- * is what makes this turn's counter, and after Constructed Future the Crystals can't get back to
+ * Whether Engineered Future breaks the GoD counter: a Crystals bonus card (in play or in hand)
+ * is what makes this turn's counter, and after Engineered Future the Crystals can't get back to
  * what it needs: rebuild = the monster's Crystals per rage increase × monster cards in hand (each
  * a rage discard, 8.4) + its invasion Crystals if the invasion is still unused (8.6.2).
  */
@@ -185,7 +185,7 @@ export function makesCounter(
   }
 }
 
-/** The actions the Constructed Future plan rules out. */
+/** The actions the Engineered Future plan rules out. */
 export function cfPlanDead(
   state: GameState,
   actions: readonly Action[],
@@ -194,13 +194,13 @@ export function cfPlanDead(
   const dead = new Set<Action>();
   const me = state.players.find((p) => p.id === player);
   if (!me) return dead;
-  // Rank 8 ties: Constructed Future's play pick (every option a card in the discard pile) takes
+  // Rank 8 ties: Engineered Future's play pick (every option a card in the discard pile) takes
   // King Ghidorah (2024) when a Gravity Beam is in hand.
   const choice = state.pendingChoice;
   if (
     choice &&
     choice.player === player &&
-    state.resolution?.standby.abilityId === CONSTRUCTED_FUTURE_ABILITY &&
+    state.resolution?.standby.abilityId === ENGINEERED_FUTURE_ABILITY &&
     me.hand.some((c) => numberOf(state, c.cardId) === GRAVITY_BEAM)
   ) {
     const fromDiscard = choice.options.every(
@@ -243,7 +243,7 @@ export function cfPlanDead(
 
   // Invade costs: the first King Ghidorah (2024) and Mecha-King Ghidorah pay, later copies stay.
   const futureLeft = [...me.hand, ...me.deck].some(
-    (c) => numberOf(state, c.cardId) === CONSTRUCTED_FUTURE,
+    (c) => numberOf(state, c.cardId) === ENGINEERED_FUTURE,
   );
   if (futureLeft) {
     const invades = actions.filter(

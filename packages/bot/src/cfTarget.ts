@@ -1,12 +1,12 @@
 import type { Action, GameState, PlayerId } from "@gojisim/engine";
 
 /**
- * The Constructed Future test (Nov 4, 2026), a tools-only setting of the Hard rules layer.
- * SD05-005 plays the highest-rank battle card in the discard pile, so which card goes there for a
+ * The Engineered Future test (Nov 4, 2026), a tools-only setting of the Hard rules layer.
+ * ESD05-005 plays the highest-rank battle card in the discard pile, so which card goes there for a
  * cost aims it:
  * - `23`: a cost discard with Mecha-King Ghidorah (EBP02-068) as an option discards it, and GAM
  *   (EBP01-073) is kept to play while another card can pay;
- * - `gam`: while a Constructed Future is in hand or deck, Mecha-King Ghidorah is never discarded
+ * - `gam`: while a Engineered Future is in hand or deck, Mecha-King Ghidorah is never discarded
  *   for a cost when another card can pay, and GAM is discarded first;
  * - `23one` (Nov 5): at most one Mecha-King Ghidorah goes to the discard pile for costs: with one
  *   there already, another isn't discarded while a different card can pay (the rest hold the
@@ -19,7 +19,7 @@ export type CfTarget = "auto" | "23" | "gam" | "23one";
 
 const MECHA_KING = "EBP02-068";
 const GAM = "EBP01-073";
-const CONSTRUCTED_FUTURE = "SD05-005";
+const ENGINEERED_FUTURE = "ESD05-005";
 
 /** The hand card a cost-discard action gives up, or null when the action isn't one. */
 function discarded(
@@ -83,7 +83,7 @@ export function cfTargetDead(
     return dead;
   }
   const futureLeft = [...me.hand, ...me.deck].some(
-    (c) => state.cards[c.cardId]?.deckCardNumber === CONSTRUCTED_FUTURE,
+    (c) => state.cards[c.cardId]?.deckCardNumber === ENGINEERED_FUTURE,
   );
   if (has(GAM)) killUnless(GAM);
   else if (futureLeft && has(MECHA_KING) && others(MECHA_KING))

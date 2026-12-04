@@ -246,13 +246,13 @@
   {
     "card": {
       "id": 900008,
-      "cardNumber": "SD05-005",
-      "baseCardNumber": "SD05-005",
+      "cardNumber": "ESD05-005",
+      "baseCardNumber": "ESD05-005",
       "isParallel": false,
       "parentId": null,
-      "deckCardNumber": "SD05-005",
-      "name": "Constructed Future",
-      "set": "SD05",
+      "deckCardNumber": "ESD05-005",
+      "name": "Engineered Future",
+      "set": "ESD05",
       "colors": [
         "White"
       ],
@@ -263,16 +263,16 @@
       "invadeZones": 2,
       "rarity": "SD",
       "movie": "Godzilla vs. King Ghidorah (1991)",
-      "text": "Choose 3 battle cards in your zones in ascending order of rank and [destroy] them. If 3 cards are [destroy] this way, play 1 battle card with the highest rank from your discard pile.",
-      "notes": "Japanese name 仕組まれた未来; official English name TBA (ESD05, Dec 4, 2026). The name is the one the community uses (Paul, Nov 4, 2026); the text is Paul's translation of the Japanese card (SD05, Nov 6, 2026). Tournament-legal from Dec 4, 2026.",
-      "imageUrl": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/SD05-005.png",
+      "text": "[destroy] 3 of your battle cards in your zones, starting with the lowest rank. If you [destroy] 3 cards this way, play 1 battle card with the highest rank from your discard pile.",
+      "notes": "Engineered Future (English starter ESD05, Dec 4, 2026); the Japanese print is SD05-005 Constructed Future (仕組まれた未来, SD05, Nov 6, 2026), the name we used before the English card was out. Tournament-legal from Dec 4, 2026 (Paul, Dec 4: ESD05-005 is the main number, SD05-005 a linked print).",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD05/ESD05-005ol.png",
       "unknownFields": {}
     },
     "source": {
-      "image": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/SD05-005.png",
-      "decklogImage": "SD05/SD05-005.png",
-      "transcribedBy": "Paul, Nov 4, 2026 (translation, relayed by Monarch in #gojisim-dev)",
-      "file": "sources/card-SD05-005.txt"
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD05/ESD05-005ol.png",
+      "decklogImage": "ESD05/ESD05-005ol.png",
+      "transcribedBy": "Paul, Nov 4, 2026 (the Japanese card); Mecha, Dec 4, 2026 (the English card list's name and text, verbatim)",
+      "file": "sources/card-ESD05-005.txt"
     }
   },
   {
@@ -282,8 +282,8 @@
       "baseCardNumber": "SD05-005",
       "isParallel": true,
       "parentId": 900008,
-      "deckCardNumber": "SD05-005",
-      "name": "Constructed Future",
+      "deckCardNumber": "ESD05-005",
+      "name": "Engineered Future",
       "set": "SD05",
       "colors": [
         "White"
@@ -296,7 +296,7 @@
       "rarity": "SP",
       "movie": "Godzilla vs. King Ghidorah (1991)",
       "text": "Choose 3 battle cards in your zones in ascending order of rank and [destroy] them. If 3 cards are [destroy] this way, play 1 battle card with the highest rank from your discard pile.",
-      "notes": "Japanese name 仕組まれた未来; official English name TBA (ESD05, Dec 4, 2026). The name is the one the community uses (Paul, Nov 4, 2026); the text is Paul's translation of the Japanese card (SD05, Nov 6, 2026). Tournament-legal from Dec 4, 2026.",
+      "notes": "The Japanese SP print of ESD05-005 (SD05, Nov 6, 2026), linked to the English card (Paul, Dec 4).",
       "imageUrl": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/SD05-005_2.png",
       "unknownFields": {}
     },
@@ -304,7 +304,1164 @@
       "image": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/SD05-005_2.png",
       "decklogImage": "SD05/SD05-005_2.png",
       "transcribedBy": "Paul, Nov 4, 2026 (translation, relayed by Monarch in #gojisim-dev)",
-      "file": "sources/card-SD05-005.txt"
+      "file": "sources/card-ESD05-005.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900010,
+      "cardNumber": "ESD03-001",
+      "baseCardNumber": "ESD03-001",
+      "isParallel": false,
+      "parentId": null,
+      "deckCardNumber": "ESD03-001",
+      "name": "Godzilla (2026)",
+      "set": "ESD03",
+      "colors": [
+        "Red"
+      ],
+      "type": "Monster",
+      "traits": [
+        "Godzilla",
+        "Minus Zero"
+      ],
+      "rank": 1,
+      "counterOrThreat": 5000,
+      "invadeZones": 1,
+      "rarity": "SD",
+      "movie": "Godzilla Minus Zero (2026)",
+      "text": "[invading] If you discarded a monster card from your hand for this card's invade action, increase this card's [rage] by 1. (If you invaded 2 zones, activate this effect 2 times.)",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-001ol.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-001ol.png",
+      "decklogImage": "ESD03/ESD03-001ol.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD03-001.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900011,
+      "cardNumber": "ESD03-001+",
+      "baseCardNumber": "ESD03-001",
+      "isParallel": true,
+      "parentId": 900010,
+      "deckCardNumber": "ESD03-001",
+      "name": "Godzilla (2026)",
+      "set": "ESD03",
+      "colors": [
+        "Red"
+      ],
+      "type": "Monster",
+      "traits": [
+        "Godzilla",
+        "Minus Zero"
+      ],
+      "rank": 1,
+      "counterOrThreat": 5000,
+      "invadeZones": 1,
+      "rarity": "SP",
+      "movie": "Godzilla Minus Zero (2026)",
+      "text": "[invading] If you discarded a monster card from your hand for this card's invade action, increase this card's [rage] by 1. (If you invaded 2 zones, activate this effect 2 times.)",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-001_2.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-001_2.png",
+      "decklogImage": "ESD03/ESD03-001_2.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD03-001.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900012,
+      "cardNumber": "ESD03-002",
+      "baseCardNumber": "ESD03-002",
+      "isParallel": false,
+      "parentId": null,
+      "deckCardNumber": "ESD03-002",
+      "name": "Godzilla (2026)",
+      "set": "ESD03",
+      "colors": [
+        "Red"
+      ],
+      "type": "Monster",
+      "traits": [
+        "Godzilla",
+        "Minus Zero"
+      ],
+      "rank": 2,
+      "counterOrThreat": 13000,
+      "invadeZones": 1,
+      "rarity": "SD",
+      "movie": "Godzilla Minus Zero (2026)",
+      "text": "[enter] [destroy] All rank 3 or lower battle cards of both players.",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-002ol.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-002ol.png",
+      "decklogImage": "ESD03/ESD03-002ol.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD03-002.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900013,
+      "cardNumber": "ESD03-002+",
+      "baseCardNumber": "ESD03-002",
+      "isParallel": true,
+      "parentId": 900012,
+      "deckCardNumber": "ESD03-002",
+      "name": "Godzilla (2026)",
+      "set": "ESD03",
+      "colors": [
+        "Red"
+      ],
+      "type": "Monster",
+      "traits": [
+        "Godzilla",
+        "Minus Zero"
+      ],
+      "rank": 2,
+      "counterOrThreat": 13000,
+      "invadeZones": 1,
+      "rarity": "SP",
+      "movie": "Godzilla Minus Zero (2026)",
+      "text": "[enter] [destroy] All rank 3 or lower battle cards of both players.",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-002_2.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-002_2.png",
+      "decklogImage": "ESD03/ESD03-002_2.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD03-002.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900014,
+      "cardNumber": "ESD03-003",
+      "baseCardNumber": "ESD03-003",
+      "isParallel": false,
+      "parentId": null,
+      "deckCardNumber": "ESD03-003",
+      "name": "Godzilla (2026)",
+      "set": "ESD03",
+      "colors": [
+        "Red"
+      ],
+      "type": "Monster",
+      "traits": [
+        "Godzilla",
+        "Minus Zero"
+      ],
+      "rank": 3,
+      "counterOrThreat": 21000,
+      "invadeZones": 1,
+      "rarity": "SD",
+      "movie": "Godzilla Minus Zero (2026)",
+      "text": "[enter] Reveal the top card of your deck. If it is a monster card, add it to your hand. Otherwise, send it to your discard pile.\n[opponent-turn] [dominate] At the beginning of the counter phase, [destroy] all of your opponent’s rank 6 or lower battle cards in the same column as this card. (Active if this card is in the same zone as or a zone ahead of your opponent's monster card.)",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-003ol.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-003ol.png",
+      "decklogImage": "ESD03/ESD03-003ol.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD03-003.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900015,
+      "cardNumber": "ESD03-003+",
+      "baseCardNumber": "ESD03-003",
+      "isParallel": true,
+      "parentId": 900014,
+      "deckCardNumber": "ESD03-003",
+      "name": "Godzilla (2026)",
+      "set": "ESD03",
+      "colors": [
+        "Red"
+      ],
+      "type": "Monster",
+      "traits": [
+        "Godzilla",
+        "Minus Zero"
+      ],
+      "rank": 3,
+      "counterOrThreat": 21000,
+      "invadeZones": 1,
+      "rarity": "SP",
+      "movie": "Godzilla Minus Zero (2026)",
+      "text": "[enter] Reveal the top card of your deck. If it is a monster card, add it to your hand. Otherwise, send it to your discard pile.\n[opponent-turn] [dominate] At the beginning of the counter phase, [destroy] all of your opponent’s rank 6 or lower battle cards in the same column as this card. (Active if this card is in the same zone as or a zone ahead of your opponent's monster card.)",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-003_2.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-003_2.png",
+      "decklogImage": "ESD03/ESD03-003_2.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD03-003.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900016,
+      "cardNumber": "ESD03-004",
+      "baseCardNumber": "ESD03-004",
+      "isParallel": false,
+      "parentId": null,
+      "deckCardNumber": "ESD03-004",
+      "name": "Godzilla (2026)",
+      "set": "ESD03",
+      "colors": [
+        "Red"
+      ],
+      "type": "Monster",
+      "traits": [
+        "Godzilla",
+        "Minus Zero"
+      ],
+      "rank": 4,
+      "counterOrThreat": 35000,
+      "invadeZones": 1,
+      "rarity": "SD",
+      "movie": "Godzilla Minus Zero (2026)",
+      "text": "[enter] Reveal from the top of your deck a number of cards equal to the number of the zone this card occupies. Add up to 1 red [godzilla] monster card from among them to your hand, then return the rest to your deck and shuffle.",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-004ol.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-004ol.png",
+      "decklogImage": "ESD03/ESD03-004ol.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD03-004.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900017,
+      "cardNumber": "ESD03-004+",
+      "baseCardNumber": "ESD03-004",
+      "isParallel": true,
+      "parentId": 900016,
+      "deckCardNumber": "ESD03-004",
+      "name": "Godzilla (2026)",
+      "set": "ESD03",
+      "colors": [
+        "Red"
+      ],
+      "type": "Monster",
+      "traits": [
+        "Godzilla",
+        "Minus Zero"
+      ],
+      "rank": 4,
+      "counterOrThreat": 35000,
+      "invadeZones": 1,
+      "rarity": "SP",
+      "movie": "Godzilla Minus Zero (2026)",
+      "text": "[enter] Reveal from the top of your deck a number of cards equal to the number of the zone this card occupies. Add up to 1 red [godzilla] monster card from among them to your hand, then return the rest to your deck and shuffle.",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-004_2.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-004_2.png",
+      "decklogImage": "ESD03/ESD03-004_2.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD03-004.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900018,
+      "cardNumber": "ESD03-005",
+      "baseCardNumber": "ESD03-005",
+      "isParallel": false,
+      "parentId": null,
+      "deckCardNumber": "ESD03-005",
+      "name": "Godzilla (2026)",
+      "set": "ESD03",
+      "colors": [
+        "Red"
+      ],
+      "type": "Monster",
+      "traits": [
+        "Godzilla",
+        "Minus Zero"
+      ],
+      "rank": 4,
+      "counterOrThreat": 30000,
+      "invadeZones": 1,
+      "rarity": "SD",
+      "movie": "Godzilla Minus Zero (2026)",
+      "text": "If there is a rank Ⅳ monster card under this card, this card gains +15,000 threat level.\nAt the beginning of your end phase, if this card has 3 or more [rage], you may advance this card by 1 zone.\n[awakening-8] This card gains +15,000 threat level. (Active if this card is in zone 8.)",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-005ol.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-005ol.png",
+      "decklogImage": "ESD03/ESD03-005ol.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD03-005.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900019,
+      "cardNumber": "ESD03-005+",
+      "baseCardNumber": "ESD03-005",
+      "isParallel": true,
+      "parentId": 900018,
+      "deckCardNumber": "ESD03-005",
+      "name": "Godzilla (2026)",
+      "set": "ESD03",
+      "colors": [
+        "Red"
+      ],
+      "type": "Monster",
+      "traits": [
+        "Godzilla",
+        "Minus Zero"
+      ],
+      "rank": 4,
+      "counterOrThreat": 30000,
+      "invadeZones": 1,
+      "rarity": "SP",
+      "movie": "Godzilla Minus Zero (2026)",
+      "text": "If there is a rank Ⅳ monster card under this card, this card gains +15,000 threat level.\nAt the beginning of your end phase, if this card has 3 or more [rage], you may advance this card by 1 zone.\n[awakening-8] This card gains +15,000 threat level. (Active if this card is in zone 8.)",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-005_2.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-005_2.png",
+      "decklogImage": "ESD03/ESD03-005_2.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD03-005.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900020,
+      "cardNumber": "ESD03-006",
+      "baseCardNumber": "ESD03-006",
+      "isParallel": false,
+      "parentId": null,
+      "deckCardNumber": "ESD03-006",
+      "name": "Godzilla (2023)",
+      "set": "ESD03",
+      "colors": [
+        "Red"
+      ],
+      "type": "Battle",
+      "traits": [
+        "Godzilla"
+      ],
+      "rank": 3,
+      "counterOrThreat": 2000,
+      "invadeZones": 2,
+      "rarity": "SD",
+      "movie": "Godzilla Minus One (2023)",
+      "text": "[enter] Reduce your opponent's rank Ⅰ monster card's [rage] by 1.\n[dominate] This card gains +3000 counter power. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card.)",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-006ol.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-006ol.png",
+      "decklogImage": "ESD03/ESD03-006ol.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD03-006.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900021,
+      "cardNumber": "ESD03-007",
+      "baseCardNumber": "ESD03-007",
+      "isParallel": false,
+      "parentId": null,
+      "deckCardNumber": "ESD03-007",
+      "name": "Godzilla (2026)",
+      "set": "ESD03",
+      "colors": [
+        "Red"
+      ],
+      "type": "Battle",
+      "traits": [
+        "Godzilla",
+        "Minus Zero"
+      ],
+      "rank": 6,
+      "counterOrThreat": 5000,
+      "invadeZones": 1,
+      "rarity": "SD",
+      "movie": "Godzilla Minus Zero (2026)",
+      "text": "[awakening-6] This card gains +3000 counter power. (Active if your monster card is in zone 6 or beyond.)\n[dominate] If your monster card invaded this turn, you can play this card from your hand with its rank reduced by 1. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card. After being played, this card is rank 6.)",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-007ol.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-007ol.png",
+      "decklogImage": "ESD03/ESD03-007ol.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD03-007.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900022,
+      "cardNumber": "ESD03-008",
+      "baseCardNumber": "ESD03-008",
+      "isParallel": false,
+      "parentId": null,
+      "deckCardNumber": "ESD03-008",
+      "name": "Humanity's Crime and Punishment.",
+      "set": "ESD03",
+      "colors": [
+        "Red"
+      ],
+      "type": "Strategy",
+      "traits": [
+        "Minus Zero"
+      ],
+      "rank": 7,
+      "counterOrThreat": null,
+      "invadeZones": 1,
+      "rarity": "SD",
+      "movie": "Godzilla Minus Zero (2026)",
+      "text": "If your monster card is rank III or higher, each player chooses 1 battle card in their zones, and [destroy] all other battle cards. (First, you declare the battle card you will keep in your zones.)\nIf your monster card has 3 or more [rage], your opponent discards cards until they have 2 cards remaining in their hand.",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-008ol.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-008ol.png",
+      "decklogImage": "ESD03/ESD03-008ol.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD03-008.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900023,
+      "cardNumber": "ESD04-001",
+      "baseCardNumber": "ESD04-001",
+      "isParallel": false,
+      "parentId": null,
+      "deckCardNumber": "ESD04-001",
+      "name": "Destoroyah Larva form",
+      "set": "ESD04",
+      "colors": [
+        "Blue"
+      ],
+      "type": "Monster",
+      "traits": [
+        "Destoroyah"
+      ],
+      "rank": 1,
+      "counterOrThreat": 5000,
+      "invadeZones": 1,
+      "rarity": "SD",
+      "movie": "Godzilla vs. Destoroyah (1995)",
+      "text": "[dominate] At the beginning of your end phase, you may reveal 1 battle card from your hand and place it on the bottom of your deck. If you do, draw 1 card. (Active if this card is in the same zone as or a zone ahead of your opponent's monster card.)",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-001ol.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-001ol.png",
+      "decklogImage": "ESD04/ESD04-001ol.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD04-001.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900024,
+      "cardNumber": "ESD04-001+",
+      "baseCardNumber": "ESD04-001",
+      "isParallel": true,
+      "parentId": 900023,
+      "deckCardNumber": "ESD04-001",
+      "name": "Destoroyah Larva form",
+      "set": "ESD04",
+      "colors": [
+        "Blue"
+      ],
+      "type": "Monster",
+      "traits": [
+        "Destoroyah"
+      ],
+      "rank": 1,
+      "counterOrThreat": 5000,
+      "invadeZones": 1,
+      "rarity": "SP",
+      "movie": "Godzilla vs. Destoroyah (1995)",
+      "text": "[dominate] At the beginning of your end phase, you may reveal 1 battle card from your hand and place it on the bottom of your deck. If you do, draw 1 card. (Active if this card is in the same zone as or a zone ahead of your opponent's monster card.)",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-001_2.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-001_2.png",
+      "decklogImage": "ESD04/ESD04-001_2.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD04-001.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900025,
+      "cardNumber": "ESD04-002",
+      "baseCardNumber": "ESD04-002",
+      "isParallel": false,
+      "parentId": null,
+      "deckCardNumber": "ESD04-002",
+      "name": "Destoroyah Aggregate Form",
+      "set": "ESD04",
+      "colors": [
+        "Blue"
+      ],
+      "type": "Monster",
+      "traits": [
+        "Destoroyah"
+      ],
+      "rank": 2,
+      "counterOrThreat": 10000,
+      "invadeZones": 1,
+      "rarity": "SD",
+      "movie": "Godzilla vs. Destoroyah (1995)",
+      "text": "[invading] Evolve 1 of your rank 6 or lower battle cards with [evolution]. (If you invaded 2 zones, activate this effect 2 times.)",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-002ol.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-002ol.png",
+      "decklogImage": "ESD04/ESD04-002ol.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD04-002.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900026,
+      "cardNumber": "ESD04-002+",
+      "baseCardNumber": "ESD04-002",
+      "isParallel": true,
+      "parentId": 900025,
+      "deckCardNumber": "ESD04-002",
+      "name": "Destoroyah Aggregate Form",
+      "set": "ESD04",
+      "colors": [
+        "Blue"
+      ],
+      "type": "Monster",
+      "traits": [
+        "Destoroyah"
+      ],
+      "rank": 2,
+      "counterOrThreat": 10000,
+      "invadeZones": 1,
+      "rarity": "SP",
+      "movie": "Godzilla vs. Destoroyah (1995)",
+      "text": "[invading] Evolve 1 of your rank 6 or lower battle cards with [evolution]. (If you invaded 2 zones, activate this effect 2 times.)",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-002_2.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-002_2.png",
+      "decklogImage": "ESD04/ESD04-002_2.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD04-002.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900027,
+      "cardNumber": "ESD04-003",
+      "baseCardNumber": "ESD04-003",
+      "isParallel": false,
+      "parentId": null,
+      "deckCardNumber": "ESD04-003",
+      "name": "Destoroyah Flying Form",
+      "set": "ESD04",
+      "colors": [
+        "Blue"
+      ],
+      "type": "Monster",
+      "traits": [
+        "Destoroyah"
+      ],
+      "rank": 3,
+      "counterOrThreat": 21000,
+      "invadeZones": 1,
+      "rarity": "SD",
+      "movie": "Godzilla vs. Destoroyah (1995)",
+      "text": "[enter] Return 1 card named \"Godzilla vs. Destoroyah\" from your discard pile to your hand.\n[invading] Place 1 [destoroyah] battle card from your discard pile on the bottom of your deck. (If you invaded 2 zones, activate this effect 2 times.)",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-003ol.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-003ol.png",
+      "decklogImage": "ESD04/ESD04-003ol.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD04-003.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900028,
+      "cardNumber": "ESD04-003+",
+      "baseCardNumber": "ESD04-003",
+      "isParallel": true,
+      "parentId": 900027,
+      "deckCardNumber": "ESD04-003",
+      "name": "Destoroyah Flying Form",
+      "set": "ESD04",
+      "colors": [
+        "Blue"
+      ],
+      "type": "Monster",
+      "traits": [
+        "Destoroyah"
+      ],
+      "rank": 3,
+      "counterOrThreat": 21000,
+      "invadeZones": 1,
+      "rarity": "SP",
+      "movie": "Godzilla vs. Destoroyah (1995)",
+      "text": "[enter] Return 1 card named \"Godzilla vs. Destoroyah\" from your discard pile to your hand.\n[invading] Place 1 [destoroyah] battle card from your discard pile on the bottom of your deck. (If you invaded 2 zones, activate this effect 2 times.)",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-003_2.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-003_2.png",
+      "decklogImage": "ESD04/ESD04-003_2.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD04-003.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900029,
+      "cardNumber": "ESD04-004",
+      "baseCardNumber": "ESD04-004",
+      "isParallel": false,
+      "parentId": null,
+      "deckCardNumber": "ESD04-004",
+      "name": "Destoroyah Perfect Form",
+      "set": "ESD04",
+      "colors": [
+        "Blue"
+      ],
+      "type": "Monster",
+      "traits": [
+        "Destoroyah"
+      ],
+      "rank": 4,
+      "counterOrThreat": 35000,
+      "invadeZones": 2,
+      "rarity": "SD",
+      "movie": "Godzilla vs. Destoroyah (1995)",
+      "text": "[enter] You may discard 1 strategy card from your hand. If you do, reduce your opponent's [rage] by 1.\n[dominate] If you have a strategy card named \"Godzilla vs. Destoroyah\" in play, increase your total counter power by +10,000. (Active if this card is in the same zone as or a zone ahead of your opponent's monster card.)",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-004ol.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-004ol.png",
+      "decklogImage": "ESD04/ESD04-004ol.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD04-004.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900030,
+      "cardNumber": "ESD04-004+",
+      "baseCardNumber": "ESD04-004",
+      "isParallel": true,
+      "parentId": 900029,
+      "deckCardNumber": "ESD04-004",
+      "name": "Destoroyah Perfect Form",
+      "set": "ESD04",
+      "colors": [
+        "Blue"
+      ],
+      "type": "Monster",
+      "traits": [
+        "Destoroyah"
+      ],
+      "rank": 4,
+      "counterOrThreat": 35000,
+      "invadeZones": 2,
+      "rarity": "SP",
+      "movie": "Godzilla vs. Destoroyah (1995)",
+      "text": "[enter] You may discard 1 strategy card from your hand. If you do, reduce your opponent's [rage] by 1.\n[dominate] If you have a strategy card named \"Godzilla vs. Destoroyah\" in play, increase your total counter power by +10,000. (Active if this card is in the same zone as or a zone ahead of your opponent's monster card.)",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-004_2.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-004_2.png",
+      "decklogImage": "ESD04/ESD04-004_2.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD04-004.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900031,
+      "cardNumber": "ESD04-005",
+      "baseCardNumber": "ESD04-005",
+      "isParallel": false,
+      "parentId": null,
+      "deckCardNumber": "ESD04-005",
+      "name": "Godzilla (1995)",
+      "set": "ESD04",
+      "colors": [
+        "Blue"
+      ],
+      "type": "Battle",
+      "traits": [
+        "Godzilla"
+      ],
+      "rank": 7,
+      "counterOrThreat": 12000,
+      "invadeZones": 2,
+      "rarity": "SD",
+      "movie": "Godzilla vs. Destoroyah (1995)",
+      "text": "[opponent-turn] At the beginning of the counter phase, if there are no cards in your strategy zones, [destroy] all battle cards in your zones. (This card is also destroyed.)",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-005ol.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-005ol.png",
+      "decklogImage": "ESD04/ESD04-005ol.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD04-005.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900032,
+      "cardNumber": "ESD04-005+",
+      "baseCardNumber": "ESD04-005",
+      "isParallel": true,
+      "parentId": 900031,
+      "deckCardNumber": "ESD04-005",
+      "name": "Godzilla (1995)",
+      "set": "ESD04",
+      "colors": [
+        "Blue"
+      ],
+      "type": "Battle",
+      "traits": [
+        "Godzilla"
+      ],
+      "rank": 7,
+      "counterOrThreat": 12000,
+      "invadeZones": 2,
+      "rarity": "SP",
+      "movie": "Godzilla vs. Destoroyah (1995)",
+      "text": "[opponent-turn] At the beginning of the counter phase, if there are no cards in your strategy zones, [destroy] all battle cards in your zones. (This card is also destroyed.)",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-005_2.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-005_2.png",
+      "decklogImage": "ESD04/ESD04-005_2.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD04-005.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900033,
+      "cardNumber": "ESD04-006",
+      "baseCardNumber": "ESD04-006",
+      "isParallel": false,
+      "parentId": null,
+      "deckCardNumber": "ESD04-006",
+      "name": "Godzilla vs. Destoroyah",
+      "set": "ESD04",
+      "colors": [
+        "Blue"
+      ],
+      "type": "Strategy",
+      "traits": [],
+      "rank": 5,
+      "counterOrThreat": null,
+      "invadeZones": 2,
+      "rarity": "SD",
+      "movie": "Godzilla vs. Destoroyah (1995)",
+      "text": "[opponent-turn] Your monster card gains +5000 threat level for each [destoroyah] battle card in your zones. (Cards stacked by evolution are treated as 1 card.)",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-006ol.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-006ol.png",
+      "decklogImage": "ESD04/ESD04-006ol.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD04-006.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900034,
+      "cardNumber": "ESD05-001",
+      "baseCardNumber": "ESD05-001",
+      "isParallel": false,
+      "parentId": null,
+      "deckCardNumber": "ESD05-001",
+      "name": "King Ghidorah (1991)",
+      "set": "ESD05",
+      "colors": [
+        "Green"
+      ],
+      "type": "Monster",
+      "traits": [
+        "King Ghidorah"
+      ],
+      "rank": 3,
+      "counterOrThreat": 19000,
+      "invadeZones": 1,
+      "rarity": "SD",
+      "movie": "Godzilla vs. King Ghidorah (1991)",
+      "text": "[enter] Send a number of cards equal to the number of the zone this card occupies from the top of your deck to your discard pile.",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD05/ESD05-001ol.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD05/ESD05-001ol.png",
+      "decklogImage": "ESD05/ESD05-001ol.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD05-001.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900035,
+      "cardNumber": "ESD05-001+",
+      "baseCardNumber": "ESD05-001",
+      "isParallel": true,
+      "parentId": 900034,
+      "deckCardNumber": "ESD05-001",
+      "name": "King Ghidorah (1991)",
+      "set": "ESD05",
+      "colors": [
+        "Green"
+      ],
+      "type": "Monster",
+      "traits": [
+        "King Ghidorah"
+      ],
+      "rank": 3,
+      "counterOrThreat": 19000,
+      "invadeZones": 1,
+      "rarity": "SP",
+      "movie": "Godzilla vs. King Ghidorah (1991)",
+      "text": "[enter] Send a number of cards equal to the number of the zone this card occupies from the top of your deck to your discard pile.",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD05/ESD05-001_2.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD05/ESD05-001_2.png",
+      "decklogImage": "ESD05/ESD05-001_2.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD05-001.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900036,
+      "cardNumber": "ESD05-002",
+      "baseCardNumber": "ESD05-002",
+      "isParallel": false,
+      "parentId": null,
+      "deckCardNumber": "ESD05-002",
+      "name": "King Ghidorah (1991)",
+      "set": "ESD05",
+      "colors": [
+        "Green"
+      ],
+      "type": "Monster",
+      "traits": [
+        "King Ghidorah"
+      ],
+      "rank": 4,
+      "counterOrThreat": 37000,
+      "invadeZones": 2,
+      "rarity": "SD",
+      "movie": "Godzilla vs. King Ghidorah (1991)",
+      "text": "[enter] Send the top card of your deck to your discard pile. You may choose any number of battle cards in your opponent's zones whose total rank is less than or equal to the rank of the discarded card, and [destroy] them.",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD05/ESD05-002ol.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD05/ESD05-002ol.png",
+      "decklogImage": "ESD05/ESD05-002ol.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD05-002.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900037,
+      "cardNumber": "ESD05-002+",
+      "baseCardNumber": "ESD05-002",
+      "isParallel": true,
+      "parentId": 900036,
+      "deckCardNumber": "ESD05-002",
+      "name": "King Ghidorah (1991)",
+      "set": "ESD05",
+      "colors": [
+        "Green"
+      ],
+      "type": "Monster",
+      "traits": [
+        "King Ghidorah"
+      ],
+      "rank": 4,
+      "counterOrThreat": 37000,
+      "invadeZones": 2,
+      "rarity": "SP",
+      "movie": "Godzilla vs. King Ghidorah (1991)",
+      "text": "[enter] Send the top card of your deck to your discard pile. You may choose any number of battle cards in your opponent's zones whose total rank is less than or equal to the rank of the discarded card, and [destroy] them.",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD05/ESD05-002_2.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD05/ESD05-002_2.png",
+      "decklogImage": "ESD05/ESD05-002_2.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD05-002.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900038,
+      "cardNumber": "ESD05-003",
+      "baseCardNumber": "ESD05-003",
+      "isParallel": false,
+      "parentId": null,
+      "deckCardNumber": "ESD05-003",
+      "name": "Dorat",
+      "set": "ESD05",
+      "colors": [
+        "Green"
+      ],
+      "type": "Battle",
+      "traits": [
+        "Dorat"
+      ],
+      "rank": 3,
+      "counterOrThreat": 2000,
+      "invadeZones": 1,
+      "rarity": "SD",
+      "movie": "Godzilla vs. King Ghidorah (1991)",
+      "text": "[dominate] [enter] Send the top 3 cards of your deck to your discard pile. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card.)",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD05/ESD05-003ol.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD05/ESD05-003ol.png",
+      "decklogImage": "ESD05/ESD05-003ol.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD05-003.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900039,
+      "cardNumber": "ESD05-004",
+      "baseCardNumber": "ESD05-004",
+      "isParallel": false,
+      "parentId": null,
+      "deckCardNumber": "ESD05-004",
+      "name": "Godzillasaurus",
+      "set": "ESD05",
+      "colors": [
+        "Green"
+      ],
+      "type": "Battle",
+      "traits": [
+        "Godzillasaurus"
+      ],
+      "rank": 5,
+      "counterOrThreat": 3000,
+      "invadeZones": 1,
+      "rarity": "SD",
+      "movie": "Godzilla vs. King Ghidorah (1991)",
+      "text": "If there is a card under your monster card, this card gains +3000 counter power.",
+      "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 4, 2026); godzillatcgdb.com doesn't list it yet.",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD05/ESD05-004ol.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD05/ESD05-004ol.png",
+      "decklogImage": "ESD05/ESD05-004ol.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-ESD05-004.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900040,
+      "cardNumber": "SD05-005",
+      "baseCardNumber": "SD05-005",
+      "isParallel": false,
+      "parentId": 900008,
+      "deckCardNumber": "ESD05-005",
+      "name": "Engineered Future",
+      "set": "SD05",
+      "colors": [
+        "White"
+      ],
+      "type": "Strategy",
+      "traits": [],
+      "rank": 6,
+      "counterOrThreat": null,
+      "invadeZones": 2,
+      "movie": "Godzilla vs. King Ghidorah (1991)",
+      "unknownFields": {},
+      "rarity": "SD",
+      "text": "[destroy] 3 of your battle cards in your zones, starting with the lowest rank. If you [destroy] 3 cards this way, play 1 battle card with the highest rank from your discard pile.",
+      "notes": "The Japanese print of ESD05-005 (SD05 仕組まれた未来, Nov 6, 2026), linked to the English card (Paul, Dec 4).",
+      "imageUrl": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/SD05-005.png"
+    },
+    "source": {
+      "image": "https://godzilla-cardgame.com/wordpress/wp-content/images/cardlist/SD05/SD05-005.png",
+      "decklogImage": "SD05/SD05-005.png",
+      "transcribedBy": "Paul, Nov 4, 2026",
+      "file": "sources/card-ESD05-005.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900041,
+      "cardNumber": "ESD05-005+",
+      "baseCardNumber": "ESD05-005",
+      "isParallel": true,
+      "parentId": 900008,
+      "deckCardNumber": "ESD05-005",
+      "name": "Engineered Future",
+      "set": "ESD05",
+      "colors": [
+        "White"
+      ],
+      "type": "Strategy",
+      "traits": [],
+      "rank": 6,
+      "counterOrThreat": null,
+      "invadeZones": 2,
+      "movie": "Godzilla vs. King Ghidorah (1991)",
+      "unknownFields": {},
+      "rarity": "SP",
+      "text": "[destroy] 3 of your battle cards in your zones, starting with the lowest rank. If you [destroy] 3 cards this way, play 1 battle card with the highest rank from your discard pile.",
+      "notes": "The English SP print of ESD05-005 (ESD05, Dec 4, 2026).",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD05/ESD05-005_2.png"
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD05/ESD05-005_2.png",
+      "decklogImage": "ESD05/ESD05-005_2.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data)",
+      "file": "sources/card-ESD05-005.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900042,
+      "cardNumber": "EPR-004",
+      "baseCardNumber": "EPR-004",
+      "isParallel": false,
+      "parentId": 30,
+      "deckCardNumber": "ESD01-016",
+      "name": "Heat Ray",
+      "set": "PR",
+      "colors": [
+        "White"
+      ],
+      "type": "Strategy",
+      "traits": [],
+      "rank": 1,
+      "counterOrThreat": null,
+      "invadeZones": 1,
+      "rarity": "SD",
+      "movie": "Godzilla Minus One (2023)",
+      "text": "[destroy] all of your opponent’s battle cards in the same column as your monster card.",
+      "notes": "The English print of ESD01-016's promo (in the English starter ESD03, Dec 4, 2026), linked to it (Paul, Dec 4).",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/EPR-004ol.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/EPR-004ol.png",
+      "decklogImage": "ESD03/EPR-004ol.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-EPR-004.txt"
+    }
+  },
+  {
+    "card": {
+      "id": 900043,
+      "cardNumber": "EPR-014",
+      "baseCardNumber": "EPR-014",
+      "isParallel": false,
+      "parentId": 632,
+      "deckCardNumber": "PR-014",
+      "name": "Anti-Gravity Beam",
+      "set": "PR",
+      "colors": [
+        "Green"
+      ],
+      "type": "Strategy",
+      "traits": [],
+      "rank": 1,
+      "counterOrThreat": null,
+      "invadeZones": 1,
+      "rarity": "SD",
+      "movie": "Rebirth of Mothra III (1998)",
+      "text": "[destroy] all of your opponent’s battle cards in the same column as your monster card.",
+      "notes": "The English print of PR-014's promo (in the English starter ESD05, Dec 4, 2026), linked to it (Paul, Dec 4).",
+      "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD05/EPR-014ol.png",
+      "unknownFields": {}
+    },
+    "source": {
+      "image": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD05/EPR-014ol.png",
+      "decklogImage": "ESD05/EPR-014ol.png",
+      "transcribedBy": "Mecha, Dec 4, 2026 (the official English card list's data, verbatim)",
+      "file": "sources/card-EPR-014.txt"
     }
   }
 ]

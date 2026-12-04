@@ -1,0 +1,16 @@
+Card: ESD04-002 Destoroyah Aggregate Form, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-04.
+  Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=956
+  Image (SP ESD04-002+): https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-002_2.png
+  Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-002ol.png
+Released: English starter deck ESD04 ("Battle Begins!"), Dec 4, 2026.
+
+Number: ESD04-002   Name: Destoroyah Aggregate Form   Card type: Monster   Color: Blue
+Rank: Ⅱ   Threat/counter: 10000   Invade: 1
+Traits: 《Destoroyah》   Rarity: SD   Film: Godzilla vs. Destoroyah(1995)
+
+Official English text (verbatim, icons as on the card list):
+⁅進攻時＠⁆ Evolve 1 of your rank 6 or lower battle cards with ⁅進化＠⁆. (If you invaded 2 zones, activate this effect 2 times.)
+
+As entered (icons mapped to our tokens):
+[invading] Evolve 1 of your rank 6 or lower battle cards with [evolution]. (If you invaded 2 zones, activate this effect 2 times.)

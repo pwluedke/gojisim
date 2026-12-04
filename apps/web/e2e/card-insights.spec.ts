@@ -82,8 +82,8 @@ test("a card in no deck, archetype or combo says so", async ({ page }) => {
   await page.evaluate(() =>
     window.localStorage.setItem("gojisim.deckbuilder.insightsOpen", "true"),
   );
-  // Constructed Future (SD05-005): in no saved deck, catalog archetype or combo.
-  await openCard(page, "Constructed Future");
+  // Engineered Future (ESD05-005): in no saved deck, catalog archetype or combo.
+  await openCard(page, "Engineered Future");
   await expect(page.getByTestId("db-insights-none")).toHaveText(
     "No decks, archetypes or combos use it yet.",
   );

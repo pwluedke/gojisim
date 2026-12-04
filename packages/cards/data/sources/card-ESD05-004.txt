@@ -1,0 +1,15 @@
+Card: ESD05-004 Godzillasaurus, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-04.
+  Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=990
+  Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD05/ESD05-004ol.png
+Released: English starter deck ESD05 ("Battle Begins!"), Dec 4, 2026.
+
+Number: ESD05-004   Name: Godzillasaurus   Card type: Battle   Color: Green
+Rank: ⑤   Threat/counter: 3000+   Invade: 1
+Traits: 《Godzillasaurus》   Rarity: SD   Film: Godzilla vs. King Ghidorah(1991)
+
+Official English text (verbatim, icons as on the card list):
+If there is a card under your monster card, this card gains +3000 counter power.
+
+As entered (icons mapped to our tokens):
+If there is a card under your monster card, this card gains +3000 counter power.

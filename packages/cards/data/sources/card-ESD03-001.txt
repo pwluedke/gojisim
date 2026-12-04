@@ -1,0 +1,16 @@
+Card: ESD03-001 Godzilla (2026), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-04.
+  Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=923
+  Image (SP ESD03-001+): https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-001_2.png
+  Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-001ol.png
+Released: English starter deck ESD03 ("Battle Begins!"), Dec 4, 2026.
+
+Number: ESD03-001   Name: Godzilla(2026)   Card type: Monster   Color: Red
+Rank: Ⅰ   Threat/counter: 5000   Invade: 1
+Traits: 《Godzilla》《MINUS ZERO》   Rarity: SD   Film: GODZILLA MINUS ZERO(2026)
+
+Official English text (verbatim, icons as on the card list):
+⁅進攻時＠⁆ If you discarded a monster card from your hand for this card's invade action, increase this card's ⁅怒り＠⁆ by 1. (If you invaded 2 zones, activate this effect 2 times.)
+
+As entered (icons mapped to our tokens):
+[invading] If you discarded a monster card from your hand for this card's invade action, increase this card's [rage] by 1. (If you invaded 2 zones, activate this effect 2 times.)

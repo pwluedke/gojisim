@@ -1,0 +1,20 @@
+Card: ESD03-005 Godzilla (2026), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-04.
+  Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=931
+  Image (SP ESD03-005+): https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-005_2.png
+  Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD03/ESD03-005ol.png
+Released: English starter deck ESD03 ("Battle Begins!"), Dec 4, 2026.
+
+Number: ESD03-005   Name: Godzilla(2026)   Card type: Monster   Color: Red
+Rank: Ⅳ   Threat/counter: 30000+   Invade: 1
+Traits: 《Godzilla》《MINUS ZERO》   Rarity: SD   Film: GODZILLA MINUS ZERO(2026)
+
+Official English text (verbatim, icons as on the card list):
+If there is a rank Ⅳ monster card under this card, this card gains +15,000 threat level.
+At the beginning of your end phase, if this card has 3 or more ⁅怒り＠⁆, you may advance this card by 1 zone.
+⁅覚醒８＠⁆ This card gains +15,000 threat level. (Active if this card is in zone 8.)
+
+As entered (icons mapped to our tokens):
+If there is a rank Ⅳ monster card under this card, this card gains +15,000 threat level.
+At the beginning of your end phase, if this card has 3 or more [rage], you may advance this card by 1 zone.
+[awakening-8] This card gains +15,000 threat level. (Active if this card is in zone 8.)

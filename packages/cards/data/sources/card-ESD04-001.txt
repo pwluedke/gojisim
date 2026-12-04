@@ -1,0 +1,16 @@
+Card: ESD04-001 Destoroyah Larva form, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-04.
+  Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=954
+  Image (SP ESD04-001+): https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-001_2.png
+  Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/ESD04/ESD04-001ol.png
+Released: English starter deck ESD04 ("Battle Begins!"), Dec 4, 2026.
+
+Number: ESD04-001   Name: Destoroyah Larva form   Card type: Monster   Color: Blue
+Rank: Ⅰ   Threat/counter: 5000   Invade: 1
+Traits: 《Destoroyah》   Rarity: SD   Film: Godzilla vs. Destoroyah(1995)
+
+Official English text (verbatim, icons as on the card list):
+⁅圧倒＠⁆ At the beginning of your end phase, you may reveal 1 battle card from your hand and place it on the bottom of your deck. If you do, draw 1 card. (Active if this card is in the same zone as or a zone ahead of your opponent's monster card.)
+
+As entered (icons mapped to our tokens):
+[dominate] At the beginning of your end phase, you may reveal 1 battle card from your hand and place it on the bottom of your deck. If you do, draw 1 card. (Active if this card is in the same zone as or a zone ahead of your opponent's monster card.)

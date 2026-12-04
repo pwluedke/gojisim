@@ -7,8 +7,8 @@ import esc01 from "../data/abilities/ESC01.json";
 import fc01 from "../data/abilities/FC01.json";
 import esd01 from "../data/abilities/ESD01.json";
 import esd02 from "../data/abilities/ESD02.json";
+import esd05 from "../data/abilities/ESD05.json";
 import pr from "../data/abilities/PR.json";
-import sd05 from "../data/abilities/SD05.json";
 
 /**
  * Card ability data (docs/abilities/format.md, the M4 contract). Every type of the format is in
@@ -165,7 +165,7 @@ const AmountReadSchema = z.union([
   z.strictObject({ invasionAdvancesThisTurn: PlayerRefSchema }),
   /**
    * How many cards an effect bound with `as`, by last known information (10.10): a token it
-   * destroyed still counts once banished ("if 3 cards are destroyed this way", SD05-005).
+   * destroyed still counts once banished ("if you destroy 3 cards this way", ESD05-005).
    */
   z.strictObject({ boundCount: z.string().min(1) }),
   /** C4: distinct colors among the cards a selector picks, White included (EBP03-067). */
@@ -739,7 +739,7 @@ export const EffectSchema: z.ZodType<Effect> = z.lazy(() =>
       onePerZone: z.boolean().optional(),
       /**
        * Only the cards of the highest printed rank among those the filter picks; the player picks
-       * among ties (SD05-005, Paul's ruling).
+       * among ties (ESD05-005, Paul's ruling).
        */
       order: z.literal("highestRank").optional(),
       ...asField,
@@ -1375,7 +1375,7 @@ export const ABILITY_FILES: Record<string, unknown> = {
   ESD02: esd02,
   FC01: fc01,
   PR: pr,
-  SD05: sd05,
+  ESD05: esd05,
 };
 
 let loaded: Map<string, CardAbilities> | null = null;
