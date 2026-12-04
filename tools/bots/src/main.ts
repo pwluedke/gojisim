@@ -75,6 +75,9 @@ const { values } = parseArgs({
     // Position checks (Paul, Dec 2): every game from this record cut before action `--at`.
     position: { type: "string" },
     at: { type: "string" },
+    // The bots' "today" (YYYY-MM-DD, Dec 4): the cards legal then make up the decks they guess.
+    // A check pins it so every game sees the same card pool, whatever day it runs.
+    date: { type: "string" },
   },
 });
 const a = BOTS[values.a];
@@ -133,7 +136,10 @@ if (
   !(position.at >= 0 && position.at <= position.record.actions.length)
 )
   throw new Error(`--at must be 0 to ${position.record.actions.length}`);
+if (values.date !== undefined && !/^\d{4}-\d{2}-\d{2}$/.test(values.date))
+  throw new Error(`--date must be YYYY-MM-DD, not ${values.date}`);
 const options: MatchOptions = {
+  ...(values.date ? { asOf: values.date } : {}),
   ...(position ? { position } : {}),
   ...(fixed ? { fixed } : {}),
   ...(values["keep-records"]

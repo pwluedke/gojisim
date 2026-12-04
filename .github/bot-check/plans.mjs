@@ -21,7 +21,17 @@ export function writePlans(repo, set, deckRoot, offs, seed, games) {
       name: arm.name,
       // The same defaults as the Mac's check plans: Hard against Hard, no clock (tries, not
       // seconds), the seed `<seed>-<matchup id>` per matchup.
-      defaults: { a: "hard", b: "hard", seed, workers: 4, deterministic: true },
+      defaults: {
+        a: "hard",
+        b: "hard",
+        seed,
+        workers: 4,
+        deterministic: true,
+        // Dec 4: the bots' today for every game (`BOT_CHECK_DATE`, set by the workflow's plan job).
+        ...(process.env.BOT_CHECK_DATE
+          ? { date: process.env.BOT_CHECK_DATE }
+          : {}),
+      },
       matchups: all
         .filter((u) => u.arm === arm.name)
         .map((u) => ({
