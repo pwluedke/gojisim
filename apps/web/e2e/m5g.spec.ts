@@ -272,11 +272,18 @@ async function landingIn(page: Page, testId: string, all: LayerSample[]) {
   });
 }
 
-const normal = (page: Page, extra: Record<string, unknown> = {}) =>
-  page.addInitScript(
+/**
+ * Normal animations, and the page's clock on one day. The bot guesses the opponent's decklist
+ * from the cards legal on the day (Q42), so a card that becomes legal changes a seeded game's
+ * play: SD05-005, legal from Dec 4, 2026, stopped seed 5's monster play below.
+ */
+async function normal(page: Page, extra: Record<string, unknown> = {}) {
+  await page.clock.setFixedTime(new Date("2026-12-03T12:00:00Z"));
+  await page.addInitScript(
     (text) => window.localStorage.setItem("gojisim.settings", text),
     JSON.stringify({ animation: "normal", ...extra }),
   );
+}
 
 const settled = async (page: Page) => {
   await expect(page.getByTestId("flight")).toHaveCount(0);
