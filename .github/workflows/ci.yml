@@ -95,13 +95,15 @@ jobs:
       - name: E2E
         run: pnpm --filter @gojisim/web exec playwright test --shard=${{ matrix.shard }}/3
 
-      # Each shard keeps a blob report; `e2e-report` merges them when a shard fails.
+      # Each shard keeps a blob report; `e2e-report` merges them when a shard fails. Kept a week
+      # (#564): a test that fails and then passes on a retry leaves the run green, and its trace
+      # is only in this blob.
       - uses: actions/upload-artifact@v7
         if: ${{ !cancelled() }}
         with:
           name: blob-report-${{ matrix.shard }}
           path: apps/web/blob-report
-          retention-days: 1
+          retention-days: 7
 
   # The production build behind the testers' password (deploy for testers): `apps/server` serving
   # `apps/web/dist` with the gate on, as Railway runs it (e2e-prod/, playwright.prod.config.ts).
