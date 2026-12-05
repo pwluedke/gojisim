@@ -72,7 +72,9 @@ test("#158: a starter loads legal; a banned card is marked with its reason; the 
 }) => {
   await page.goto("/decks");
   await loadStarter(page);
-  await expect(page.getByTestId("db-deck-name")).toHaveValue("ESD01 official");
+  await expect(page.getByTestId("db-deck-name")).toHaveValue(
+    "ESD01 - Godzilla Minus One",
+  );
   await expect(page.getByTestId("db-count-monster")).toHaveText("4/4");
   await expect(page.getByTestId("db-count-main")).toHaveText("50/50");
   await expect(page.getByTestId("db-legality")).toHaveAttribute(
@@ -157,7 +159,7 @@ test("#158: leaving with unsaved changes asks first; Cancel keeps the deck", asy
   // New deck asks; Cancel keeps the changes.
   page.once("dialog", (d) => {
     expect(d.message()).toBe(
-      'Discard the unsaved changes to "ESD01 official"?',
+      'Discard the unsaved changes to "ESD01 - Godzilla Minus One"?',
     );
     void d.dismiss();
   });
@@ -166,7 +168,9 @@ test("#158: leaving with unsaved changes asks first; Cancel keeps the deck", asy
   // Loading another deck asks too; OK discards.
   page.once("dialog", (d) => void d.accept());
   await loadStarter(page, 1);
-  await expect(page.getByTestId("db-deck-name")).toHaveValue("ESD02 official");
+  await expect(page.getByTestId("db-deck-name")).toHaveValue(
+    "ESD02 - Heisei Series Godzilla",
+  );
   // A clean deck doesn't ask.
   let asked = false;
   page.once("dialog", (d) => {

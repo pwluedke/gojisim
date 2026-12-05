@@ -1,6 +1,9 @@
 import { type DeckValidation, validateDeck } from "@gojisim/cards";
 import esd01Starter from "@gojisim/cards/data/decks/esd01-starter.txt?raw";
 import esd02Starter from "@gojisim/cards/data/decks/esd02-starter.txt?raw";
+import esd03Starter from "@gojisim/cards/data/decks/esd03-starter.txt?raw";
+import esd04Starter from "@gojisim/cards/data/decks/esd04-starter.txt?raw";
+import esd05Starter from "@gojisim/cards/data/decks/esd05-starter.txt?raw";
 import { type NamedDeck, parseDeckList } from "@gojisim/cards/deck-lists";
 import { buildTestDeck, TEST_DECK_SETS } from "@gojisim/cards/test-decks";
 
@@ -21,14 +24,33 @@ function firstDeck(text: string): NamedDeck {
   return deck;
 }
 
+/**
+ * A starter's name in every picker (Paul, Dec 4, 2026): "<set> - <name>", exactly. Only the label
+ * and the list's `[deck]` name; the keys (`official:ESD01`, …) stay, so saved games, records and
+ * old online picks still resolve.
+ */
+export const STARTER_NAMES: Readonly<Record<string, string>> = {
+  ESD01: "ESD01 - Godzilla Minus One",
+  ESD02: "ESD02 - Heisei Series Godzilla",
+  ESD03: "ESD03 - Godzilla Red",
+  ESD04: "ESD04 - Destoroyah Blue",
+  ESD05: "ESD05 - King Ghidorah Green",
+};
+export function starterLabel(set: string): string {
+  return STARTER_NAMES[set] ?? `${set} official`;
+}
+
 const OFFICIAL: DeckOption[] = [
   ["ESD01", esd01Starter],
   ["ESD02", esd02Starter],
+  ["ESD03", esd03Starter],
+  ["ESD04", esd04Starter],
+  ["ESD05", esd05Starter],
 ].map(([set, text]) => {
   const deck = firstDeck(text as string);
   return {
     key: `official:${set}`,
-    label: `${set} official`,
+    label: starterLabel(set as string),
     kind: "official",
     build: () => deck,
   };

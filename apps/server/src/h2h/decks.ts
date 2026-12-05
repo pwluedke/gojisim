@@ -15,12 +15,27 @@ import type { SeatPlayer } from "./room.js";
 /** What the client names: a My decks id, or a starter. */
 export type DeckChoice =
   | { source: "mine"; id: string }
-  | { source: "official"; set: "ESD01" | "ESD02" };
+  | {
+      source: "official";
+      set: "ESD01" | "ESD02" | "ESD03" | "ESD04" | "ESD05";
+    };
 
 const STARTERS = {
   ESD01: "esd01-starter.txt",
   ESD02: "esd02-starter.txt",
+  ESD03: "esd03-starter.txt",
+  ESD04: "esd04-starter.txt",
+  ESD05: "esd05-starter.txt",
 } as const;
+
+// Paul, Dec 4, 2026: each starter's name, exactly (the same as the web pickers' labels).
+const STARTER_NAMES: Record<keyof typeof STARTERS, string> = {
+  ESD01: "ESD01 - Godzilla Minus One",
+  ESD02: "ESD02 - Heisei Series Godzilla",
+  ESD03: "ESD03 - Godzilla Red",
+  ESD04: "ESD04 - Destoroyah Blue",
+  ESD05: "ESD05 - King Ghidorah Green",
+};
 
 const require = createRequire(import.meta.url);
 const starterText = (set: keyof typeof STARTERS) =>
@@ -52,10 +67,12 @@ export function resolveDeck(
     name = saved.name;
   } else if (
     c?.source === "official" &&
-    (c.set === "ESD01" || c.set === "ESD02")
+    typeof c.set === "string" &&
+    Object.hasOwn(STARTERS, c.set)
   ) {
-    text = starterText(c.set);
-    name = `${c.set} official`;
+    const set = c.set as keyof typeof STARTERS;
+    text = starterText(set);
+    name = STARTER_NAMES[set];
   } else return { ok: false, error: "bad-deck" };
   const parsed = parseDeckList(text);
   const deck = parsed.decks[0];

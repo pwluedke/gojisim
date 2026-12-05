@@ -1,25 +1,27 @@
-[deck] Starter Deck - Godzilla・Red (ESD03)
-# origin: official English starter ESD03, Battle Begins! Starter Deck "Godzilla・Red" (Dec 4, 2026)
-# Card counts pending (Paul, Dec 4): neither official site publishes them. When they come,
-# each card below becomes a line `<count> <number>` under [monster deck] (4 cards) or
-# [main deck] (50 cards). Not loaded by the app until then.
-# Cards in the deck (from the official English card list, Dec 4, 2026):
-#   EBP01-002  Monster  Godzilla(1954)
-#   EBP01-003  Monster  Godzilla(1954)
-#   EBP01-009  Monster  Godzilla(2023)
-#   EBP01-029  Strategy Unthinkable Destruction
-#   EBP01-030  Strategy Godzilla Landing
-#   EBP01-075  Battle   Godzilla, King of the Monsters
-#   EPR-004  Strategy Heat Ray
-#   ESD01-005  Monster  Godzilla(2023)
-#   ESD01-012  Battle   Godzilla(2023)
-#   ESD03-001  Monster  Godzilla(2026)
-#   ESD03-002  Monster  Godzilla(2026)
-#   ESD03-003  Monster  Godzilla(2026)
-#   ESD03-004  Monster  Godzilla(2026)
-#   ESD03-005  Monster  Godzilla(2026)
-#   ESD03-006  Battle   Godzilla(2023)
-#   ESD03-007  Battle   Godzilla(2026)
-#   ESD03-008  Strategy Humanity's Crime and Punishment.
+[deck] ESD03 - Godzilla Red
+# origin: official English starter ESD03, Battle Begins! Starter Deck "Godzilla・Red" (Dec 4,
+# 2026); card counts and the name "Godzilla Red" from Paul (Dec 4). His totals per card split
+# like ESD01's list: one copy of each of ESD03-001 to 004 in the monster deck (ESD03-004 is its
+# rank IV), the rest in the main deck.
 [monster deck]
+1 ESD03-001
+1 ESD03-002
+1 ESD03-003
+1 ESD03-004
 [main deck]
+3 ESD03-002
+3 ESD03-003
+3 ESD03-004
+3 ESD03-005
+4 ESD03-006
+3 ESD03-007
+3 ESD03-008
+4 EPR-004
+3 ESD01-005
+4 ESD01-012
+4 EBP01-002
+3 EBP01-003
+3 EBP01-009
+2 EBP01-029
+3 EBP01-030
+2 EBP01-075
