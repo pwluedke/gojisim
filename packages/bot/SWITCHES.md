@@ -416,9 +416,15 @@ Default 1 · built · from #403
 
 The Tangler plan's rule 6 (Nov 16): any Destoroyah battle card (EBP01-049, EBP01-054, EBP02-037) turns on Godzilla vs. Destoroyah. With none on your field, keep the last rank 4 or 6 copy in your hand: don't discard it or pay a cost with it, and don't play it unless the play gives you this turn's counter. Hold Godzilla vs. Destoroyah for the final counter (when the opponent's monster deck is empty) or for the counter that stops a losing invasion (their monster in zone 6 or beyond). This needs the Tangler plan (`tanglerPlan`).
 
+### `tanglerSaveDeck`
+
+Default 0 · measured · from #483
+
+The Tangler plan's rule 6a with the deck counted (#483, Ian): it keeps a rank 4 or 6 Destoroyah copy (EBP01-049, EBP01-054) in hand only when it's the last one you can still get. The copies still to come are your decklist's count minus every copy you've seen (hand, field, discard pile, under your monster); you know your deck's contents, never its order. A copy with more still in the deck is fuel for the cycle, not a reserve. This needs the Tangler plan's rule 6 (`tanglerSave`). Off by default since its paired check (Dec 5, same seeds, on vs off): guard 84 vs 88 of 168 and Tangler 119 vs 121 of 216, 203 vs 209 of 384 (-6), short of level.
+
 ### `tanglerStop`
 
-Default 1 · built · from #403
+Default 0 · built · from #403
 
 The Tangler plan's rule 5: once you have enough counter power to counter the opponent's monster, battle card plays, strategy cards and rage gains wait (except Entangling Fear and the low evolution cards), so the rest of the hand is kept for later turns. This needs the Tangler plan (`tanglerPlan`).
 

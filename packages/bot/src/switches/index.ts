@@ -68,6 +68,7 @@ import tanglerGigan from "./tanglerGigan";
 import tanglerHighRank from "./tanglerHighRank";
 import tanglerPlan from "./tanglerPlan";
 import tanglerSave from "./tanglerSave";
+import tanglerSaveDeck from "./tanglerSaveDeck";
 import tanglerStop from "./tanglerStop";
 import tanglerWorth from "./tanglerWorth";
 import tanglerZoneFive from "./tanglerZoneFive";
@@ -166,6 +167,7 @@ export const SWITCHES = [
   tanglerHighRank,
   tanglerPlan,
   tanglerSave,
+  tanglerSaveDeck,
   tanglerStop,
   tanglerWorth,
   tanglerZoneFive,

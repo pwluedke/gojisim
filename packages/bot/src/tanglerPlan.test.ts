@@ -420,6 +420,38 @@ describe("The Tangler plan's rule 6 (#403, Nov 16)", () => {
     for (const d of plays([AGGREGATE], { save: false })) expect(d).toBe(false);
   });
 
+  it("6a with the deck counted (#483, Ian): the last copy in hand is held only when it's the last one you can still get (your decklist's copies minus the ones seen)", () => {
+    const TWO = {
+      ...TANGLER,
+      mainDeck: [...TANGLER.mainDeck, real(AGGREGATE), real(AGGREGATE)],
+    } as Decklist;
+    const held = (
+      opts: { otherInDiscard?: boolean; saveDeck?: boolean } = {},
+    ) => {
+      const { state, p1 } = position([AGGREGATE], 3, 4);
+      if (opts.otherInDiscard) p1.discard = [add(state, real(AGGREGATE), "P1")];
+      const legal = getLegalActions(state, "P1");
+      const v = tanglerVerdict(state, legal, "P1", TWO, {
+        fear: false,
+        build: false,
+        discard: false,
+        stop: false,
+        saveDeck: opts.saveDeck ?? true,
+      });
+      const plays = legal.filter(
+        (a) => a.type === "playBattle" && ofCard(state, p1, a) === AGGREGATE,
+      );
+      expect(plays.length).toBeGreaterThan(0);
+      return plays.map((a) => v.against.has(a));
+    };
+    // Two in the list, one in hand: the other is still to come, so this one may go.
+    for (const d of held()) expect(d).toBe(false);
+    // The other already in the discard pile: this is the last one, held.
+    for (const d of held({ otherInDiscard: true })) expect(d).toBe(true);
+    // `tanglerSaveDeck: false` (the paired check's control): the hand alone counts, held.
+    for (const d of held({ saveDeck: false })) expect(d).toBe(true);
+  });
+
   it("6b: Godzilla vs. Destoroyah EBP01-062 waits unless it makes the counter that's the final one or stops a losing invasion", () => {
     const judge = (oppAt: ZoneNumber, lastMonster: boolean) => {
       const { state, p1, p2 } = position([VS], 3, oppAt);
