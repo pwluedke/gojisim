@@ -191,6 +191,7 @@ test("#157: the header opens Import and My decks (starters, your decks, Export a
   await expect(win.getByTestId("db-starter")).toHaveText([
     /^ESD01 official/,
     /^ESD02 official/,
+    /^Godzilla Red/,
     /^Destoroyah Blue/,
   ]);
   await expect(win.getByTestId("db-export-all")).toBeDisabled();

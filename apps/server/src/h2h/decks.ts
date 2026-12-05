@@ -15,13 +15,19 @@ import type { SeatPlayer } from "./room.js";
 /** What the client names: a My decks id, or a starter. */
 export type DeckChoice =
   | { source: "mine"; id: string }
-  | { source: "official"; set: "ESD01" | "ESD02" | "ESD04" };
+  | { source: "official"; set: "ESD01" | "ESD02" | "ESD03" | "ESD04" };
 
 const STARTERS = {
   ESD01: "esd01-starter.txt",
   ESD02: "esd02-starter.txt",
+  ESD03: "esd03-starter.txt",
   ESD04: "esd04-starter.txt",
 } as const;
+
+const STARTER_NAMES: Partial<Record<keyof typeof STARTERS, string>> = {
+  ESD03: "Godzilla Red",
+  ESD04: "Destoroyah Blue",
+};
 
 const require = createRequire(import.meta.url);
 const starterText = (set: keyof typeof STARTERS) =>
@@ -58,8 +64,9 @@ export function resolveDeck(
   ) {
     const set = c.set as keyof typeof STARTERS;
     text = starterText(set);
-    // Paul, Dec 4, 2026: ESD04 is "Destoroyah Blue", exactly; the others keep "<set> official".
-    name = set === "ESD04" ? "Destoroyah Blue" : `${set} official`;
+    // Paul, Dec 4, 2026: ESD03 is "Godzilla Red" and ESD04 "Destoroyah Blue", exactly; the
+    // others keep "<set> official".
+    name = STARTER_NAMES[set] ?? `${set} official`;
   } else return { ok: false, error: "bad-deck" };
   const parsed = parseDeckList(text);
   const deck = parsed.decks[0];

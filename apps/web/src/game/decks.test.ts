@@ -130,6 +130,7 @@ describe("one simple picker (#161)", () => {
       "official",
       "official",
       "official",
+      "official",
       "mine",
     ]);
     expect(pickerGroups(options).map((g) => g.label)).toEqual([
