@@ -1122,6 +1122,37 @@ describe(
       expect(threatIfLeft(two.state, "P2", two.target, "P1")).toBe(4000);
     });
 
+    it("rule 35, threat if left (#501, a tester's record 62414e4b --at 37): Monster X EBP04-047's printed -1 (a varying value) counts as 0, so its if-left part is its next form, Kaizer Ghidorah's 11,000, not 11,001", () => {
+      const { state, p1 } = withGodzilla1995();
+      const p2 = state.players[1] as PlayerState;
+      p1.monsterPosition = 3;
+      for (const z of [1, 2, 3, 4, 5, 6, 7, 8] as const) {
+        p1.zones[z] = [];
+        p2.zones[z] = [];
+      }
+      p2.zones[2] = [[add(state, real("EBP04-047"), "P2")]];
+      p2.hand = [];
+      p2.deck = [add(state, real("EBP04-068"), "P2")];
+      p1.hand = [add(state, real("ESD01-016"), "P1")];
+      const legal = getLegalActions(state, "P1");
+      const [on] = removalVerdicts(
+        state,
+        legal,
+        "P1",
+        { "ESD01-016": 10000 },
+        true,
+      );
+      expect(on).toMatchObject({ score: 11000, ifLeft: 11000 });
+      const [off] = removalVerdicts(
+        state,
+        legal,
+        "P1",
+        { "ESD01-016": 10000 },
+        false,
+      );
+      expect(off?.score).toBe(0);
+    });
+
     it("rule 35, threat if left (#501): the rage a target's effects take from you, 5,000 a rage; a reset to 0 is your rage now; its [enter] doesn't count", () => {
       const worth = (number: string, rage: number) => {
         const { state, p1 } = withGodzilla1995();

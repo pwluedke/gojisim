@@ -1305,7 +1305,7 @@ export function threatIfLeft(
             (c.rank ?? 99) <= rank &&
             (c.traits ?? []).includes(trait),
         )
-        .map((c) => c.counterOrThreat ?? 0);
+        .map((c) => Math.max(0, c.counterOrThreat ?? 0));
       if (next.length > 0) worth += Math.max(...next);
     }
     // 3. The rage it takes, from an effect that comes again (not [enter]).
@@ -1394,7 +1394,8 @@ export function removalVerdicts(
           out.set(t.instanceId, {
             zone: Number(zone),
             number: c.deckCardNumber,
-            power: c.counterOrThreat ?? 0,
+            // A printed -1 is a placeholder for a value that varies (Monster X EBP04-047): 0 here.
+            power: Math.max(0, c.counterOrThreat ?? 0),
             name: c.name,
             card: t,
           });
