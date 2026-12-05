@@ -328,14 +328,76 @@ describe("The Monster X plan v2 (mxPlan=2)", () => {
     );
   });
 
-  it("rule 9: Landing whenever it can be cast", () => {
+  it("rule 9: Landing whenever it can be cast (`mxLandingCounter` off, the rule before #334)", () => {
     const s = position({
       turn: 6,
       hand: ["EBP01-030"],
       oppPosition: 4,
       oppZones: { 8: "EBP04-038" },
     });
-    expect(ruleOf(s, isPass)).toEqual([9]);
+    const v = mxPlanV2Verdict(s.state, s.legal, "P1", {
+      landingCounter: false,
+    });
+    expect([...v].filter(([a]) => isPass(a)).map(([, r]) => r)).toEqual([9]);
+  });
+
+  it("rule 9 (#334, a tester's record 4b49a66b move 15): Landing only when this turn's counter follows it and holds against the opponent's counter-phase rage (7.4.3)", () => {
+    const landing = (s: ReturnType<typeof position>) =>
+      s.legal.filter(
+        (a) =>
+          a.type === "activateStrategy" &&
+          numberOf(s.state, s.p1, a) === "EBP01-030",
+      );
+    const rules = (s: ReturnType<typeof position>, on = true) => {
+      const v = mxPlanV2Verdict(s.state, s.legal, "P1", {
+        landingCounter: on,
+      });
+      return {
+        landing: landing(s).map((a) => v.get(a)),
+        pass: [...v].filter(([a]) => isPass(a)).map(([, r]) => r),
+      };
+    };
+    // Against Giant Unknown Creature EBP02-001, with no counter after the push (as in the
+    // record: 6,000 against 9,000): the Landing waits, and passing may go.
+    const none = position({
+      turn: 6,
+      hand: ["EBP01-030"],
+      oppPosition: 4,
+      oppMonster: "EBP02-001",
+      oppZones: { 8: "EBP04-038" },
+    });
+    const me = none.state.players[0] as PlayerState;
+    expect(counterPowerOf(none.state, me)).toBeLessThan(
+      getThreat(none.state, "P2"),
+    );
+    expect(landing(none).length).toBeGreaterThan(0);
+    expect(rules(none).landing.every((r) => r === 9)).toBe(true);
+    expect(rules(none).pass).not.toContain(9);
+    // `mxLandingCounter` off: the push is favored over passing, as before.
+    expect(rules(none, false).pass).toEqual([9]);
+    // King Caesar (2004) EBP04-057 on the board (2,000) and Kamacuras (2004) EBP04-038 in hand:
+    // after the push, playing Kamacuras makes 7,000.
+    const counter = (oppMonster?: string) =>
+      position({
+        turn: 6,
+        position: 4,
+        hand: ["EBP01-030", "EBP04-038"],
+        oppPosition: 4,
+        ...(oppMonster ? { oppMonster } : {}),
+        zones: { 1: "EBP04-057" },
+        oppZones: { 8: "EBP04-038" },
+      });
+    // Their starter monster (6,000, no counter-phase boost): the counter holds, push.
+    const holds = counter();
+    expect(getThreat(holds.state, "P2")).toBe(6000);
+    expect(rules(holds).landing.some((r) => r === 9)).toBe(false);
+    expect(rules(holds).pass).toEqual([9]);
+    // Giant Unknown Creature (4,000, but 9,000 with the rage its counter-phase discard adds):
+    // 7,000 doesn't hold, so the Landing waits.
+    const tipped = counter("EBP02-001");
+    expect(getThreat(tipped.state, "P2")).toBe(4000);
+    expect(rules(tipped).landing.every((r) => r === 9)).toBe(true);
+    expect(rules(tipped).pass).not.toContain(9);
   });
 
   it("rule 9 (#335): no Landing on a monster already in zone 8, nor when this turn's counter is made without it (7.4.3)", () => {
@@ -354,8 +416,11 @@ describe("The Monster X plan v2 (mxPlan=2)", () => {
     });
     expect(landing(at8).length).toBeGreaterThan(0);
     for (const a of landing(at8)) expect(against(at8).has(a)).toBe(true);
-    // `mxLanding` off (`landing: false`): the old rule 9 casts it anyway.
-    const old = mxPlanV2Verdict(at8.state, at8.legal, "P1", { landing: false });
+    // `mxLanding` and `mxLandingCounter` off: the old rule 9 casts it anyway.
+    const old = mxPlanV2Verdict(at8.state, at8.legal, "P1", {
+      landing: false,
+      landingCounter: false,
+    });
     for (const a of landing(at8)) expect(old.has(a)).toBe(false);
     expect(ruleOf(at8, isPass)).not.toContain(9);
     // The counter made already (three Kaizer Ghidorah EBP04-068): Landing adds nothing.

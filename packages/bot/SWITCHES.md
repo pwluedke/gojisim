@@ -182,6 +182,12 @@ Default 1 · built · from #335
 
 The Monster X plan's rule from #335: don't play Godzilla Landing when the opponent's monster is already in zone 8, or when you already have enough counter power to counter the opponent's monster without it.
 
+### `mxLandingCounter`
+
+Default 1 · built · from #334
+
+The Monster X plan's Landing rule (rule 9) with the counter checked (#334): Godzilla Landing EBP01-030 is favored over passing only when, played out, this turn's counter is made after it (at once or with one more play), against the opponent's threat plus the rage their monster can add in the counter phase (Giant Unknown Creature EBP02-001: +1 rage for a discarded strategy card, counted whenever they hold a card). Otherwise the Landing is argued against and passing may go. This needs version 2 of the Monster X plan (`mxPlan` set to 2).
+
 ### `mxManda`
 
 Default 1 · built · from #338
