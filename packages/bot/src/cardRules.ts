@@ -4,6 +4,7 @@ import type { GroupOptions } from "./switches/settings";
 import {
   type Action,
   advanceToDecision,
+  type CardInstance,
   applyAction,
   type GameState,
   getLegalActions,
@@ -1256,6 +1257,107 @@ export interface RemovalVerdict {
   always: boolean;
   /** The names of the cards it destroys, for the Advisor's line (#501 step 3). */
   targets: string[];
+  /** `removalThreatIfLeft`: the part of `score` that came from the targets' threat if left. */
+  ifLeft?: number;
+}
+
+/** #501 (Paul, Nov 20): 1 rage is worth 5,000 counter power (the sheet's Target value!B8). */
+const RAGE_VALUE = 5000;
+
+/**
+ * #501 (Paul, Nov 20, `removalThreatIfLeft`): what a target is worth if it's left, in counter
+ * power, from what the bot can know in this (guessed) state: the opponent's hidden hand and deck
+ * here are the determinization's guess, never their real order.
+ * 1. Its next form: for a card with [evolution-N][trait], the highest counter power among the
+ *    rank N or lower battle cards with that trait still in their hand or deck.
+ * 2. What it turns on: a strategy card whose +total counter power needs a battle card with one of
+ *    its traits (Godzilla vs. Destoroyah EBP01-062), in play or still to come, counted when the
+ *    target is their only such battle card.
+ * 3. The rage its effects take from you (not its [enter], which is spent): a lowering by N is
+ *    N x 5,000, a reset to 0 your rage now x 5,000 (Godzilla Against Mechagodzilla).
+ */
+export function threatIfLeft(
+  state: GameState,
+  owner: PlayerId,
+  target: CardInstance,
+  me: PlayerId,
+): number {
+  const them = state.players.find((p) => p.id === owner);
+  const mine = state.players.find((p) => p.id === me);
+  const card = state.cards[target.cardId];
+  if (!them || !mine || !card) return 0;
+  const hidden = [...them.hand, ...them.deck]
+    .map((c) => state.cards[c.cardId])
+    .filter((c): c is NonNullable<typeof c> => c !== undefined);
+  const traits = card.traits ?? [];
+  let worth = 0;
+  for (const ability of getCardAbilities(card.deckCardNumber).abilities) {
+    const a = ability as unknown as Json;
+    // 1. The next form.
+    const keyword = a["keyword"] as Json | undefined;
+    if (a["kind"] === "keyword" && keyword?.["name"] === "evolution") {
+      const rank = Number(keyword["rank"] ?? 0);
+      const trait = String(keyword["trait"] ?? "");
+      const next = hidden
+        .filter(
+          (c) =>
+            c.type === "Battle" &&
+            (c.rank ?? 99) <= rank &&
+            (c.traits ?? []).includes(trait),
+        )
+        .map((c) => Math.max(0, c.counterOrThreat ?? 0));
+      if (next.length > 0) worth += Math.max(...next);
+    }
+    // 3. The rage it takes, from an effect that comes again (not [enter]).
+    const trigger = a["trigger"] as Json | undefined;
+    if (a["kind"] === "triggered" && trigger?.["on"] !== "enter")
+      for (const e of (a["effects"] as Json[] | undefined) ?? []) {
+        if (e["player"] !== "opponent") continue;
+        if (e["effect"] === "rage" && Number(e["delta"]) < 0)
+          worth += -Number(e["delta"]) * RAGE_VALUE;
+        if (e["effect"] === "setRage" && Number(e["value"]) === 0)
+          worth += (mine.rage ?? 0) * RAGE_VALUE;
+      }
+  }
+  // 2. What it turns on: only when no other battle card of theirs carries the trait.
+  const sharing = (trait: string) =>
+    Object.values(them.zones).some((stacks) =>
+      stacks.some((stack) => {
+        const top = stack.at(-1);
+        const c = top ? state.cards[top.cardId] : undefined;
+        return (
+          top !== undefined &&
+          top.instanceId !== target.instanceId &&
+          c?.type === "Battle" &&
+          (c.traits ?? []).includes(trait)
+        );
+      }),
+    );
+  const strategies = [
+    ...hidden.filter((c) => c.type === "Strategy"),
+    ...them.strategyZones
+      .flat()
+      .map((s) => state.cards[s.card.cardId])
+      .filter((c): c is NonNullable<typeof c> => c !== undefined),
+  ];
+  for (const s of strategies)
+    for (const ability of getCardAbilities(s.deckCardNumber).abilities) {
+      const a = ability as unknown as Json;
+      if (a["kind"] !== "continuous") continue;
+      const count = (a["condition"] as Json | undefined)?.["count"] as
+        Json | undefined;
+      const needs = (count?.["traits"] as string[] | undefined) ?? [];
+      if (count?.["area"] !== "zones" || needs.length === 0) continue;
+      if (!needs.every((t) => traits.includes(t))) continue;
+      if (needs.some((t) => sharing(t))) continue;
+      for (const m of (a["modifiers"] as Json[] | undefined) ?? [])
+        if (
+          m["stat"] === "totalCounterPower" &&
+          typeof m["amount"] === "number"
+        )
+          worth += m["amount"];
+    }
+  return worth;
 }
 
 /** Rule 35 (#501): the priced removal activations among `actions`, each with its target score. */
@@ -1265,6 +1367,8 @@ export function removalVerdicts(
   me: PlayerId,
   /** Each removal card's price (`REMOVAL_PRICE`, or `REMOVAL_PRICE_MEASURED`). */
   prices: Readonly<Record<string, number>> = REMOVAL_PRICE,
+  /** `removalThreatIfLeft` (#501, Nov 20): a target scores the larger of now and if left. */
+  ifLeft = false,
 ): RemovalVerdict[] {
   if (state.pendingChoice || state.turnPlayer !== me) return [];
   const player = state.players.find((p) => p.id === me);
@@ -1274,7 +1378,13 @@ export function removalVerdicts(
     const them = s.players.find((p) => p.id === opponent.id);
     const out = new Map<
       string,
-      { zone: number; number: string; power: number; name: string }
+      {
+        zone: number;
+        number: string;
+        power: number;
+        name: string;
+        card: CardInstance;
+      }
     >();
     for (const [zone, stacks] of Object.entries(them?.zones ?? {}))
       for (const stack of stacks) {
@@ -1284,8 +1394,10 @@ export function removalVerdicts(
           out.set(t.instanceId, {
             zone: Number(zone),
             number: c.deckCardNumber,
-            power: c.counterOrThreat ?? 0,
+            // A printed -1 is a placeholder for a value that varies (Monster X EBP04-047): 0 here.
+            power: Math.max(0, c.counterOrThreat ?? 0),
             name: c.name,
+            card: t,
           });
       }
     return out;
@@ -1311,14 +1423,20 @@ export function removalVerdicts(
     }
     const after = tops(s);
     let score = 0;
+    let fromIfLeft = 0;
     const targets: string[] = [];
     for (const [id, t] of before) {
       if (after.has(id)) continue;
       targets.push(t.name);
       // A zone 8 card blocks your invasion win only once your monster can reach it.
       const blocks = t.zone === 8 && (player.monsterPosition ?? 0) >= LOSS_ZONE;
-      const worth = t.power + (blocks ? BLOCKER_BONUS : 0);
-      score += recursFromDiscard(t.number) ? worth * COMES_BACK : worth;
+      // #501 (Nov 20): the larger of its counter power now and its threat if left.
+      const left = ifLeft ? threatIfLeft(state, opponent.id, t.card, me) : 0;
+      const base = Math.max(t.power, left);
+      const worth = base + (blocks ? BLOCKER_BONUS : 0);
+      const factor = recursFromDiscard(t.number) ? COMES_BACK : 1;
+      score += worth * factor;
+      fromIfLeft += (base - t.power) * factor;
     }
     const wins =
       s.turnPlayer === me &&
@@ -1337,6 +1455,7 @@ export function removalVerdicts(
       price,
       always: wins || stopsLoss,
       targets,
+      ...(ifLeft ? { ifLeft: fromIfLeft } : {}),
     });
   }
   return out;
@@ -1348,8 +1467,9 @@ export function removalBelowPrice(
   actions: readonly Action[],
   me: PlayerId,
   prices: Readonly<Record<string, number>> = REMOVAL_PRICE,
+  ifLeft = false,
 ): Action[] {
-  return removalVerdicts(state, actions, me, prices)
+  return removalVerdicts(state, actions, me, prices, ifLeft)
     .filter((v) => !v.always && v.score < v.price)
     .map((v) => v.action);
 }

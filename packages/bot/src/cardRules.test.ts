@@ -18,6 +18,7 @@ import {
   cardRulesDead,
   removalBelowPrice,
   removalVerdicts,
+  threatIfLeft,
   enterAwakening,
   hasRevenge,
   landingIntoCounter,
@@ -1071,6 +1072,105 @@ describe(
       expect(king.below).toBe(false);
       // Nothing in the column: a score of 0, below the price.
       expect(score(3, "EBP04-056", 5).v?.score).toBe(0);
+    });
+
+    it("rule 35, threat if left (#501, Paul, Nov 20; the sheet's scenario 5): Destoroyah Aggregate Form scores its next form plus the Godzilla vs. Destoroyah copies it turns on, over the 10,000 price; with `removalThreatIfLeft` off it's 3,000, below it", () => {
+      const board = (opts: { second?: boolean; vs?: number } = {}) => {
+        const { state, p1 } = withGodzilla1995();
+        const p2 = state.players[1] as PlayerState;
+        // Your monster in zone 3: Heat Ray ESD01-016 hits their zones 2, 3 and 8 (its column).
+        p1.monsterPosition = 3;
+        for (const z of [1, 2, 3, 4, 5, 6, 7, 8] as const) {
+          p1.zones[z] = [];
+          p2.zones[z] = [];
+        }
+        const target = add(state, real("EBP01-049"), "P2");
+        p2.zones[2] = [[target]];
+        // Another Destoroyah battle card of theirs, outside the column.
+        if (opts.second) p2.zones[5] = [[add(state, real("EBP01-049"), "P2")]];
+        // Their hidden cards (the guess): Flying Form EBP01-054 (4,000) and the Godzilla vs.
+        // Destoroyah EBP01-062 copies.
+        p2.hand = [];
+        p2.deck = [
+          add(state, real("EBP01-054"), "P2"),
+          ...Array.from({ length: opts.vs ?? 2 }, () =>
+            add(state, real("EBP01-062"), "P2"),
+          ),
+        ];
+        p1.hand = [add(state, real("ESD01-016"), "P1")];
+        return { state, target, legal: getLegalActions(state, "P1") };
+      };
+      const MEASURED = { "ESD01-016": 10000 };
+      const { state, target, legal } = board();
+      // 4,000 (Flying Form) + 2 x 10,000 (Godzilla vs. Destoroyah). The sheet's 34,000 also
+      // counts 2 rage the scenario assumes; Aggregate Form's own effects take none.
+      expect(threatIfLeft(state, "P2", target, "P1")).toBe(24000);
+      const [on] = removalVerdicts(state, legal, "P1", MEASURED, true);
+      expect(on).toMatchObject({ score: 24000, price: 10000, ifLeft: 21000 });
+      expect(removalBelowPrice(state, legal, "P1", MEASURED, true)).toEqual([]);
+      // Off (the paired check's control): its counter power now, 3,000, below the price.
+      const [off] = removalVerdicts(state, legal, "P1", MEASURED, false);
+      expect(off?.score).toBe(3000);
+      expect(off?.ifLeft).toBeUndefined();
+      // (Every Heat Ray activation, one per strategy zone, is below it.)
+      expect(
+        removalBelowPrice(state, legal, "P1", MEASURED, false).length,
+      ).toBeGreaterThan(0);
+      // Another Destoroyah battle card of theirs keeps Godzilla vs. Destoroyah on: only the next
+      // form counts.
+      const two = board({ second: true });
+      expect(threatIfLeft(two.state, "P2", two.target, "P1")).toBe(4000);
+    });
+
+    it("rule 35, threat if left (#501, a tester's record 62414e4b --at 37): Monster X EBP04-047's printed -1 (a varying value) counts as 0, so its if-left part is its next form, Kaizer Ghidorah's 11,000, not 11,001", () => {
+      const { state, p1 } = withGodzilla1995();
+      const p2 = state.players[1] as PlayerState;
+      p1.monsterPosition = 3;
+      for (const z of [1, 2, 3, 4, 5, 6, 7, 8] as const) {
+        p1.zones[z] = [];
+        p2.zones[z] = [];
+      }
+      p2.zones[2] = [[add(state, real("EBP04-047"), "P2")]];
+      p2.hand = [];
+      p2.deck = [add(state, real("EBP04-068"), "P2")];
+      p1.hand = [add(state, real("ESD01-016"), "P1")];
+      const legal = getLegalActions(state, "P1");
+      const [on] = removalVerdicts(
+        state,
+        legal,
+        "P1",
+        { "ESD01-016": 10000 },
+        true,
+      );
+      expect(on).toMatchObject({ score: 11000, ifLeft: 11000 });
+      const [off] = removalVerdicts(
+        state,
+        legal,
+        "P1",
+        { "ESD01-016": 10000 },
+        false,
+      );
+      expect(off?.score).toBe(0);
+    });
+
+    it("rule 35, threat if left (#501): the rage a target's effects take from you, 5,000 a rage; a reset to 0 is your rage now; its [enter] doesn't count", () => {
+      const worth = (number: string, rage: number) => {
+        const { state, p1 } = withGodzilla1995();
+        const p2 = state.players[1] as PlayerState;
+        p1.rage = rage;
+        p2.hand = [];
+        p2.deck = [];
+        const target = add(state, real(number), "P2");
+        p2.zones[1] = [[target]];
+        return threatIfLeft(state, "P2", target, "P1");
+      };
+      // Jet Jaguar (2021) EBP04-064: -3 rage at the beginning of its owner's counter phase.
+      expect(worth("EBP04-064", 0)).toBe(15000);
+      // Godzilla Against Mechagodzilla EBP01-073: sets your rage to 0 when their monster invades.
+      expect(worth("EBP01-073", 3)).toBe(15000);
+      expect(worth("EBP01-073", 0)).toBe(0);
+      // A [enter] rage cut is spent once it's on the board (ESD01-011).
+      expect(worth("ESD01-011", 3)).toBe(0);
     });
 
     it("rule 25 (#337, a tester's record 4b49a66b, move 57): with your monster in zone 6, a battle card isn't played into zone 5, where a counter moves it back and crushes it (5.15.1.1), while zone 1 is open", () => {

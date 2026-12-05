@@ -192,9 +192,13 @@ function removalLine(input: StoryInput): string | null {
     Number(settings?.["removalPriceMeasured"] ?? 1) > 0
       ? REMOVAL_PRICE_MEASURED
       : REMOVAL_PRICE;
+  // #501 (Nov 20): the threat if left, unless `removalThreatIfLeft` is off.
+  const ifLeft = Number(settings?.["removalThreatIfLeft"] ?? 1) > 0;
+  const leftPart = (v: { ifLeft?: number }) =>
+    (v.ifLeft ?? 0) > 0 ? ` (${about(v.ifLeft ?? 0)} of it if left)` : "";
   for (const step of line) {
     if (step.action.type !== "activateStrategy") continue;
-    const [v] = removalVerdicts(step.state, [step.action], me, prices);
+    const [v] = removalVerdicts(step.state, [step.action], me, prices, ifLeft);
     if (!v) continue;
     const card = nameOf(step.state, step.action.cardInstanceId);
     const on = v.targets.length > 0 ? list(v.targets) : "nothing";
@@ -206,9 +210,9 @@ function removalLine(input: StoryInput): string | null {
         : v.always
           ? ", but it wins the game or stops a loss this turn"
           : ", but the search found it worth spending now";
-    return `${card} on ${on}: worth about ${about(v.score)}, ${vs} the ${number(v.price)} price${tail}.`;
+    return `${card} on ${on}: worth about ${about(v.score)}${leftPart(v)}, ${vs} the ${number(v.price)} price${tail}.`;
   }
-  const held = removalVerdicts(start, legal, me, prices);
+  const held = removalVerdicts(start, legal, me, prices, ifLeft);
   const best = held.reduce<(typeof held)[number] | undefined>(
     (a, b) => (!a || b.score > a.score ? b : a),
     undefined,
@@ -216,8 +220,8 @@ function removalLine(input: StoryInput): string | null {
   if (!best || best.action.type !== "activateStrategy") return null;
   const card = nameOf(start, best.action.cardInstanceId);
   return best.score < best.price
-    ? `It holds ${card}: its best target is worth about ${about(best.score)}, under the ${number(best.price)} price.`
-    : `It holds ${card} although its best target, worth about ${about(best.score)}, meets the ${number(best.price)} price: the search scored its other moves higher.`;
+    ? `It holds ${card}: its best target is worth about ${about(best.score)}${leftPart(best)}, under the ${number(best.price)} price.`
+    : `It holds ${card} although its best target, worth about ${about(best.score)}${leftPart(best)}, meets the ${number(best.price)} price: the search scored its other moves higher.`;
 }
 
 /** The no-rule line (#478, Nov 19): the search picked the move on its own. */
