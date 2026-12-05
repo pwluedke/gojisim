@@ -53,6 +53,7 @@ describe("the Online deck picker's entries (#513)", () => {
       "ESD02 official",
       "Godzilla Red",
       "Destoroyah Blue",
+      "King Ghidorah Green",
     ]);
   });
 });

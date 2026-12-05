@@ -12,7 +12,7 @@ export interface DeckOption {
 }
 
 export const STARTERS: DeckOption[] = (
-  ["ESD01", "ESD02", "ESD03", "ESD04"] as const
+  ["ESD01", "ESD02", "ESD03", "ESD04", "ESD05"] as const
 ).map((set) => ({
   key: `official:${set}`,
   label: starterLabel(set),

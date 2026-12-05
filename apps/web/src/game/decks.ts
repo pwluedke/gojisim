@@ -3,6 +3,7 @@ import esd01Starter from "@gojisim/cards/data/decks/esd01-starter.txt?raw";
 import esd02Starter from "@gojisim/cards/data/decks/esd02-starter.txt?raw";
 import esd03Starter from "@gojisim/cards/data/decks/esd03-starter.txt?raw";
 import esd04Starter from "@gojisim/cards/data/decks/esd04-starter.txt?raw";
+import esd05Starter from "@gojisim/cards/data/decks/esd05-starter.txt?raw";
 import { type NamedDeck, parseDeckList } from "@gojisim/cards/deck-lists";
 import { buildTestDeck, TEST_DECK_SETS } from "@gojisim/cards/test-decks";
 
@@ -25,7 +26,7 @@ function firstDeck(text: string): NamedDeck {
 
 /**
  * A starter's name in the pickers: "ESD01 official" and "ESD02 official" as before; ESD03 is
- * "Godzilla Red" and ESD04 "Destoroyah Blue" (Paul, Dec 4, 2026: exactly that, no set code).
+ * "Godzilla Red", ESD04 "Destoroyah Blue" and ESD05 "King Ghidorah Green" (Paul, Dec 4, 2026: exactly that, no set code).
  */
 export function starterLabel(set: string): string {
   return STARTER_NAMES[set] ?? `${set} official`;
@@ -33,6 +34,7 @@ export function starterLabel(set: string): string {
 const STARTER_NAMES: Readonly<Record<string, string>> = {
   ESD03: "Godzilla Red",
   ESD04: "Destoroyah Blue",
+  ESD05: "King Ghidorah Green",
 };
 
 const OFFICIAL: DeckOption[] = [
@@ -40,6 +42,7 @@ const OFFICIAL: DeckOption[] = [
   ["ESD02", esd02Starter],
   ["ESD03", esd03Starter],
   ["ESD04", esd04Starter],
+  ["ESD05", esd05Starter],
 ].map(([set, text]) => {
   const deck = firstDeck(text as string);
   return {

@@ -1,24 +1,27 @@
-[deck] Starter Deck - King Ghidorah・Green (ESD05)
-# origin: official English starter ESD05, Battle Begins! Starter Deck "King Ghidorah・Green" (Dec 4, 2026)
-# Card counts pending (Paul, Dec 4): neither official site publishes them. When they come,
-# each card below becomes a line `<count> <number>` under [monster deck] (4 cards) or
-# [main deck] (50 cards). Not loaded by the app until then.
-# Cards in the deck (from the official English card list, Dec 4, 2026):
-#   EBP02-045  Monster  King Ghidorah(1964)
-#   EBP02-046  Monster  King Ghidorah(1965)
-#   EBP02-047  Monster  King Ghidorah(1991)
-#   EBP02-048  Monster  King Ghidorah(1991)
-#   EBP02-049  Monster  King Ghidorah(1991)
-#   EBP02-058  Battle   Dorat
-#   EBP02-065  Battle   Godzilla(1991)
-#   EBP02-066  Battle   King Ghidorah(1964)
-#   EBP02-068  Battle   Mecha-King Ghidorah
-#   EBP02-071  Strategy Godzilla vs. King Ghidorah
-#   EPR-014  Strategy Anti-Gravity Beam
-#   ESD05-001  Monster  King Ghidorah(1991)
-#   ESD05-002  Monster  King Ghidorah(1991)
-#   ESD05-003  Battle   Dorat
-#   ESD05-004  Battle   Godzillasaurus
-#   ESD05-005  Strategy Engineered Future
+[deck] King Ghidorah Green
+# origin: official English starter ESD05, Battle Begins! Starter Deck "King Ghidorah・Green"
+# (Dec 4, 2026); card counts and the name "King Ghidorah Green" from Paul (Dec 4). His totals per
+# card split like ESD01's list: one monster card of each rank in the monster deck (ESD05-001 as
+# its rank III, Paul's pick), the rest in the main deck.
 [monster deck]
+1 EBP02-047
+1 EBP02-048
+1 ESD05-001
+1 ESD05-002
 [main deck]
+3 EBP02-047
+3 EBP02-048
+3 ESD05-001
+2 ESD05-002
+4 EBP02-045
+4 EBP02-046
+4 EBP02-049
+4 ESD05-003
+4 ESD05-004
+3 ESD05-005
+4 EBP02-058
+2 EBP02-065
+3 EBP02-066
+2 EBP02-068
+3 EBP02-071
+2 EPR-014

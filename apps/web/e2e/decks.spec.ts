@@ -193,6 +193,7 @@ test("#157: the header opens Import and My decks (starters, your decks, Export a
     /^ESD02 official/,
     /^Godzilla Red/,
     /^Destoroyah Blue/,
+    /^King Ghidorah Green/,
   ]);
   await expect(win.getByTestId("db-export-all")).toBeDisabled();
   await expect(win.getByTestId("db-import-backup")).toBeVisible();

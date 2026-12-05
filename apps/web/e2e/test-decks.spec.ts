@@ -87,6 +87,7 @@ test("both seats list the Starter decks, then the Test decks", async ({
             "ESD02 official",
             "Godzilla Red",
             "Destoroyah Blue",
+            "King Ghidorah Green",
           ],
         },
         { label: "Test decks", options: ["Sample A", "Sample B"] },
@@ -130,7 +131,7 @@ test("Deckbuilder: a test deck shows after the starters, opens with its list, an
   await page.goto("/decks");
   await page.getByTestId("db-my-decks").click();
   const win = page.getByTestId("db-decks-window");
-  await expect(win.getByTestId("db-starter")).toHaveCount(4);
+  await expect(win.getByTestId("db-starter")).toHaveCount(5);
   const tests = win.getByTestId("db-test-deck");
   await expect(tests).toHaveText([/^Sample A\s*Legal/, /^Sample B\s*Legal/]);
   await tests.nth(0).getByTestId("db-load").click();

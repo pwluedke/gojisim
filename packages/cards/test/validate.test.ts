@@ -77,6 +77,18 @@ describe("validateDeck (6.1.1)", () => {
     });
   });
 
+  it("6.1.1 the ESD05 King Ghidorah Green starter (Paul's counts, Dec 4, 2026) is 4 monster cards plus a 50-card main deck, and legal on its release day", () => {
+    const deck = starter("esd05-starter.txt");
+    // Paul: its name is exactly "King Ghidorah Green".
+    expect(deck.name).toBe("King Ghidorah Green");
+    expect(deck.monsterDeck.length).toBe(4);
+    expect(deck.mainDeck.length).toBe(50);
+    expect(validateDeck(deck, day("2026-12-04"))).toEqual({
+      legal: true,
+      failures: [],
+    });
+  });
+
   it("6.1.1.1 a monster deck with two rank II cards is invalid and cites 6.1.1.1 (case 1)", () => {
     const deck = starter("esd01-starter.txt");
     // Two ESD01-002 (rank II) and no rank III; ESD01-002 still has at most 4 copies in all.

@@ -45,17 +45,18 @@ test("filter by a folder name, pick a deck and start a game; clearing the box sh
       .getByTestId("deck-P1")
       .locator("option")
       .evaluateAll((els) => els.map((e) => e.getAttribute("title")));
-  await expect.poll(options).toHaveLength(5);
+  // The five starters (ESD01 to ESD05) and the three saved decks.
+  await expect.poll(options).toHaveLength(8);
   await page.getByTestId("deck-filter-P1").fill("CLUB");
   // The two Club decks, plus ESD01, which stays because it's the current choice.
   await expect
     .poll(options)
     .toEqual(["ESD01 official", "Club/Red Rage", "Club/Blue Hoard"]);
   // P2's dropdown has its own filter.
-  expect(await page.getByTestId("deck-P2").locator("option").count()).toBe(5);
+  expect(await page.getByTestId("deck-P2").locator("option").count()).toBe(8);
   await page.getByTestId("deck-P1").selectOption({ label: "Club/Blue Hoard" });
   await page.getByTestId("deck-filter-P1").fill("");
-  await expect.poll(options).toHaveLength(5);
+  await expect.poll(options).toHaveLength(8);
   await expect(page.getByTestId("deck-P1")).toHaveValue(/^mine:/);
   await startGame(page);
   await expect(page.getByTestId("board")).toBeVisible();
@@ -93,7 +94,7 @@ test("Paul, Nov 9: each seat's tag buttons narrow its dropdown to decks with all
       .getByTestId(`deck-${id}`)
       .locator("option")
       .evaluateAll((els) => els.map((e) => e.getAttribute("title")));
-  await expect.poll(() => options("P1")).toHaveLength(5);
+  await expect.poll(() => options("P1")).toHaveLength(8);
   const tagButton = (id: string, tag: string) =>
     page.locator(`[data-testid="deck-tag-${id}"][data-tag="${tag}"]`);
   await expect(page.getByTestId("deck-tag-P1")).toHaveText([
@@ -112,7 +113,7 @@ test("Paul, Nov 9: each seat's tag buttons narrow its dropdown to decks with all
     .poll(() => options("P1"))
     .toEqual(["ESD01 official", "Red Rage"]);
   // P2's dropdown has its own tags.
-  expect(await page.getByTestId("deck-P2").locator("option").count()).toBe(5);
+  expect(await page.getByTestId("deck-P2").locator("option").count()).toBe(8);
   // The text filter matches tags too.
   await tagButton("P1", "Bot training").click();
   await tagButton("P1", "Meta").click();

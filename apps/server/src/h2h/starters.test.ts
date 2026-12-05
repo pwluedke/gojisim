@@ -13,12 +13,13 @@ const pick = (set: string) =>
   );
 
 describe("online starter decks", () => {
-  it("ESD03 Godzilla Red and ESD04 Destoroyah Blue (Paul, Dec 4, 2026) can be picked online, like ESD01 and ESD02", () => {
+  it("ESD03 Godzilla Red, ESD04 Destoroyah Blue and ESD05 King Ghidorah Green (Paul, Dec 4, 2026) can be picked online, like ESD01 and ESD02", () => {
     const names: Record<string, string> = {
       ESD03: "Godzilla Red",
       ESD04: "Destoroyah Blue",
+      ESD05: "King Ghidorah Green",
     };
-    for (const set of ["ESD01", "ESD02", "ESD03", "ESD04"]) {
+    for (const set of ["ESD01", "ESD02", "ESD03", "ESD04", "ESD05"]) {
       const found = pick(set);
       expect(found.ok).toBe(true);
       if (found.ok)
@@ -27,7 +28,7 @@ describe("online starter decks", () => {
   });
 
   it("a set with no starter file is refused", () => {
-    expect(pick("ESD05")).toEqual({ ok: false, error: "bad-deck" });
+    expect(pick("ESD06")).toEqual({ ok: false, error: "bad-deck" });
     expect(pick("toString")).toEqual({ ok: false, error: "bad-deck" });
   });
 });
