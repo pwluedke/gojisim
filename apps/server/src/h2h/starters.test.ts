@@ -1,0 +1,31 @@
+import type { DatabaseSync } from "node:sqlite";
+import { describe, expect, it } from "vitest";
+import { resolveDeck } from "./decks.js";
+
+/** An online player's starter pick, as the client sends it (no database needed). */
+const pick = (set: string) =>
+  resolveDeck(
+    null as unknown as DatabaseSync,
+    "nobody",
+    { source: "official", set },
+    "tournament",
+    new Date("2026-12-04"),
+  );
+
+describe("online starter decks", () => {
+  it("ESD04 Destoroyah・Blue (Paul, Dec 4, 2026) can be picked online, like ESD01 and ESD02", () => {
+    for (const set of ["ESD01", "ESD02", "ESD04"]) {
+      const found = pick(set);
+      expect(found.ok).toBe(true);
+      if (found.ok)
+        expect(found.deckName).toBe(
+          set === "ESD04" ? "Destoroyah Blue" : `${set} official`,
+        );
+    }
+  });
+
+  it("a set with no starter file is refused", () => {
+    expect(pick("ESD03")).toEqual({ ok: false, error: "bad-deck" });
+    expect(pick("toString")).toEqual({ ok: false, error: "bad-deck" });
+  });
+});

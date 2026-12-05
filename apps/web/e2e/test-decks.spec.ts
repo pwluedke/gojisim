@@ -82,7 +82,7 @@ test("both seats list the Starter decks, then the Test decks", async ({
       .toEqual([
         {
           label: "Starter decks",
-          options: ["ESD01 official", "ESD02 official"],
+          options: ["ESD01 official", "ESD02 official", "Destoroyah Blue"],
         },
         { label: "Test decks", options: ["Sample A", "Sample B"] },
       ]);
@@ -125,7 +125,7 @@ test("Deckbuilder: a test deck shows after the starters, opens with its list, an
   await page.goto("/decks");
   await page.getByTestId("db-my-decks").click();
   const win = page.getByTestId("db-decks-window");
-  await expect(win.getByTestId("db-starter")).toHaveCount(2);
+  await expect(win.getByTestId("db-starter")).toHaveCount(3);
   const tests = win.getByTestId("db-test-deck");
   await expect(tests).toHaveText([/^Sample A\s*Legal/, /^Sample B\s*Legal/]);
   await tests.nth(0).getByTestId("db-load").click();

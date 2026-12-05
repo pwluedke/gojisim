@@ -51,6 +51,7 @@ describe("the Online deck picker's entries (#513)", () => {
     expect(STARTERS.map(optionText)).toEqual([
       "ESD01 official",
       "ESD02 official",
+      "Destoroyah Blue",
     ]);
   });
 });

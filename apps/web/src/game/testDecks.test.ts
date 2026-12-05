@@ -87,6 +87,7 @@ describe("#359 test decks in the pickers", () => {
     expect(options.map((o) => o.key)).toEqual([
       "official:ESD01",
       "official:ESD02",
+      "official:ESD04",
       "test:Sample A",
       "test:Sample B",
       "mine:d1",
@@ -94,7 +95,7 @@ describe("#359 test decks in the pickers", () => {
     expect(
       pickerGroups(options).map((g) => [g.label, g.options.length]),
     ).toEqual([
-      ["Starter decks", 2],
+      ["Starter decks", 3],
       ["Test decks", 2],
       ["My decks", 1],
     ]);

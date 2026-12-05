@@ -60,7 +60,7 @@ export interface OpenGame {
 /** What a player brings: one of their account's decks, or a starter. */
 export type DeckChoice =
   | { source: "mine"; id: string }
-  | { source: "official"; set: "ESD01" | "ESD02" };
+  | { source: "official"; set: "ESD01" | "ESD02" | "ESD04" };
 
 export type Answer =
   { ok: true; [key: string]: unknown } | { ok: false; error: string };
