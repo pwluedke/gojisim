@@ -2257,10 +2257,17 @@ export function cardRulesDead(
     // The ways the other card rules leave standing; all of them only when they leave none.
     const kept = [...blocks].filter((a) => !dead.has(a));
     const taken = new Set(kept.length > 0 ? kept : blocks);
+    // #582: the moves rule 7 itself removes (not those another rule removed first), so the trace
+    // and the Advisor can name it.
+    const removed: Action[] = [];
     for (const a of actions)
-      if (!taken.has(a) && !winsNow(state, a, me)) dead.add(a);
+      if (!taken.has(a) && !winsNow(state, a, me)) {
+        if (!dead.has(a)) removed.push(a);
+        dead.add(a);
+      }
     for (const a of taken) dead.delete(a);
     trace?.rule("card rule 7", "forced", taken);
+    trace?.rule("card rule 7", "removed", removed);
   }
   return dead;
 }

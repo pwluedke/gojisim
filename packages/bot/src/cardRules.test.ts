@@ -33,6 +33,7 @@ import { difficultySettings, PRESETS } from "./difficulty";
 import { botInput, decklistsOf, seededRng } from "./input";
 import { decide } from "./ismcts";
 import { counters } from "./rules";
+import { traceSink } from "./trace";
 import { add, DECKS, real, withGodzilla1995 } from "./testkit/cardRules";
 
 /** The card-play rules for Medium and Hard (Nov 12), on built positions at P1's play timing. */
@@ -762,6 +763,27 @@ describe(
       });
       expect(old.has(play(1))).toBe(true);
       expect(old.has(play(8))).toBe(false);
+    });
+
+    it("#582: rule 7 reports to the trace the moves it removes, not only the ones it keeps (the #305 position: passing is removed)", () => {
+      const { state } = exactCounter();
+      const legal = getLegalActions(state, "P1");
+      const sink = traceSink();
+      const dead = cardRulesDead(state, legal, "P1", undefined, {}, sink);
+      const of = (effect: string) =>
+        sink.notes
+          .filter((n) => n.id === "card rule 7" && n.effect === effect)
+          .flatMap((n) => n.actions);
+      const forced = of("forced");
+      const removed = of("removed");
+      expect(forced.length).toBeGreaterThan(0);
+      // Passing is among the moves rule 7 removes, and it's named.
+      const pass = legal.find((a) => a.type === "pass")!;
+      expect(dead.has(pass)).toBe(true);
+      expect(removed).toContain(pass);
+      // Every move it names is removed, and none of the moves it keeps is named.
+      for (const a of removed) expect(dead.has(a)).toBe(true);
+      for (const a of forced) expect(removed).not.toContain(a);
     });
 
     it("#305: with the counter already made, rule 7 forces no block (a second King over your Godzilla (2023) would undo it)", () => {
