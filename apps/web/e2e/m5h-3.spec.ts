@@ -44,12 +44,17 @@ test("Showa Poster's fight card: boxed deck names in Dela Gothic One over a star
   expect(vs.color).toBe("rgb(215, 38, 30)");
   expect(vs.shadow).toContain("rgb(26, 20, 16)");
   expect((await style("fight-card")).image).toContain("conic-gradient");
-  // The names still fit their line.
+  // Each name fits its line, or (a long one, such as the starters' "ESD02 - Heisei Series
+  // Godzilla", Dec 4) is cut with its full name in the tooltip (#18).
   for (const id of ["fight-deck-you", "fight-deck-opp"])
     expect(
       await page
         .getByTestId(id)
-        .evaluate((el) => el.scrollWidth <= el.clientWidth + 1),
+        .evaluate(
+          (el) =>
+            el.scrollWidth <= el.clientWidth + 1 ||
+            el.getAttribute("data-cut") === "true",
+        ),
     ).toBe(true);
 });
 
@@ -68,9 +73,13 @@ test("#18 the fight card names your deck, VS, then the bot's deck in the bundled
   await greyTheme(page);
   await vsBot(page, 2);
   const card = page.getByTestId("fight-card");
-  await expect(page.getByTestId("fight-deck-you")).toHaveText("ESD01 official");
+  await expect(page.getByTestId("fight-deck-you")).toHaveText(
+    "ESD01 - Godzilla Minus One",
+  );
   await expect(page.getByTestId("fight-vs")).toHaveText("VS");
-  await expect(page.getByTestId("fight-deck-opp")).toHaveText("ESD02 official");
+  await expect(page.getByTestId("fight-deck-opp")).toHaveText(
+    "ESD02 - Heisei Series Godzilla",
+  );
   await expect(page.getByTestId("fight-bot-opp")).toHaveText("Bot (Medium)");
   await expect(page.getByTestId("fight-bot-you")).toHaveCount(0);
   // Above the battle log, in its column.
@@ -120,15 +129,21 @@ test("#18 a long deck name shrinks, then is cut with its full name in the toolti
     "utf8",
   );
   await importInDeckbuilder(page, list, name);
+  // A short name for the opponent's side (the starters' names are long since Dec 4).
+  await importInDeckbuilder(page, list, "Short");
   await page.goto("/play");
-  await page
-    .getByTestId("deck-P1")
-    .selectOption(
-      (await page
-        .getByTestId("deck-P1")
-        .locator("option", { hasText: "AAAA" })
-        .getAttribute("value")) ?? "",
-    );
+  for (const [seat, text] of [
+    ["P1", "AAAA"],
+    ["P2", "Short"],
+  ] as const)
+    await page
+      .getByTestId(`deck-${seat}`)
+      .selectOption(
+        (await page
+          .getByTestId(`deck-${seat}`)
+          .locator("option", { hasText: text })
+          .getAttribute("value")) ?? "",
+      );
   await page.getByTestId("start-game").click();
   await page.getByTestId("first-pick-card-0").click();
   await page.getByTestId("first-pick-continue").click();

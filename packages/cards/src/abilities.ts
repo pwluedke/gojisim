@@ -7,6 +7,8 @@ import esc01 from "../data/abilities/ESC01.json";
 import fc01 from "../data/abilities/FC01.json";
 import esd01 from "../data/abilities/ESD01.json";
 import esd02 from "../data/abilities/ESD02.json";
+import esd03 from "../data/abilities/ESD03.json";
+import esd04 from "../data/abilities/ESD04.json";
 import esd05 from "../data/abilities/ESD05.json";
 import pr from "../data/abilities/PR.json";
 
@@ -108,6 +110,11 @@ export const SelectorSchema = z.strictObject({
   this: z.literal(true).optional(),
   /** Excludes the source card (Q6). */
   other: z.literal(true).optional(),
+  /**
+   * Not a card bound under any of these names (ESD03-008: "destroy all other battle cards" than
+   * the ones each player chose to keep).
+   */
+  notBound: z.array(z.string().min(1)).min(1).optional(),
   type: z.enum(["Monster", "Battle", "Strategy"]).optional(),
   name: z.string().min(1).optional(),
   /** Every listed trait must be present. */
@@ -170,6 +177,11 @@ const AmountReadSchema = z.union([
   z.strictObject({ boundCount: z.string().min(1) }),
   /** C4: distinct colors among the cards a selector picks, White included (EBP03-067). */
   z.strictObject({ colorsAmong: SelectorSchema, times: z.number().int() }),
+  /**
+   * The number of the zone this card occupies (ESD03-004, ESD05-001): its zone on the field, or
+   * the zone its master's monster occupies for an invading monster card (3.2.3.1).
+   */
+  z.strictObject({ zoneOf: z.literal("this") }),
   /** Per zone of a player's with no card, not counting the zone their monster occupies. */
   z.strictObject({
     unoccupiedZonesOf: PlayerRefSchema,
@@ -197,6 +209,12 @@ export const ChooserSchema = z.enum(["you", "opponent"]);
 export const GateSchema = z.discriminatedUnion("gate", [
   z.strictObject({ gate: z.literal("turn"), whose: WhoseSchema }),
   z.strictObject({ gate: z.literal("awakening"), zone: ZoneSchema }),
+  /**
+   * Dominate (ESD03–ESD05, Dec 4, 2026): active while your monster card is in the same zone as, or
+   * a zone ahead of, your opponent's monster card (the cards' reminder text; Paul's ruling, Dec 4,
+   * decision 896; the CR doesn't cover it yet).
+   */
+  z.strictObject({ gate: z.literal("dominate") }),
 ]);
 export type Gate = z.infer<typeof GateSchema>;
 
@@ -402,8 +420,13 @@ const DestroyTargetSchema = z.strictObject({
   order: z
     .enum(["lowestRank", "leftmost", "rightmost", "lowestZone"])
     .optional(),
-  /** X: with `count: "anyNumber"`, the picked cards' ranks total at most this (EBP04-024). */
-  maxTotalRank: z.number().int().positive().optional(),
+  /**
+   * X: with `count: "anyNumber"`, the picked cards' ranks total at most this (EBP04-024): a number,
+   * or a bound card's value ("the rank of the discarded card", ESD05-002).
+   */
+  maxTotalRank: z
+    .union([z.number().int().positive(), ValueRefSchema])
+    .optional(),
 });
 
 /** Every effect may bind what it touched with `as`, for later effects of one resolution. */
@@ -523,9 +546,21 @@ export type Effect =
       as?: string | undefined;
     }
   | {
+      /**
+       * ESD03-008: a player picks cards and they're bound under `as`, nothing more; a later effect
+       * uses the binding ("each player chooses 1 battle card …").
+       */
+      effect: "chooseCards";
+      target: Selector;
+      count: Count;
+      chooser: "you" | "opponent";
+      as: string;
+    }
+  | {
       effect: "mill";
       player: EffectPlayer;
-      count: number;
+      /** ESD05-001: the number of the zone this card occupies (`zoneOf`). */
+      count: Amount;
       as?: string | undefined;
     }
   | {
@@ -536,7 +571,8 @@ export type Effect =
         | { filter: Selector; count: Count }
         | { filter: Selector; count: Count }[];
       keep?: boolean | undefined;
-      rest: "discard";
+      /** ESD03-004: the rest back into the deck, then shuffled. */
+      rest: "discard" | "shuffleIntoDeck";
       as?: string | undefined;
     }
   | {
@@ -816,9 +852,16 @@ export const EffectSchema: z.ZodType<Effect> = z.lazy(() =>
       ...asField,
     }),
     z.strictObject({
+      effect: z.literal("chooseCards"),
+      target: SelectorSchema,
+      count: CountSchema,
+      chooser: ChooserSchema,
+      as: z.string().min(1),
+    }),
+    z.strictObject({
       effect: z.literal("mill"),
       player: EffectPlayerSchema,
-      count: z.number().int().positive(),
+      count: AmountSchema,
       ...asField,
     }),
     /** E3: reveal the top N; take the matching cards into the hand, the rest to the discard pile. */
@@ -838,7 +881,11 @@ export const EffectSchema: z.ZodType<Effect> = z.lazy(() =>
        * (EBP04-079 plays them); otherwise they go to the hand.
        */
       keep: z.boolean().optional(),
-      rest: z.literal("discard"),
+      /**
+       * Where the cards not taken go: the discard pile, or back into the deck, which is then
+       * shuffled (ESD03-004, 5.10, 5.3; Dec 4, 2026).
+       */
+      rest: z.enum(["discard", "shuffleIntoDeck"]),
       ...asField,
     }),
     /**
@@ -1373,6 +1420,8 @@ export const ABILITY_FILES: Record<string, unknown> = {
   ESC01: esc01,
   ESD01: esd01,
   ESD02: esd02,
+  ESD03: esd03,
+  ESD04: esd04,
   FC01: fc01,
   PR: pr,
   ESD05: esd05,

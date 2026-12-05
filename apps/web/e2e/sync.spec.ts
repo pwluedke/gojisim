@@ -86,7 +86,11 @@ async function saveLocalDeck(page: Page, name: string) {
 
 /** The Deckbuilder's My decks window's full deck names, polled until they read `names`. */
 async function expectNames(page: Page, names: string[]) {
-  await expect.poll(() => myDeckNames(page)).toEqual(names);
+  // #564: it often follows a navigation, and on CI a dev-server page load spends about 5 s on
+  // modules before the app's first request, so the default 5 s poll ran out.
+  await expect
+    .poll(() => myDeckNames(page), { timeout: 15_000 })
+    .toEqual(names);
 }
 
 test("#152: at first sign-in, this browser's decks are offered once (a name clash asks), the account's arrive, and changes go to the account", async ({

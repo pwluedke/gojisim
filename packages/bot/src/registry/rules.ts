@@ -8,3 +8,4 @@ import "../rules/discardKeepsCounter";
 import "../rules/invadeDisrupts";
 import "../rules/takeAfterYes";
 import "../rules/wranglerCounteredAnyway";
+import "../rules/wranglerResetDespair";

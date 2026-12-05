@@ -29,6 +29,7 @@ import mxEvolutionMeasured from "./mxEvolutionMeasured";
 import mxFearReach from "./mxFearReach";
 import mxFillBoard from "./mxFillBoard";
 import mxLanding from "./mxLanding";
+import mxLandingCounter from "./mxLandingCounter";
 import mxManda from "./mxManda";
 import mxPlan from "./mxPlan";
 import mxProtectZones from "./mxProtectZones";
@@ -86,6 +87,7 @@ import wranglerMillChance from "./wranglerMillChance";
 import wranglerPlan from "./wranglerPlan";
 import wranglerPushLine from "./wranglerPushLine";
 import wranglerRageFirst from "./wranglerRageFirst";
+import wranglerResetDespair from "./wranglerResetDespair";
 import wranglerResetLine from "./wranglerResetLine";
 import wranglerSafeZone from "./wranglerSafeZone";
 import wranglerSaveGam from "./wranglerSaveGam";
@@ -126,6 +128,7 @@ export const SWITCHES = [
   mxFearReach,
   mxFillBoard,
   mxLanding,
+  mxLandingCounter,
   mxManda,
   mxPlan,
   mxProtectZones,
@@ -183,6 +186,7 @@ export const SWITCHES = [
   wranglerPlan,
   wranglerPushLine,
   wranglerRageFirst,
+  wranglerResetDespair,
   wranglerResetLine,
   wranglerSafeZone,
   wranglerSaveGam,

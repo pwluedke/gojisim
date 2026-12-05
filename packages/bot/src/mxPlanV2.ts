@@ -5,6 +5,7 @@ import {
   counterPowerOf,
   type GameState,
   getCounterPower,
+  getLegalActions,
   getThreat,
   isBattle,
   type PlayerId,
@@ -191,6 +192,52 @@ function printedPower(
 /** The Monster X plan's switches (#402): one key per `mxPlan` switch file, each on by default. */
 export type MxPlanOptions = GroupOptions<"mxPlan">;
 
+/**
+ * Giant Unknown Creature EBP02-001: [opponent-turn] at the start of the counter phase, its owner
+ * may discard a strategy card to raise its rage by 1 (#334). The bot can't see their hand, so a
+ * card in it counts.
+ */
+const COUNTER_PHASE_RAGE: Record<string, number> = { "EBP02-001": 1 };
+
+/** The opponent's threat with the rage their monster can add in the counter phase (#334). */
+function boostedThreat(state: GameState, opponent: PlayerState): number {
+  const top = opponent.invadingMonsterZone.at(-1);
+  const extra =
+    COUNTER_PHASE_RAGE[cardData(state, top)?.deckCardNumber ?? ""] ?? 0;
+  if (extra === 0 || opponent.hand.length === 0)
+    return getThreat(state, opponent.id);
+  const boosted = JSON.parse(JSON.stringify(state)) as GameState;
+  const them = boosted.players.find((p) => p.id === opponent.id);
+  if (them) them.rage += extra;
+  return getThreat(boosted, opponent.id);
+}
+
+/**
+ * #334: a Godzilla Landing played out, then whether this turn's counter is made, at once or with
+ * one more play (card rule 20's reach), against the opponent's threat with their counter-phase
+ * boosts.
+ */
+function landingLeadsToCounter(
+  state: GameState,
+  landing: Action,
+  player: PlayerId,
+): boolean {
+  const after = playOut(state, landing);
+  if (!after || after.result) return false;
+  const holds = (s: GameState) => {
+    const me = s.players.find((p) => p.id === player);
+    const them = s.players.find((p) => p.id !== player);
+    return !!me && !!them && counterPowerOf(s, me) >= boostedThreat(s, them);
+  };
+  if (holds(after)) return true;
+  if (after.pendingChoice || after.turnPlayer !== player) return false;
+  return getLegalActions(after, player).some((b) => {
+    if (b.type === "pass" || b.type === "concede") return false;
+    const next = playOut(after, b);
+    return !!next && !next.result && holds(next);
+  });
+}
+
 export function mxPlanV2Verdict(
   state: GameState,
   actions: readonly Action[],
@@ -207,6 +254,7 @@ export function mxPlanV2Verdict(
     protectZones = true,
     fillBoard = true,
     evolutionMeasured = true,
+    landingCounter = true,
   } = options;
   const dead = new Map<Action, number>();
   const kill = (a: Action, rule: number) => {
@@ -528,7 +576,16 @@ export function mxPlanV2Verdict(
   // can't advance), nor when the counter is made without it (it sends them back anyway).
   if (landing && ((opponent.monsterPosition ?? 0) >= 8 || countered))
     for (const a of strategies(LANDING)) kill(a, 9);
-  else if (strategies(LANDING).length > 0) for (const a of passes) kill(a, 9);
+  else if (strategies(LANDING).length > 0) {
+    // #334 (`mxLandingCounter`): the push only when this turn's counter follows it and holds
+    // against the opponent's counter-phase boosts; else the Landing waits, and passing may go.
+    if (
+      landingCounter &&
+      !strategies(LANDING).some((a) => landingLeadsToCounter(state, a, player))
+    )
+      for (const a of strategies(LANDING)) kill(a, 9);
+    else for (const a of passes) kill(a, 9);
+  }
 
   // Rule 10: Captured! only when nothing else you can play makes this turn's counter.
   for (const a of strategies(CAPTURED)) {

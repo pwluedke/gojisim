@@ -17,6 +17,9 @@ const humanBoard = (page: Page) => vsBot(page, 2);
 test("each theme changes the page background and survives a reload; Showa Poster is the default", async ({
   page,
 }) => {
+  // #564: five /play loads and four bot games. On CI a dev-server /play load takes about 8 s
+  // (about 700 unbundled modules), so the default 30 s ran out; slow() triples it.
+  test.slow();
   await humanBoard(page);
   await expect(page.locator("html")).toHaveAttribute("data-theme", "showa");
   const seen = new Set<string>();

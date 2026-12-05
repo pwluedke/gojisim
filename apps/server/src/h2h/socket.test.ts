@@ -209,7 +209,7 @@ describe("head to head over Socket.io (M9a)", () => {
     expect(await ask(bob, "concede", { gameId })).toEqual({ ok: true });
     const end = await over;
     expect(end.outcome?.winner).toBe("P1");
-    expect(end.opponent?.deckName).toBe("ESD02 official");
+    expect(end.opponent?.deckName).toBe("ESD02 - Heisei Series Godzilla");
 
     const day = readdirSync(dirs.recordsDir)[0] as string;
     const record = JSON.parse(
@@ -544,7 +544,7 @@ describe("head to head over Socket.io (M9a)", () => {
     });
     const m = await picking;
     expect(m.phase).toBe("picking");
-    expect(m.yourDeckName).toBe("ESD01 official");
+    expect(m.yourDeckName).toBe("ESD01 - Godzilla Minus One");
     expect(m.names).toEqual({ P1: "Alice", P2: "Bob" });
     expect(await ask(alice, "rejoin", { gameId: next })).toMatchObject({
       ok: true,

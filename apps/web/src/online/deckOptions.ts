@@ -1,5 +1,6 @@
 import { parseDeckList } from "@gojisim/cards/deck-lists";
 import type { AccountDeck } from "../game/accountSync";
+import { starterLabel } from "../game/decks";
 import type { DeckChoice } from "./client";
 
 /** One entry in the Online screen's "Your deck" picker. */
@@ -10,14 +11,14 @@ export interface DeckOption {
   choice: DeckChoice;
 }
 
-export const STARTERS: DeckOption[] = (["ESD01", "ESD02"] as const).map(
-  (set) => ({
-    key: `official:${set}`,
-    label: `${set} official`,
-    tags: [],
-    choice: { source: "official", set },
-  }),
-);
+export const STARTERS: DeckOption[] = (
+  ["ESD01", "ESD02", "ESD03", "ESD04", "ESD05"] as const
+).map((set) => ({
+  key: `official:${set}`,
+  label: starterLabel(set),
+  tags: [],
+  choice: { source: "official", set },
+}));
 
 /**
  * The player's account decks as picker entries, by name (#513): each one's tags come from its

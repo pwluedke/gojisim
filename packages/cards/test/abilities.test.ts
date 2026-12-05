@@ -61,7 +61,7 @@ describe("ability data (format.md)", () => {
     expect(getAllCards().some((c) => c.id === MANUAL_TEST_CARD.id)).toBe(false);
   });
 
-  it("M12g: every card with text is implemented (the 389 in scope, ESD05-005 included, plus the 5 tokens), but the new English starters' cards still on their way", () => {
+  it("M12g: every card with text is implemented (the 389 in scope, ESD05-005 included, the 5 tokens, and the 18 new cards of the English starters ESD03–ESD05)", () => {
     const withText = new Set(
       getAllCards()
         .filter((c) => c.type !== "Rage")
@@ -70,19 +70,9 @@ describe("ability data (format.md)", () => {
     const notDone = [...withText].filter(
       (n) => getCardAbilities(n).status !== "implemented",
     );
-    // Dec 4, 2026: ESD03–ESD05's new cards came in as data first (Paul); until their abilities
-    // land (with existing effects, then the engine PR), players resolve them by hand ("manual").
-    // Each one leaves this list as it's implemented.
-    const PENDING = [
-      ...[1, 2, 3, 4, 5, 6, 7, 8].map((n) => `ESD03-00${n}`),
-      ...[1, 2, 3, 4, 5, 6].map((n) => `ESD04-00${n}`),
-      ...[1, 2, 3, 4].map((n) => `ESD05-00${n}`),
-    ];
-    expect(notDone.sort()).toEqual(
-      PENDING.filter((n) => notDone.includes(n)).sort(),
-    );
-    expect(notDone.every((n) => PENDING.includes(n))).toBe(true);
-    for (const n of notDone) expect(getCardAbilities(n).status).toBe("manual");
+    // Dec 4, 2026: ESD03–ESD05's cards came in as data first, then their abilities (#579 and
+    // this PR); none is left for players to resolve by hand.
+    expect(notDone).toEqual([]);
     expect(withText.size).toBe(394 + 18);
     expect(
       getAllCards().every((c) => c.type !== "Rage" || c.text.trim() === ""),

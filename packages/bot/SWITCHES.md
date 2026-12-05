@@ -182,6 +182,12 @@ Default 1 · built · from #335
 
 The Monster X plan's rule from #335: don't play Godzilla Landing when the opponent's monster is already in zone 8, or when you already have enough counter power to counter the opponent's monster without it.
 
+### `mxLandingCounter`
+
+Default 1 · built · from #334
+
+The Monster X plan's Landing rule (rule 9) with the counter checked (#334): Godzilla Landing EBP01-030 is favored over passing only when, played out, this turn's counter is made after it (at once or with one more play), against the opponent's threat plus the rage their monster can add in the counter phase (Giant Unknown Creature EBP02-001: +1 rage for a discarded strategy card, counted whenever they hold a card). Otherwise the Landing is argued against and passing may go. This needs version 2 of the Monster X plan (`mxPlan` set to 2).
+
 ### `mxManda`
 
 Default 1 · built · from #338
@@ -523,6 +529,12 @@ The Wrangler plan's push line: a push strategy card (The Slithering Disaster, Go
 Default 1 · built · from #507
 
 The Wrangler plan's rage-first order: when an invasion that triggers Godzilla Against Mechagodzilla EBP01-073's rage reset gives you enough counter power to counter the opponent's monster right away, a rage gain whose Godzilla (2023) EBP01-010 destroy hits one of their cards now, after which that invasion is still there, goes first and the invasion waits (rage, invade, rage), so both destroys land. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
+### `wranglerResetDespair`
+
+Default 1 · built · from #322
+
+The Wrangler plan's reset-then-Despair line (#322): with Despair EBP02-018 in hand and nothing it can hit (the opponent's 3 rage protects their Kings), an invasion that makes Godzilla Against Mechagodzilla EBP01-073 lower their rage, after which Despair has a target no card rule removes, is freed from the plan's holds (measured by playing the invasion out). An invasion paid with Despair or Godzilla Against Mechagodzilla stays held.
 
 ### `wranglerResetLine`
 
