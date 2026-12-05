@@ -15,9 +15,11 @@ const pick = (set: string) =>
 describe("online starter decks", () => {
   it("ESD03 Godzilla Red, ESD04 Destoroyah Blue and ESD05 King Ghidorah Green (Paul, Dec 4, 2026) can be picked online, like ESD01 and ESD02", () => {
     const names: Record<string, string> = {
-      ESD03: "Godzilla Red",
-      ESD04: "Destoroyah Blue",
-      ESD05: "King Ghidorah Green",
+      ESD01: "ESD01 - Godzilla Minus One",
+      ESD02: "ESD02 - Heisei Series Godzilla",
+      ESD03: "ESD03 - Godzilla Red",
+      ESD04: "ESD04 - Destoroyah Blue",
+      ESD05: "ESD05 - King Ghidorah Green",
     };
     for (const set of ["ESD01", "ESD02", "ESD03", "ESD04", "ESD05"]) {
       const found = pick(set);

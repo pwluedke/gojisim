@@ -97,7 +97,7 @@ test("the badges name a restricted card, its limit and the date (Gravity Beam, b
     "utf8",
   );
   const list = starter
-    .replace("[deck] Starter Deck - Godzilla Minus One", "[deck] Beam Test")
+    .replace("[deck] ESD01 - Godzilla Minus One", "[deck] Beam Test")
     .replace("\n2 ESD01-004\n", "\n1 ESD01-004\n1 EBP01-079\n");
   expect(list).toContain("1 EBP01-079");
   await importInDeckbuilder(page, list, "Beam Test");

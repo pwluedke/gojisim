@@ -25,17 +25,20 @@ function firstDeck(text: string): NamedDeck {
 }
 
 /**
- * A starter's name in the pickers: "ESD01 official" and "ESD02 official" as before; ESD03 is
- * "Godzilla Red", ESD04 "Destoroyah Blue" and ESD05 "King Ghidorah Green" (Paul, Dec 4, 2026: exactly that, no set code).
+ * A starter's name in every picker (Paul, Dec 4, 2026): "<set> - <name>", exactly. Only the label
+ * and the list's `[deck]` name; the keys (`official:ESD01`, …) stay, so saved games, records and
+ * old online picks still resolve.
  */
+export const STARTER_NAMES: Readonly<Record<string, string>> = {
+  ESD01: "ESD01 - Godzilla Minus One",
+  ESD02: "ESD02 - Heisei Series Godzilla",
+  ESD03: "ESD03 - Godzilla Red",
+  ESD04: "ESD04 - Destoroyah Blue",
+  ESD05: "ESD05 - King Ghidorah Green",
+};
 export function starterLabel(set: string): string {
   return STARTER_NAMES[set] ?? `${set} official`;
 }
-const STARTER_NAMES: Readonly<Record<string, string>> = {
-  ESD03: "Godzilla Red",
-  ESD04: "Destoroyah Blue",
-  ESD05: "King Ghidorah Green",
-};
 
 const OFFICIAL: DeckOption[] = [
   ["ESD01", esd01Starter],

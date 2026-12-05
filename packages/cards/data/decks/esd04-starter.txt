@@ -1,4 +1,4 @@
-[deck] Destoroyah Blue
+[deck] ESD04 - Destoroyah Blue
 # origin: official English starter ESD04, Battle Begins! Starter Deck "Destoroyah・Blue" (Dec 4,
 # 2026); card counts and the name "Destoroyah Blue" from Paul (Dec 4). His totals per card split like ESD01's list: one copy of
 # each monster card in the monster deck, the rest in the main deck.

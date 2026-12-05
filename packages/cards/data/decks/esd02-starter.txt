@@ -1,4 +1,4 @@
-[deck] Starter Deck - Heisei Series Godzilla
+[deck] ESD02 - Heisei Series Godzilla
 [monster deck]
 1 ESD02-001
 1 ESD02-002

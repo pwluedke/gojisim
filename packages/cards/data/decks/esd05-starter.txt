@@ -1,4 +1,4 @@
-[deck] King Ghidorah Green
+[deck] ESD05 - King Ghidorah Green
 # origin: official English starter ESD05, Battle Begins! Starter Deck "King Ghidorah・Green"
 # (Dec 4, 2026); card counts and the name "King Ghidorah Green" from Paul (Dec 4). His totals per
 # card split like ESD01's list: one monster card of each rank in the monster deck (ESD05-001 as

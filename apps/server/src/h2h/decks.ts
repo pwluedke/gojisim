@@ -28,10 +28,13 @@ const STARTERS = {
   ESD05: "esd05-starter.txt",
 } as const;
 
-const STARTER_NAMES: Partial<Record<keyof typeof STARTERS, string>> = {
-  ESD03: "Godzilla Red",
-  ESD04: "Destoroyah Blue",
-  ESD05: "King Ghidorah Green",
+// Paul, Dec 4, 2026: each starter's name, exactly (the same as the web pickers' labels).
+const STARTER_NAMES: Record<keyof typeof STARTERS, string> = {
+  ESD01: "ESD01 - Godzilla Minus One",
+  ESD02: "ESD02 - Heisei Series Godzilla",
+  ESD03: "ESD03 - Godzilla Red",
+  ESD04: "ESD04 - Destoroyah Blue",
+  ESD05: "ESD05 - King Ghidorah Green",
 };
 
 const require = createRequire(import.meta.url);
@@ -69,9 +72,7 @@ export function resolveDeck(
   ) {
     const set = c.set as keyof typeof STARTERS;
     text = starterText(set);
-    // Paul, Dec 4, 2026: ESD03 to ESD05 go by their names (STARTER_NAMES), exactly; ESD01 and
-    // ESD02 keep "<set> official".
-    name = STARTER_NAMES[set] ?? `${set} official`;
+    name = STARTER_NAMES[set];
   } else return { ok: false, error: "bad-deck" };
   const parsed = parseDeckList(text);
   const deck = parsed.decks[0];

@@ -1,4 +1,4 @@
-[deck] Godzilla Red
+[deck] ESD03 - Godzilla Red
 # origin: official English starter ESD03, Battle Begins! Starter Deck "Godzilla・Red" (Dec 4,
 # 2026); card counts and the name "Godzilla Red" from Paul (Dec 4). His totals per card split
 # like ESD01's list: one copy of each of ESD03-001 to 004 in the monster deck (ESD03-004 is its

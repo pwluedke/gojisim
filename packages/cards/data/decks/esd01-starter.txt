@@ -1,4 +1,4 @@
-[deck] Starter Deck - Godzilla Minus One
+[deck] ESD01 - Godzilla Minus One
 [monster deck]
 1 ESD01-001
 1 ESD01-002

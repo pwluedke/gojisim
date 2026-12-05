@@ -49,11 +49,11 @@ describe("the Online deck picker's entries (#513)", () => {
 
   it("labels the starters by set", () => {
     expect(STARTERS.map(optionText)).toEqual([
-      "ESD01 official",
-      "ESD02 official",
-      "Godzilla Red",
-      "Destoroyah Blue",
-      "King Ghidorah Green",
+      "ESD01 - Godzilla Minus One",
+      "ESD02 - Heisei Series Godzilla",
+      "ESD03 - Godzilla Red",
+      "ESD04 - Destoroyah Blue",
+      "ESD05 - King Ghidorah Green",
     ]);
   });
 });

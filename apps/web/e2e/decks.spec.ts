@@ -189,11 +189,11 @@ test("#157: the header opens Import and My decks (starters, your decks, Export a
   await page.getByTestId("db-my-decks").click();
   const win = page.getByTestId("db-decks-window");
   await expect(win.getByTestId("db-starter")).toHaveText([
-    /^ESD01 official/,
-    /^ESD02 official/,
-    /^Godzilla Red/,
-    /^Destoroyah Blue/,
-    /^King Ghidorah Green/,
+    /^ESD01 - Godzilla Minus One/,
+    /^ESD02 - Heisei Series Godzilla/,
+    /^ESD03 - Godzilla Red/,
+    /^ESD04 - Destoroyah Blue/,
+    /^ESD05 - King Ghidorah Green/,
   ]);
   await expect(win.getByTestId("db-export-all")).toBeDisabled();
   await expect(win.getByTestId("db-import-backup")).toBeVisible();

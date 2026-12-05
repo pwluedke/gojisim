@@ -9,8 +9,12 @@ test("debug viewer: 3 pass-only turns, step back, export and import", async ({
   );
 
   await page.getByTestId("seed-input").fill("20261021");
-  await page.getByTestId("deck-P1").selectOption({ label: "ESD01 official" });
-  await page.getByTestId("deck-P2").selectOption({ label: "ESD02 official" });
+  await page
+    .getByTestId("deck-P1")
+    .selectOption({ label: "ESD01 - Godzilla Minus One" });
+  await page
+    .getByTestId("deck-P2")
+    .selectOption({ label: "ESD02 - Heisei Series Godzilla" });
   await page.getByTestId("start-game").click();
   await expect(page.getByTestId("status-turn")).toHaveText("1");
   await expect(page.getByTestId("status-step")).toHaveText("7.3.2");
@@ -167,7 +171,7 @@ test("debug viewer: import deck lists into My decks, legality shown, illegal dec
     await import("node:fs/promises")
   ).readFile((await download.path()) as string, "utf8");
   expect(text).toContain("[deck] Sample/Legal Red");
-  expect(text).toContain("[deck] Starter Deck - Heisei Series Godzilla");
+  expect(text).toContain("[deck] ESD02 - Heisei Series Godzilla");
 });
 
 test("#161: every /debug deck is in the Deckbuilder, and the old /debug imports move to My decks once", async ({

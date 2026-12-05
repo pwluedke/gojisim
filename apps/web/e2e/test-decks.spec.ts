@@ -83,11 +83,11 @@ test("both seats list the Starter decks, then the Test decks", async ({
         {
           label: "Starter decks",
           options: [
-            "ESD01 official",
-            "ESD02 official",
-            "Godzilla Red",
-            "Destoroyah Blue",
-            "King Ghidorah Green",
+            "ESD01 - Godzilla Minus One",
+            "ESD02 - Heisei Series Godzilla",
+            "ESD03 - Godzilla Red",
+            "ESD04 - Destoroyah Blue",
+            "ESD05 - King Ghidorah Green",
           ],
         },
         { label: "Test decks", options: ["Sample A", "Sample B"] },
