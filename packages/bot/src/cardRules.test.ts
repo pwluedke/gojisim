@@ -15,6 +15,7 @@ import {
 import { describe, expect, it } from "vitest";
 import {
   blockingPlays,
+  invasionWinsNextTurn,
   cardRulesDead,
   removalBelowPrice,
   removalVerdicts,
@@ -536,6 +537,56 @@ describe(
       expect(
         blockingPlays(held.state, getLegalActions(held.state, "P1"), "P1").size,
       ).toBe(0);
+    });
+
+    describe("`rule7Lethal` (Paul, Dec 6): the block is forced only against an invasion that can win next turn", () => {
+      /** `exposed()` with their monster at `at` and only `cards` in their hand, no deck or board. */
+      const threat = (at: number, cards: string[]) => {
+        const t = exposed();
+        const opp = t.state.players[1] as PlayerState;
+        opp.monsterPosition = at as PlayerState["monsterPosition"];
+        opp.deck = [];
+        // A monster card left in their monster deck (King Ghidorah (1964) EBP02-045, no advance),
+        // so rule 36's final counter stays out of it.
+        opp.monsterDeck = [add(t.state, real("EBP02-045"), "P2")];
+        opp.zones = Object.fromEntries(
+          Object.keys(opp.zones).map((z) => [z, []]),
+        ) as unknown as PlayerState["zones"];
+        opp.hand = cards.map((n) => add(t.state, real(n), "P2"));
+        return t;
+      };
+      const forced = (state: GameState, on: boolean) => {
+        const legal = getLegalActions(state, "P1");
+        // The block alone: rule 20's way to the counter (also traced as rule 7) is left out.
+        const dead = cardRulesDead(state, legal, "P1", undefined, {
+          rule7Lethal: on,
+          counterAlways: false,
+          counterFirst: false,
+        });
+        return legal.some((a) => a.type === "pass" && dead.has(a));
+      };
+      // Godzilla vs. Mechagodzilla EBP01-028: invasion icon 1. Jet Jaguar (2024) EBP01-026: icon 2.
+      it("their monster at zone 8: any paid card wins (5.13.1.1.2), so the bot still blocks", () => {
+        const { state } = threat(8, ["EBP01-028"]);
+        expect(invasionWinsNextTurn(state, "P1")).toBe(true);
+        expect(forced(state, true)).toBe(true);
+      });
+
+      it("at zone 7 with a 2-zone invasion card possible for them (8.6.1.2): still blocks", () => {
+        const { state } = threat(7, ["EBP01-026"]);
+        expect(invasionWinsNextTurn(state, "P1")).toBe(true);
+        expect(forced(state, true)).toBe(true);
+      });
+
+      it("at zone 7 with only 1-zone cards, or at zone 6: no invasion can win next turn, so other plays stay (the switch off forces the block, as before)", () => {
+        const seven = threat(7, ["EBP01-028"]);
+        expect(invasionWinsNextTurn(seven.state, "P1")).toBe(false);
+        expect(forced(seven.state, true)).toBe(false);
+        expect(forced(seven.state, false)).toBe(true);
+        const six = threat(6, ["EBP01-026"]);
+        expect(invasionWinsNextTurn(six.state, "P1")).toBe(false);
+        expect(forced(six.state, true)).toBe(false);
+      });
     });
 
     it("#272: Godzilla, King of the Monsters EBP01-075 (protected in zones 1-5) goes in zones 1-5 when it can", () => {

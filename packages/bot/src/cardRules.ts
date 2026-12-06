@@ -857,6 +857,56 @@ export function blockingPlays(
 }
 
 /**
+ * `rule7Lethal` (Paul, Dec 6): whether the opponent's invasion next turn can win the game (5.13.1.1.2)
+ * if your zone 8 stays open. They invade once a turn (8.6.2), as many zones as the paid card's
+ * icon, and an invasion step out of zone 8 wins; an advance by an effect first (not an invasion,
+ * so it can't win itself) can bring the monster one zone closer. Read from every card they may
+ * still have (hand, deck, monster deck and board, the bot's guess for the hidden ones), so a
+ * possible threat counts. The tester records (Dec 6): left open with their monster at 6, never
+ * lost to it next turn (0 of 46); at 7-8, lost 5 of 6.
+ */
+export function invasionWinsNextTurn(state: GameState, me: PlayerId): boolean {
+  const opponent = state.players.find((p) => p.id !== me);
+  const at = opponent?.monsterPosition;
+  if (!opponent || at === null || at === undefined) return false;
+  const pool = [
+    ...opponent.hand,
+    ...opponent.deck,
+    ...opponent.monsterDeck,
+    ...Object.values(opponent.zones).flat(2),
+    ...opponent.invadingMonsterZone,
+  ];
+  let icon = 0;
+  let push = 0;
+  for (const c of pool) {
+    const data = state.cards[c.cardId];
+    if (!data) continue;
+    if (opponent.hand.includes(c) || opponent.deck.includes(c))
+      icon = Math.max(icon, data.invadeZones ?? 0);
+    if (push === 0 && pushesOwnMonster(data.deckCardNumber, at)) push = 1;
+  }
+  // From zone 8 any paid card wins; the invasion's own steps start where the push leaves it.
+  return at + push + Math.max(icon, 1) >= 9;
+}
+
+/** `rule7Lethal`: a card whose effect advances its own player's monster past `at` (5.13.1). */
+function pushesOwnMonster(deckCardNumber: string, at: number): boolean {
+  const found = (node: unknown): boolean => {
+    if (Array.isArray(node)) return node.some(found);
+    if (!node || typeof node !== "object") return false;
+    const n = node as Record<string, unknown>;
+    if (
+      n["effect"] === "advance" &&
+      (n["player"] ?? "you") === "you" &&
+      (typeof n["toZone"] !== "number" || n["toZone"] > at)
+    )
+      return true;
+    return Object.values(n).some(found);
+  };
+  return found(getCardAbilities(deckCardNumber).abilities);
+}
+
+/**
  * Rule 7 (#305): the plays taken while the opponent's monster is in reach of your open zone 8: a
  * way to make the counter this turn (rule 9's), else a way to block.
  */
@@ -872,7 +922,11 @@ function forcedPlays(
     const final = finalCounterPlays(state, actions, me);
     if (final.size > 0) return final;
   }
-  const blocks = blockingPlays(state, actions, me, options);
+  // `rule7Lethal` (Paul, Dec 6): the block is forced only when their invasion next turn can win.
+  const blocks =
+    options.rule7Lethal && !invasionWinsNextTurn(state, me)
+      ? new Set<Action>()
+      : blockingPlays(state, actions, me, options);
   // #528 (`counterInvadeFirst`): an invasion is a step toward the counter too, so "invade, then
   // the King into the zone it opens" is a way, not only plays from the board as it is.
   const invade = options.counterInvadeFirst !== false;

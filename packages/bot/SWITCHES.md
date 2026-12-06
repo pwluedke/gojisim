@@ -296,6 +296,12 @@ Default 1 · built · from #339
 
 Play a [revenge] card into zone 8 only when an invasion this turn takes your own monster there.
 
+### `rule7Lethal`
+
+Default 0 · built · from #478
+
+Card rule 7, only against a lethal invasion: the zone 8 block is forced only when the opponent's invasion next turn could win the game: their monster at zone 8, or closer to it than their best invasion icon (plus one zone when one of their cards can advance their monster by an effect). Otherwise the bot is free to make other plays. A way to make the counter still comes first.
+
 ### `rules`
 
 Default 0; 1 from Hard (`difficulty.ts`) · kept · from #175
