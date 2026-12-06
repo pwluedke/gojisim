@@ -20,10 +20,17 @@ export default defineConfig({
   },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
   webServer: {
-    command: `pnpm dev --port ${PORT} --strictPort`,
+    // #564 (Paul, Dec 6): the built app, served by `vite preview` with the dev server's routes
+    // (vite.config.ts), not the dev server: a page there loads its ~700 modules one by one, which
+    // made the slow specs flaky. Built in development mode, so the dev-only parts the specs use
+    // (the dev sign-in, a Meta deck's bot results) stay in; the production build has its own
+    // specs (`e2e-prod/`). The build reads the `VITE_` variables below.
+    command: `pnpm exec vite build --mode development && pnpm exec vite preview --port ${PORT} --strictPort`,
     url: `http://localhost:${PORT}`,
-    // #564: on CI the dev server's own messages (a dependency re-optimized, a page reload) go into
-    // the job log; locally they stay out of the list reporter.
+    // The build first: up to 3 minutes before the server answers.
+    timeout: 180_000,
+    // On CI the build's and the server's messages go into the job log; locally they stay out of
+    // the list reporter.
     stdout: process.env.CI ? "pipe" : "ignore",
     // Uploads (M13b) go to a gitignored folder the specs read, never the repository's records/.
     env: {
@@ -36,6 +43,8 @@ export default defineConfig({
       GOJISIM_UPLOADS_PER_MINUTE: "1000",
       // #134: the What's new tag comes from a path the specs route, never GitHub's API.
       VITE_RELEASES_API: "/__e2e/releases/latest",
+      // Not a production server: the dev sign-in refuses to mount with NODE_ENV=production.
+      NODE_ENV: "development",
     },
   },
 });
