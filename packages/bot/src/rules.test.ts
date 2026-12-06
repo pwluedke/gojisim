@@ -632,3 +632,40 @@ describe("play rule 3, rage or stack (Nov 19 decision, `rageOrStack`)", () => {
     expect(rageStopsCounter([state], rage, "P1")).toBe(false);
   });
 });
+
+describe("play rule 2, looser for rage (Paul, Dec 6, `rageHoldLoose`)", () => {
+  const setup = (rage: number) => {
+    const { state, p1 } = base();
+    monster(state, p1, "EBP02-052");
+    const held = add(state, real("EBP02-054"), "P1");
+    p1.hand.push(held);
+    p1.rage = rage;
+    const actions = getLegalActions(state, "P1").filter(
+      (a) => a.type !== "concede",
+    );
+    const key = (a: Action) => actionKey(state, a);
+    const rage8 = actions.find(
+      (a) => a.type === "gainRage" && a.cardInstanceId === held.instanceId,
+    ) as Action;
+    return { state, actions, key, rage8 };
+  };
+
+  it("on, a held card can go to rage (8.4.1) while your rage is under 2", () => {
+    const { state, actions, key, rage8 } = setup(1);
+    expect(rage8).toBeDefined();
+    const on = applyRules(state, actions, "P1", key, true, undefined, {
+      rageHoldLoose: true,
+    });
+    expect(on.killed.has(rage8)).toBe(false);
+    const off = applyRules(state, actions, "P1", key);
+    expect(off.killed.has(rage8)).toBe(true);
+  });
+
+  it("on, the hold stays once your rage is 2", () => {
+    const { state, actions, key, rage8 } = setup(2);
+    const on = applyRules(state, actions, "P1", key, true, undefined, {
+      rageHoldLoose: true,
+    });
+    expect(on.killed.has(rage8)).toBe(true);
+  });
+});
