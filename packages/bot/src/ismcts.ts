@@ -213,6 +213,7 @@ function playRuleOptions(
 ): PlayRuleOptions {
   return {
     stackEveryTurn: settings.stackEveryTurn > 0,
+    rageHoldLoose: settings.rageHoldLoose > 0,
     gam: own?.mainDeck.some((c) => c.deckCardNumber === GAM) ?? false,
   };
 }

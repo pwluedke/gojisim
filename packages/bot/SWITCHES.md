@@ -254,6 +254,12 @@ Default 1 · built · from #304
 
 Card rule 21: don't play a battle card into the next two zones your own monster will move into (its advance or invasion would crush the card there) while it can legally be played into an empty zone outside them. [revenge] cards are the exception.
 
+### `rageHoldLoose`
+
+Default 0 · built · from #478
+
+Play rule 2, looser for rage: while your rage is under 2, a monster card play rule 2 holds (for its ability or its rank) can still be discarded for rage. Testers rage much more freely than the bot; this tests whether the hold costs games early on.
+
 ### `rageOrStack`
 
 Default 1 · built · from #478
