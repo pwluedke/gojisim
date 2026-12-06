@@ -137,7 +137,11 @@ test.describe("compact controls", () => {
 });
 
 function hexToRgb(hex: string): string {
-  const n = parseInt(hex.replace("#", ""), 16);
+  // #564: the build's minifier writes `#ffffff` as `#fff`, so the short form is read too.
+  const digits = hex.replace("#", "");
+  const full =
+    digits.length === 3 ? [...digits].map((d) => d + d).join("") : digits;
+  const n = parseInt(full, 16);
   return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`;
 }
 
