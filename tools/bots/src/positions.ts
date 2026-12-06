@@ -1,3 +1,5 @@
+// Private rules first, when the private checkout is there (they register themselves).
+import "./privateRules";
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, resolve } from "node:path";
 import { parseArgs } from "node:util";

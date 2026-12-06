@@ -1,7 +1,7 @@
 import type { Action } from "@gojisim/engine";
 import "./registry/rules";
 import { allRules } from "./registry/store";
-import { SWITCHES } from "./switches";
+import { findSwitch } from "./registry/switches";
 
 /**
  * #478 (R-48, Bot Advisor, phase 1): a decision's trace. The bot's rules report into an optional
@@ -243,7 +243,7 @@ const RULE_TEXT: Record<string, string> = {
 export function ruleInfo(id: string): RuleInfo {
   // A rule in its own file names its switch there (`registry/rules.ts` imports it).
   const name = RULE_SWITCH[id] ?? allRules().find((r) => r.id === id)?.switch;
-  const sw = name ? SWITCHES.find((s) => s.name === name) : undefined;
+  const sw = name ? findSwitch(name) : undefined;
   const text =
     sw?.what ??
     RULE_TEXT[id] ??
