@@ -46,6 +46,7 @@ import recognizer from "./recognizer";
 import recurDiscard from "./recurDiscard";
 import removalPrice from "./removalPrice";
 import removalPriceMeasured from "./removalPriceMeasured";
+import removalThreatIfLeft from "./removalThreatIfLeft";
 import revengeStep from "./revengeStep";
 import rules from "./rules";
 import spacegCover from "./spacegCover";
@@ -145,6 +146,7 @@ export const SWITCHES = [
   recurDiscard,
   removalPrice,
   removalPriceMeasured,
+  removalThreatIfLeft,
   revengeStep,
   rules,
   spacegCover,

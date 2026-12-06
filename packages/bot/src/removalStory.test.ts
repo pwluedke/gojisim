@@ -52,6 +52,36 @@ describe("the Advisor's removal price line (#501 step 3, card rule 35)", () => {
     );
   });
 
+  it("threat if left (#501, Nov 20): the line says how much of the worth is the target's threat if left", () => {
+    // Destoroyah Aggregate Form EBP01-049, 3,000 now; their guessed deck holds Flying Form
+    // EBP01-054 (4,000) and two Godzilla vs. Destoroyah EBP01-062 (+10,000 each): 24,000.
+    const { state, legal, use } = heatRay("EBP01-049");
+    const p2 = state.players[1] as PlayerState;
+    p2.hand = [];
+    p2.deck = [
+      add(state, real("EBP01-054"), "P2"),
+      add(state, real("EBP01-062"), "P2"),
+      add(state, real("EBP01-062"), "P2"),
+    ];
+    const story = (removalThreatIfLeft: number) =>
+      adviceStory({
+        start: state,
+        me: "P1",
+        line: [{ action: use, state }],
+        trace: trace(use),
+        own: undefined,
+        legal,
+        settings: { removalThreatIfLeft },
+      });
+    expect(story(1)).toContain(
+      "Heat Ray on Destoroyah Aggregate Form: worth about 24,000 (21,000 of it if left), over the 10,000 price.",
+    );
+    // Off: its counter power now.
+    expect(story(0)).toContain(
+      "Heat Ray on Destoroyah Aggregate Form: worth about 3,000, under the 10,000 price",
+    );
+  });
+
   it("a removal card spent under its price says the search chose it anyway", () => {
     // Kumonga (2004) EBP04-056: 2,000, under the price.
     const { state, legal, use } = heatRay("EBP04-056");
