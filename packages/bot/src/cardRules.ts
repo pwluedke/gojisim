@@ -924,7 +924,7 @@ function forcedPlays(
   }
   // `rule7Lethal` (Paul, Dec 6): the block is forced only when their invasion next turn can win.
   const blocks =
-    options.rule7Lethal && !invasionWinsNextTurn(state, me)
+    options.rule7Lethal !== false && !invasionWinsNextTurn(state, me)
       ? new Set<Action>()
       : blockingPlays(state, actions, me, options);
   // #528 (`counterInvadeFirst`): an invasion is a step toward the counter too, so "invade, then
