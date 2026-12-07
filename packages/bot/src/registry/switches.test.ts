@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ruleOn, type Rule } from "../rules/defineRule";
-import { ISMCTS_DEFAULTS } from "../ismcts";
+import { ISMCTS_DEFAULTS, ismctsSettings } from "../ismcts";
 import { findSwitch, registerSwitch, registeredSwitches } from "./switches";
 import { groupOptions, type SwitchSettings } from "../switches/settings";
 
@@ -34,5 +34,14 @@ describe("registered switches (Paul, Dec 6: private rules)", () => {
     expect(groupOptions(settings({}), "tangler")["zzTestRegistered"]).toBe(
       undefined,
     );
+  });
+
+  it("its setting survives the bot's settings (ismctsSettings), so the plan reads it", () => {
+    const on = ismctsSettings({ zzTestRegistered: 0 });
+    expect(
+      groupOptions(on as unknown as SwitchSettings, "wrangler")[
+        "zzTestRegistered"
+      ],
+    ).toBe(false);
   });
 });

@@ -1,3 +1,4 @@
+import { registeredSwitches } from "./registry/switches";
 import {
   type Action,
   advanceToDecision,
@@ -134,6 +135,11 @@ export function ismctsSettings(settings: BotSettings): IsmctsSettings {
     if (value === undefined) continue;
     out[key] =
       key === "rollout" || key === "cfTarget" ? String(value) : Number(value);
+  }
+  // A registered (private) switch's setting (`registry/switches.ts`): kept, so its plan reads it.
+  for (const sw of registeredSwitches()) {
+    const value = settings[sw.name];
+    if (value !== undefined) out[sw.name] = Number(value);
   }
   const overrides = Object.fromEntries(
     Object.entries(settings)
