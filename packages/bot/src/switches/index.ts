@@ -48,6 +48,7 @@ import removalPrice from "./removalPrice";
 import removalPriceMeasured from "./removalPriceMeasured";
 import removalThreatIfLeft from "./removalThreatIfLeft";
 import revengeStep from "./revengeStep";
+import rule7Lethal from "./rule7Lethal";
 import rules from "./rules";
 import spacegCover from "./spacegCover";
 import spacegCrystalCost from "./spacegCrystalCost";
@@ -148,6 +149,7 @@ export const SWITCHES = [
   removalPriceMeasured,
   removalThreatIfLeft,
   revengeStep,
+  rule7Lethal,
   rules,
   spacegCover,
   spacegCrystalCost,
