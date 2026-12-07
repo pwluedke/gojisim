@@ -1,5 +1,6 @@
 import type { SwitchGroup } from "./define";
 import { SWITCHES } from "./index";
+import { registeredSwitches } from "../registry/switches";
 
 /**
  * #402: the switches' part of `IsmctsSettings` and `ISMCTS_DEFAULTS`, built from the switch
@@ -43,10 +44,16 @@ export function groupOptions(
   settings: SwitchSettings,
   group: SwitchGroup,
 ): Record<string, boolean> {
-  return Object.fromEntries(
-    SWITCHES.filter((s) => s.group === group).map((s) => [
-      "option" in s ? s.option : s.name,
-      Number(settings[s.name as SwitchName]) > 0,
-    ]),
-  );
+  const own = SWITCHES.filter((s) => s.group === group).map((s) => [
+    "option" in s ? s.option : s.name,
+    Number(settings[s.name as SwitchName]) > 0,
+  ]);
+  // Registered (private) switches: their setting when given, else their default.
+  const registered = registeredSwitches()
+    .filter((s) => s.group === group)
+    .map((s) => [
+      s.option ?? s.name,
+      Number((settings as Record<string, unknown>)[s.name] ?? s.default) > 0,
+    ]);
+  return Object.fromEntries([...own, ...registered]);
 }

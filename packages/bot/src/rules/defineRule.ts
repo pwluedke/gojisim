@@ -1,6 +1,6 @@
 import type { Action, GameState, PlayerId } from "@gojisim/engine";
 import { registerRule } from "../registry/store";
-import { SWITCHES } from "../switches";
+import { findSwitch } from "../registry/switches";
 import type { Decklist } from "../types";
 
 /**
@@ -79,7 +79,7 @@ export function ruleOn(
   rule: Rule,
   options: Readonly<Record<string, unknown>> | undefined,
 ): boolean {
-  const sw = SWITCHES.find((s) => s.name === rule.switch);
-  const key = sw && "option" in sw ? sw.option : rule.switch;
+  const sw = findSwitch(rule.switch);
+  const key = sw?.option ?? rule.switch;
   return options?.[key] !== false;
 }
