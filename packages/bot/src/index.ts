@@ -41,6 +41,7 @@ export * from "./evaluate";
 export * from "./greedy";
 export * from "./input";
 export * from "./ismcts";
+export { findSwitch, registeredSwitches } from "./registry/switches";
 export * from "./prune";
 export * from "./trace";
 export * from "./recognizer";
