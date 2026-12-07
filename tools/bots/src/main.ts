@@ -1,3 +1,5 @@
+// Private rules first, when the private checkout is there (they register themselves).
+import "./privateRules";
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
