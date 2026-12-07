@@ -5,7 +5,12 @@ import { existsSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { parseArgs } from "node:util";
-import { BOTS, type BotSettings } from "@gojisim/bot";
+import {
+  BOTS,
+  type BotSettings,
+  findSwitch,
+  ISMCTS_DEFAULTS,
+} from "@gojisim/bot";
 import { formatDeckList } from "@gojisim/cards/deck-lists";
 import type { GameRecord } from "@gojisim/engine";
 import {
@@ -104,6 +109,25 @@ const noClock: BotSettings = values.deterministic
   : {};
 const aSettings = { ...parseSettings(values["a-settings"]), ...noClock };
 const bSettings = { ...parseSettings(values["b-settings"]), ...noClock };
+// Dec 7: in a bot check (GOJISIM_STRICT_SETTINGS, set by `.github/bot-check/job.mjs`) every
+// setting must be one the bots read: a private switch whose rule didn't load, or a typo, fails the
+// run now instead of playing two identical arms for hours.
+const knownSetting = (key: string) =>
+  key in ISMCTS_DEFAULTS ||
+  findSwitch(key) !== undefined ||
+  key.startsWith("w.") ||
+  ["samples", "difficulty", "maxMs"].includes(key);
+if (process.env["GOJISIM_STRICT_SETTINGS"] === "1")
+  for (const [side, settings] of [
+    ["a", aSettings],
+    ["b", bSettings],
+  ] as const) {
+    const unknown = Object.keys(settings).filter((k) => !knownSetting(k));
+    if (unknown.length > 0)
+      throw new Error(
+        `Bot ${side}'s settings name ${unknown.join(", ")}, which no bot reads: a private switch whose rule didn't load (is the private checkout there?), or a typo.`,
+      );
+  }
 const label = (name: string, settings: BotSettings) =>
   Object.keys(settings).some((k) => k !== "maxMs")
     ? `${name}(${Object.entries(settings)

@@ -129,7 +129,10 @@ jobs:
           ref: ${{ inputs.private_ref }}
           ssh-key: ${{ secrets.PRIVATE_DEPLOY_KEY }}
           path: private
-          sparse-checkout: bot-check
+          # The private bot rules too (Dec 7): the bots load them from private/packages/bot/src/rules.
+          sparse-checkout: |
+            bot-check
+            packages/bot/src/rules
       - uses: ./.github/actions/setup
       - name: Get the run to go on from
         if: inputs.resume_run != ''

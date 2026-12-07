@@ -35,7 +35,14 @@ if (got.status !== 0) {
 }
 const args = JSON.parse(got.stdout);
 const log = join(root, "bot-reports", `job${job}.log`);
-const env = { ...process.env, INIT_CWD: root, GOJISIM_FREEZE: "1" };
+// GOJISIM_STRICT_SETTINGS (Dec 7): an arm's setting the bots don't know (a private switch whose
+// rule didn't load, or a typo) fails the job at once instead of playing identical arms.
+const env = {
+  ...process.env,
+  INIT_CWD: root,
+  GOJISIM_FREEZE: "1",
+  GOJISIM_STRICT_SETTINGS: "1",
+};
 
 const play = (unit, game) =>
   new Promise((done) => {
