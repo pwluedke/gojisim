@@ -33,7 +33,11 @@ export function determinize(
   view: PlayerView,
   knowledge: Knowledge,
   rng: () => number,
-  options: { recognizer?: boolean } = {},
+  options: {
+    recognizer?: boolean;
+    /** `recognizerRankOne`: the catalog's extra rank I monsters count (`recognizer.ts`). */
+    rankOneMore?: boolean;
+  } = {},
 ): GameState {
   const viewer = view.viewer;
   if (viewer === "spectator")
@@ -251,7 +255,9 @@ export function determinize(
           return card && !isToken(c.cardId) ? [card] : [];
         });
       const archetype = pickArchetype(
-        archetypeWeights(publicSeen, rankOne, asOf),
+        archetypeWeights(publicSeen, rankOne, asOf, {
+          rankOneMore: options.rankOneMore === true,
+        }),
         rng,
       );
       if (archetype) bias = archetypeCards(archetype, seen, rng);

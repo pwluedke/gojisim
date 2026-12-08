@@ -43,6 +43,7 @@ import ownCover from "./ownCover";
 import ownPath from "./ownPath";
 import rageOrStack from "./rageOrStack";
 import recognizer from "./recognizer";
+import recognizerRankOne from "./recognizerRankOne";
 import recurDiscard from "./recurDiscard";
 import removalPrice from "./removalPrice";
 import removalPriceMeasured from "./removalPriceMeasured";
@@ -144,6 +145,7 @@ export const SWITCHES = [
   ownPath,
   rageOrStack,
   recognizer,
+  recognizerRankOne,
   recurDiscard,
   removalPrice,
   removalPriceMeasured,

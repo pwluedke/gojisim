@@ -127,6 +127,14 @@ export const ISMCTS_DEFAULTS: IsmctsSettings = {
   ...SWITCH_DEFAULTS,
 };
 
+/** #191 and `recognizerRankOne` (Dec 8): how determinizations use the deck recognizer. */
+function recognizerOptions(settings: IsmctsSettings) {
+  return {
+    recognizer: settings.recognizer > 0,
+    ...(settings.recognizerRankOne > 0 ? { rankOneMore: true } : {}),
+  };
+}
+
 /** Reads ISMCTS settings from a bot's settings, with defaults. */
 export function ismctsSettings(settings: BotSettings): IsmctsSettings {
   const out = { ...ISMCTS_DEFAULTS } as Record<string, number | string>;
@@ -201,9 +209,12 @@ function rageOrStack(
         guesses = [
           first,
           ...Array.from({ length: RULE3_GUESSES - 1 }, () =>
-            determinize(input.view, input.knowledge, rng, {
-              recognizer: settings.recognizer > 0,
-            }),
+            determinize(
+              input.view,
+              input.knowledge,
+              rng,
+              recognizerOptions(settings),
+            ),
           ),
         ];
       }
@@ -518,9 +529,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
     Date.now() - started < settings.maxMs
   ) {
     iterations++;
-    let state = determinize(view, knowledge, rng, {
-      recognizer: settings.recognizer > 0,
-    });
+    let state = determinize(view, knowledge, rng, recognizerOptions(settings));
     if (iterations === 1) {
       rootKeys = input.legalActions.map((a) => actionKey(state, a));
       const first = state;
@@ -1234,9 +1243,12 @@ export function plannedLine(
   const me = input.view.viewer as PlayerId;
   const key = (state: GameState, action: Action) =>
     keyAction(state, action, settings.targetKey > 0);
-  let state = determinize(input.view, input.knowledge, seededRng("plan"), {
-    recognizer: settings.recognizer > 0,
-  });
+  let state = determinize(
+    input.view,
+    input.knowledge,
+    seededRng("plan"),
+    recognizerOptions(settings),
+  );
   const line: { action: Action; state: GameState }[] = [];
   let node = result?.root;
   let action: Action | undefined = decision.action;

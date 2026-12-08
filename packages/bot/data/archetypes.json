@@ -1,9 +1,10 @@
 {
-  "note": "Public meta archetypes for the deck recognizer (#191), approved by the owner on 2026-11-03. Each line is cards by deck card number (or a trait for every monster card with it) and its usual count in a deck; core lines without a count are 2-3, common ones 1-2.",
+  "note": "Public meta archetypes for the deck recognizer (#191), approved by the owner on 2026-11-03. Each line is cards by deck card number (or a trait for every monster card with it) and its usual count in a deck; core lines without a count are 2-3, common ones 1-2. \"rankOneMore\": more rank I monsters the archetype starts with, read only with the `recognizerRankOne` switch (Dec 8).",
   "archetypes": [
     {
       "name": "Tangler",
       "rankOne": ["EBP03-014"],
+      "rankOneMore": ["EBP03-018"],
       "core": [
         {
           "cards": ["EBP04-081"],
@@ -51,6 +52,7 @@
     {
       "name": "Bungler",
       "rankOne": ["ESD02-001", "EBP03-014"],
+      "rankOneMore": ["EBP04-016"],
       "core": [
         {
           "cards": ["EBP01-073"],
