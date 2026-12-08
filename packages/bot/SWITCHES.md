@@ -268,9 +268,9 @@ The deck recognizer: when the bot imagines the opponent's hidden cards, it leans
 
 ### `recognizerLowNone`
 
-Default 0 · built · from #478
+Default 0 · measured · from #478
 
-The deck recognizer leans less on "a deck it doesn't know": that guess starts at weight 0.1 instead of 0.3, since only about 4% of the testers' decks were outside its list of known deck types. Known decks are recognized sooner, mostly in the first turns.
+The deck recognizer leans less on "a deck it doesn't know": that guess starts at weight 0.1 instead of 0.3, since only about 4% of the testers' decks were outside its list of known deck types. Known decks are recognized sooner, mostly in the first turns. Measured Dec 8 (#598): guard 97 vs 104 of 168 for off, so it stays off.
 
 ### `recurDiscard`
 
