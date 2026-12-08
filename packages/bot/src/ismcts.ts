@@ -72,6 +72,7 @@ import {
   type RageOrStack,
 } from "./rules";
 import { counterWithin, playOut } from "./counterReach";
+import { PRIOR_NONE_LOW } from "./recognizer";
 import type { Bot, BotInput, BotSettings, Decklist } from "./types";
 
 /**
@@ -126,6 +127,14 @@ export const ISMCTS_DEFAULTS: IsmctsSettings = {
   // #402: every switch's default, from its file in `switches/`.
   ...SWITCH_DEFAULTS,
 };
+
+/** #191 and `recognizerLowNone` (Dec 8): how determinizations use the deck recognizer. */
+function recognizerOptions(settings: IsmctsSettings) {
+  return {
+    recognizer: settings.recognizer > 0,
+    ...(settings.recognizerLowNone > 0 ? { priorNone: PRIOR_NONE_LOW } : {}),
+  };
+}
 
 /** Reads ISMCTS settings from a bot's settings, with defaults. */
 export function ismctsSettings(settings: BotSettings): IsmctsSettings {
@@ -201,9 +210,12 @@ function rageOrStack(
         guesses = [
           first,
           ...Array.from({ length: RULE3_GUESSES - 1 }, () =>
-            determinize(input.view, input.knowledge, rng, {
-              recognizer: settings.recognizer > 0,
-            }),
+            determinize(
+              input.view,
+              input.knowledge,
+              rng,
+              recognizerOptions(settings),
+            ),
           ),
         ];
       }
@@ -518,9 +530,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
     Date.now() - started < settings.maxMs
   ) {
     iterations++;
-    let state = determinize(view, knowledge, rng, {
-      recognizer: settings.recognizer > 0,
-    });
+    let state = determinize(view, knowledge, rng, recognizerOptions(settings));
     if (iterations === 1) {
       rootKeys = input.legalActions.map((a) => actionKey(state, a));
       const first = state;
@@ -1234,9 +1244,12 @@ export function plannedLine(
   const me = input.view.viewer as PlayerId;
   const key = (state: GameState, action: Action) =>
     keyAction(state, action, settings.targetKey > 0);
-  let state = determinize(input.view, input.knowledge, seededRng("plan"), {
-    recognizer: settings.recognizer > 0,
-  });
+  let state = determinize(
+    input.view,
+    input.knowledge,
+    seededRng("plan"),
+    recognizerOptions(settings),
+  );
   const line: { action: Action; state: GameState }[] = [];
   let node = result?.root;
   let action: Action | undefined = decision.action;

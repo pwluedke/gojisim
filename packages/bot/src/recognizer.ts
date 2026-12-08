@@ -52,6 +52,11 @@ export const R_RANK_ONE_HIT = 6;
 export const R_RANK_ONE_MISS = 0.2;
 /** "None of these" (the uniform guess) keeps this weight, with no evidence for or against it. */
 export const PRIOR_NONE = 0.3;
+/**
+ * `recognizerLowNone` (Paul, Dec 8, from the recognizer measurement): only 4% of the testers'
+ * decks were outside the catalog, so "none of these" starts at this weight instead.
+ */
+export const PRIOR_NONE_LOW = 0.1;
 /** The chance a common entry goes in a drawn deck. */
 export const COMMON_IN = 0.5;
 /** Core entries without a count in the catalog (x2-3); common ones x1-2. */
@@ -127,6 +132,8 @@ export function archetypeWeights(
   seen: readonly Card[],
   rankOne: Card | undefined,
   asOf: Date,
+  /** The weight "none of these" starts with (`recognizerLowNone`: `PRIOR_NONE_LOW`). */
+  priorNone: number = PRIOR_NONE,
 ): Weighted[] {
   const numbers = new Set(
     seen
@@ -134,7 +141,7 @@ export function archetypeWeights(
       .filter((n) => n !== rankOne?.deckCardNumber),
   );
   // A search determinizes once per iteration from the same public cards: work them out once.
-  const key = `${rankOne?.deckCardNumber ?? "-"}|${asOf.toISOString().slice(0, 10)}|${[...numbers].sort().join(",")}`;
+  const key = `${priorNone}|${rankOne?.deckCardNumber ?? "-"}|${asOf.toISOString().slice(0, 10)}|${[...numbers].sort().join(",")}`;
   const cached = weightCache.get(key);
   if (cached) return cached;
   if (weightCache.size > 256) weightCache.clear();
@@ -145,7 +152,7 @@ export function archetypeWeights(
   const raw: Weighted[] = all.map((a) => {
     const core = [...a.coreNumbers];
     const legal = core.filter((n) => pool.has(n)).length / (core.length || 1);
-    let w = ((1 - PRIOR_NONE) / all.length) * legal;
+    let w = ((1 - priorNone) / all.length) * legal;
     if (rankOne)
       w *= a.rankOne.has(rankOne.deckCardNumber)
         ? R_RANK_ONE_HIT
@@ -158,7 +165,7 @@ export function archetypeWeights(
       if (e.cards.some((c) => numbers.has(c.deckCardNumber))) w *= R_COMMON;
     return { archetype: a, weight: w };
   });
-  raw.push({ archetype: null, weight: PRIOR_NONE });
+  raw.push({ archetype: null, weight: priorNone });
   const total = raw.reduce((s, x) => s + x.weight, 0);
   const weights = raw.map((x) => ({
     ...x,

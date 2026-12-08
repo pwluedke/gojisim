@@ -266,6 +266,12 @@ Default 0; 1 from Hard · kept · from #191
 
 The deck recognizer: when the bot imagines the opponent's hidden cards, it leans them toward a known deck type that it recognizes (`recognizer.ts`).
 
+### `recognizerLowNone`
+
+Default 0 · built · from #478
+
+The deck recognizer leans less on "a deck it doesn't know": that guess starts at weight 0.1 instead of 0.3, since only about 4% of the testers' decks were outside its list of known deck types. Known decks are recognized sooner, mostly in the first turns.
+
 ### `recurDiscard`
 
 Default 1 · built · from #325, #329

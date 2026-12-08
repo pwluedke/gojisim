@@ -21,6 +21,8 @@ import {
   archetypes,
   archetypeWeights,
   pickArchetype,
+  PRIOR_NONE,
+  PRIOR_NONE_LOW,
 } from "./recognizer";
 
 const AS_OF = new Date("2026-10-28T12:00:00Z");
@@ -216,5 +218,25 @@ describe("the deck recognizer (#191): draws", () => {
     expect(difficultySettings(100).recognizer).toBe(1);
     expect(difficultySettings(PRESETS.medium).recognizer).toBe(0);
     expect(difficultySettings(PRESETS.easy).recognizer).toBe(0);
+  });
+});
+
+describe('`recognizerLowNone` (Paul, Dec 8): "none of these" starts lower', () => {
+  it('with the low prior, "none" weighs less and every archetype keeps its order', () => {
+    const seen = [card("EBP01-073")];
+    const normal = archetypeWeights(seen, undefined, AS_OF);
+    const low = archetypeWeights(seen, undefined, AS_OF, PRIOR_NONE_LOW);
+    expect(PRIOR_NONE_LOW).toBeLessThan(PRIOR_NONE);
+    expect(weightOf(low, "none")).toBeLessThan(weightOf(normal, "none"));
+    const order = (w: typeof normal) =>
+      w
+        .filter((x) => x.archetype)
+        .sort((a, b) => b.weight - a.weight)
+        .map((x) => x.archetype?.name);
+    expect(order(low)).toEqual(order(normal));
+    for (const x of low.filter((y) => y.archetype))
+      expect(x.weight).toBeGreaterThanOrEqual(
+        weightOf(normal, x.archetype?.name ?? ""),
+      );
   });
 });

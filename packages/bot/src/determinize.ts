@@ -33,7 +33,11 @@ export function determinize(
   view: PlayerView,
   knowledge: Knowledge,
   rng: () => number,
-  options: { recognizer?: boolean } = {},
+  options: {
+    recognizer?: boolean;
+    /** `recognizerLowNone`: the weight "none of these" starts with (`recognizer.ts`). */
+    priorNone?: number;
+  } = {},
 ): GameState {
   const viewer = view.viewer;
   if (viewer === "spectator")
@@ -251,7 +255,7 @@ export function determinize(
           return card && !isToken(c.cardId) ? [card] : [];
         });
       const archetype = pickArchetype(
-        archetypeWeights(publicSeen, rankOne, asOf),
+        archetypeWeights(publicSeen, rankOne, asOf, options.priorNone),
         rng,
       );
       if (archetype) bias = archetypeCards(archetype, seen, rng);
