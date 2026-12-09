@@ -218,3 +218,23 @@ describe("the deck recognizer (#191): draws", () => {
     expect(difficultySettings(PRESETS.easy).recognizer).toBe(0);
   });
 });
+
+describe("`recognizerRankOne` (Paul, Dec 8): more rank I monsters per archetype", () => {
+  it("a Bungler deck opening with EBP04-016 counts as Bungler's rank I only with the switch on (6.1.1.1)", () => {
+    const r1 = card("EBP04-016");
+    const off = archetypeWeights([], r1, AS_OF);
+    const on = archetypeWeights([], r1, AS_OF, { rankOneMore: true });
+    expect(weightOf(on, "Bungler")).toBeGreaterThan(weightOf(off, "Bungler"));
+    expect(weightOf(on, "none")).toBeLessThan(weightOf(off, "none"));
+  });
+
+  it("a Tangler deck opening with EBP03-018 likewise; the catalog lists both as rankOneMore", () => {
+    const r1 = card("EBP03-018");
+    const on = archetypeWeights([], r1, AS_OF, { rankOneMore: true });
+    const off = archetypeWeights([], r1, AS_OF);
+    expect(weightOf(on, "Tangler")).toBeGreaterThan(weightOf(off, "Tangler"));
+    const byName = (n: string) => archetypes(AS_OF).find((a) => a.name === n);
+    expect([...(byName("Bungler")?.rankOneMore ?? [])]).toEqual(["EBP04-016"]);
+    expect([...(byName("Tangler")?.rankOneMore ?? [])]).toEqual(["EBP03-018"]);
+  });
+});

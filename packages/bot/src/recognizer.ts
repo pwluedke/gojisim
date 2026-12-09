@@ -21,6 +21,8 @@ interface EntryData {
 interface ArchetypeData {
   name: string;
   rankOne: string[];
+  /** `recognizerRankOne` (Dec 8): more rank I monsters, read only with the switch. */
+  rankOneMore?: string[];
   core: EntryData[];
   common: EntryData[];
 }
@@ -32,6 +34,8 @@ export interface Entry {
 export interface Archetype {
   name: string;
   rankOne: Set<string>;
+  /** `recognizerRankOne`: the rank I monsters read only with the switch on. */
+  rankOneMore: Set<string>;
   core: Entry[];
   common: Entry[];
   /** Every card number named by the archetype, core or common. */
@@ -95,6 +99,7 @@ export function archetypes(asOf: Date = new Date()): Archetype[] {
     return {
       name: a.name,
       rankOne: new Set(a.rankOne),
+      rankOneMore: new Set(a.rankOneMore ?? []),
       core,
       common,
       coreNumbers: numbers(core),
@@ -127,14 +132,17 @@ export function archetypeWeights(
   seen: readonly Card[],
   rankOne: Card | undefined,
   asOf: Date,
+  /** `recognizerRankOne` (Dec 8): each archetype's `rankOneMore` counts as its rank I too. */
+  options: { rankOneMore?: boolean } = {},
 ): Weighted[] {
+  const more = options.rankOneMore === true;
   const numbers = new Set(
     seen
       .map((c) => c.deckCardNumber)
       .filter((n) => n !== rankOne?.deckCardNumber),
   );
   // A search determinizes once per iteration from the same public cards: work them out once.
-  const key = `${rankOne?.deckCardNumber ?? "-"}|${asOf.toISOString().slice(0, 10)}|${[...numbers].sort().join(",")}`;
+  const key = `${more ? "+" : ""}${rankOne?.deckCardNumber ?? "-"}|${asOf.toISOString().slice(0, 10)}|${[...numbers].sort().join(",")}`;
   const cached = weightCache.get(key);
   if (cached) return cached;
   if (weightCache.size > 256) weightCache.clear();
@@ -147,9 +155,11 @@ export function archetypeWeights(
     const legal = core.filter((n) => pool.has(n)).length / (core.length || 1);
     let w = ((1 - PRIOR_NONE) / all.length) * legal;
     if (rankOne)
-      w *= a.rankOne.has(rankOne.deckCardNumber)
-        ? R_RANK_ONE_HIT
-        : R_RANK_ONE_MISS;
+      w *=
+        a.rankOne.has(rankOne.deckCardNumber) ||
+        (more && a.rankOneMore.has(rankOne.deckCardNumber))
+          ? R_RANK_ONE_HIT
+          : R_RANK_ONE_MISS;
     // Each catalog line counts once, however many of its cards show: a trait line ("King
     // Ghidorah monster cards") or a copy of a card adds no more than one card would.
     for (const e of a.core)
