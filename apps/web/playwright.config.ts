@@ -43,6 +43,10 @@ export default defineConfig({
       GOJISIM_UPLOADS_PER_MINUTE: "1000",
       // #134: the What's new tag comes from a path the specs route, never GitHub's API.
       VITE_RELEASES_API: "/__e2e/releases/latest",
+      // #600: a test-only key for the signed Discord challenges in `challenge.spec.ts` (its
+      // private half is in the spec; it signs nothing anywhere else).
+      DISCORD_PUBLIC_KEY:
+        "28f16bcac2fc60ba0e0bcc582856c191dc8112806c3a8a51061e8adceda50016",
       // Not a production server: the dev sign-in refuses to mount with NODE_ENV=production.
       NODE_ENV: "development",
     },

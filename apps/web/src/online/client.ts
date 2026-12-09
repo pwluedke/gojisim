@@ -90,6 +90,9 @@ export function errorText(error: string): string {
     "not-signed-in": "Sign in with Discord to play online.",
     "no-such-game": "That game doesn't exist, or it has ended.",
     full: "Someone else already joined this game.",
+    // #600: a Discord challenge's game is for its two players only.
+    "not-invited":
+      "This game is a Discord challenge between two other players. Only they can join it.",
     "no-such-deck": "That deck isn't saved to your account.",
     "bad-deck": "That deck can't be read.",
     "illegal-deck": "A Tournament game needs a legal deck.",

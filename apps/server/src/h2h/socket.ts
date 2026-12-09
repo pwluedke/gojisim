@@ -14,6 +14,7 @@ import {
   canCancel,
   claimWin,
   concede,
+  ABANDON_AFTER_MS,
   createRoom,
   declineRematch,
   historyBoard,
@@ -80,6 +81,15 @@ export interface H2h {
   sweep: () => Promise<void>;
   /** Rooms in memory (tests). */
   rooms: Map<string, Room>;
+  /**
+   * #600: a Discord challenge's game, reserved for two Discord accounts: link-only, no room yet.
+   * The first of them to pick a deck on `/online/<id>` makes it (P1), the other joins; nobody
+   * else can. Dropped after `ABANDON_AFTER_MS` if neither came. Answers the game id.
+   */
+  reserve: (r: {
+    mode: "casual" | "tournament";
+    invited: { discordId: string; name: string }[];
+  }) => string;
   /** Resolves once the saved rooms are loaded. */
   ready: Promise<void>;
   close: () => Promise<void>;
@@ -114,6 +124,17 @@ export function attachH2h(
   }: H2hOptions,
 ): H2h {
   const rooms = new Map<string, Room>();
+  /** #600: reserved challenge games not made yet (in memory: a restart drops them). */
+  const reserved = new Map<
+    string,
+    {
+      mode: "casual" | "tournament";
+      invited: { discordId: string; name: string }[];
+      at: number;
+    }
+  >();
+  const invitedHere = (ids: readonly string[] | undefined, p: Player) =>
+    !ids || (p.discordId !== null && ids.includes(p.discordId));
   // Saved rooms come back after a restart; every event waits for them.
   const ready = loadRooms(roomsDir, now(), log).then((saved) => {
     for (const room of saved) rooms.set(room.data.gameId, room);
@@ -172,6 +193,8 @@ export function attachH2h(
 
   const sweep = async () => {
     await ready;
+    for (const [id, r] of reserved)
+      if (now() - r.at >= ABANDON_AFTER_MS) reserved.delete(id);
     for (const room of [...rooms.values()]) {
       const verdict = sweepVerdict(room, now());
       if (verdict === "abandon") {
@@ -251,6 +274,12 @@ export function attachH2h(
           });
       });
     };
+    const reservedOf = (body: Record<string, unknown>) => {
+      const id = body["gameId"];
+      return typeof id === "string" && GAME_ID.test(id)
+        ? reserved.get(id)
+        : undefined;
+    };
     const roomOf = (body: Record<string, unknown>) => {
       const id = body["gameId"];
       return typeof id === "string" && GAME_ID.test(id)
@@ -308,7 +337,31 @@ export function attachH2h(
     /** Before joining: who invited you, and whether the game is still open. */
     on("peek", async (body) => {
       const room = roomOf(body);
-      if (!room) return { ok: false, error: "no-such-game" };
+      if (!room) {
+        // #600: a challenge's game nobody has opened yet: the other player is the host.
+        const r = reservedOf(body);
+        if (!r) return { ok: false, error: "no-such-game" };
+        if (
+          !invitedHere(
+            r.invited.map((i) => i.discordId),
+            player,
+          )
+        )
+          return { ok: false, error: "not-invited" };
+        const other = r.invited.find((i) => i.discordId !== player.discordId);
+        return {
+          ok: true,
+          host: other?.name ?? null,
+          mode: r.mode,
+          phase: "waiting",
+          seat: null,
+        };
+      }
+      if (
+        !invitedHere(room.data.invited, player) &&
+        seatOf(room, player.id) === null
+      )
+        return { ok: false, error: "not-invited" };
       const seat = seatOf(room, player.id);
       return {
         ok: true,
@@ -322,8 +375,51 @@ export function attachH2h(
     on("join", async (body) => {
       if (!allowed(player.id, "join"))
         return { ok: false, error: "rate-limited" };
+      const id = body["gameId"];
+      const r = reservedOf(body);
+      if (!roomOf(body) && r && typeof id === "string") {
+        // #600: the first invited player to pick a deck makes the challenge's game (P1).
+        if (
+          !invitedHere(
+            r.invited.map((i) => i.discordId),
+            player,
+          )
+        )
+          return { ok: false, error: "not-invited" };
+        const deck = resolveDeck(
+          db,
+          player.id,
+          body["deck"],
+          r.mode,
+          new Date(now()),
+        );
+        if (!deck.ok) return deck;
+        const made = createRoom({
+          gameId: id,
+          seed: randomInt(2 ** 31),
+          mode: r.mode,
+          creator: {
+            playerId: player.id,
+            name: player.displayName,
+            deckName: deck.deckName,
+            deck: deck.deck,
+          },
+          now: now(),
+          ...(claimAfterMs === undefined ? {} : { claimAfterMs }),
+        });
+        made.data.invited = r.invited.map((i) => i.discordId);
+        reserved.delete(id);
+        rooms.set(id, made);
+        await enter(made, "P1");
+        return { ok: true, seat: "P1", actions: actionsFor(made, "P1") };
+      }
       const room = roomOf(body);
       if (!room) return { ok: false, error: "no-such-game" };
+      if (
+        seatOf(room, player.id) === null &&
+        !invitedHere(room.data.invited, player)
+      )
+        return { ok: false, error: "not-invited" };
       if (seatOf(room, player.id) === null) {
         const deck = resolveDeck(
           db,
@@ -526,7 +622,13 @@ export function attachH2h(
 
   return {
     io,
-    isGame: (gameId) => rooms.has(gameId.toLowerCase()),
+    isGame: (gameId) =>
+      rooms.has(gameId.toLowerCase()) || reserved.has(gameId.toLowerCase()),
+    reserve: ({ mode, invited }) => {
+      const gameId = randomUUID();
+      reserved.set(gameId, { mode, invited, at: now() });
+      return gameId;
+    },
     sweep,
     rooms,
     ready,

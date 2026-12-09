@@ -151,7 +151,8 @@ type Middleware = (
 /**
  * M9b: head to head on the server's port, with the dev sign-in's players; rooms go to a
  * gitignored folder (Playwright sets `H2H_ROOMS_DIR`), records with the uploads. M9c: Replay of
- * finished online games, once the module has loaded.
+ * finished online games, once the module has loaded. #600: Discord's interactions endpoint with a
+ * test key (`DISCORD_PUBLIC_KEY`, e2e only).
  */
 function h2hRoutes(
   http: import("node:http").Server,
@@ -159,19 +160,25 @@ function h2hRoutes(
   load: () => Promise<H2hModule>,
 ) {
   const root = new URL("../..", import.meta.url).pathname;
-  let replay: ReturnType<H2hModule["attachDevH2h"]>["replay"] | null = null;
+  let attached: ReturnType<H2hModule["attachDevH2h"]> | null = null;
   use((req, res, next) => {
-    if (replay) void replay(req, res, next);
+    if (attached) void attached.replay(req, res, next);
+    else next();
+  });
+  // #600: Discord's interactions endpoint, for the e2e test's signed challenges.
+  use((req, res, next) => {
+    if (attached) attached.interactions(req, res, next);
     else next();
   });
   const attach = () =>
     void load().then((mod) => {
-      replay = mod.attachDevH2h(http, {
+      attached = mod.attachDevH2h(http, {
         accounts: devAccountsOnce(),
         roomsDir: process.env["H2H_ROOMS_DIR"] ?? join(root, "records-rooms"),
         recordsDir: recordsDir(),
         claimAfterMs: Number(process.env["H2H_CLAIM_MS"] ?? 0) || undefined,
-      }).replay;
+        interactionsKey: process.env["DISCORD_PUBLIC_KEY"] || undefined,
+      });
     });
   if (http.listening) attach();
   else http.once("listening", attach);

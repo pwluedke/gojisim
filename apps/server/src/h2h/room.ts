@@ -69,6 +69,11 @@ export interface RoomData {
   claimAfterMs?: number;
   /** M9d: shown in the lobby's open games while it waits for a second player. */
   listed?: boolean;
+  /**
+   * #600: a Discord challenge's game: only these Discord accounts may take its seats (a
+   * link-only game, never listed).
+   */
+  invited?: string[];
   /** #251: a rematch offered at game over. */
   rematch?: Rematch;
 }

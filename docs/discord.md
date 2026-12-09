@@ -53,3 +53,26 @@ Paul posts to the GojiSim Discord from GitHub (`.github/workflows/discord-post.y
 - **What the log shows:** the repo is public, so the run's log shows only Discord's HTTP status and the message id (with `channel_id`, also the channel id), never the message, the webhook URL or the bot token. The text isn't in the step's environment (which Actions prints); the script reads it from the run's dispatch inputs. A status that isn't 2xx fails the run. The code is `tools/discord-notes/src/post.ts` (`pnpm discord-post`).
 - **Setup (done):** #bugs → **Edit Channel → Integrations → Webhooks → New Webhook**, copy its URL, and store it as the repo secret `DISCORD_BUGS_WEBHOOK` (**Settings → Secrets and variables → Actions**). Treat it like a password: if it leaks, delete the webhook, make a new one and replace the secret.
 - **Setup for `channel_id` (Paul):** the bot uses the digest's `DISCORD_BOT_TOKEN` secret. Its role needs **Send Messages** and **Send Messages in Threads** (and **View Channels**) in the channels Monarch answers in, plus **Add Reactions** in #approvals; the digest's own reading needs only View Channels and Read Message History.
+
+## `/challenge` (#600)
+
+A player types `/challenge player:@someone` (optional `type`: Casual or Tournament) in the GojiSim server, or in a DM where they've installed the app. The bot posts "@challenger challenges @someone" with **Accept** and **Decline**. Only the named player's clicks count. Accept makes a link-only online game for the two of them, and the message shows a **Play** link to `/online/<id>`. Each player signs in with Discord there, picks a deck and plays; nobody else can take a seat. Decline, or no answer in 30 minutes, closes the challenge.
+
+It runs on Discord's HTTP interactions endpoint, `POST /api/discord/interactions` on the app server, with no gateway connection. Each request's signature is checked against the app's public key, and a bad one gets 401. Without `DISCORD_PUBLIC_KEY` and `DISCORD_BOT_TOKEN` the route answers 404 and the rest of the server is unchanged. Open challenges are kept in memory, so a restart closes them; their buttons then say so.
+
+### Setup (Paul, once)
+
+1. **Developer Portal**, the existing GojiSim app (the one Discord sign-in uses):
+   - **Bot**: add the bot user if there isn't one, and copy its **token**.
+   - **General Information**: copy the **Public Key**.
+   - **Installation**: turn on **Guild Install** and **User Install**; add the scopes `applications.commands` and `bot`.
+2. **Railway** (the app service): add `DISCORD_BOT_TOKEN` (the token) and `DISCORD_PUBLIC_KEY` (the public key, hex). `DISCORD_CLIENT_ID` is already set; it's the app id the command registers under. Optionally add `SITE_URL` (`https://<site>`) for the Play link; without it, the link uses the host Discord called.
+3. **Invite the bot** to the GojiSim server with the `applications.commands` and `bot` scopes (Developer Portal → Installation → Install Link, Guild Install).
+4. **Deploy.** On start, the server registers `/challenge` itself: one idempotent `PUT` of the app's commands, and the log says "/challenge registered with Discord".
+5. **Developer Portal → General Information → Interactions Endpoint URL:** `https://<site>/api/discord/interactions`, then Save. Discord sends a signed check request, and the server answers it.
+6. Try it: `/challenge player:@a tester` in the server.
+
+Notes:
+
+- **The 30-minute close:** when the bot can see the channel, the message is edited at 30 minutes. In a DM through a user install it can't, so the next click there says the challenge timed out.
+- **Who can play:** a tester needs the Tester role to sign in, as for any online game.
