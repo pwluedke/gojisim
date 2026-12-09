@@ -6,7 +6,7 @@ GojiSim runs on Railway as one Node service at `https://gojisim.somanygames.app`
 - runs `apps/server`, which serves the built app, the card images and `/api/decklog`;
 - puts every route behind one shared password.
 
-It deploys only when Paul says so: Railway watches a branch named `release`, not `main`, so merging a PR never deploys or spends Railway credits. Paul deploys by pushing main's current commit to `release` (see [Deploy](#deploy)). Only Paul deploys; Mecha never pushes to `release` and never runs Railway deploy commands.
+It deploys only when Paul says so: Railway watches a branch named `release`, not `main`, so merging a PR never deploys or spends Railway credits. Paul deploys by pushing main's current commit to `release` (see [Deploy](#deploy)). Paul approves each deploy (Dec 9): Mecha pushes `release` after Paul approves that push, naming the commit, and sets Railway variables after Paul approves each one (never printing a value to a log or to Slack). `railway up`, redeploys and other Railway deploy commands stay out unless Paul approves that command.
 
 The repo's `.railway/railway.ts` (Railway's Infrastructure as Code) holds the service's settings: the build and start commands, the health check, the `release` branch, the volume, the region and the domain. Paul changes them by planning and applying that file with the Railway CLI ([Railway settings as code](#railway-settings-as-code)). Railway stops reading `railway.json` on 2026-12-01; the repo no longer has one.
 
@@ -147,9 +147,9 @@ No redeploy is needed: the server reads `/data/cards` on each request. After a c
 
 ## Deploy
 
-Merging into `main` doesn't deploy. To put main's current state in front of testers:
+Merging into `main` doesn't deploy. To put main's current state in front of testers (Mecha does this once Paul approves the push and names the commit; anyone with push access can):
 
-1. On your Mac, in the `gojisim` folder: `git fetch origin`, then `git push origin origin/main:release` (with `main` checked out and up to date, `git push origin main:release` is the same). If Git refuses because `release` has commits `main` doesn't, something other than this command pushed there; ask before forcing.
+1. In the `gojisim` folder: `git fetch origin`, then `git push origin origin/main:release` (with `main` checked out and up to date, `git push origin main:release` is the same). If Git refuses because `release` has commits `main` doesn't, something other than this command pushed there; ask before forcing.
 2. In Railway, open the `gojisim` service → **Deployments**. The new deploy appears for that commit, builds, passes the `/healthz` check and becomes **Active**. That takes a few minutes. A deploy marked **Skipped: No changes to watched files** means Watch Paths are limiting it: clear them under **Settings → Source → Watch Paths** (the repo's `watchPatterns` covers everything), then push again or redeploy.
 3. Open `https://gojisim.somanygames.app` and check the change.
 
@@ -193,7 +193,7 @@ For an instant switch without a build, Railway → `gojisim` → **Deployments**
 
 ## Railway settings as code
 
-The service's settings live in `.railway/railway.ts`, not in the dashboard. Only Paul plans and applies it; Mecha prepares changes in PRs and never runs `railway config apply`, `railway config migrate cutover` or a deploy. The file is a named partial (`gojisim-server`): it manages only what it declares, so other services in the project are left alone. Variables stay unmanaged: their values live only in the dashboard (step 2), and no plan or apply changes or deletes them.
+The service's settings live in `.railway/railway.ts`, not in the dashboard. Mecha prepares changes in PRs; `railway config apply`, `railway config migrate cutover` and deploys run only with Paul's approval of that command (Dec 9). The file is a named partial (`gojisim-server`): it manages only what it declares, so other services in the project are left alone. Variables stay unmanaged: their values live only in the dashboard (step 2), and no plan or apply changes or deletes them.
 
 **The one-time switch from `railway.json` (before 2026-12-01).** Do these in order, before the next push to `release`. Until the apply, the service still builds from the repo's `railway.json` on `release`; a `release` without it would fall back to the dashboard's older build command (`pnpm --filter @gojisim/server build`), which doesn't build the web app.
 
