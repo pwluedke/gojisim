@@ -12,7 +12,12 @@ import {
 } from "./gate.js";
 import { createServer, type IncomingMessage } from "node:http";
 import { clientIp, safeNext } from "./gate.js";
-import { createAppServer, openSiteWarning, safeHandler } from "./index.js";
+import {
+  createAppServer,
+  discordApplicationId,
+  openSiteWarning,
+  safeHandler,
+} from "./index.js";
 import { fileUnder } from "./static.js";
 
 /** A built app and a card image in a temp folder. */
@@ -360,5 +365,18 @@ describe("errors never stop the server", () => {
     const failed = await get("/api/decklog/1STAP");
     expect([500, 502]).toContain(failed.status);
     expect((await get("/healthz")).status).toBe(200);
+  });
+});
+
+describe("#600 the Discord app /challenge runs as", () => {
+  it("is DISCORD_APPLICATION_ID, else the sign-in app's DISCORD_CLIENT_ID", () => {
+    expect(
+      discordApplicationId({
+        DISCORD_APPLICATION_ID: " 42 ",
+        DISCORD_CLIENT_ID: "7",
+      }),
+    ).toBe("42");
+    expect(discordApplicationId({ DISCORD_CLIENT_ID: "7" })).toBe("7");
+    expect(discordApplicationId({})).toBeUndefined();
   });
 });
