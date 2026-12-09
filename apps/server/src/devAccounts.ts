@@ -34,7 +34,9 @@ export function devAccounts(
       add.run(dev.id, dev.name, now, now);
       return {
         id: dev.id,
-        discordId: null,
+        // #600: in the dev server (local work and e2e only) a dev player's Discord id is its dev
+        // id, so a test's Discord challenge can name dev players.
+        discordId: dev.id,
         displayName: dev.name,
         avatarUrl: null,
         createdAt: now,

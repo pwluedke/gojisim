@@ -568,3 +568,67 @@ describe("head to head over Socket.io (M9a)", () => {
     expect((await declined).rematch.gameId).toBeNull();
   });
 });
+
+describe("#600 a Discord challenge's game: reserved for two Discord accounts", () => {
+  const withDiscord = () => {
+    const db = database();
+    db.exec(`UPDATE players SET discord_id = 'd-' || id`);
+    return db;
+  };
+
+  it("the first invited player to pick a deck makes it (P1), the other joins; nobody else can, and it's never listed", async () => {
+    const { h2h, client } = await start(undefined, withDiscord());
+    const gameId = h2h.reserve({
+      mode: "casual",
+      invited: [
+        { discordId: "d-alice", name: "Alice" },
+        { discordId: "d-bob", name: "Bob" },
+      ],
+    });
+    expect(h2h.isGame(gameId)).toBe(true);
+    const alice = client("alice");
+    const bob = client("bob");
+    const carol = client("carol");
+    await Promise.all([connected(alice), connected(bob), connected(carol)]);
+    // Before anyone opens it: the other invited player is the host.
+    expect(await ask(bob, "peek", { gameId })).toMatchObject({
+      ok: true,
+      host: "Alice",
+      phase: "waiting",
+      seat: null,
+    });
+    expect(await ask(carol, "peek", { gameId })).toEqual({
+      ok: false,
+      error: "not-invited",
+    });
+    expect(await ask(carol, "join", { gameId, deck: ESD01 })).toEqual({
+      ok: false,
+      error: "not-invited",
+    });
+    const first = await ask(bob, "join", { gameId, deck: ESD02 });
+    expect(first).toMatchObject({ ok: true, seat: "P1" });
+    const room = h2h.rooms.get(gameId);
+    expect(room?.data.invited).toEqual(["d-alice", "d-bob"]);
+    expect(room?.data.listed).toBeUndefined();
+    expect(await ask(carol, "join", { gameId, deck: ESD01 })).toEqual({
+      ok: false,
+      error: "not-invited",
+    });
+    const second = await ask(alice, "join", { gameId, deck: ESD01 });
+    expect(second).toMatchObject({ ok: true, seat: "P2" });
+  });
+
+  it("a reservation nobody opened is dropped with the 30-minute sweep", async () => {
+    const { h2h, clock } = await start(undefined, withDiscord());
+    const gameId = h2h.reserve({
+      mode: "casual",
+      invited: [
+        { discordId: "d-alice", name: "Alice" },
+        { discordId: "d-bob", name: "Bob" },
+      ],
+    });
+    clock.t += 30 * 60_000;
+    await h2h.sweep();
+    expect(h2h.isGame(gameId)).toBe(false);
+  });
+});

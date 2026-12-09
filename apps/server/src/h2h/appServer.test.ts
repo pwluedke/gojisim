@@ -1,3 +1,4 @@
+import { generateKeyPairSync, sign } from "node:crypto";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
@@ -45,7 +46,13 @@ afterEach(() => {
   cleanup = [];
 });
 
-async function serve() {
+async function serve(
+  interactions?: Parameters<typeof createAppServer>[0] extends infer O
+    ? O extends { interactions?: infer I }
+      ? I
+      : never
+    : never,
+) {
   const db = openDb(":memory:", { log: () => {} });
   const recordsDir = mkdtempSync(join(tmpdir(), "gojisim-records-"));
   const server = createAppServer({
@@ -63,6 +70,7 @@ async function serve() {
       redirectUri: "https://x/cb",
     },
     now: () => NOW,
+    interactions,
   });
   await new Promise<void>((r) => server.listen(0, r));
   const { port } = server.address() as AddressInfo;
@@ -105,7 +113,9 @@ async function serve() {
       redirect: "manual",
       headers: cookie ? { cookie } : {},
     });
-  return { db, socket, cookieOf, player, upload, get, recordsDir };
+  const post = (path: string, body: string, headers: Record<string, string>) =>
+    fetch(`http://localhost:${port}${path}`, { method: "POST", body, headers });
+  return { db, socket, cookieOf, player, upload, get, post, recordsDir };
 }
 
 const record = (gameId: string) => ({
@@ -317,5 +327,86 @@ describe("head to head in the app server (M9a)", () => {
     expect((await get(`/api/games/${gameId}`, cookieOf(ann.id))).status).toBe(
       404,
     );
+  });
+});
+
+describe("#600 Discord's interactions endpoint in the app server", () => {
+  const keyPair = () => {
+    const { publicKey, privateKey } = generateKeyPairSync("ed25519");
+    const x = (publicKey.export({ format: "jwk" }) as { x: string }).x;
+    return {
+      hex: Buffer.from(x, "base64url").toString("hex"),
+      headers: (body: string) => ({
+        "x-signature-timestamp": "1700000000",
+        "x-signature-ed25519": sign(
+          null,
+          Buffer.from("1700000000" + body),
+          privateKey,
+        ).toString("hex"),
+        "content-type": "application/json",
+      }),
+    };
+  };
+
+  it("is off (404) without the key and token, and refuses a bad signature (401)", async () => {
+    const off = await serve();
+    const r1 = await off.post("/api/discord/interactions", "{}", {});
+    expect(r1.status).toBe(404);
+    const { hex } = keyPair();
+    const on = await serve({ publicKey: hex, botToken: "t" });
+    const r2 = await on.post("/api/discord/interactions", '{"type":1}', {
+      "x-signature-timestamp": "1",
+      "x-signature-ed25519": "00".repeat(64),
+    });
+    expect(r2.status).toBe(401);
+  });
+
+  it("a signed /challenge, the challenged player's Accept, then both players take the game's seats from the link", async () => {
+    const k = keyPair();
+    const app = await serve({
+      publicKey: k.hex,
+      botToken: "t",
+      siteUrl: "https://sim.example",
+    });
+    const alice = app.player("Alice", "1001");
+    const bob = app.player("Bob", "1002");
+    const command = JSON.stringify({
+      type: 2,
+      member: { user: { id: "1001", global_name: "Alice" } },
+      data: {
+        name: "challenge",
+        options: [{ name: "player", type: 6, value: "1002" }],
+        resolved: { users: { "1002": { id: "1002", global_name: "Bob" } } },
+      },
+    });
+    const posted = (await (
+      await app.post("/api/discord/interactions", command, k.headers(command))
+    ).json()) as {
+      data: { components: { components: { custom_id: string }[] }[] };
+    };
+    const acceptId = posted.data.components[0]?.components[0]
+      ?.custom_id as string;
+    const click = JSON.stringify({
+      type: 3,
+      member: { user: { id: "1002" } },
+      data: { custom_id: acceptId },
+    });
+    const accepted = (await (
+      await app.post("/api/discord/interactions", click, k.headers(click))
+    ).json()) as { data: { components: { components: { url: string }[] }[] } };
+    const url = accepted.data.components[0]?.components[0]?.url as string;
+    const gameId = /\/online\/([0-9a-f-]{36})$/.exec(url)?.[1] as string;
+    expect(url).toBe(`https://sim.example/online/${gameId}`);
+    const a = await app.socket(app.cookieOf(alice.id));
+    const b = await app.socket(app.cookieOf(bob.id));
+    const deck = { source: "official", set: "ESD01" };
+    expect(await a.emitWithAck("join", { gameId, deck })).toMatchObject({
+      ok: true,
+      seat: "P1",
+    });
+    expect(await b.emitWithAck("join", { gameId, deck })).toMatchObject({
+      ok: true,
+      seat: "P2",
+    });
   });
 });

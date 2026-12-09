@@ -247,12 +247,16 @@ function JoinGame({ play }: { play: OnlinePlay }) {
     mode: string;
     phase: string;
   } | null>(null);
-  const [missing, setMissing] = useState(false);
+  // The refusal to show (#600: "not-invited" for a Discord challenge's game), or `null`.
+  const [missing, setMissing] = useState<string | null>(null);
   useEffect(() => {
     const socket = connectOnline();
     void ask(socket, "peek", { gameId: play.gameId }).then((answer) => {
       socket.disconnect();
-      if (!answer.ok) setMissing(true);
+      if (!answer.ok)
+        setMissing(
+          answer.error === "not-invited" ? "not-invited" : "no-such-game",
+        );
       else
         setHost({
           name: (answer["host"] as string | null) ?? null,
@@ -264,7 +268,7 @@ function JoinGame({ play }: { play: OnlinePlay }) {
   if (missing)
     return (
       <Page>
-        <p data-testid="online-missing">{errorText("no-such-game")}</p>
+        <p data-testid="online-missing">{errorText(missing)}</p>
         <a className={styles.button} href="/online">
           Create a game
         </a>

@@ -17,7 +17,11 @@ import {
   type DiscordAuthOptions,
   requestPlayer,
 } from "./discordAuth.js";
-import { createGate } from "./gate.js";
+import { createGate, readBody } from "./gate.js";
+import {
+  createInteractions,
+  registerChallengeCommand,
+} from "./discordInteractions.js";
 import {
   gamesMiddleware,
   type SiteConfig,
@@ -39,6 +43,20 @@ import { cardImages, webApp } from "./static.js";
 
 export interface AppServerOptions {
   fetchImpl?: typeof fetch;
+  /**
+   * #600: Discord's interactions endpoint (`/challenge`), with Discord sign-in only.
+   * `DISCORD_PUBLIC_KEY` and `DISCORD_BOT_TOKEN` (plus `DISCORD_CLIENT_ID`, the app's id);
+   * without them `POST /api/discord/interactions` answers 404.
+   */
+  interactions?:
+    | {
+        publicKey: string;
+        botToken: string;
+        applicationId?: string | undefined;
+        /** The Play link's site (`SITE_URL`); otherwise the request's own host. */
+        siteUrl?: string | undefined;
+      }
+    | undefined;
   /** The testers' password; without it there is no gate (local runs, e2e). */
   password?: string | undefined;
   /** Signs the session cookie; required with a password. */
@@ -165,6 +183,7 @@ export function createAppServer({
   admins = new Set<string>(),
   commit = null,
   now,
+  interactions,
 }: AppServerOptions = {}): Server {
   if ((password || discord) && (!secret || secret.length < 32))
     throw new Error(
@@ -253,6 +272,46 @@ export function createAppServer({
     owners: privateSetOwners,
   });
   const app = webApp(distDir);
+  // #600: made on the first call, once head to head is attached (it reserves the games).
+  let interactionsHandler: ReturnType<typeof createInteractions> | null = null;
+  const discordInteractions = async (
+    req: IncomingMessage,
+    res: ServerResponse,
+  ) => {
+    if (!interactions || !h2h) {
+      res.writeHead(404, { "content-type": "text/plain" });
+      res.end("not found");
+      return;
+    }
+    if (req.method !== "POST") {
+      res.writeHead(405, { allow: "POST" });
+      res.end();
+      return;
+    }
+    let body: string;
+    try {
+      body = await readBody(req, 64 * 1024);
+    } catch {
+      res.writeHead(413);
+      res.end();
+      return;
+    }
+    const reserveIn = h2h;
+    interactionsHandler ??= createInteractions({
+      publicKey: interactions.publicKey,
+      botToken: interactions.botToken,
+      ...(interactions.applicationId
+        ? { applicationId: interactions.applicationId }
+        : {}),
+      siteUrl:
+        interactions.siteUrl?.replace(/\/$/, "") ??
+        `https://${req.headers.host ?? "localhost"}`,
+      reserve: (r) => reserveIn.reserve(r),
+      fetchImpl: discordFetch ?? fetchImpl,
+      ...(now ? { now } : {}),
+    });
+    await interactionsHandler.middleware(req, res, body);
+  };
   const server = createServer(
     safeHandler(async (req, res) => {
       // Testers only: nothing here is for search engines.
@@ -267,6 +326,11 @@ export function createAppServer({
         res.writeHead(200, { "content-type": "application/json" });
         // #92: the deployed commit, so the smoke check knows Railway runs the pushed one.
         res.end(JSON.stringify({ status: "ok", commit }));
+        return;
+      }
+      // #600: Discord calls this itself (signed, no session), so it runs before the gate.
+      if (path === "/api/discord/interactions") {
+        await discordInteractions(req, res);
         return;
       }
       // Each step says whether it passed the request on (its `next`), and is awaited, so its
@@ -442,6 +506,16 @@ if (
     testDecksToken: process.env.TEST_DECKS_UPLOAD_TOKEN?.trim() || undefined,
     privateSetDir,
     privateSetOwners: privateSetOwnersFrom(process.env),
+    interactions:
+      process.env.DISCORD_PUBLIC_KEY?.trim() &&
+      process.env.DISCORD_BOT_TOKEN?.trim()
+        ? {
+            publicKey: process.env.DISCORD_PUBLIC_KEY.trim(),
+            botToken: process.env.DISCORD_BOT_TOKEN.trim(),
+            applicationId: process.env.DISCORD_CLIENT_ID?.trim() || undefined,
+            siteUrl: process.env.SITE_URL?.trim() || undefined,
+          }
+        : undefined,
   }).listen(port, () => {
     console.log(
       `GojiSim server listening on http://localhost:${port}${discord ? " (Discord sign-in on)" : process.env.GOJISIM_PASSWORD ? " (password gate on)" : ""}`,
@@ -449,6 +523,28 @@ if (
     // Again after the listening line, so it is next to the last line the deploy check reads.
     if (warning) console.warn(warning);
   });
+  // #600: `/challenge` registered (or updated) on each start: one idempotent PUT, best effort.
+  const botToken = process.env.DISCORD_BOT_TOKEN?.trim();
+  const applicationId = process.env.DISCORD_CLIENT_ID?.trim();
+  if (
+    discord &&
+    botToken &&
+    applicationId &&
+    process.env.DISCORD_PUBLIC_KEY?.trim()
+  )
+    registerChallengeCommand({ applicationId, botToken })
+      .then((r) =>
+        console.log(
+          r.ok
+            ? "GojiSim: /challenge registered with Discord"
+            : `GojiSim: registering /challenge failed (${r.status})`,
+        ),
+      )
+      .catch((error: unknown) =>
+        console.warn(
+          `GojiSim: registering /challenge failed: ${String(error)}`,
+        ),
+      );
   // #235: the daily players post to #gojisim-dev (Discord sign-in only; skipped without a webhook).
   if (discord)
     startDailyPost({
