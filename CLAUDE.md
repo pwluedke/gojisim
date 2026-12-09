@@ -41,7 +41,10 @@
 
 ## Deploys
 
-- Only Paul deploys. Mecha never pushes to the `release` branch and never runs Railway deploy commands (`railway up`, `railway redeploy` and the like). Railway deploys from `release`, which Paul updates with `git push origin main:release` (docs/deploy.md).
+- Paul approves, Mecha does (Paul, Dec 9): if Mecha can do a step, Mecha does it once Paul approves that action. Monarch says what's going to happen, Paul approves, Mecha does it.
+- Mecha pushes `release` (`git push origin main:release`, docs/deploy.md) only after Paul approves that push, naming the commit. Railway deploys from `release`.
+- Mecha sets Railway variables (`railway variables`) only after Paul approves each one, and never prints a value to a log or to Slack.
+- Mecha never runs `railway up`, `railway redeploy` or other deploy commands, nor `railway config apply`, unless Paul approves that command.
 
 ## Decisions
 
