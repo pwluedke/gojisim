@@ -268,9 +268,9 @@ The deck recognizer: when the bot imagines the opponent's hidden cards, it leans
 
 ### `recognizerRankOne`
 
-Default 0 · built · from #478
+Default 1 · built · from #478
 
-The deck recognizer knows two more starting monsters: a Bungler deck can open with EBP04-016 and a Tangler deck with EBP03-018 (`rankOneMore` in `data/archetypes.json`). Without it, those openings count against the deck type, and the bot often reads them as a deck it doesn't know.
+The deck recognizer knows two more starting monsters: a Bungler deck can open with EBP04-016 and a Tangler deck with EBP03-018 (`rankOneMore` in `data/archetypes.json`). Without it, those openings count against the deck type, and the bot often reads them as a deck it doesn't know. Measured Dec 9 (#599): level on guard (90 vs 90), Wrangler and Tangler (both unchanged).
 
 ### `recurDiscard`
 
