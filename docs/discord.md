@@ -62,11 +62,11 @@ It runs on Discord's HTTP interactions endpoint, `POST /api/discord/interactions
 
 ### Setup (Paul, once)
 
-1. **Developer Portal**: pick the app `/challenge` runs as. **The bot token, the public key and the app id must all come from that same app.** Either the sign-in app with a new bot user, or the app of the existing bot (the one that posts the digest and #bugs replies). In that app:
-   - **Bot**: add the bot user if there isn't one, and copy its **token**.
+1. **Developer Portal**, the GojiSim **sign-in app** (the one Discord sign-in uses; `/challenge` runs as this app, Paul, Dec 8):
+   - **Bot**: add a bot user to this app, name it **ChallengeBot**, and copy its **token**. This is _not_ the Monarch bot's token (that one posts the digest and #bugs replies and stays a GitHub secret). The token, the public key and the app id must all come from this one app.
    - **General Information**: copy the **Public Key**.
    - **Installation**: turn on **Guild Install** and **User Install**; add the scopes `applications.commands` and `bot`.
-2. **Railway** (the app service): add `DISCORD_BOT_TOKEN` (the token) and `DISCORD_PUBLIC_KEY` (the public key, hex). Add `DISCORD_APPLICATION_ID` (the same app's **Application ID**, General Information). Without it the server uses `DISCORD_CLIENT_ID`, the sign-in app's id, which is right only if `/challenge` runs as the sign-in app. Optionally add `SITE_URL` (`https://<site>`) for the Play link; without it, the link uses the host Discord called.
+2. **Railway** (the app service): add `DISCORD_BOT_TOKEN` (ChallengeBot's token) and `DISCORD_PUBLIC_KEY` (the public key, hex). `DISCORD_CLIENT_ID` is already set; it's the app id the command registers under. Optionally add `SITE_URL` (`https://<site>`) for the Play link; without it, the link uses the host Discord called.
 3. **Invite the bot** to the GojiSim server with the `applications.commands` and `bot` scopes (Developer Portal → Installation → Install Link, Guild Install).
 4. **Deploy.** On start, the server registers `/challenge` itself: one idempotent `PUT` of the app's commands, and the log says "/challenge registered with Discord".
 5. **Developer Portal → General Information → Interactions Endpoint URL:** `https://<site>/api/discord/interactions`, then Save. Discord sends a signed check request, and the server answers it.
