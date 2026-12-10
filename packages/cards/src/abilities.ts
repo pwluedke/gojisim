@@ -1324,6 +1324,13 @@ export const AbilitySchema = z.discriminatedUnion("kind", [
     monsterOnto: SelectorSchema.optional(),
     /** With `monsterOnto`: a card from the monster deck goes under that monster first (EBP04-012). */
     placeUnderFrom: SelectorSchema.optional(),
+    /**
+     * #617 (R-78, Paul, Dec 10, 2026; Q23 as ruled): a monster deck card that may become the
+     * invading monster after a counter (5.15.1.2) on top of the monster this picks, which meets
+     * the trait requirement; the rank requirement is unchanged. No play from the hand
+     * (EBP04-033/034 Kaizer Ghidorah: only after a Monster X rank II is countered).
+     */
+    counterOnto: SelectorSchema.optional(),
   }),
   /**
    * C5, Q34: when its owner's cards in `area` are counted as `type` cards, by either player, this
