@@ -37,6 +37,10 @@ on:
         description: Games per matchup (0 = the set's own)
         required: false
         default: "0"
+      shadow:
+        description: "Shadow mode (decision 896): yes for a group-proposed rule shipped on Paul's approval; the result is labelled reported, not blocking"
+        required: false
+        default: "no"
       jobs:
         description: Jobs to split the check across (at most 16 run at once)
         required: false
@@ -210,4 +214,4 @@ jobs:
           SLACK_DEV_WEBHOOK: ${{ secrets.SLACK_DEV_WEBHOOK }}
           CHECK_DRY: ${{ inputs.post == 'no' && '1' || '' }}
           BOT_CHECK_DATE: ${{ needs.plan.outputs.date }}
-        run: node tool/.github/bot-check/report.mjs . "private/bot-check/sets/${{ inputs.set }}.json" "${{ inputs.offs }}" "${{ inputs.id }}" "${{ inputs.change }}" "${{ inputs.commit }}" "${{ inputs.pr }}"
+        run: node tool/.github/bot-check/report.mjs . "private/bot-check/sets/${{ inputs.set }}.json" "${{ inputs.offs }}" "${{ inputs.id }}" "${{ inputs.change }}" "${{ inputs.commit }}" "${{ inputs.pr }}" "${{ inputs.shadow }}"

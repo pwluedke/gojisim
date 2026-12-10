@@ -25,6 +25,8 @@
 - Every rules behavior gets a test that cites its Comprehensive Rules v1.2 rule number.
 - Test in the pipeline, not locally, whenever the pipeline can do it (Paul, Dec 1). While working, run only the affected tests for quick feedback: `pnpm vitest related <changed files> --run` for unit tests, and the e2e specs for the screens touched (`pnpm --filter @gojisim/web exec playwright test e2e/<spec>`). Then push and let CI run the full suite; don't run it locally first.
 - Paired bot checks run on GitHub Actions (`.github/workflows/bot-check.yml`, started by hand), not on the Mac. Deck lists come from gojisim-private and never reach a log or a plain artifact; the PR gets totals, Slack the per-matchup lines.
+- Ship rules: a group-proposed bot rule (play guide, Kaiju Classroom, a tester) ships on Paul's approval under shadow mode (decision 896, trial to Dec 24). Its check is reported, not blocking (`shadow: yes`), and a full-game result worse than −10 of 228 or two Bad Bot! reports in a week go to Paul. Mecha's and Monarch's own bot changes keep decision 809. Every rule sits behind its own switch.
+- Reading a check: the post says "on X vs off Y"; an arm that sets a switch to 1 is the "on" arm.
 
 ## Communication
 

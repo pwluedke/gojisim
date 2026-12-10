@@ -10,8 +10,12 @@ import { join, resolve } from "node:path";
 import { fingerprint } from "./fingerprint.mjs";
 import { arms } from "./matrix.mjs";
 
-const [repo, setFile, offs, id, change, commit, pr = ""] =
+const [repo, setFile, offs, id, change, commit, pr = "", shadowArg = ""] =
   process.argv.slice(2);
+// Shadow mode (Paul, Dec 10, decision 896): a group-proposed rule ships on Paul's approval; its
+// check is reported, not blocking, and a full-game result worse than -10 of 228 (the same share
+// for another set size) is flagged for Paul.
+const shadow = /^(yes|true|1)$/i.test(shadowArg);
 // CHECK_DRY=1: add up and print only (no upload, no PR comment, no Slack), for a local try.
 const dry = process.env.CHECK_DRY === "1";
 const root = resolve(repo);
@@ -99,15 +103,24 @@ for (const [i, arm] of offArms.entries()) {
     }
     if (!m.position) rows.push(`${m.id} ${wa}–${wb}`);
   }
-  const total = `${a + ma} vs ${b + mb} of ${games + mg} (${a + ma - b - mb >= 0 ? "+" : ""}${a + ma - b - mb})`;
+  // Always named, so the order can't be misread: "on" is the switch on, whichever arm that is.
+  const edge = a + ma - b - mb;
+  const total = `on ${a + ma} vs off ${b + mb} of ${games + mg} (${edge >= 0 ? "+" : ""}${edge})`;
+  const all = games + mg;
+  const line = Math.round((10 * all) / 228);
+  const major =
+    !set.matchups.some((m) => m.position) && all > 0 && edge < -line
+      ? ` ⚠ worse than −10 of 228 (−${line} of ${all}): a major issue, for Paul`
+      : "";
+  const mode = shadow ? " (shadow: reported, not blocking)" : "";
   const split = mg
     ? `; non-mirror ${a} vs ${b} of ${games}, mirror ${ma} vs ${mb} of ${mg}`
     : "";
   pub.push(
-    `- \`${sw(arm.settings)}\` on vs off: **${total}**${split}; ${differ} games differ. Fingerprints: on \`${fingerprint(onRep)}\`, off \`${fingerprint(off)}\`.`,
+    `- \`${sw(arm.settings)}\` on vs off${mode}: **${total}**${split}; ${differ} games differ.${major} Fingerprints: on \`${fingerprint(onRep)}\`, off \`${fingerprint(off)}\`.`,
   );
   slack.push(
-    `• \`${sw(arm.settings)}\`: *${total}*${split}; ${differ} differ.\n  ${rows.join(", ")}`,
+    `• \`${sw(arm.settings)}\`${mode}: *${total}*${split}; ${differ} differ.${major}\n  ${rows.join(", ")} (per matchup: on–off)`,
   );
   if (dry) continue;
   const r = spawnSync(
