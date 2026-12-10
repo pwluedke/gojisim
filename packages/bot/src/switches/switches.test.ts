@@ -27,7 +27,7 @@ const BEFORE: Record<string, number | string> = {
   counterFirst: 1,
   coverToken: 1,
   exploration: 0.7,
-  festPlan: 0,
+  festPlan: 1,
   iterations: 1000,
   keepLowRank: 1,
   keepStrategy: 1,
@@ -53,13 +53,13 @@ const BEFORE: Record<string, number | string> = {
   rolloutTurns: 1,
   rules: 0,
   tanglerEarly: 1,
-  targetAll: 0,
+  targetAll: 1,
   targetCheck: 1,
   targetKey: 1,
   temperature: 0,
   uniformBlunder: 0,
   wranglerBio: 1,
-  wranglerBioHard: 0,
+  wranglerBioHard: 1,
   wranglerPlan: 2,
   wranglerPushLine: 1,
   wranglerV21: 1,
@@ -112,7 +112,8 @@ describe("bot switches, one file each (#402)", () => {
         .map((s) => s.name)
         .sort(),
     );
-    expect(options.targetAll).toBe(false);
+    // Shadow mode (decision 896, Dec 10): a group proposal, on by default.
+    expect(options.targetAll).toBe(true);
     expect(options.counterFirst).toBe(true);
     expect(
       groupOptions({ ...ISMCTS_DEFAULTS, mxLanding: 0 }, "mxPlan"),
