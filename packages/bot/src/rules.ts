@@ -87,6 +87,8 @@ export interface PlayRuleOptions {
   gam?: boolean;
   /** Rule 3's new form (`rageOrStack`, Nov 19); left out, the old form. */
   rageOrStack?: RageOrStack | undefined;
+  /** `rageHoldLoose` (Paul, Dec 6): rule 2 doesn't hold a card from rage while your rage is under 2. */
+  rageHoldLoose?: boolean;
 }
 
 /** The prior bonus a rule-preferred root action gets, in evaluation units. */
@@ -376,7 +378,12 @@ export function applyRules(
   trace?: TraceSink,
   options: PlayRuleOptions = {},
 ): RuleVerdict {
-  const { stackEveryTurn = true, gam = false, rageOrStack } = options;
+  const {
+    stackEveryTurn = true,
+    gam = false,
+    rageOrStack,
+    rageHoldLoose = false,
+  } = options;
   const killed = new Set<Action>();
   // #478: each kill and bonus remembers its rule, reported once the verdict stands.
   const byRule: {
@@ -464,11 +471,14 @@ export function applyRules(
   };
 
   // Rule 2: a held card isn't paid for rage, nor for an invasion while another card can pay.
+  // `rageHoldLoose` (Paul, Dec 6, from the disagreement mining): while your rage is under 2, a
+  // held card can go to rage.
   const invades = actions.filter((a) => a.type === "invade");
+  const rageFree = rageHoldLoose && me.rage < 2;
   for (const a of actions) {
     const id = actionCard(a);
     if (!id || !held.has(id)) continue;
-    if (a.type === "gainRage") kill(a, "play rule 2");
+    if (a.type === "gainRage" && !rageFree) kill(a, "play rule 2");
     if (
       a.type === "invade" &&
       invades.some((b) => !held.has(actionCard(b) ?? ""))

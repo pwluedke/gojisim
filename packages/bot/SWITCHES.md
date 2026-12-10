@@ -254,6 +254,12 @@ Default 1 · built · from #304
 
 Card rule 21: don't play a battle card into the next two zones your own monster will move into (its advance or invasion would crush the card there) while it can legally be played into an empty zone outside them. [revenge] cards are the exception.
 
+### `rageHoldLoose`
+
+Default 1 · kept · from #478
+
+Play rule 2, looser for rage: while your rage is under 2, a monster card play rule 2 holds (for its ability or its rank) can still be discarded for rage. Testers rage much more freely than the bot; measured Dec 6 (#588), switch on vs off: position 103 vs 97 of 120, guard 111 vs 100 of 168, Wrangler 145 vs 136 of 228 (first read the wrong way round as a loss); on since Dec 10 (Paul).
+
 ### `rageOrStack`
 
 Default 1 · built · from #478
@@ -304,9 +310,9 @@ Play a [revenge] card into zone 8 only when an invasion this turn takes your own
 
 ### `rule7Lethal`
 
-Default 1 · built · from #478
+Default 0 · measured · from #478
 
-Card rule 7, only against a lethal invasion: the zone 8 block is forced only when the opponent's invasion next turn could win the game: their monster at zone 8, or closer to it than their best invasion icon (plus one zone when one of their cards can advance their monster by an effect). Otherwise the bot is free to make other plays. A way to make the counter still comes first. Measured Dec 6 (#589), switch on vs off: position 13 vs 19 of 40 at the spot that counts (a fail, first read the wrong way round), guard 88 vs 86 of 168, Wrangler 153 vs 154 of 228.
+Card rule 7, only against a lethal invasion: the zone 8 block is forced only when the opponent's invasion next turn could win the game: their monster at zone 8, or closer to it than their best invasion icon (plus one zone when one of their cards can advance their monster by an effect). Otherwise the bot is free to make other plays. A way to make the counter still comes first. Measured Dec 6 (#589), switch on vs off: position 13 vs 19 of 40 at the spot that counts (a fail, first read the wrong way round), guard 88 vs 86 of 168, Wrangler 153 vs 154 of 228; off since Dec 10 (Paul).
 
 ### `rules`
 

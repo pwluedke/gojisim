@@ -41,6 +41,7 @@ import noPlanUse from "./noPlanUse";
 import ownBehind from "./ownBehind";
 import ownCover from "./ownCover";
 import ownPath from "./ownPath";
+import rageHoldLoose from "./rageHoldLoose";
 import rageOrStack from "./rageOrStack";
 import recognizer from "./recognizer";
 import recognizerRankOne from "./recognizerRankOne";
@@ -143,6 +144,7 @@ export const SWITCHES = [
   ownBehind,
   ownCover,
   ownPath,
+  rageHoldLoose,
   rageOrStack,
   recognizer,
   recognizerRankOne,
