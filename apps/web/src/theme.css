@@ -651,7 +651,7 @@ body {
 }
 
 /*
- * #601 PR 4: inside a Discord Activity (main.tsx adds `gojisim-activity`), the board fits Discord's
+ * Issue 601 (PR 4): inside a Discord Activity (main.tsx adds `gojisim-activity`), the board fits Discord's
  * panel down to about 800x450. Smaller (picture-in-picture, a narrow panel), it can't show the
  * hand and the playmat, so a note covers it until the window grows; the game goes on underneath.
  */
