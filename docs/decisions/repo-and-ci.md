@@ -95,3 +95,5 @@ Accepted by Paul with the paired checks on Actions (PR #545).
 809. Ship rule for a rule with a position check (Paul, Dec 2, 19:57): it ships only when both hold. (1) The position check: it fires, and on that issue's counted positions it wins more with the rule on than off (on > off). (2) The full-game check: no worse than −6 of 228, or the same share for another set size; inside that limit counts as a chance swing. If either fails, the rule stays off by default and both results are posted. Without a position check, the full-game rule is unchanged: level or better (−2).
 
 Accepted by Paul with the position checks (PR #557).
+
+Decision 896 (`bot.md`, Dec 10) puts group-proposed rules under shadow mode: their checks are reported, not blocking. Decision 809 still holds for Mecha's and Monarch's own bot changes.
