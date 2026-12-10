@@ -307,11 +307,12 @@ describe("#600 registering /challenge", () => {
       RequestInit,
     ];
     expect(url).toBe("https://discord.com/api/v10/applications/999/commands");
-    expect(init.method).toBe("PUT");
+    // #601: one command's POST (an upsert by name), so the Activity's launch command stays.
+    expect(init.method).toBe("POST");
     expect((init.headers as Record<string, string>)["Authorization"]).toBe(
       "Bot tok",
     );
-    expect(JSON.parse(String(init.body))).toEqual([CHALLENGE_COMMAND]);
+    expect(JSON.parse(String(init.body))).toEqual(CHALLENGE_COMMAND);
     expect(CHALLENGE_COMMAND.integration_types).toEqual([0, 1]);
   });
 });
