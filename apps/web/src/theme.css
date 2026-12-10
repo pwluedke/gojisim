@@ -650,6 +650,30 @@ body {
   margin: 0;
 }
 
+/*
+ * Issue 601 (PR 4): inside a Discord Activity (main.tsx adds `gojisim-activity`), the board fits Discord's
+ * panel down to about 800x450. Smaller (picture-in-picture, a narrow panel), it can't show the
+ * hand and the playmat, so a note covers it until the window grows; the game goes on underneath.
+ */
+@media (max-width: 759px), (max-height: 429px) {
+  .gojisim-activity::after {
+    content: "Make Discord's window bigger to play GojiSim.";
+    position: fixed;
+    inset: 0;
+    z-index: 2147483000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    text-align: center;
+    font:
+      600 16px/1.4 system-ui,
+      sans-serif;
+    background: var(--color-text);
+    color: var(--color-panel);
+  }
+}
+
 .gojisim *,
 .gojisim *::before,
 .gojisim *::after {

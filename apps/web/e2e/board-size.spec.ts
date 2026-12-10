@@ -26,6 +26,10 @@ async function noScroll(page: Page) {
 for (const [width, height] of [
   [1440, 900],
   [1920, 1080],
+  // #601 PR 4: Discord's Activity panel on desktop (the call area, and a small window's).
+  [1280, 720],
+  [960, 540],
+  [800, 450],
 ] as const)
   test.describe(`${width}x${height}`, () => {
     test.use({ viewport: { width, height } });
@@ -233,3 +237,29 @@ for (const [width, height] of [
       }
     });
   });
+
+test.describe("#601 PR 4: inside a Discord Activity", () => {
+  const note = (page: Page) =>
+    page.evaluate(() => getComputedStyle(document.body, "::after").content);
+
+  test("a panel too small for the board (picture-in-picture) shows the note; a big enough one doesn't", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 800, height: 450 });
+    await handOfTen(page);
+    await page.evaluate(() => document.body.classList.add("gojisim-activity"));
+    expect(await note(page)).toBe("none");
+    await page.setViewportSize({ width: 400, height: 225 });
+    expect(await note(page)).toBe(
+      '"Make Discord\'s window bigger to play GojiSim."',
+    );
+    await page.setViewportSize({ width: 1280, height: 720 });
+    expect(await note(page)).toBe("none");
+  });
+
+  test("outside Discord, a small window gets no note", async ({ page }) => {
+    await page.setViewportSize({ width: 400, height: 225 });
+    await handOfTen(page);
+    expect(await note(page)).toBe("none");
+  });
+});

@@ -69,7 +69,7 @@ function render(target: HTMLElement, path: string): void {
 if (inActivity()) {
   // #601: inside a Discord Activity: sign in through Discord, then Play online. The private card
   // set stays out of the Activity for now (Paul, Dec 10).
-  document.body.classList.add("gojisim-body");
+  document.body.classList.add("gojisim-body", "gojisim-activity");
   root.textContent = "Signing in through Discord…";
   void startInFrame(root).then(async (started) => {
     if (!started) return;
