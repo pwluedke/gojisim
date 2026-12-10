@@ -37,6 +37,7 @@ async function start(
   },
   db = database(),
   clock = { t: 1_000_000 },
+  extra: Partial<Parameters<typeof attachH2h>[1]> = {},
 ) {
   const server = createServer();
   const h2h = attachH2h(server, {
@@ -49,6 +50,7 @@ async function start(
     now: () => clock.t,
     log: quiet,
     sweepEveryMs: null,
+    ...extra,
   });
   await new Promise<void>((done) => server.listen(0, done));
   const port = (server.address() as AddressInfo).port;
@@ -630,5 +632,54 @@ describe("#600 a Discord challenge's game: reserved for two Discord accounts", (
     clock.t += 30 * 60_000;
     await h2h.sweep();
     expect(h2h.isGame(gameId)).toBe(false);
+  });
+});
+
+describe("#605 head to head tells the challenge thread how the game went", () => {
+  it("a reserved game nobody opened is reported dropped at the sweep", async () => {
+    const dropped: string[] = [];
+    const server = createServer();
+    const clock = { t: 1_000_000 };
+    const db = database();
+    const h2h = attachH2h(server, {
+      db,
+      playerOf: () => null,
+      roomsDir: mkdtempSync(join(tmpdir(), "gojisim-rooms-")),
+      recordsDir: mkdtempSync(join(tmpdir(), "gojisim-records-")),
+      now: () => clock.t,
+      log: quiet,
+      sweepEveryMs: null,
+      onGameDropped: (id) => dropped.push(id),
+    });
+    open.push({ server, h2h, sockets: [] });
+    await h2h.ready;
+    const gameId = h2h.reserve({
+      mode: "casual",
+      invited: [
+        { discordId: "d-a", name: "A" },
+        { discordId: "d-b", name: "B" },
+      ],
+    });
+    clock.t += 30 * 60_000;
+    await h2h.sweep();
+    expect(dropped).toEqual([gameId]);
+  });
+});
+
+describe("#605 a finished game is reported with its winner and turn", () => {
+  it("a concession: the winner's name, the reason and the turn", async () => {
+    const results: { gameId: string; r: unknown }[] = [];
+    const { client, h2h } = await start(undefined, undefined, undefined, {
+      onGameEnded: (gameId, r) => results.push({ gameId, r }),
+    });
+    const { alice, gameId } = await running(client);
+    expect(await ask(alice, "concede", { gameId })).toMatchObject({ ok: true });
+    expect(results).toEqual([
+      {
+        gameId,
+        r: { winner: "Bob", reason: "concession", turns: expect.any(Number) },
+      },
+    ]);
+    expect(h2h.rooms.get(gameId)?.data.endedAt).not.toBeNull();
   });
 });

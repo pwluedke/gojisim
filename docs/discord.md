@@ -74,6 +74,19 @@ It runs on Discord's HTTP interactions endpoint, `POST /api/discord/interactions
 5. **ChallengeBot → General Information → Interactions Endpoint URL:** `https://<site>/api/discord/interactions`, then Save. Discord sends a signed check request, and the server answers it.
 6. Try it: `/challenge player:@a tester` in the server.
 
+### The players' thread (#605)
+
+On **Accept**, ChallengeBot opens a thread for the two players named "Paul vs Ian". It's private where the bot may make private threads, otherwise a public thread off the challenge message. The bot adds both players and posts the Play link and the match type there; the challenge message keeps its Play button. When the game ends, the bot posts the result (winner and turn count) and archives the thread. A game nobody opens within 30 minutes gets a short note and is archived too. A Decline or an unanswered challenge has no thread; its message closes as before. In a DM (user install) there's no thread, and a missing permission means none either: the Play button is the whole story, and the server logs the refusal's status without any message text. Threads are kept in memory, so after a restart an open thread stays open.
+
+**Permissions** ChallengeBot's role needs in the channels where `/challenge` is used:
+
+- **Create Private Threads** (for a private thread; without it, a public one)
+- **Create Public Threads**
+- **Send Messages in Threads**
+- **Manage Threads** (to archive the thread and add the players)
+
+Set them on ChallengeBot's role in **Server Settings → Roles** (or in the channel's permissions), or in the ChallengeBot app's **Installation → Default Install Settings** before inviting it.
+
 Notes:
 
 - **The 30-minute close:** when the bot can see the channel, the message is edited at 30 minutes. In a DM through a user install it can't, so the next click there says the challenge timed out.
