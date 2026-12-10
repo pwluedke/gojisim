@@ -8,6 +8,7 @@ import { ResultsPage } from "./ResultsPage";
 import "./theme.css";
 import "./fonts";
 import { detectCardBackImage } from "./game/officialArt";
+import { inActivity, startInFrame } from "./activity/frame";
 
 // The debug viewer and the board pull in the whole card database; load them only on their routes.
 const DebugViewer = lazy(() =>
@@ -29,40 +30,56 @@ if (!root) {
   throw new Error("Missing #root element");
 }
 
-const path = window.location.pathname;
 // The official card back, when its image was made (public/cards/back-thumb.webp).
 detectCardBackImage();
-// The menu and the board fill the window; /debug keeps the browser's default page margin.
-if (!path.startsWith("/debug")) document.body.classList.add("gojisim-body");
-// The private card set, for the accounts that have one (`privateSet.ts`); a 404 for the rest.
-// Loaded on its own, so the card database stays out of the first page's bundle.
-void import("./game/privateSet").then((m) => m.startPrivateSet());
-createRoot(root).render(
-  <StrictMode>
-    {path.startsWith("/debug") ? (
-      <Suspense fallback={<p>Loading debug viewer…</p>}>
-        <DebugViewer />
-      </Suspense>
-    ) : path.startsWith("/decks") ? (
-      <Suspense fallback={<p>Loading the cards…</p>}>
-        <Deckbuilder />
-      </Suspense>
-    ) : path.startsWith("/admin/players") ? (
-      <AdminPlayers />
-    ) : path.startsWith("/results") ? (
-      <ResultsPage />
-    ) : path.startsWith("/history") ? (
-      <History />
-    ) : path.startsWith("/online") ? (
-      <Suspense fallback={<p>Loading…</p>}>
-        <OnlineScreen />
-      </Suspense>
-    ) : path.startsWith("/play") ? (
-      <Suspense fallback={<p>Loading…</p>}>
-        <PlayScreen />
-      </Suspense>
-    ) : (
-      <App />
-    )}
-  </StrictMode>,
-);
+function render(target: HTMLElement, path: string): void {
+  // The menu and the board fill the window; /debug keeps the browser's default page margin.
+  if (!path.startsWith("/debug")) document.body.classList.add("gojisim-body");
+  createRoot(target).render(
+    <StrictMode>
+      {path.startsWith("/debug") ? (
+        <Suspense fallback={<p>Loading debug viewer…</p>}>
+          <DebugViewer />
+        </Suspense>
+      ) : path.startsWith("/decks") ? (
+        <Suspense fallback={<p>Loading the cards…</p>}>
+          <Deckbuilder />
+        </Suspense>
+      ) : path.startsWith("/admin/players") ? (
+        <AdminPlayers />
+      ) : path.startsWith("/results") ? (
+        <ResultsPage />
+      ) : path.startsWith("/history") ? (
+        <History />
+      ) : path.startsWith("/online") ? (
+        <Suspense fallback={<p>Loading…</p>}>
+          <OnlineScreen />
+        </Suspense>
+      ) : path.startsWith("/play") ? (
+        <Suspense fallback={<p>Loading…</p>}>
+          <PlayScreen />
+        </Suspense>
+      ) : (
+        <App />
+      )}
+    </StrictMode>,
+  );
+}
+
+if (inActivity()) {
+  // #601: inside a Discord Activity: sign in through Discord, then Play online. The private card
+  // set stays out of the Activity for now (Paul, Dec 10).
+  document.body.classList.add("gojisim-body");
+  root.textContent = "Signing in through Discord…";
+  void startInFrame(root).then((started) => {
+    if (!started) return;
+    window.history.replaceState(null, "", "/online");
+    root.textContent = "";
+    render(root, "/online");
+  });
+} else {
+  // The private card set, for the accounts that have one (`privateSet.ts`); a 404 for the rest.
+  // Loaded on its own, so the card database stays out of the first page's bundle.
+  void import("./game/privateSet").then((m) => m.startPrivateSet());
+  render(root, window.location.pathname);
+}

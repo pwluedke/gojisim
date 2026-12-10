@@ -138,6 +138,11 @@ export function createActivity(settings: ActivitySettings) {
       res.end(script);
       return;
     }
+    // #601 PR 2: the web app's Activity start needs the app's id (public; Discord shows it).
+    if (path === "/activity/config" && req.method === "GET") {
+      json(res, 200, { clientId: applicationId });
+      return;
+    }
     if (path === "/activity/token" && req.method === "POST") {
       let code: unknown;
       try {

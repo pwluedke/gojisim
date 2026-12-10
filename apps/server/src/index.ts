@@ -12,6 +12,7 @@ import { decklogMiddleware } from "./decklog.js";
 import { accountMiddleware } from "./accountData.js";
 import { openDb } from "./db/db.js";
 import {
+  bearerOf,
   cookiePlayer,
   tokenPlayer,
   createDiscordGate,
@@ -387,6 +388,25 @@ export function createAppServer({
         !(await passes((next) => activityCheck.middleware(req, res, next)))
       )
         return;
+      // #601 PR 2: the play screen in Discord's frame. The frame's first load (Discord adds
+      // `frame_id`) and the app's files (code, sounds, public card images; never `/api/`) load
+      // without a session, since a page in the frame can't attach the token to them. Everything
+      // with data stays behind the gate, which takes the Activity's token.
+      if (
+        activityCheck &&
+        (req.method === "GET" || req.method === "HEAD") &&
+        activityOpenPath(path, new URL(req.url ?? "/", "http://x").searchParams)
+      ) {
+        if (path.startsWith("/cards/")) {
+          if (await passes((next) => cards(req, res, next))) {
+            res.writeHead(404);
+            res.end();
+          }
+          return;
+        }
+        await app(req, res);
+        return;
+      }
       // #235: the admin page and its API answer 404 to anyone but an admin, signed out too, so
       // they run before the sign-in gate (which would answer a signed-out visitor otherwise).
       if (isAdminPath(path) && !(await passes((next) => admin(req, res, next))))
@@ -418,6 +438,12 @@ export function createAppServer({
         return;
       if (!(await passes((next) => results(req, res, next)))) return;
       if (!(await passes((next) => testDecks(req, res, next)))) return;
+      // #601 (Paul, Dec 10): the private set stays out of the Activity for now.
+      if (path.startsWith("/api/private-set") && bearerOf(req)) {
+        res.writeHead(404, { "content-type": "application/json" });
+        res.end(JSON.stringify({ error: "not-in-activity" }));
+        return;
+      }
       if (!(await passes((next) => privateSet(req, res, next)))) return;
       if (!(await passes((next) => cards(req, res, next)))) return;
       await app(req, res);
@@ -457,6 +483,26 @@ export function createAppServer({
  * Paul, Dec 10), else the sign-in app's `DISCORD_CLIENT_ID`. The bot token, the public key and this
  * id must all be one app's; sign-in keeps its own app.
  */
+/**
+ * #601 PR 2: what loads without a session while the Activity is on: the frame's first page
+ * (Discord's `frame_id`), and files with an extension outside `/api/`, `/activity/` and the
+ * private set (code, styles, fonts, sounds, public card images).
+ */
+export function activityOpenPath(
+  path: string,
+  query: URLSearchParams,
+): boolean {
+  if (path === "/" && query.has("frame_id")) return true;
+  if (
+    path.startsWith("/api/") ||
+    path.startsWith("/activity") ||
+    path.startsWith("/auth/") ||
+    path.includes("..")
+  )
+    return false;
+  return /\.[a-z0-9]+$/i.test(path);
+}
+
 export function discordApplicationId(
   env: NodeJS.ProcessEnv = process.env,
 ): string | undefined {
