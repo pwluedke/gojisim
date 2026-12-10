@@ -22,6 +22,7 @@ import {
   createInteractions,
   registerChallengeCommand,
 } from "./discordInteractions.js";
+import { createChallengeThreads, resultLine } from "./discordThreads.js";
 import {
   gamesMiddleware,
   type SiteConfig,
@@ -272,6 +273,13 @@ export function createAppServer({
     owners: privateSetOwners,
   });
   const app = webApp(distDir);
+  // #605: the challenge threads (with the bot token), told by head to head when games end.
+  const threads = interactions
+    ? createChallengeThreads({
+        botToken: interactions.botToken,
+        fetchImpl: discordFetch ?? fetchImpl,
+      })
+    : null;
   // #600: made on the first call, once head to head is attached (it reserves the games).
   let interactionsHandler: ReturnType<typeof createInteractions> | null = null;
   const discordInteractions = async (
@@ -307,6 +315,7 @@ export function createAppServer({
         interactions.siteUrl?.replace(/\/$/, "") ??
         `https://${req.headers.host ?? "localhost"}`,
       reserve: (r) => reserveIn.reserve(r),
+      ...(threads ? { threads } : {}),
       fetchImpl: discordFetch ?? fetchImpl,
       ...(now ? { now } : {}),
     });
@@ -388,6 +397,13 @@ export function createAppServer({
       roomsDir,
       recordsDir,
       ...(now ? { now } : {}),
+      ...(threads
+        ? {
+            onGameEnded: (gameId, result) =>
+              void threads.ended(gameId, resultLine(result)),
+            onGameDropped: (gameId) => void threads.dropped(gameId),
+          }
+        : {}),
     });
   return server;
 }

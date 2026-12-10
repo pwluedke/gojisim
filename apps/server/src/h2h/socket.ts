@@ -72,6 +72,19 @@ export interface H2hOptions {
   sweepEveryMs?: number | null;
   /** The dev server's e2e tests shorten the claim time (`H2H_CLAIM_MS`); default 5 minutes. */
   claimAfterMs?: number;
+  /** #605: a game ended (the Discord challenge thread posts the result). */
+  onGameEnded?: (gameId: string, result: GameSummary) => void;
+  /** #605: a reserved or waiting game was dropped unstarted (its thread is closed). */
+  onGameDropped?: (gameId: string) => void;
+}
+
+/** #605: how a game ended, for its Discord thread. */
+export interface GameSummary {
+  /** The winner's name, or `null` (a draw or an abandoned game). */
+  winner: string | null;
+  /** `"concession"`, `"claim"`, `"abandoned"` or the rules' own reason. */
+  reason: string;
+  turns: number;
 }
 
 export interface H2h {
@@ -121,6 +134,8 @@ export function attachH2h(
     log = (line) => console.error(line),
     sweepEveryMs = SWEEP_MS,
     claimAfterMs,
+    onGameEnded,
+    onGameDropped,
   }: H2hOptions,
 ): H2h {
   const rooms = new Map<string, Room>();
@@ -189,12 +204,26 @@ export function attachH2h(
   const ended = async (room: Room) => {
     await storeRecord(recordsDir, db, room, now());
     await removeRoom(roomsDir, room.data.gameId);
+    if (onGameEnded) {
+      const record = room.data.record;
+      const outcome = record?.outcome;
+      const seat = outcome?.winner as SeatId | null | undefined;
+      onGameEnded(room.data.gameId, {
+        winner: seat ? (room.data.seats[seat]?.name ?? null) : null,
+        reason:
+          record?.h2hEnd === "claimed" ? "claim" : (outcome?.reason ?? "ended"),
+        turns: room.states.at(-1)?.turn ?? 0,
+      });
+    }
   };
 
   const sweep = async () => {
     await ready;
     for (const [id, r] of reserved)
-      if (now() - r.at >= ABANDON_AFTER_MS) reserved.delete(id);
+      if (now() - r.at >= ABANDON_AFTER_MS) {
+        reserved.delete(id);
+        onGameDropped?.(id);
+      }
     for (const room of [...rooms.values()]) {
       const verdict = sweepVerdict(room, now());
       if (verdict === "abandon") {
@@ -202,6 +231,7 @@ export function attachH2h(
         await ended(room);
         await changed(room);
       } else if (verdict === "drop") {
+        if (!room.data.record) onGameDropped?.(room.data.gameId);
         rooms.delete(room.data.gameId);
         lobbyChanged(room);
         await removeRoom(roomsDir, room.data.gameId);

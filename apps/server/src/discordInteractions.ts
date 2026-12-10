@@ -1,5 +1,6 @@
 import { createPublicKey, randomUUID, verify } from "node:crypto";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import type { ChallengeThreads } from "./discordThreads.js";
 
 /**
  * #600 (Paul, Dec 8): `/challenge @player` in Discord. Discord's HTTP interactions endpoint
@@ -69,6 +70,8 @@ export interface InteractionsOptions {
   fetchImpl?: typeof fetch;
   /** Tests run the timers by hand. */
   setTimer?: (fn: () => void, ms: number) => void;
+  /** #605: a thread per accepted challenge (in a server; none in DMs). */
+  threads?: ChallengeThreads;
   log?: (line: string) => void;
 }
 
@@ -288,6 +291,26 @@ export function createInteractions(options: InteractionsOptions) {
     });
     c.state = "accepted";
     const url = `${options.siteUrl}/online/${c.gameId}`;
+    // #605: the players' thread, after this answer (Discord wants it within 3 seconds).
+    const message = interaction["message"] as Json | undefined;
+    const channelId = interaction["channel_id"] ?? message?.["channel_id"];
+    if (
+      options.threads &&
+      typeof channelId === "string" &&
+      typeof message?.["id"] === "string"
+    )
+      void options.threads.open({
+        gameId: c.gameId,
+        guildId:
+          typeof interaction["guild_id"] === "string"
+            ? interaction["guild_id"]
+            : null,
+        channelId,
+        messageId: message["id"],
+        players: [c.challenger, c.challenged],
+        type: c.type,
+        url,
+      });
     return {
       type: UPDATE_MESSAGE,
       data: {

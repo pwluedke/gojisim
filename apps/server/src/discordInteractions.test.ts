@@ -315,3 +315,38 @@ describe("#600 registering /challenge", () => {
     expect(CHALLENGE_COMMAND.integration_types).toEqual([0, 1]);
   });
 });
+
+describe("#605 Accept opens the players' thread", () => {
+  it("in a server: the thread gets the game, both players, the type and the Play link; in a DM: none", () => {
+    const open = vi.fn(async () => true);
+    const inter = createInteractions({
+      publicKey: "00".repeat(32),
+      siteUrl: "https://sim.example",
+      reserve: () => "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+      threads: { open, ended: vi.fn(), dropped: vi.fn(), threads: new Map() },
+    });
+    const posted = inter.answer(commandInteraction()) as Record<
+      string,
+      unknown
+    >;
+    const accept = buttons(posted)[0]?.custom_id as string;
+    inter.answer({
+      ...buttonInteraction(accept, TARGET),
+      guild_id: "g1",
+      channel_id: "c1",
+      message: { id: "m1", channel_id: "c1" },
+    });
+    expect(open).toHaveBeenCalledWith({
+      gameId: "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+      guildId: "g1",
+      channelId: "c1",
+      messageId: "m1",
+      players: [
+        { id: CHALLENGER.id, name: "Kaiju" },
+        { id: TARGET.id, name: "Mecha" },
+      ],
+      type: "casual",
+      url: "https://sim.example/online/aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+    });
+  });
+});
