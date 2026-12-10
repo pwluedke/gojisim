@@ -419,29 +419,52 @@ export const CHALLENGE_COMMAND = {
 } as const;
 
 /**
- * Registers (or updates) `/challenge` for the app: one `POST` of that command with the bot token,
- * which makes it or replaces the one of that name and leaves the app's other commands alone (#601:
- * the Activity's launch command, which Discord makes and a bulk `PUT` would have to repeat).
+ * #601: the Activity's Entry Point command (type 4, PRIMARY_ENTRY_POINT; handler 2,
+ * DISCORD_LAUNCH_ACTIVITY: Discord opens the Activity itself). Discord didn't make it when
+ * Activities were turned on (Dec 10), and without it "Choose Activity" can't launch the app.
+ */
+export const LAUNCH_COMMAND = {
+  name: "launch",
+  description: "Open GojiSim",
+  type: 4,
+  handler: 2,
+  integration_types: [0, 1],
+  contexts: [0, 1, 2],
+} as const;
+
+/**
+ * Registers (or updates) `/challenge` for the app, and with `activity` the Activity's launch
+ * command too: one `POST` per command with the bot token, which makes it or replaces the one of
+ * that name and leaves the app's other commands alone. A failure gives the first failed status.
  */
 export async function registerChallengeCommand({
   applicationId,
   botToken,
+  activity = false,
   fetchImpl = fetch,
 }: {
   applicationId: string;
   botToken: string;
+  activity?: boolean;
   fetchImpl?: typeof fetch;
 }): Promise<{ ok: boolean; status: number }> {
-  const res = await fetchImpl(
-    `https://discord.com/api/v10/applications/${applicationId}/commands`,
-    {
-      method: "POST",
-      headers: {
-        Authorization: `Bot ${botToken}`,
-        "Content-Type": "application/json",
+  let last = { ok: true, status: 200 };
+  for (const command of activity
+    ? [CHALLENGE_COMMAND, LAUNCH_COMMAND]
+    : [CHALLENGE_COMMAND]) {
+    const res = await fetchImpl(
+      `https://discord.com/api/v10/applications/${applicationId}/commands`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bot ${botToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(command),
       },
-      body: JSON.stringify(CHALLENGE_COMMAND),
-    },
-  );
-  return { ok: res.ok, status: res.status };
+    );
+    if (!res.ok) return { ok: false, status: res.status };
+    last = { ok: true, status: res.status };
+  }
+  return last;
 }

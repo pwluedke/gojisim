@@ -2,6 +2,7 @@ import { generateKeyPairSync, sign } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
 import {
   CHALLENGE_COMMAND,
+  LAUNCH_COMMAND,
   CHALLENGE_TIMEOUT_MS,
   createInteractions,
   registerChallengeCommand,
@@ -314,6 +315,32 @@ describe("#600 registering /challenge", () => {
     );
     expect(JSON.parse(String(init.body))).toEqual(CHALLENGE_COMMAND);
     expect(CHALLENGE_COMMAND.integration_types).toEqual([0, 1]);
+  });
+
+  it("#601: with the Activity on, the launch command (Entry Point, Discord launches) is posted too; a refusal stops it", async () => {
+    const fetchImpl = vi.fn(async () => new Response("{}", { status: 200 }));
+    const r = await registerChallengeCommand({
+      applicationId: "999",
+      botToken: "tok",
+      activity: true,
+      fetchImpl: fetchImpl as unknown as typeof fetch,
+    });
+    expect(r.ok).toBe(true);
+    const bodies = (
+      fetchImpl.mock.calls as unknown as [string, RequestInit][]
+    ).map(([, init]) => JSON.parse(String(init.body)) as { name: string });
+    expect(bodies).toEqual([CHALLENGE_COMMAND, LAUNCH_COMMAND]);
+    expect(LAUNCH_COMMAND).toMatchObject({ type: 4, handler: 2 });
+    const refused = vi.fn(async () => new Response("{}", { status: 403 }));
+    expect(
+      await registerChallengeCommand({
+        applicationId: "999",
+        botToken: "tok",
+        activity: true,
+        fetchImpl: refused as unknown as typeof fetch,
+      }),
+    ).toEqual({ ok: false, status: 403 });
+    expect(refused).toHaveBeenCalledTimes(1);
   });
 });
 

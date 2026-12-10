@@ -587,12 +587,17 @@ if (
     applicationId &&
     process.env.DISCORD_PUBLIC_KEY?.trim()
   )
-    registerChallengeCommand({ applicationId, botToken })
+    registerChallengeCommand({
+      applicationId,
+      botToken,
+      // #601: with the Activity check on, its launch command too.
+      activity: process.env.GOJISIM_ACTIVITY?.trim() === "1",
+    })
       .then((r) =>
         console.log(
           r.ok
-            ? "GojiSim: /challenge registered with Discord"
-            : `GojiSim: registering /challenge failed (${r.status})`,
+            ? "GojiSim: Discord commands registered"
+            : `GojiSim: registering Discord commands failed (${r.status})`,
         ),
       )
       .catch((error: unknown) =>
