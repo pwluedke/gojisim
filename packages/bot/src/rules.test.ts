@@ -451,7 +451,8 @@ describe("#189 copies and the concede guard", () => {
           "P1",
           decklistsOf(decks),
           seededRng(`copies-${i}`),
-          { ...settings, rules: 1, temperature: 0.1 },
+          // The hold itself: `rageHoldLoose` (on by default since Dec 10) frees it under 2 rage.
+          { ...settings, rules: 1, temperature: 0.1, rageHoldLoose: 0 },
         );
         const action = decide(input).action;
         expect(
