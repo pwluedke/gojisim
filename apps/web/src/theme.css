@@ -669,8 +669,8 @@ body {
     font:
       600 16px/1.4 system-ui,
       sans-serif;
-    background: #1a1410;
-    color: #fbf4e4;
+    background: var(--color-text);
+    color: var(--color-panel);
   }
 }
 
