@@ -1,5 +1,6 @@
 import type { Action, BoardModel, GameRecord } from "@gojisim/engine";
 import { io, type Socket } from "socket.io-client";
+import { socketAuth } from "./activitySession";
 
 /*
  * The head to head connection (M9b): Socket.io to the same site (`/socket.io`), signed in by the
@@ -69,7 +70,12 @@ export type Answer =
   { ok: true; [key: string]: unknown } | { ok: false; error: string };
 
 export function connectOnline(): Socket {
-  return io({ path: "/socket.io", transports: ["websocket"] });
+  // #601: inside a Discord Activity the session rides the handshake (no cookie).
+  return io({
+    path: "/socket.io",
+    transports: ["websocket"],
+    auth: socketAuth(),
+  });
 }
 
 export async function ask(

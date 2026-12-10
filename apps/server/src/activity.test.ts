@@ -165,3 +165,121 @@ describe("#601 spike: the Discord Activity check", () => {
     ).not.toBe(200);
   });
 });
+
+describe("#601 PR 1: an Activity's GojiSim session", () => {
+  const SECRET = "s".repeat(40);
+  const NOW = Date.UTC(2026, 11, 10, 22);
+
+  /** Discord's answers: the user, and their roles in the GojiSim server. */
+  const discordApi = (roles: string[]) =>
+    vi.fn(async (url: string | URL) => {
+      const u = String(url);
+      if (u.endsWith("/users/@me"))
+        return Response.json({
+          id: "111",
+          username: "paul",
+          global_name: "Paul",
+          avatar: null,
+        });
+      if (u.endsWith("/users/@me/guilds/g/member"))
+        return Response.json({ roles });
+      return new Response("?", { status: 404 });
+    });
+
+  async function startSignedIn(fetchImpl: typeof fetch) {
+    const { openDb } = await import("./db/db.js");
+    const db = openDb(":memory:", { log: () => {} });
+    const server = createAppServer({
+      distDir: dir,
+      cardsDir: dir,
+      recordsDir: join(dir, "records"),
+      secret: SECRET,
+      fetchImpl,
+      discordFetch: fetchImpl,
+      discord: {
+        db,
+        clientId: "c",
+        clientSecret: "s",
+        guildId: "g",
+        testerRoleId: "tester",
+        redirectUri: "https://x/cb",
+      },
+      now: () => NOW,
+      activity: {
+        applicationId: APP,
+        clientSecret: "secret",
+        clientFile,
+        log: () => {},
+      },
+    });
+    await new Promise<void>((r) => server.listen(0, r));
+    close = () => server.close();
+    return `http://localhost:${(server.address() as AddressInfo).port}`;
+  }
+
+  const session = (base: string) =>
+    fetch(`${base}/activity/session`, {
+      method: "POST",
+      body: JSON.stringify({ access_token: "discord-token" }),
+    });
+
+  it("a tester gets a token that the sign-in gate accepts as a Bearer (no cookie)", async () => {
+    const base = await startSignedIn(discordApi(["tester"]) as never);
+    const res = await session(base);
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { token: string; name: string };
+    expect(body.name).toBe("Paul");
+    const me = await fetch(`${base}/api/me`, {
+      headers: { authorization: `Bearer ${body.token}` },
+    });
+    expect(me.status).toBe(200);
+    expect(((await me.json()) as { name: string }).name).toBe("Paul");
+    // Without it, the gate turns the API call away.
+    expect((await fetch(`${base}/api/me`)).status).toBe(401);
+    expect(
+      (
+        await fetch(`${base}/api/me`, {
+          headers: { authorization: `Bearer ${body.token}x` },
+        })
+      ).status,
+    ).toBe(401);
+  });
+
+  it("someone without the Tester role gets 403 and no token", async () => {
+    const base = await startSignedIn(discordApi([]) as never);
+    const res = await session(base);
+    expect(res.status).toBe(403);
+    expect(await res.json()).toEqual({ error: "not-a-tester" });
+  });
+
+  it("head to head takes the token on the handshake from the Activity's origin", async () => {
+    const base = await startSignedIn(discordApi(["tester"]) as never);
+    const { token } = (await (await session(base)).json()) as {
+      token: string;
+    };
+    const handshake = (auth: object, origin: string) =>
+      new Promise<string>((done) => {
+        const socket = connect(base, {
+          path: "/socket.io",
+          transports: ["websocket"],
+          reconnection: false,
+          auth,
+          extraHeaders: { origin },
+        });
+        socket.on("connect", () => {
+          socket.close();
+          done("connected");
+        });
+        socket.on("connect_error", (e) => {
+          socket.close();
+          done(e.message);
+        });
+      });
+    const activity = `https://${APP}.discordsays.com`;
+    expect(await handshake({ token }, activity)).toBe("connected");
+    expect(await handshake({}, activity)).toBe("not-signed-in");
+    expect(await handshake({ token }, "https://example.com")).not.toBe(
+      "connected",
+    );
+  });
+});

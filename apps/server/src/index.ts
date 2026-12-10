@@ -13,6 +13,7 @@ import { accountMiddleware } from "./accountData.js";
 import { openDb } from "./db/db.js";
 import {
   cookiePlayer,
+  tokenPlayer,
   createDiscordGate,
   type DiscordAuthOptions,
   requestPlayer,
@@ -42,6 +43,7 @@ import { playerById } from "./players.js";
 import { reportPoster } from "./reports.js";
 import { cardImages, webApp } from "./static.js";
 import {
+  activityOrigin,
   activitySettings,
   createActivity,
   type ActivitySettings,
@@ -195,7 +197,21 @@ export function createAppServer({
   activity = null,
 }: AppServerOptions = {}): Server {
   const activityCheck = activity
-    ? createActivity({ fetchImpl, ...activity })
+    ? createActivity({
+        fetchImpl,
+        ...activity,
+        ...(discord && secret
+          ? {
+              session: {
+                db: discord.db,
+                secret,
+                guildId: discord.guildId,
+                testerRoleId: discord.testerRoleId,
+              },
+            }
+          : {}),
+        ...(now ? { now } : {}),
+      })
     : null;
   if ((password || discord) && (!secret || secret.length < 32))
     throw new Error(
@@ -413,6 +429,15 @@ export function createAppServer({
       db: discord.db,
       playerOf: (req) =>
         cookiePlayer(discord.db, secret, req, (now ?? Date.now)()),
+      // #601: an Activity opens the socket from discordsays.com with its token.
+      ...(activity
+        ? {
+            tokenPlayerOf: (token: string) =>
+              tokenPlayer(discord.db, secret, token, (now ?? Date.now)()),
+            allowOrigin: (req: IncomingMessage) =>
+              activityOrigin(req, activity.applicationId),
+          }
+        : {}),
       roomsDir,
       recordsDir,
       ...(now ? { now } : {}),

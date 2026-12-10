@@ -128,6 +128,92 @@ export function sessionPlayer(
   return Buffer.from(id, "base64url").toString();
 }
 
+/**
+ * #601: an Activity's session, carried as `Authorization: Bearer <token>` (and the head to head
+ * handshake's `auth.token`) because Discord's frame can't be relied on to keep a cookie. It is
+ * signed apart from the cookie (`act.`), so neither works as the other, and lasts 8 hours.
+ */
+export const ACTIVITY_TOKEN_MS = 8 * 60 * 60_000;
+
+export function activityTokenValue(
+  secret: string,
+  playerId: string,
+  expires: number,
+): string {
+  const id = Buffer.from(playerId).toString("base64url");
+  return `${expires}.${id}.${hmac(secret, `act.${expires}.${id}`)}`;
+}
+
+/** The player id in an Activity token this server signed that hasn't ended, else `null`. */
+export function activityTokenPlayer(
+  secret: string,
+  value: string | undefined,
+  now: number,
+): string | null {
+  const [expiresText, id, signature, ...rest] = (value ?? "").split(".");
+  if (rest.length || !expiresText || !id || !signature) return null;
+  const expires = Number(expiresText);
+  if (!Number.isSafeInteger(expires) || expires <= now) return null;
+  if (!equal(signature, hmac(secret, `act.${expires}.${id}`))) return null;
+  return Buffer.from(id, "base64url").toString();
+}
+
+/** A request's `Authorization: Bearer` token, or `undefined`. */
+export function bearerOf(req: IncomingMessage): string | undefined {
+  const header = req.headers.authorization;
+  const match = /^Bearer ([A-Za-z0-9._-]{1,400})$/.exec(header ?? "");
+  return match?.[1];
+}
+
+/** #601: the player of an Activity token (the smoke check's player never has one). */
+export function tokenPlayer(
+  db: DatabaseSync,
+  secret: string,
+  token: string | undefined,
+  now: number,
+): Player | null {
+  const id = activityTokenPlayer(secret, token, now);
+  if (!id || id === SMOKE_PLAYER_ID) return null;
+  return playerById(db, id);
+}
+
+/**
+ * Who a Discord access token belongs to, and whether they hold the Tester role in the GojiSim
+ * server (scopes `identify guilds.members.read`). `null` when Discord doesn't answer.
+ */
+export async function discordTester(
+  fetchImpl: typeof fetch,
+  accessToken: string,
+  guildId: string,
+  testerRoleId: string,
+): Promise<{
+  user: { id: string; avatar?: string | null };
+  displayName: string;
+  tester: boolean;
+} | null> {
+  const auth = { authorization: `Bearer ${accessToken}` };
+  const me = await fetchImpl(`${DISCORD}/users/@me`, { headers: auth });
+  if (!me.ok) return null;
+  const user = (await me.json()) as {
+    id: string;
+    username: string;
+    global_name?: string | null;
+    avatar?: string | null;
+  };
+  const member = await fetchImpl(
+    `${DISCORD}/users/@me/guilds/${guildId}/member`,
+    { headers: auth },
+  );
+  const roles = member.ok
+    ? (((await member.json()) as { roles?: string[] }).roles ?? [])
+    : [];
+  return {
+    user,
+    displayName: user.global_name || user.username,
+    tester: roles.includes(testerRoleId),
+  };
+}
+
 /** The OAuth cookie: state, PKCE verifier and where to go after, signed, for 10 minutes. */
 function oauthValue(
   secret: string,
@@ -356,9 +442,13 @@ export function createDiscordGate({
     const { access_token: accessToken } = (await token.json()) as {
       access_token?: string;
     };
-    const auth = { authorization: `Bearer ${accessToken ?? ""}` };
-    const me = await fetchImpl(`${DISCORD}/users/@me`, { headers: auth });
-    if (!me.ok) {
+    const who = await discordTester(
+      fetchImpl,
+      accessToken ?? "",
+      guildId,
+      testerRoleId,
+    );
+    if (!who) {
       sendHtml(
         res,
         502,
@@ -366,21 +456,8 @@ export function createDiscordGate({
       );
       return;
     }
-    const user = (await me.json()) as {
-      id: string;
-      username: string;
-      global_name?: string | null;
-      avatar?: string | null;
-    };
-    const displayName = user.global_name || user.username;
-    const member = await fetchImpl(
-      `${DISCORD}/users/@me/guilds/${guildId}/member`,
-      { headers: auth },
-    );
-    const roles = member.ok
-      ? (((await member.json()) as { roles?: string[] }).roles ?? [])
-      : [];
-    if (!roles.includes(testerRoleId)) {
+    const { user, displayName } = who;
+    if (!who.tester) {
       res.setHeader("set-cookie", clearOauth);
       sendHtml(res, 403, noAccessPage(displayName));
       return;
@@ -456,7 +533,10 @@ export function createDiscordGate({
       return;
     }
 
-    const id = sessionPlayer(secret, cookieOf(req, COOKIE), now());
+    // #601: an Activity's requests carry its token instead of the cookie.
+    const id =
+      sessionPlayer(secret, cookieOf(req, COOKIE), now()) ??
+      activityTokenPlayer(secret, bearerOf(req), now());
     const player = id ? playerById(db, id) : null;
     const page =
       req.method === "GET" &&

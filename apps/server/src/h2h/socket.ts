@@ -62,6 +62,10 @@ export interface H2hOptions {
   db: DatabaseSync;
   /** The signed-in player of a handshake request (the session cookie), or `null`. */
   playerOf: (req: IncomingMessage) => Player | null;
+  /** #601: the player of an Activity token (the handshake's `auth.token`), or `null`. */
+  tokenPlayerOf?: (token: string) => Player | null;
+  /** #601: another site whose pages may open the socket (the Activity's discordsays.com). */
+  allowOrigin?: (req: IncomingMessage) => boolean;
   /** Saved rooms (`/data/h2h-rooms` on Railway). */
   roomsDir: string;
   /** Finished games' records go with the uploads. */
@@ -128,6 +132,8 @@ export function attachH2h(
   {
     db,
     playerOf,
+    tokenPlayerOf,
+    allowOrigin,
     roomsDir,
     recordsDir,
     now = Date.now,
@@ -159,7 +165,8 @@ export function attachH2h(
     serveClient: false,
     // Other WebSocket upgrades on the same server are left alone (the Vite dev server's own).
     destroyUpgrade: false,
-    allowRequest: (req, callback) => callback(null, sameOrigin(req)),
+    allowRequest: (req, callback) =>
+      callback(null, sameOrigin(req) || (allowOrigin?.(req) ?? false)),
   });
   const hits = new Map<string, number[]>();
   const allowed = (playerId: string, kind: keyof typeof LIMITS) => {
@@ -249,7 +256,13 @@ export function attachH2h(
   timer?.unref();
 
   io.use((socket, next) => {
-    const player = playerOf(socket.request);
+    const token = (socket.handshake.auth as { token?: unknown } | undefined)
+      ?.token;
+    const player =
+      playerOf(socket.request) ??
+      (typeof token === "string" && tokenPlayerOf
+        ? tokenPlayerOf(token)
+        : null);
     if (!player) {
       next(new Error("not-signed-in"));
       return;

@@ -30,11 +30,13 @@ function socketCheck(
   label: string,
   path: string,
   ping: boolean,
+  auth: Record<string, string> = {},
 ): Promise<void> {
   return new Promise((done) => {
     const socket = io({
       path,
       transports: ["websocket"],
+      auth,
       reconnection: false,
       timeout: 10_000,
     });
@@ -69,7 +71,8 @@ async function run() {
     response_type: "code",
     state: "",
     prompt: "none",
-    scope: ["identify"],
+    // #601 PR 1: the role check needs the member's roles, as the site's sign-in does.
+    scope: ["identify", "guilds.members.read"],
   });
   show("Discord authorize", true, "code received");
   const answer = await fetch(`${base}/token`, {
@@ -95,10 +98,27 @@ async function run() {
   });
   show("SDK sign-in", Boolean(auth?.user), "user known");
   await socketCheck("Test socket (/activity/ws)", `${base}/ws`, true);
+  // #601 PR 1: a GojiSim session for this Discord user (the Tester role checked).
+  const session = await fetch(`${base}/session`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ access_token: token.access_token }),
+  });
+  const gojisim = (await session.json()) as { token?: string; error?: string };
+  if (!session.ok || !gojisim.token) {
+    show(
+      "GojiSim session",
+      false,
+      `server ${session.status}${gojisim.error ? ` (${gojisim.error})` : ""}`,
+    );
+    return;
+  }
+  show("GojiSim session", true, "token received");
   await socketCheck(
     "Head to head socket (/socket.io)",
     `${base}/live/socket.io`,
     false,
+    { token: gojisim.token },
   );
 }
 
