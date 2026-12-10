@@ -45,7 +45,7 @@ export interface AppServerOptions {
   fetchImpl?: typeof fetch;
   /**
    * #600: Discord's interactions endpoint (`/challenge`), with Discord sign-in only.
-   * `DISCORD_PUBLIC_KEY` and `DISCORD_BOT_TOKEN` (plus `DISCORD_CLIENT_ID`, the app's id);
+   * `DISCORD_PUBLIC_KEY` and `DISCORD_BOT_TOKEN` (plus the app's id, `discordApplicationId`);
    * without them `POST /api/discord/interactions` answers 404.
    */
   interactions?:
@@ -393,6 +393,21 @@ export function createAppServer({
 }
 
 /**
+ * #600: the Discord app `/challenge` belongs to: `DISCORD_APPLICATION_ID` (the ChallengeBot app,
+ * Paul, Dec 10), else the sign-in app's `DISCORD_CLIENT_ID`. The bot token, the public key and this
+ * id must all be one app's; sign-in keeps its own app.
+ */
+export function discordApplicationId(
+  env: NodeJS.ProcessEnv = process.env,
+): string | undefined {
+  return (
+    env.DISCORD_APPLICATION_ID?.trim() ||
+    env.DISCORD_CLIENT_ID?.trim() ||
+    undefined
+  );
+}
+
+/**
  * The warning to log at startup, if any: on Railway (`RAILWAY_ENVIRONMENT` is set) with no
  * password, the site is open to anyone, which must be obvious in the deploy log.
  */
@@ -512,7 +527,7 @@ if (
         ? {
             publicKey: process.env.DISCORD_PUBLIC_KEY.trim(),
             botToken: process.env.DISCORD_BOT_TOKEN.trim(),
-            applicationId: process.env.DISCORD_CLIENT_ID?.trim() || undefined,
+            applicationId: discordApplicationId(),
             siteUrl: process.env.SITE_URL?.trim() || undefined,
           }
         : undefined,
@@ -525,7 +540,7 @@ if (
   });
   // #600: `/challenge` registered (or updated) on each start: one idempotent PUT, best effort.
   const botToken = process.env.DISCORD_BOT_TOKEN?.trim();
-  const applicationId = process.env.DISCORD_CLIENT_ID?.trim();
+  const applicationId = discordApplicationId();
   if (
     discord &&
     botToken &&
