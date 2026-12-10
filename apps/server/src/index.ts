@@ -344,6 +344,7 @@ export function createAppServer({
         `https://${req.headers.host ?? "localhost"}`,
       reserve: (r) => reserveIn.reserve(r),
       ...(threads ? { threads } : {}),
+      ...(activityCheck ? { activity: true } : {}),
       fetchImpl: discordFetch ?? fetchImpl,
       ...(now ? { now } : {}),
     });
@@ -395,7 +396,11 @@ export function createAppServer({
       if (
         activityCheck &&
         (req.method === "GET" || req.method === "HEAD") &&
-        activityOpenPath(path, new URL(req.url ?? "/", "http://x").searchParams)
+        activityOpenPath(
+          path,
+          new URL(req.url ?? "/", "http://x").searchParams,
+          String(req.headers["sec-fetch-dest"] ?? ""),
+        )
       ) {
         if (path.startsWith("/cards/")) {
           if (await passes((next) => cards(req, res, next))) {
@@ -428,6 +433,24 @@ export function createAppServer({
       if (path === "/api/me") {
         res.writeHead(404, { "content-type": "application/json" });
         res.end(JSON.stringify({ error: "no-accounts" }));
+        return;
+      }
+      // #601 PR 3: the Activity opens the signed-in player's challenge game, if there is one.
+      if (
+        activityCheck &&
+        path === "/api/activity/game" &&
+        req.method === "GET"
+      ) {
+        const player = requestPlayer(req);
+        const gameId =
+          player?.discordId && h2h ? h2h.gameFor(player.discordId) : null;
+        res.writeHead(player ? 200 : 401, {
+          "content-type": "application/json",
+          "cache-control": "no-store",
+        });
+        res.end(
+          JSON.stringify(player ? { gameId } : { error: "not-signed-in" }),
+        );
         return;
       }
       if (!(await passes((next) => account(req, res, next)))) return;
@@ -491,6 +514,8 @@ export function createAppServer({
 export function activityOpenPath(
   path: string,
   query: URLSearchParams,
+  /** The request's `Sec-Fetch-Dest`: `iframe` for a page loaded in a frame (Discord's). */
+  dest?: string,
 ): boolean {
   if (path === "/" && query.has("frame_id")) return true;
   if (
@@ -500,7 +525,10 @@ export function activityOpenPath(
     path.includes("..")
   )
     return false;
-  return /\.[a-z0-9]+$/i.test(path);
+  if (/\.[a-z0-9]+$/i.test(path)) return true;
+  // #601 PR 3: a page loaded inside a frame (the Activity moving from Play online to a game)
+  // gets the app's shell, which holds no data; the app then uses its token.
+  return dest === "iframe";
 }
 
 export function discordApplicationId(

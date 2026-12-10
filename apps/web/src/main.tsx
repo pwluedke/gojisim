@@ -8,7 +8,7 @@ import { ResultsPage } from "./ResultsPage";
 import "./theme.css";
 import "./fonts";
 import { detectCardBackImage } from "./game/officialArt";
-import { inActivity, startInFrame } from "./activity/frame";
+import { activityGamePath, inActivity, startInFrame } from "./activity/frame";
 
 // The debug viewer and the board pull in the whole card database; load them only on their routes.
 const DebugViewer = lazy(() =>
@@ -71,11 +71,16 @@ if (inActivity()) {
   // set stays out of the Activity for now (Paul, Dec 10).
   document.body.classList.add("gojisim-body");
   root.textContent = "Signing in through Discord…";
-  void startInFrame(root).then((started) => {
+  void startInFrame(root).then(async (started) => {
     if (!started) return;
-    window.history.replaceState(null, "", "/online");
+    // #601 PR 3: straight into the player's challenge game when there is one.
+    // A later page load inside the frame (Play online moving to a game) stays where it is.
+    const target = new URLSearchParams(window.location.search).has("frame_id")
+      ? await activityGamePath()
+      : window.location.pathname;
+    window.history.replaceState(null, "", target);
     root.textContent = "";
-    render(root, "/online");
+    render(root, target);
   });
 } else {
   // The private card set, for the accounts that have one (`privateSet.ts`); a 404 for the rest.
