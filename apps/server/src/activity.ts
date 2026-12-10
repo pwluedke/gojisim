@@ -10,6 +10,9 @@
  *   token endpoint, with the app's id and secret). Only the token goes back; nothing is logged but
  *   Discord's status.
  * - `POST /activity/report`: the page's results, one log line (no tokens, no names).
+ * - `POST /activity/session` (#601 PR 1): trades the SDK's access token for a GojiSim session
+ *   token, after the same Tester-role check as the site's sign-in. The token goes in
+ *   `Authorization: Bearer` and head to head's handshake (`auth.token`); 403 for a non-tester.
  *
  * Discord's URL mappings (the developer portal, Activities): `/` to `<site>/activity`, and `/live`
  * to `<site>`, so the page's `/live/socket.io` reaches head to head.
@@ -18,7 +21,15 @@ import { readFile } from "node:fs/promises";
 import type { IncomingMessage, Server as HttpServer } from "node:http";
 import type { ServerResponse } from "node:http";
 import { Server } from "socket.io";
+import type { DatabaseSync } from "node:sqlite";
+import {
+  ACTIVITY_TOKEN_MS,
+  activityTokenValue,
+  avatarUrl,
+  discordTester,
+} from "./discordAuth.js";
 import { readBody } from "./gate.js";
+import { upsertDiscordPlayer } from "./players.js";
 import { sameOrigin } from "./h2h/socket.js";
 
 export interface ActivitySettings {
@@ -29,6 +40,14 @@ export interface ActivitySettings {
   clientFile: string;
   fetchImpl?: typeof fetch;
   log?: (line: string) => void;
+  /** #601: Discord sign-in's database and server, for `/activity/session`; without it, 404. */
+  session?: {
+    db: DatabaseSync;
+    secret: string;
+    guildId: string;
+    testerRoleId: string;
+  };
+  now?: () => number;
 }
 
 /** `GOJISIM_ACTIVITY=1` with an app id and the client secret, else `null` (the spike is off). */
@@ -85,6 +104,8 @@ export function createActivity(settings: ActivitySettings) {
     clientFile,
     fetchImpl = fetch,
     log = (line: string) => console.log(line),
+    session,
+    now = Date.now,
   } = settings;
 
   const middleware = async (
@@ -149,6 +170,56 @@ export function createActivity(settings: ActivitySettings) {
         return;
       }
       json(res, 200, { access_token: token.access_token });
+      return;
+    }
+    if (path === "/activity/session" && req.method === "POST" && session) {
+      let accessToken: unknown;
+      try {
+        accessToken = (
+          JSON.parse(await readBody(req)) as { access_token?: unknown }
+        ).access_token;
+      } catch {
+        accessToken = undefined;
+      }
+      if (
+        typeof accessToken !== "string" ||
+        !accessToken ||
+        accessToken.length > 512
+      ) {
+        json(res, 400, { error: "no-token" });
+        return;
+      }
+      const who = await discordTester(
+        fetchImpl,
+        accessToken,
+        session.guildId,
+        session.testerRoleId,
+      );
+      if (!who) {
+        log("GojiSim activity: Discord didn't answer the session check");
+        json(res, 502, { error: "discord" });
+        return;
+      }
+      if (!who.tester) {
+        json(res, 403, { error: "not-a-tester" });
+        return;
+      }
+      const t = now();
+      const player = upsertDiscordPlayer(
+        session.db,
+        {
+          discordId: who.user.id,
+          displayName: who.displayName,
+          avatarUrl: avatarUrl(who.user.id, who.user.avatar),
+        },
+        t,
+      );
+      const expires = t + ACTIVITY_TOKEN_MS;
+      json(res, 200, {
+        token: activityTokenValue(session.secret, player.id, expires),
+        expires,
+        name: player.displayName,
+      });
       return;
     }
     if (path === "/activity/report" && req.method === "POST") {
