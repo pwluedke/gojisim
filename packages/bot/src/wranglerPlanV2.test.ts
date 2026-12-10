@@ -1145,12 +1145,13 @@ describe("the Wrangler plan v2", () => {
         iii.state,
         iiiLegal,
         "P1",
-        // Card rule 22 (`targetCheck`) would also leave out a Despair with nothing to destroy;
-        // off here, so only `wranglerBioHard` decides.
+        // Card rules 22 and 22b (`targetCheck`, `targetAll`) would also leave out a Despair with
+        // nothing to destroy; off here, so only `wranglerBioHard` decides.
         {
           ...ISMCTS_DEFAULTS,
           cardRules: 1,
           targetCheck: 0,
+          targetAll: 0,
           wranglerBioHard: bioHard,
         },
         WRANGLER,

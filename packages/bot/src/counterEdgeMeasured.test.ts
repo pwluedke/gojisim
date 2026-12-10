@@ -9,10 +9,10 @@ import { SWITCH_DEFAULTS } from "./switches/settings";
 import { add, position, real } from "./testkit/wrangler";
 
 describe("#517 (R-59): the counterEdge scale measured from game records (7.4.3)", () => {
-  it("the measured scale is 16,000, the old one 20,000, and the switch is off by default (both measured anchors read worse)", () => {
+  it("the measured scale is 16,000, the old one 20,000, and the switch is on by default (shadow mode, decision 896; both measured anchors read worse)", () => {
     expect(COUNTER_EDGE_SCALE).toBe(20000);
     expect(COUNTER_EDGE_SCALE_MEASURED).toBe(16000);
-    expect(SWITCH_DEFAULTS.counterEdgeMeasured).toBe(0);
+    expect(SWITCH_DEFAULTS.counterEdgeMeasured).toBe(1);
   });
 
   it("the term is the margin (counter power minus their threat) over the scale, clamped to 1, mirrored for the other side", () => {

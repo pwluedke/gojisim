@@ -52,7 +52,7 @@ Card rule 20: wherever the opponent's monster is, and when card rule 7 doesn't a
 
 ### `counterEdgeMeasured`
 
-Default 0 · measured · from #517
+Default 1 · built · from #517
 
 The Level 100 position score's counterEdge term (your counter power minus the opponent's threat) is divided by 16,000, measured from game records (the 90th percentile of that margin at each turn's start, `pnpm counter-scale`), instead of the hand-picked 20,000. A margin of 16,000 reads as a full edge.
 
@@ -88,7 +88,7 @@ The Red Fest plan's Godzilla Emerges line, an exception to the plan's line 2 (no
 
 ### `festPlan`
 
-Default 0 · measured · from #307
+Default 1 · built · from #307
 
 The Red Fest plan (`festPlan.ts`), used together with the play rules (`rules`). It is off by default.
 
@@ -124,7 +124,7 @@ Card rule 36: when the opponent's monster deck is empty, countering their monste
 
 ### `invadeDisrupts`
 
-Default 0 · measured · from #448
+Default 1 · built · from #448
 
 Card rule 39: on your turn, an invasion whose [invading] ability destroys battle cards of the opponent's or cuts their hand, and takes away their counter (their counter power reached your threat before and falls below it after), is taken: every other move waits, and card rule 7's ways to make your own counter stand down. Measured by playing the invasion out (its choices on their first option). Any deck.
 
@@ -334,7 +334,7 @@ Card rule 14 (no rage discards on turns 1 and 2 unless they're needed) doesn't a
 
 ### `spacegInvade`
 
-Default 0 (measured worse against Despangler, Nov 18) · measured · from #408
+Default 1 (on under shadow mode, Dec 10; measured worse against Despangler, Nov 18) · built · from #408
 
 The SpaceGodzilla plan's rule 1: at ranks 1 and 2 (SpaceGodzilla Flying Form EBP02-052 and SpaceGodzilla EBP02-053, whose [invading] ability makes Crystals) and at rank 4, don't end the turn while an invasion can be made. This needs the SpaceGodzilla plan (`spacegPlan`).
 
@@ -376,7 +376,7 @@ Play rule 1, every turn: when you can play a monster card on top of your monster
 
 ### `takeAfterYes`
 
-Default 0 · measured · from #566
+Default 1 · built · from #566
 
 Card rule 38: at an Evolution search of your deck (12.6.2), which only your Yes to the Evolution starts, take a card when one can be taken: finding nothing is removed. The Yes already chose to evolve; finding nothing after it is a No that also shuffles your deck. Any deck.
 
@@ -436,7 +436,7 @@ The Tangler plan's rule 6 (Nov 16): any Destoroyah battle card (EBP01-049, EBP01
 
 ### `tanglerSaveDeck`
 
-Default 0 · measured · from #483
+Default 1 · built · from #483
 
 The Tangler plan's rule 6a with the deck counted (#483, Ian): it keeps a rank 4 or 6 Destoroyah copy (EBP01-049, EBP01-054) in hand only when it's the last one you can still get. The copies still to come are your decklist's count minus every copy you've seen (hand, field, discard pile, under your monster); you know your deck's contents, never its order. A copy with more still in the deck is fuel for the cycle, not a reserve. This needs the Tangler plan's rule 6 (`tanglerSave`). Off by default since its paired check (Dec 5, same seeds, on vs off): guard 84 vs 88 of 168 and Tangler 119 vs 121 of 216, 203 vs 209 of 384 (-6), short of level.
 
@@ -460,7 +460,7 @@ The Tangler plan's zone 5 rule (report R-32): with your monster in zone 5, an in
 
 ### `targetAll`
 
-Default 0 · measured · from #378
+Default 1 · built · from #378
 
 Card rule 22b: don't activate a strategy card that has only one-shot abilities when no way of answering its choices changes the board, the rage, the discard pile or the decks. With 2 or more copies in hand, a spare copy may still be played to cycle your hand. Off by default: its check came out slightly worse (98 vs 105 wins of 172 games, p = 0.07; Nov 16), and a 360-game rerun is queued.
 
@@ -484,7 +484,7 @@ The Wrangler play guide's rules against Biollante: don't counter Biollante Rose 
 
 ### `wranglerBioHard`
 
-Default 0 · measured · from Nov 15
+Default 1 · built · from Nov 15
 
 Three of the Biollante rules (`wranglerBio`) become hard limits that neither the search nor a random mistake can override: no strategy card when Biollante's rank III EBP02-027 can reach zone 6 or beyond, unless your counter beats 40,000; no counter on Biollante Rose Form; and no push out of zone 5. This needs `wranglerBio`. Off by default: its check came out worse (40 wins of 160 vs 63 of 160, Nov 15).
 
@@ -562,7 +562,7 @@ The Wrangler plan's reset line: take an invasion that triggers Godzilla Against 
 
 ### `wranglerSafeZone`
 
-Default 0 · measured · from #532
+Default 1 · built · from #532
 
 The Wrangler plan's safe zone: a Godzilla Against Mechagodzilla or Godzilla, King of the Monsters is a card to keep. A play of one into a zone in the column of the opponent's monster (where their column removal lines up) is steered away from while the same card can go into an empty zone off your own monster's path and out of that column. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 

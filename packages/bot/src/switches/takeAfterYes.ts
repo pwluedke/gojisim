@@ -7,10 +7,12 @@ import { defineSwitch } from "./define";
  */
 export default defineSwitch({
   name: "takeAfterYes",
-  default: 0,
+  default: 1,
   group: "cardRules",
   option: "takeAfterYes",
   what: "Card rule 38: at an Evolution search of your deck (12.6.2), which only your Yes to the Evolution starts, take a card when one can be taken: finding nothing is removed. The Yes already chose to evolve; finding nothing after it is a No that also shuffles your deck. Any deck.",
   from: "#566",
-  status: "measured",
+  // On under shadow mode (Paul, Dec 10, decision 896): a group proposal from a tester Bad Bot! report (#566),
+  // turned on with its check reported, not blocking.
+  status: "built",
 });
