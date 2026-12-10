@@ -15,3 +15,15 @@ await build({
   external: ["socket.io", "zod"],
   logLevel: "warning",
 });
+
+// #601 spike: the Activity check page's script, for the browser (served at /activity/client.js).
+await build({
+  entryPoints: ["activity/client.ts"],
+  outfile: "dist/activity-client.js",
+  bundle: true,
+  platform: "browser",
+  target: "es2022",
+  format: "esm",
+  minify: true,
+  logLevel: "warning",
+});
