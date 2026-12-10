@@ -419,8 +419,9 @@ export const CHALLENGE_COMMAND = {
 } as const;
 
 /**
- * Registers (or updates) `/challenge` for the app: one `PUT` of the app's global commands with
- * the bot token. Run once after setup (`pnpm --filter @gojisim/server discord-commands`).
+ * Registers (or updates) `/challenge` for the app: one `POST` of that command with the bot token,
+ * which makes it or replaces the one of that name and leaves the app's other commands alone (#601:
+ * the Activity's launch command, which Discord makes and a bulk `PUT` would have to repeat).
  */
 export async function registerChallengeCommand({
   applicationId,
@@ -434,12 +435,12 @@ export async function registerChallengeCommand({
   const res = await fetchImpl(
     `https://discord.com/api/v10/applications/${applicationId}/commands`,
     {
-      method: "PUT",
+      method: "POST",
       headers: {
         Authorization: `Bot ${botToken}`,
         "Content-Type": "application/json",
       },
-      body: JSON.stringify([CHALLENGE_COMMAND]),
+      body: JSON.stringify(CHALLENGE_COMMAND),
     },
   );
   return { ok: res.ok, status: res.status };

@@ -41,9 +41,16 @@ import { attachH2h, type H2h } from "./h2h/socket.js";
 import { playerById } from "./players.js";
 import { reportPoster } from "./reports.js";
 import { cardImages, webApp } from "./static.js";
+import {
+  activitySettings,
+  createActivity,
+  type ActivitySettings,
+} from "./activity.js";
 
 export interface AppServerOptions {
   fetchImpl?: typeof fetch;
+  /** #601 spike: the Discord Activity check (`GOJISIM_ACTIVITY=1`); off without it. */
+  activity?: ActivitySettings | null | undefined;
   /**
    * #600: Discord's interactions endpoint (`/challenge`), with Discord sign-in only.
    * `DISCORD_PUBLIC_KEY` and `DISCORD_BOT_TOKEN` (plus the app's id, `discordApplicationId`);
@@ -185,7 +192,11 @@ export function createAppServer({
   commit = null,
   now,
   interactions,
+  activity = null,
 }: AppServerOptions = {}): Server {
+  const activityCheck = activity
+    ? createActivity({ fetchImpl, ...activity })
+    : null;
   if ((password || discord) && (!secret || secret.length < 32))
     throw new Error(
       "SESSION_SECRET must be set (32 characters or more) with GOJISIM_PASSWORD or Discord sign-in",
@@ -353,6 +364,13 @@ export function createAppServer({
         });
         return passed;
       };
+      // #601 spike: an Activity's iframe has no GojiSim cookie, so its check runs before the gate.
+      if (
+        activityCheck &&
+        path.startsWith("/activity") &&
+        !(await passes((next) => activityCheck.middleware(req, res, next)))
+      )
+        return;
       // #235: the admin page and its API answer 404 to anyone but an admin, signed out too, so
       // they run before the sign-in gate (which would answer a signed-out visitor otherwise).
       if (isAdminPath(path) && !(await passes((next) => admin(req, res, next))))
@@ -389,6 +407,7 @@ export function createAppServer({
       await app(req, res);
     }),
   );
+  activityCheck?.attach(server);
   if (discord && secret)
     h2h = attachH2h(server, {
       db: discord.db,
@@ -547,6 +566,11 @@ if (
             siteUrl: process.env.SITE_URL?.trim() || undefined,
           }
         : undefined,
+    activity: activitySettings(
+      process.env,
+      discordApplicationId(),
+      fileURLToPath(new URL("./activity-client.js", import.meta.url)),
+    ),
   }).listen(port, () => {
     console.log(
       `GojiSim server listening on http://localhost:${port}${discord ? " (Discord sign-in on)" : process.env.GOJISIM_PASSWORD ? " (password gate on)" : ""}`,
