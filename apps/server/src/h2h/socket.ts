@@ -107,6 +107,11 @@ export interface H2h {
     mode: "casual" | "tournament";
     invited: { discordId: string; name: string }[];
   }) => string;
+  /**
+   * #601 PR 3: the challenge game a Discord account is invited to, for the Activity to open:
+   * the newest reservation inviting them, else the newest unfinished game they're invited to.
+   */
+  gameFor: (discordId: string) => string | null;
   /** Resolves once the saved rooms are loaded. */
   ready: Promise<void>;
   close: () => Promise<void>;
@@ -671,6 +676,24 @@ export function attachH2h(
       const gameId = randomUUID();
       reserved.set(gameId, { mode, invited, at: now() });
       return gameId;
+    },
+    gameFor: (discordId) => {
+      let best: { id: string; at: number } | null = null;
+      for (const [id, r] of reserved)
+        if (
+          r.invited.some((i) => i.discordId === discordId) &&
+          (!best || r.at > best.at)
+        )
+          best = { id, at: r.at };
+      if (best) return best.id;
+      for (const room of rooms.values())
+        if (
+          room.data.invited?.includes(discordId) &&
+          phaseOf(room) !== "over" &&
+          (!best || room.data.createdAt > best.at)
+        )
+          best = { id: room.data.gameId, at: room.data.createdAt };
+      return best?.id ?? null;
     },
     sweep,
     rooms,

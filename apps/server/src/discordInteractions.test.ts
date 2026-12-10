@@ -294,6 +294,49 @@ describe("#600 /challenge", () => {
   });
 });
 
+describe("#601 PR 3: Play in Discord", () => {
+  it("with the Activity on, Accept adds Play in Discord; the two players' clicks launch the Activity, anyone else's don't", () => {
+    const inter = createInteractions({
+      publicKey: "00".repeat(32),
+      siteUrl: "https://sim.example",
+      reserve: () => "aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee",
+      activity: true,
+    });
+    const posted = inter.answer(
+      commandInteraction(CHALLENGER, TARGET, "casual"),
+    ) as Record<string, unknown>;
+    const accepted = inter.answer(
+      buttonInteraction(buttons(posted)[0]?.custom_id as string, TARGET),
+    ) as Record<string, unknown>;
+    const [play, launch] = buttons(accepted);
+    expect(play).toEqual(expect.objectContaining({ label: "Play" }));
+    expect(launch).toEqual(
+      expect.objectContaining({ label: "Play in Discord", style: 1 }),
+    );
+    const id = launch?.custom_id as string;
+    expect(inter.answer(buttonInteraction(id, CHALLENGER))).toEqual({
+      type: 12,
+    });
+    expect(inter.answer(buttonInteraction(id, TARGET))).toEqual({ type: 12 });
+    const stranger = inter.answer(buttonInteraction(id, OTHER)) as {
+      data: { content: string; flags: number };
+    };
+    expect(stranger.data.flags).toBe(64);
+    expect(stranger.data.content).toBe("This game is for Kaiju and Mecha.");
+  });
+
+  it("without the Activity, Accept shows only the Play link", () => {
+    const { inter } = setup();
+    const posted = inter.answer(
+      commandInteraction(CHALLENGER, TARGET, "casual"),
+    ) as Record<string, unknown>;
+    const accepted = inter.answer(
+      buttonInteraction(buttons(posted)[0]?.custom_id as string, TARGET),
+    ) as Record<string, unknown>;
+    expect(buttons(accepted).map((b) => b.label)).toEqual(["Play"]);
+  });
+});
+
 describe("#600 registering /challenge", () => {
   it("PUTs the command for guild and user install with the bot token", async () => {
     const fetchImpl = vi.fn(async () => new Response("[]", { status: 200 }));

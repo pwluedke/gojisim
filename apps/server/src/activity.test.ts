@@ -299,6 +299,10 @@ describe("#601 PR 2: the play screen in Discord's frame", () => {
     );
     expect(activityOpenPath("/online", q(""))).toBe(false);
     expect(activityOpenPath("/activity/client.js", q(""))).toBe(false);
+    // #601 PR 3: a page loaded inside a frame gets the app's shell; outside a frame, the gate.
+    expect(activityOpenPath("/online/abc", q(""), "iframe")).toBe(true);
+    expect(activityOpenPath("/online/abc", q(""), "document")).toBe(false);
+    expect(activityOpenPath("/api/me", q(""), "iframe")).toBe(false);
   });
 
   it("with sign-in on: files load without a session only while the Activity is on; the private set refuses the token", async () => {

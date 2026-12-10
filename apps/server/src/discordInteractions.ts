@@ -35,6 +35,9 @@ const BUTTON = 2;
 const STYLE_SUCCESS = 3;
 const STYLE_DANGER = 4;
 const STYLE_LINK = 5;
+const STYLE_PRIMARY = 1;
+/** #601: the interaction answer that opens the app's Activity for the person who clicked. */
+const LAUNCH_ACTIVITY = 12;
 
 export type MatchType = "casual" | "tournament";
 
@@ -72,6 +75,11 @@ export interface InteractionsOptions {
   setTimer?: (fn: () => void, ms: number) => void;
   /** #605: a thread per accepted challenge (in a server; none in DMs). */
   threads?: ChallengeThreads;
+  /**
+   * #601 PR 3 (`GOJISIM_ACTIVITY`): Accept adds "Play in Discord", which opens the game as the
+   * app's Activity for each of the two players (Discord launches it for whoever clicks).
+   */
+  activity?: boolean;
   log?: (line: string) => void;
 }
 
@@ -260,9 +268,21 @@ export function createInteractions(options: InteractionsOptions) {
     const customId = (interaction["data"] as Json | undefined)?.["custom_id"];
     const m =
       typeof customId === "string"
-        ? /^challenge:(accept|decline):([0-9a-f-]{36})$/.exec(customId)
+        ? /^challenge:(accept|decline|launch):([0-9a-f-]{36})$/.exec(customId)
         : null;
     if (!m) return ephemeral("That button doesn't work any more.");
+    // #601 PR 3: "Play in Discord": only the two players; Discord opens the Activity, which finds
+    // their game (`gameFor`) and seats them by their Discord account.
+    if (m[1] === "launch") {
+      const c = challenges.get(m[2] as string);
+      const user = userOf(interaction);
+      if (!c || !c.gameId) return ephemeral("This game is no longer open.");
+      if (!user || (user.id !== c.challenger.id && user.id !== c.challenged.id))
+        return ephemeral(
+          `This game is for ${c.challenger.name} and ${c.challenged.name}.`,
+        );
+      return { type: LAUNCH_ACTIVITY };
+    }
     const c = challenges.get(m[2] as string);
     if (!c)
       return closedMessage(
@@ -321,6 +341,16 @@ export function createInteractions(options: InteractionsOptions) {
             type: ACTION_ROW,
             components: [
               { type: BUTTON, style: STYLE_LINK, label: "Play", url },
+              ...(options.activity
+                ? [
+                    {
+                      type: BUTTON,
+                      style: STYLE_PRIMARY,
+                      label: "Play in Discord",
+                      custom_id: `challenge:launch:${c.id}`,
+                    },
+                  ]
+                : []),
             ],
           },
         ],

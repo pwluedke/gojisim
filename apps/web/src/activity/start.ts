@@ -13,6 +13,7 @@
  * The SDK loads only here, so the site outside Discord never downloads it.
  */
 import { setActivityToken } from "../online/activitySession";
+import { storeActivityToken } from "./detect";
 
 /** Same-origin requests get the token; other sites' requests are left alone. */
 export function withToken(
@@ -33,6 +34,16 @@ export function withToken(
       headers.set("authorization", `Bearer ${token}`);
     return fetchImpl(input, { ...init, headers });
   };
+}
+
+/** The session for this page: head to head's handshake and every same-origin request. */
+export function applyActivityToken(token: string): void {
+  setActivityToken(token);
+  window.fetch = withToken(
+    window.fetch.bind(window),
+    token,
+    window.location.origin,
+  );
 }
 
 export type ActivityStart =
@@ -79,12 +90,9 @@ export async function startActivity(clientId: string): Promise<ActivityStart> {
     };
   if (!session.res.ok || typeof token !== "string")
     return { ok: false, reason: "GojiSim couldn't start your session." };
-  setActivityToken(token);
-  window.fetch = withToken(
-    window.fetch.bind(window),
-    token,
-    window.location.origin,
-  );
+  applyActivityToken(token);
+  const expires = session.json["expires"];
+  if (typeof expires === "number") storeActivityToken(token, expires);
   return {
     ok: true,
     name: String(session.json["name"] ?? ""),

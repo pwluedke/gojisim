@@ -578,6 +578,30 @@ describe("#600 a Discord challenge's game: reserved for two Discord accounts", (
     return db;
   };
 
+  it("#601 PR 3: gameFor finds the newest game a Discord account is invited to, for the Activity", async () => {
+    const clock = { t: 1_000_000 };
+    const { h2h } = await start(undefined, withDiscord(), clock);
+    expect(h2h.gameFor("d-alice")).toBeNull();
+    const first = h2h.reserve({
+      mode: "casual",
+      invited: [
+        { discordId: "d-alice", name: "Alice" },
+        { discordId: "d-bob", name: "Bob" },
+      ],
+    });
+    clock.t += 1000;
+    const second = h2h.reserve({
+      mode: "casual",
+      invited: [
+        { discordId: "d-alice", name: "Alice" },
+        { discordId: "d-carol", name: "Carol" },
+      ],
+    });
+    expect(h2h.gameFor("d-alice")).toBe(second);
+    expect(h2h.gameFor("d-bob")).toBe(first);
+    expect(h2h.gameFor("d-dave")).toBeNull();
+  });
+
   it("the first invited player to pick a deck makes it (P1), the other joins; nobody else can, and it's never listed", async () => {
     const { h2h, client } = await start(undefined, withDiscord());
     const gameId = h2h.reserve({
