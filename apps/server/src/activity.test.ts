@@ -1,4 +1,4 @@
-import { mkdtempSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -281,5 +281,94 @@ describe("#601 PR 1: an Activity's GojiSim session", () => {
     expect(await handshake({ token }, "https://example.com")).not.toBe(
       "connected",
     );
+  });
+});
+
+describe("#601 PR 2: the play screen in Discord's frame", () => {
+  it("opens the frame's first load and the app's files, never the API or the private set", async () => {
+    const { activityOpenPath } = await import("./index");
+    const q = (s: string) => new URLSearchParams(s);
+    expect(activityOpenPath("/", q("frame_id=f&instance_id=i"))).toBe(true);
+    expect(activityOpenPath("/", q(""))).toBe(false);
+    expect(activityOpenPath("/assets/index-abc.js", q(""))).toBe(true);
+    expect(activityOpenPath("/cards/EBP01-004.webp", q(""))).toBe(true);
+    expect(activityOpenPath("/sounds/click.mp3", q(""))).toBe(true);
+    expect(activityOpenPath("/api/me", q(""))).toBe(false);
+    expect(activityOpenPath("/api/private-set/image/X-1.webp", q(""))).toBe(
+      false,
+    );
+    expect(activityOpenPath("/online", q(""))).toBe(false);
+    expect(activityOpenPath("/activity/client.js", q(""))).toBe(false);
+  });
+
+  it("with sign-in on: files load without a session only while the Activity is on; the private set refuses the token", async () => {
+    const { openDb } = await import("./db/db.js");
+    const { activityTokenValue } = await import("./discordAuth.js");
+    const { upsertDiscordPlayer } = await import("./players.js");
+    mkdirSync(join(dir, "assets"), { recursive: true });
+    writeFileSync(join(dir, "assets", "app.js"), "app");
+    writeFileSync(join(dir, "index.html"), "<p>app</p>");
+    const SECRET = "s".repeat(40);
+    const NOW = Date.UTC(2026, 11, 10, 22);
+    const start = async (on: boolean) => {
+      const db = openDb(":memory:", { log: () => {} });
+      const server = createAppServer({
+        distDir: dir,
+        cardsDir: dir,
+        recordsDir: join(dir, "records"),
+        secret: SECRET,
+        discord: {
+          db,
+          clientId: "c",
+          clientSecret: "s",
+          guildId: "g",
+          testerRoleId: "t",
+          redirectUri: "https://x/cb",
+        },
+        now: () => NOW,
+        ...(on
+          ? {
+              activity: {
+                applicationId: APP,
+                clientSecret: "secret",
+                clientFile,
+                log: () => {},
+              },
+            }
+          : {}),
+      });
+      await new Promise<void>((r) => server.listen(0, r));
+      const prev = close;
+      close = () => {
+        prev?.();
+        server.close();
+      };
+      return {
+        base: `http://localhost:${(server.address() as AddressInfo).port}`,
+        db,
+      };
+    };
+    const off = await start(false);
+    expect((await fetch(`${off.base}/assets/app.js`)).status).toBe(401);
+    const on = await start(true);
+    expect(await (await fetch(`${on.base}/assets/app.js`)).text()).toBe("app");
+    expect(
+      await (await fetch(`${on.base}/?frame_id=f&instance_id=i`)).text(),
+    ).toBe("<p>app</p>");
+    expect((await fetch(`${on.base}/api/me`)).status).toBe(401);
+    expect(await (await fetch(`${on.base}/activity/config`)).json()).toEqual({
+      clientId: APP,
+    });
+    const player = upsertDiscordPlayer(
+      on.db,
+      { discordId: "111", displayName: "Paul", avatarUrl: null },
+      NOW,
+    );
+    const token = activityTokenValue(SECRET, player.id, NOW + 60_000);
+    const priv = await fetch(`${on.base}/api/private-set`, {
+      headers: { authorization: `Bearer ${token}` },
+    });
+    expect(priv.status).toBe(404);
+    expect(await priv.json()).toEqual({ error: "not-in-activity" });
   });
 });
