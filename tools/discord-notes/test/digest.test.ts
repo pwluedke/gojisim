@@ -7,6 +7,7 @@ import {
   snowflakeAt,
 } from "../src/discordApi";
 import { messageLines, sections, slackMessages } from "../src/digest";
+import { markedChannels } from "../src/digestMain";
 import { runDigest } from "../src/digestRun";
 
 // Made-up server, names and messages (#140): recorded answers in Discord's API shape.
@@ -179,6 +180,43 @@ describe("Discord digest (#140)", () => {
       ["*#bug-forum* (`bugs`)", expect.any(String)],
       ["*STAFF*", "*#reports* (`reports`)"],
     ]);
+  });
+
+  it("Paul, Dec 11: a private channel's lines all carry its label ([minilla-testing]); the others don't", () => {
+    const out = sections(
+      [
+        {
+          channel: CHANNELS[5]!,
+          category: "Community",
+          messages: [HELLO],
+          threads: [],
+        },
+        {
+          channel: CHANNELS[6]!,
+          category: "Community",
+          messages: [REPLY],
+          threads: [],
+        },
+      ],
+      "",
+      new Map([[CHANNELS[6]!.id, "minilla-testing"]]),
+    );
+    const plain = out[0]!.join("\n");
+    expect(plain).not.toContain("[minilla-testing]");
+    const [heading, ...lines] = out[1]!;
+    expect(heading).toMatch(/^\[minilla-testing\] \*#/);
+    for (const line of lines.join("\n").split("\n"))
+      expect(line.startsWith("[minilla-testing] ")).toBe(true);
+  });
+
+  it("Paul, Dec 11: the label's channel id comes only from the DISCORD_MINILLA_CHANNEL_ID variable", () => {
+    expect(markedChannels({})).toEqual(new Map());
+    expect(markedChannels({ DISCORD_MINILLA_CHANNEL_ID: "not-an-id" })).toEqual(
+      new Map(),
+    );
+    expect(
+      markedChannels({ DISCORD_MINILLA_CHANNEL_ID: " 123456789012345678 " }),
+    ).toEqual(new Map([["123456789012345678", "minilla-testing"]]));
   });
 
   it("Paul, Nov 15: with the server's id, each message links to itself (a thread reply inside its thread), and a thread's header shows its id", () => {
