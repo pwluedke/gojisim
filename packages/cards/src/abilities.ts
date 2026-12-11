@@ -640,6 +640,7 @@ export type Effect =
       name: string;
       zones?: ZoneSet | undefined;
       count?: number | "each" | undefined;
+      emptyOnly?: true | undefined;
       as?: string | undefined;
     }
   | {
@@ -969,6 +970,12 @@ export const EffectSchema: z.ZodType<Effect> = z.lazy(() =>
       count: z
         .union([z.number().int().positive(), z.literal("each")])
         .optional(),
+      /**
+       * Paul (Dec 11, 2026): only into a zone with no card. A named zone holding a card isn't
+       * legal, and the placement is skipped, so the token never destroys a card (11.5). Without
+       * it, a token may go into an occupied zone (#249).
+       */
+      emptyOnly: z.literal(true).optional(),
       ...asField,
     }),
     z.strictObject({

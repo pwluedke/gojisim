@@ -3401,7 +3401,10 @@ function perform(state: GameState, effect: Effect): Outcome {
       ]
         .filter(
           (zone) =>
-            zone !== me.monsterPosition && playAllowed(state, me, probe, zone),
+            zone !== me.monsterPosition &&
+            playAllowed(state, me, probe, zone) &&
+            // `emptyOnly` (Paul, Dec 11): never into a zone holding a card; skipped instead.
+            (!effect.emptyOnly || me.zones[zone].length === 0),
         )
         .sort((a, b) => a - b);
       const count = effect.count ?? 1;
