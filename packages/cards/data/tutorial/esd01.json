@@ -1,0 +1,465 @@
+{
+  "id": "esd01",
+  "title": "Play Godzilla Minus One (ESD01) against Heisei Series Godzilla",
+  "seed": "tutorial-esd01-1",
+  "player": "esd01",
+  "playerSeat": "P1",
+  "firstPlayer": "P1",
+  "steps": [
+    {
+      "who": "player",
+      "move": {
+        "type": "pass"
+      },
+      "coach": "You play the first turn. Your monster deck is its own pile; your monster starts in your zone 1, and you hold five cards. Each turn runs start, main, counter and end phases. End your main phase. In your end phase your monster advances one zone toward the opponent's zone 8.",
+      "rule": "6.3.1"
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "invade",
+        "card": "ESD01-016"
+      },
+      "coach": "The bot invaded: its monster moved forward."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "pass"
+      },
+      "coach": "The bot ended its turn."
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "pass"
+      },
+      "coach": "End your main phase. In your end phase your monster advances one zone toward the opponent's zone 8.",
+      "rule": "7.5.2"
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "playBattle",
+        "card": "ESD02-007",
+        "zone": 1,
+        "onTop": false
+      },
+      "coach": "The bot played Mothra (Larva) (1992) into zone 1: more counter power against your monster."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "pass"
+      },
+      "coach": "The bot ended its turn."
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "playBattle",
+        "card": "ESD01-009",
+        "zone": 8,
+        "onTop": false
+      },
+      "coach": "Play Reinforcements into zone 8. Battle cards in your zones add their counter power, which is how you stop the opponent's monster.",
+      "rule": "8.2",
+      "highlight": {
+        "zone": 8
+      }
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "pass"
+      },
+      "coach": "End your main phase. In your end phase your monster advances one zone toward the opponent's zone 8.",
+      "rule": "7.5.2"
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "choose",
+        "option": "yes"
+      },
+      "coach": "The bot made its choice."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "choose",
+        "card": "ESD02-007",
+        "copy": 1
+      },
+      "coach": "The bot chose Mothra (Larva) (1992)."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "playBattle",
+        "card": "ESD02-009",
+        "zone": 8,
+        "onTop": false
+      },
+      "coach": "The bot played Super-X into zone 8: more counter power against your monster."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "playBattle",
+        "card": "ESD02-008",
+        "zone": 3,
+        "onTop": false
+      },
+      "coach": "The bot played Battra (Larva) into zone 3: more counter power against your monster."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "invade",
+        "card": "ESD02-012"
+      },
+      "coach": "The bot invaded: its monster moved forward."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "pass"
+      },
+      "coach": "The bot ended its turn."
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "playBattle",
+        "card": "ESD01-010",
+        "zone": 3,
+        "onTop": false
+      },
+      "coach": "Your monster was countered: it moved back, and your next monster card took its place one rank higher. Play City of Tokyo into zone 3. Battle cards in your zones add their counter power, which is how you stop the opponent's monster.",
+      "rule": "8.2",
+      "highlight": {
+        "zone": 3
+      }
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "playBattle",
+        "card": "ESD01-011",
+        "zone": 1,
+        "onTop": false
+      },
+      "coach": "Play Godzilla (2023) into zone 1. Battle cards in your zones add their counter power, which is how you stop the opponent's monster.",
+      "rule": "8.2",
+      "highlight": {
+        "zone": 1
+      }
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "playBattle",
+        "card": "ESD01-008",
+        "zone": 7,
+        "onTop": false
+      },
+      "coach": "Play Shinseimaru into zone 7. Battle cards in your zones add their counter power, which is how you stop the opponent's monster.",
+      "rule": "8.2",
+      "highlight": {
+        "zone": 7
+      }
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "playBattle",
+        "card": "ESD01-010",
+        "zone": 2,
+        "onTop": false
+      },
+      "coach": "Play City of Tokyo into zone 2. Battle cards in your zones add their counter power, which is how you stop the opponent's monster.",
+      "rule": "8.2",
+      "highlight": {
+        "zone": 2
+      }
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "pass"
+      },
+      "coach": "End your main phase. In your end phase your monster advances one zone toward the opponent's zone 8.",
+      "rule": "7.5.2"
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "choose",
+        "card": "ESD01-008"
+      },
+      "coach": "The bot chose Shinseimaru."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "choose",
+        "card": "ESD02-008"
+      },
+      "coach": "The bot chose Battra (Larva)."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "choose",
+        "option": "no"
+      },
+      "coach": "The bot made its choice."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "choose",
+        "option": "yes"
+      },
+      "coach": "The bot made its choice."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "choose",
+        "card": "ESD02-010",
+        "copy": 2
+      },
+      "coach": "The bot chose Mothra (Imago) (1992)."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "gainRage",
+        "card": "ESD02-006"
+      },
+      "coach": "The bot discarded Godzilla (1995) for rage: its monster's threat went up."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "invade",
+        "card": "ESD02-015"
+      },
+      "coach": "The bot invaded: its monster moved forward."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "gainRage",
+        "card": "ESD02-006"
+      },
+      "coach": "The bot discarded Godzilla (1995) for rage: its monster's threat went up."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "pass"
+      },
+      "coach": "The bot ended its turn."
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "activateStrategy",
+        "card": "ESD01-016",
+        "strategyZone": 2
+      },
+      "coach": "Your battle cards' counter power stopped the bot's monster: you countered it. Your monster was countered: it moved back, and your next monster card took its place one rank higher. Activate Heat Ray. A strategy card's effect happens right away.",
+      "rule": "8.3",
+      "highlight": {
+        "card": "ESD01-016"
+      }
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "gainRage",
+        "card": "ESD01-004",
+        "copy": 1
+      },
+      "coach": "Discard Godzilla (2023) for rage. Each rage adds 5,000 to your monster's threat, so it's harder to stop.",
+      "rule": "8.4",
+      "highlight": {
+        "card": "ESD01-004"
+      }
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "gainRage",
+        "card": "ESD01-004"
+      },
+      "coach": "Discard Godzilla (2023) for rage. Each rage adds 5,000 to your monster's threat, so it's harder to stop.",
+      "rule": "8.4",
+      "highlight": {
+        "card": "ESD01-004"
+      }
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "invade",
+        "card": "ESD01-014"
+      },
+      "coach": "Invade, paying Godzilla Emerges: your monster moves forward, and the card you paid goes under it.",
+      "rule": "8.6",
+      "highlight": {
+        "card": "ESD01-014"
+      }
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "pass"
+      },
+      "coach": "End your main phase. In your end phase your monster advances one zone toward the opponent's zone 8.",
+      "rule": "7.5.2"
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "choose",
+        "option": "P2:7"
+      },
+      "coach": "The bot made its choice."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "choose",
+        "card": "ESD02-008"
+      },
+      "coach": "The bot chose Battra (Larva)."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "choose",
+        "option": "no"
+      },
+      "coach": "The bot made its choice."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "choose",
+        "card": "ESD02-007",
+        "copy": 1
+      },
+      "coach": "The bot chose Mothra (Larva) (1992)."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "choose",
+        "option": "yes"
+      },
+      "coach": "The bot made its choice."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "choose",
+        "option": "done"
+      },
+      "coach": "The bot made its choice."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "choose",
+        "option": "no"
+      },
+      "coach": "The bot made its choice."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "gainRage",
+        "card": "ESD02-005"
+      },
+      "coach": "The bot discarded Godzilla (1993) for rage: its monster's threat went up."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "playBattle",
+        "card": "ESD02-011",
+        "zone": 2,
+        "onTop": false
+      },
+      "coach": "The bot played Battra (Imago) into zone 2: more counter power against your monster."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "playBattle",
+        "card": "ESD02-011",
+        "zone": 5,
+        "onTop": false
+      },
+      "coach": "The bot played Battra (Imago) into zone 5: more counter power against your monster."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "playBattle",
+        "card": "ESD02-007",
+        "zone": 1,
+        "onTop": false
+      },
+      "coach": "The bot played Mothra (Larva) (1992) into zone 1: more counter power against your monster."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "pass"
+      },
+      "coach": "The bot ended its turn."
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "playMonster",
+        "card": "ESD01-006"
+      },
+      "coach": "Your battle cards' counter power stopped the bot's monster: you countered it. Play Godzilla (2023) on top of your monster. Its rank goes up, and so does its threat.",
+      "rule": "8.5",
+      "highlight": {
+        "card": "ESD01-006"
+      }
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "choose",
+        "card": "ESD02-009"
+      },
+      "coach": "Choose Super-X.",
+      "rule": "10.5.3",
+      "highlight": {
+        "card": "ESD02-009"
+      }
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "invade",
+        "card": "ESD01-012"
+      },
+      "coach": "Invade, paying Godzilla (2023): your monster moves forward, and the card you paid goes under it. That wins the game!",
+      "rule": "8.6",
+      "highlight": {
+        "card": "ESD01-012"
+      }
+    }
+  ],
+  "ends": "win"
+}

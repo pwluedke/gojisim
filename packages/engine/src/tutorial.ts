@@ -33,6 +33,11 @@ export interface ScriptMove {
   strategyZone?: number;
   /** A choice's option id when it isn't a card: `yes`, `no`, `done`, `<player>:<zone>`. */
   option?: string;
+  /**
+   * Which of the matching moves, in the engine's order, when copies of the card sit in different
+   * places (a deck search with one copy in the deck and one in the discard pile). Default: the first.
+   */
+  copy?: number;
 }
 
 export interface ScriptStep {
@@ -152,6 +157,14 @@ export function resolveStep(
     throw new ScriptError(
       `Step ${index + 1}: no legal move matches ${JSON.stringify(step.move)}`,
     );
+  if (step.move.copy !== undefined) {
+    const picked = found[step.move.copy];
+    if (!picked)
+      throw new ScriptError(
+        `Step ${index + 1}: copy ${step.move.copy} of ${found.length} matching moves doesn't exist`,
+      );
+    return picked;
+  }
   const keys = new Set(found.map((a) => moveKey(state, a)));
   if (keys.size > 1)
     throw new ScriptError(

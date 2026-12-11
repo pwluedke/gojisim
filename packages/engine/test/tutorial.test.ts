@@ -71,10 +71,27 @@ describe("#624: tutorial scripts", () => {
       expect(script.ends, file).toBe("win");
       const states = playScript(script, STARTERS);
       expect(states.at(-1)?.result?.winner, file).toBe(script.playerSeat);
-      // Every step teaches a rule and has the coach's words.
+      // Every step has the coach's words.
       for (const step of script.steps) {
         expect(step.coach.trim().length, file).toBeGreaterThan(0);
       }
+      // #624's rule items, each taught on one of the player's steps: setup (6.3.1), advancing
+      // in the end phase (7.5.2), battle cards (8.2), strategy cards (8.3), rage (8.4), monster
+      // cards from hand (8.5) and invading (8.6). Being countered and the win are checked by
+      // the game itself (the counter log, the result).
+      const taught = new Set(
+        script.steps.filter((s) => s.who === "player").map((s) => s.rule),
+      );
+      for (const rule of ["6.3.1", "7.5.2", "8.2", "8.3", "8.4", "8.5", "8.6"])
+        expect(taught.has(rule), `${file} teaches ${rule}`).toBe(true);
+      expect(
+        states.some((st) =>
+          st.log.some(
+            (e) => e.type === "counter" && e.player === script.playerSeat,
+          ),
+        ),
+        `${file}: the player's monster is countered and ranks up`,
+      ).toBe(true);
     }
   });
 
