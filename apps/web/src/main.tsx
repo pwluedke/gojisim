@@ -21,6 +21,12 @@ const PlayScreen = lazy(() =>
 const OnlineScreen = lazy(() =>
   import("./online/OnlineScreen").then((m) => ({ default: m.OnlineScreen })),
 );
+// #624: the new-player tutorial (its own bundle, with the board's).
+const TutorialScreen = lazy(() =>
+  import("./tutorial/TutorialScreen").then((m) => ({
+    default: m.TutorialScreen,
+  })),
+);
 const Deckbuilder = lazy(() =>
   import("./decks/Deckbuilder").then((m) => ({ default: m.Deckbuilder })),
 );
@@ -54,6 +60,10 @@ function render(target: HTMLElement, path: string): void {
       ) : path.startsWith("/online") ? (
         <Suspense fallback={<p>Loading…</p>}>
           <OnlineScreen />
+        </Suspense>
+      ) : path.startsWith("/tutorial") ? (
+        <Suspense fallback={<p>Loading…</p>}>
+          <TutorialScreen />
         </Suspense>
       ) : path.startsWith("/play") ? (
         <Suspense fallback={<p>Loading…</p>}>
