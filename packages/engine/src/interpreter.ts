@@ -1583,6 +1583,52 @@ export function monsterOntoMatches(
   );
 }
 
+/**
+ * Whether a strategy card would serve, from its player's strategy zones, an ability of one of that
+ * player's cards on the board (battle cards in zones, the invading monster): an ability whose
+ * selector picks the player's own strategy-area cards and would pick this one (EBP04-043 Multi-
+ * purpose Fighting System-3: "place a strategy card with [invade-2] from your strategy zones under
+ * this card"). Read from the card data only. The bot's card rules 22 and 22b use it (#378, Paul,
+ * Dec 10, 2026): such a strategy isn't idle even when its own abilities change nothing.
+ */
+export function fuelsBoardCard(
+  state: GameState,
+  playerId: PlayerId,
+  strategyInstanceId: string,
+): boolean {
+  const player = state.players.find((p) => p.id === playerId);
+  const strategy = locate(state, strategyInstanceId);
+  if (!player || !strategy) return false;
+  const asIfPlaced: Located = { ...strategy, area: "strategy" };
+  const selectors: Selector[] = [];
+  const walk = (value: unknown): void => {
+    if (Array.isArray(value)) value.forEach(walk);
+    else if (value && typeof value === "object") {
+      const o = value as Record<string, unknown>;
+      if (o["area"] === "strategy" && o["owner"] === "you")
+        selectors.push(o as unknown as Selector);
+      Object.values(o).forEach(walk);
+    }
+  };
+  const board = [...cardsIn(player, "zones"), ...cardsIn(player, "monster")];
+  return board.some(({ card }) => {
+    if (card.instanceId === strategyInstanceId) return false;
+    const data = abilitiesOf(state, card);
+    if (data.status === "manual") return false;
+    selectors.length = 0;
+    walk(data.abilities);
+    const ctx: Context = {
+      state,
+      master: player.id,
+      sourceInstanceId: card.instanceId,
+      bindings: {},
+    };
+    return selectors.some(
+      (selector) => selectAmong(ctx, selector, [asIfPlaced]).length > 0,
+    );
+  });
+}
+
 /** The zone a rank I monster starts in, if its data says (K3, 6.3.1.6, Q31). */
 export function startZoneOf(
   state: GameState,
