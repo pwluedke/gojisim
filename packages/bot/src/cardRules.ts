@@ -4,6 +4,7 @@ import type { GroupOptions } from "./switches/settings";
 import {
   type Action,
   advanceToDecision,
+  counterPowerOf,
   fuelsBoardCard,
   type CardInstance,
   applyAction,
@@ -1427,6 +1428,8 @@ export function removalVerdicts(
   prices: Readonly<Record<string, number>> = REMOVAL_PRICE,
   /** `removalThreatIfLeft` (#501, Nov 20): a target scores the larger of now and if left. */
   ifLeft = false,
+  /** `removalBoost` (#622): a target also scores the counter power it adds to their other cards. */
+  boost = false,
 ): RemovalVerdict[] {
   if (state.pendingChoice || state.turnPlayer !== me) return [];
   const player = state.players.find((p) => p.id === me);
@@ -1480,6 +1483,15 @@ export function removalVerdicts(
       continue;
     }
     const after = tops(s);
+    // #622: the drop in their total counter power, for the bonuses the removed cards gave.
+    const them = (x: GameState) => x.players.find((p) => p.id === opponent.id);
+    const drop = boost
+      ? Math.max(
+          0,
+          counterPowerOf(state, them(state)!) -
+            counterPowerOf(s, them(s) ?? them(state)!),
+        )
+      : 0;
     let score = 0;
     let fromIfLeft = 0;
     const targets: string[] = [];
@@ -1490,12 +1502,15 @@ export function removalVerdicts(
       const blocks = t.zone === 8 && (player.monsterPosition ?? 0) >= LOSS_ZONE;
       // #501 (Nov 20): the larger of its counter power now and its threat if left.
       const left = ifLeft ? threatIfLeft(state, opponent.id, t.card, me) : 0;
-      const base = Math.max(t.power, left);
+      // #622: or what it adds to their other cards (City of Tokyo: printed 0, up to +10,000).
+      const base = Math.max(t.power, left, boost ? boostOf(t.number) : 0);
       const worth = base + (blocks ? BLOCKER_BONUS : 0);
       const factor = recursFromDiscard(t.number) ? COMES_BACK : 1;
       score += worth * factor;
       fromIfLeft += (base - t.power) * factor;
     }
+    // #622: the measured drop, when it's more than the targets' own scores add up to.
+    if (boost && drop > score) score = drop;
     const wins =
       s.turnPlayer === me &&
       !s.pendingChoice &&
@@ -1519,6 +1534,30 @@ export function removalVerdicts(
   return out;
 }
 
+/**
+ * `removalBoost` (#622): the counter power a card's continuous abilities can add to its owner's
+ * other cards, every bonus counted (the most it can be worth while it stays), from its data.
+ */
+export function boostOf(deckCardNumber: string): number {
+  let total = 0;
+  for (const ability of getCardAbilities(deckCardNumber).abilities) {
+    const a = ability as unknown as Json;
+    if (a["kind"] !== "continuous") continue;
+    for (const m of (a["modifiers"] as Json[] | undefined) ?? []) {
+      const target = m["target"] as Json | undefined;
+      if (
+        m["stat"] === "counterPower" &&
+        typeof m["amount"] === "number" &&
+        m["amount"] > 0 &&
+        target?.["owner"] === "you" &&
+        target["other"] === true
+      )
+        total += m["amount"];
+    }
+  }
+  return total;
+}
+
 /** Rule 35 (#501): the removal activations below their price (and not winning or stopping a loss). */
 export function removalBelowPrice(
   state: GameState,
@@ -1526,8 +1565,9 @@ export function removalBelowPrice(
   me: PlayerId,
   prices: Readonly<Record<string, number>> = REMOVAL_PRICE,
   ifLeft = false,
+  boost = false,
 ): Action[] {
-  return removalVerdicts(state, actions, me, prices, ifLeft)
+  return removalVerdicts(state, actions, me, prices, ifLeft, boost)
     .filter((v) => !v.always && v.score < v.price)
     .map((v) => v.action);
 }

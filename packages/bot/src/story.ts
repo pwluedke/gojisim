@@ -194,11 +194,19 @@ function removalLine(input: StoryInput): string | null {
       : REMOVAL_PRICE;
   // #501 (Nov 20): the threat if left, unless `removalThreatIfLeft` is off.
   const ifLeft = Number(settings?.["removalThreatIfLeft"] ?? 1) > 0;
+  const boost = Number(settings?.["removalBoost"] ?? 1) > 0;
   const leftPart = (v: { ifLeft?: number }) =>
     (v.ifLeft ?? 0) > 0 ? ` (${about(v.ifLeft ?? 0)} of it if left)` : "";
   for (const step of line) {
     if (step.action.type !== "activateStrategy") continue;
-    const [v] = removalVerdicts(step.state, [step.action], me, prices, ifLeft);
+    const [v] = removalVerdicts(
+      step.state,
+      [step.action],
+      me,
+      prices,
+      ifLeft,
+      boost,
+    );
     if (!v) continue;
     const card = nameOf(step.state, step.action.cardInstanceId);
     const on = v.targets.length > 0 ? list(v.targets) : "nothing";
@@ -212,7 +220,7 @@ function removalLine(input: StoryInput): string | null {
           : ", but the search found it worth spending now";
     return `${card} on ${on}: worth about ${about(v.score)}${leftPart(v)}, ${vs} the ${number(v.price)} price${tail}.`;
   }
-  const held = removalVerdicts(start, legal, me, prices, ifLeft);
+  const held = removalVerdicts(start, legal, me, prices, ifLeft, boost);
   const best = held.reduce<(typeof held)[number] | undefined>(
     (a, b) => (!a || b.score > a.score ? b : a),
     undefined,

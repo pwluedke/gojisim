@@ -284,6 +284,12 @@ Default 1 · built · from #325, #329
 
 Card rule 24: when you pay for an invasion or discard down to your hand size, discard first a card that plays itself back from the discard pile.
 
+### `removalBoost`
+
+Default 1 · built · from #622
+
+Card rule 35's boost (#622, a tester's report): a removal target is worth the most of its own counter power, the drop in its owner's total counter power when it goes, and the counter power its abilities can add to their other cards (read from its data: City of Tokyo ESD01-010's two +5,000 bonuses to their zone 8 card). So removal goes to the card that adds the most counter power, even one printed with 0. Needs `removalPrice` on.
+
 ### `removalPrice`
 
 Default 1 · built · from #501
