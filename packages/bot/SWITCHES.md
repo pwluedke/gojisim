@@ -236,6 +236,12 @@ Default 1 · built · from #460
 
 Rule 1 for a deck with no plan of its own (not Wrangler, Tangler, Monster X, or Fest with the Red Fest plan on) (report R-43): don't end the turn while a battle card can be played or a spare monster card can be discarded for rage (one the play rules don't keep in hand to play on top later). Used with the play rules (`rules`).
 
+### `noStackFresh`
+
+Default 1 · built · from #621
+
+Card rule 41: don't play a battle card into a zone holding one of your battle cards that you placed this turn while the card can be played into an empty zone, even one on your monster's path. A second battle card in a zone destroys the older one (11.5), so it throws away the card you just played. Any deck.
+
 ### `ownBehind`
 
 Default 1 · built · from #337
@@ -313,6 +319,12 @@ Play a [revenge] card into zone 8 only when an invasion this turn takes your own
 Default 0 · measured · from #478
 
 Card rule 7, only against a lethal invasion: the zone 8 block is forced only when the opponent's invasion next turn could win the game: their monster at zone 8, or closer to it than their best invasion icon (plus one zone when one of their cards can advance their monster by an effect). Otherwise the bot is free to make other plays. A way to make the counter still comes first. Measured Dec 6 (#589), switch on vs off: position 13 vs 19 of 40 at the spot that counts (a fail, first read the wrong way round), guard 88 vs 86 of 168, Wrangler 153 vs 154 of 228; off since Dec 10 (Paul).
+
+### `rule7Rage`
+
+Default 1 · built · from #621
+
+Card rule 7 doesn't remove discarding a spare monster card for rage (one play rule 2 doesn't keep in hand) while it forces a way to the counter or the zone 8 block: the extra threat (+5,000 per rage, 3.4.5) can matter more than the invasion it would otherwise force. The search still chooses. Any deck.
 
 ### `rules`
 

@@ -22,6 +22,7 @@ import {
   counterMadeWith,
   counterOnly,
   counters,
+  heldCards,
 } from "./rules";
 import { isSpaceGDeck } from "./spacegDeck";
 import type { TraceSink } from "./trace";
@@ -908,6 +909,24 @@ function pushesOwnMonster(deckCardNumber: string, at: number): boolean {
     return Object.values(n).some(found);
   };
   return found(getCardAbilities(deckCardNumber).abilities);
+}
+
+/**
+ * `rule7Rage` (#621, R-79): whether rule 7 leaves a rage discard alone: of a spare monster card,
+ * one play rule 2 doesn't keep in hand (`heldCards`), or of a card one of rule 7's forced
+ * invasions would pay with anyway (raging with it instead of paying with it).
+ */
+function spareRage(
+  state: GameState,
+  me: PlayerId,
+  forced: ReadonlySet<Action>,
+): (a: Extract<Action, { type: "gainRage" }>) => boolean {
+  const player = state.players.find((p) => p.id === me);
+  const held = player ? heldCards(state, player) : new Set<string>();
+  const paid = new Set(
+    [...forced].flatMap((a) => (a.type === "invade" ? [a.cardInstanceId] : [])),
+  );
+  return (a) => !held.has(a.cardInstanceId) || paid.has(a.cardInstanceId);
 }
 
 /**
@@ -2427,12 +2446,15 @@ export function cardRulesDead(
     add("card rule 33", landingAtZone8(state, actions, me));
   // The card rules registered in their own files (`registry/rules.ts`), before rule 7's ways.
   let rule7StandsDown = false;
-  for (const [id, removed, outranksRule7] of cardRuleRemovals(
+  // #621: removals rule 7's "all of them when the others leave none" doesn't bring back.
+  const kept7 = new Set<Action>();
+  for (const [id, removed, outranksRule7, keepUnderRule7] of cardRuleRemovals(
     { state, actions, me, own },
     options,
   )) {
     add(id, removed);
     if (outranksRule7 && removed.length > 0) rule7StandsDown = true;
+    if (keepUnderRule7) for (const a of removed) kept7.add(a);
   }
   // Rule 7: a way to make the counter (#305), else to block zone 8, is taken: every other move
   // waits (but an invasion that wins now), and it outranks the others' holds. (Rule 9 alone only
@@ -2446,12 +2468,23 @@ export function cardRulesDead(
   if (blocks.size > 0) {
     // The ways the other card rules leave standing; all of them only when they leave none.
     const kept = [...blocks].filter((a) => !dead.has(a));
-    const taken = new Set(kept.length > 0 ? kept : blocks);
+    // With none left, all of them come back, except what a `keepUnderRule7` rule removed (#621).
+    const back = [...blocks].filter((a) => !kept7.has(a));
+    const taken = new Set(
+      kept.length > 0 ? kept : back.length > 0 ? back : blocks,
+    );
     // #582: the moves rule 7 itself removes (not those another rule removed first), so the trace
     // and the Advisor can name it.
     const removed: Action[] = [];
+    // `rule7Rage` (#621): a spare monster card's rage discard stays (its threat may matter more).
+    const spare =
+      options.rule7Rage !== false ? spareRage(state, me, taken) : null;
     for (const a of actions)
-      if (!taken.has(a) && !winsNow(state, a, me)) {
+      if (
+        !taken.has(a) &&
+        !winsNow(state, a, me) &&
+        !(spare && a.type === "gainRage" && spare(a))
+      ) {
         if (!dead.has(a)) removed.push(a);
         dead.add(a);
       }

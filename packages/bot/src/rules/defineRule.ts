@@ -59,6 +59,11 @@ export interface CardRule extends RuleBase {
    * stands down for this decision: the rule's pick outranks those ways (#448).
    */
   outranksRule7?: true;
+  /**
+   * #621: when card rule 7's ways are all removed by other rules and it brings them all back,
+   * the moves this rule removed stay out (unless that leaves none).
+   */
+  keepUnderRule7?: boolean;
 }
 
 export type Rule = PlanRule | CardRule;
