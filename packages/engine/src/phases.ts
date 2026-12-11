@@ -153,6 +153,9 @@ function playToken(
   name: string,
   zone: ZoneNumber,
 ): void {
+  // Paul (Dec 11, 2026): a [bully] token goes only into a zone with no card; a zone holding one
+  // isn't legal, so it's skipped and never destroys a card (11.5).
+  if (player.zones[zone].length > 0) return;
   const token = getTokenCard(name);
   if (!state.cards[token.id])
     state.cards = { ...state.cards, [token.id]: token };
