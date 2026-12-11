@@ -28,7 +28,6 @@ import {
   opponentOf,
   opponentsTurn,
   play,
-  playMonster,
   self,
   settle,
   settleUntil,
@@ -274,46 +273,26 @@ describe("EBP04-028, EBP04-066, EBP04-068: M3 rank modifiers on hand cards", () 
   });
 });
 
-describe("EBP04-033, EBP04-034 Kaizer Ghidorah: Q23 onto Monster X", () => {
-  const start = (card: string, monsterX = true) => {
-    const { state, me, opp } = setup(4);
-    monster(state, me, monsterX ? real("EBP04-032") : godzilla(2), 4);
-    me.rage = 0;
-    for (const colors of [["Red"], ["Blue"], ["Green"]] as Card["colors"][])
-      inDiscard(state, me, battleCard({ colors }));
-    const kaizer = inHand(state, me, real(card));
-    return { state, me, opp, kaizer };
-  };
-
-  it("8.5.1.1, Q23: played on top of a Monster X monster card, ignoring rank and trait; rage +1; with 3 colors in the discard pile EBP04-033 reduces the opponent's rage by 1", () => {
-    const { state, me, opp, kaizer } = start("EBP04-033");
-    opp.rage = 2;
-    const after = settle(playMonster(state, me, kaizer));
-    expect(self(after, me).invadingMonsterZone.at(-1)?.cardId).toBe(
-      real("EBP04-033").id,
-    );
-    // Rage +1 for the monster play.
-    expect(self(after, me).rage).toBe(1);
-    expect(opponentOf(after, me).rage).toBe(1);
-  });
-
-  it("Q23: EBP04-034 destroys 1 of the opponent's rank 5 or lower battle cards", () => {
-    const { state, me, opp, kaizer } = start("EBP04-034");
-    place(state, opp, battleCard({ rank: 5 }), 2);
-    place(state, opp, battleCard({ rank: 6 }), 3);
-    const after = settle(playMonster(state, me, kaizer));
-    expect(Object.keys(zoneCardIds(opponentOf(after, me)))).toEqual(["3"]);
-  });
-
-  it("Q23: not playable on a monster without Monster X", () => {
-    const { state, me, kaizer } = start("EBP04-033", false);
-    expect(
-      getLegalActions(state, me.id).some(
-        (a) =>
-          a.type === "playMonster" && a.cardInstanceId === kaizer.instanceId,
-      ),
-    ).toBe(false);
-  });
+describe("EBP04-033, EBP04-034 Kaizer Ghidorah: no hand play (Q23 as ruled Dec 10, 2026, #617, R-78)", () => {
+  // The game director's ruling (a tester posted it, Paul approved R-78): Kaizer Ghidorah enters
+  // only from the monster deck after a Monster X rank II is countered (5.15.1.2), never from the
+  // hand onto a Monster X.
+  for (const [invading, card] of [
+    ["EBP04-031", "EBP04-033"],
+    ["EBP04-032", "EBP04-033"],
+    ["EBP04-032", "EBP04-034"],
+  ] as const)
+    it(`8.5.1, Q23: ${card} in hand isn't playable on Monster X ${invading}`, () => {
+      const { state, me } = setup(4);
+      monster(state, me, real(invading), 4);
+      const kaizer = inHand(state, me, real(card));
+      expect(
+        getLegalActions(state, me.id).some(
+          (a) =>
+            a.type === "playMonster" && a.cardInstanceId === kaizer.instanceId,
+        ),
+      ).toBe(false);
+    });
 });
 
 describe("EBP04-033, EBP04-034 Kaizer Ghidorah: the next monster after a countered Monster X (5.15.1.2, Q23 as amended Oct 28, 2026)", () => {
@@ -365,15 +344,15 @@ describe("EBP04-033, EBP04-034 Kaizer Ghidorah: the next monster after a counter
     expect(state.pendingLosses).toEqual([]);
   });
 
-  it("Q23: the main phase play from the hand is unchanged (on Monster X at any rank)", () => {
-    const { state, me } = start("EBP04-031", []);
+  it("Q23 as ruled Dec 10, 2026 (#617): the main phase play from the hand is gone, even with Kaizer Ghidorah III in the monster deck", () => {
+    const { state, me } = start("EBP04-032", ["EBP04-033"]);
     const kaizer = inHand(state, me, real("EBP04-033"));
     expect(
       getLegalActions(state, me.id).some(
         (a) =>
           a.type === "playMonster" && a.cardInstanceId === kaizer.instanceId,
       ),
-    ).toBe(true);
+    ).toBe(false);
   });
 });
 

@@ -158,3 +158,4 @@ Decisions 668–892 were added together after the fact (Nov 11, 2026), for the r
 | 893     | Manda cost play review (PR #239)                                                                                               | [engine.md](engine.md)                           |
 | 894–895 | Discord mentions review (PR #253)                                                                                              | [server-and-feedback.md](server-and-feedback.md) |
 | 896–897 | Shadow mode for group-proposed bot rules (PR #607)                                                                             | [bot.md](bot.md)                                 |
+| 898     | Kaizer Ghidorah: no hand play (PR for #617)                                                                                    | [engine.md](engine.md)                           |

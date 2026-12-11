@@ -1551,9 +1551,10 @@ export function monsterRulePlay(
 }
 
 /**
- * Whether a monster deck card's play rule (`monsterOnto`) names its player's invading monster, so
- * it meets 5.15.1.2's trait requirement after a counter (Q23 as amended, Oct 28, 2026). Only the
- * selector is read: the rank requirement stays with 5.15.1.2, and gates, conditions and
+ * Whether a monster deck card's play rule (`counterOnto`, or `monsterOnto`) names its player's
+ * invading monster, so it meets 5.15.1.2's trait requirement after a counter (Q23 as amended Oct
+ * 28, 2026; as ruled Dec 10, 2026, #617: Kaizer Ghidorah's is `counterOnto`, with no hand play).
+ * Only the selector is read: the rank requirement stays with 5.15.1.2, and gates, conditions and
  * `placeUnderFrom` belong to the main phase play.
  */
 export function monsterOntoMatches(
@@ -1574,10 +1575,11 @@ export function monsterOntoMatches(
   return data.abilities.some(
     (ability) =>
       ability.kind === "playRule" &&
-      ability.monsterOnto !== undefined &&
-      select(ctx, { ...ability.monsterOnto, area: "monster" }).some(
-        (l) => l.card.instanceId === top.instanceId,
-      ),
+      (ability.counterOnto ?? ability.monsterOnto) !== undefined &&
+      select(ctx, {
+        ...(ability.counterOnto ?? ability.monsterOnto)!,
+        area: "monster",
+      }).some((l) => l.card.instanceId === top.instanceId),
   );
 }
 

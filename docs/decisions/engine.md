@@ -311,3 +311,7 @@ Accepted by Monarch in the Manda cost play review (PR #239).
 894. Dominate (ESD03–ESD05) is active while your monster card is in the same zone as, or a zone ahead of, your opponent's monster card (its zone number the same or higher), as the cards' reminder text says; an ability gate `{ gate: "dominate" }` (Paul's ruling, Dec 4, 2026; the Comprehensive Rules don't cover Dominate yet).
 
 Paul's ruling, relayed by Monarch (PR #578).
+
+Paul's ruling (R-78, Dec 10, 2026), from the game director's ruling a tester posted (#617).
+
+898. Kaizer Ghidorah EBP04-033/034 is never played from the hand: it enters only from the monster deck as the invading monster after a rank II Monster X is countered (5.15.1.2). Its play rule is `counterOnto` (the 5.15.1.2 trait match only), not `monsterOnto` (a hand play). This replaces decision 431's reading for the hand play and decision 539's "the hand play is unchanged"; the trait and rank requirements after a counter stay as decision 539 says.
