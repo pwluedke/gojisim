@@ -98,6 +98,7 @@ export {
   resolveStep,
   ScriptError,
   scriptDecks,
+  scriptFirstPick,
   scriptStart,
   type ScriptMove,
   type ScriptStep,

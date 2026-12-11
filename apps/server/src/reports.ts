@@ -59,6 +59,8 @@ export interface NewReport {
   source: string | null;
   /** #214: Report bug, Bad Bot! and Good Bot! only; "none" for the rest. */
   community: CommunityPost;
+  /** #624: from a tutorial game: its script and step ("esd01, step 12"); every post says so. */
+  tutorial?: string;
 }
 
 type Json = Record<string, unknown>;
@@ -102,7 +104,13 @@ function entries(record: Json): { key: string; report: NewReport }[] {
   const out: { key: string; report: NewReport }[] = [];
   // #151: the signed-in player's display name; the typed name only for records from before accounts.
   const player = str(record["playerName"]);
+  // #624: a tutorial game's reports name the script and step.
+  const tut = obj(record["tutorial"]);
+  const tutorial = tut
+    ? `${str(tut["script"]) ?? "?"}, step ${(num(tut["step"]) ?? 0) + 1}`
+    : null;
   const base = (e: Json) => ({
+    ...(tutorial ? { tutorial } : {}),
     reporter: player ?? str(e["reporter"]),
     text: str(e["text"]) ?? "",
     actionIndex: num(e["actionIndex"]),
@@ -280,7 +288,9 @@ export function reportMessage(
   discordId: string | null = null,
 ): string {
   const head = [
-    `**${report.kind}**`,
+    // #624: a tutorial report says so first, so bug watch routes it to Paul (never auto-approved).
+    report.tutorial ? `[tutorial] **${report.kind}**` : `**${report.kind}**`,
+    report.tutorial ? `tutorial ${report.tutorial}` : null,
     report.reporter
       ? `from ${cut(report.reporter, 80)}${discordId ? ` (id ${discordId})` : ""}`
       : null,
@@ -312,7 +322,7 @@ export function communityMessage(
   decks: string | null = null,
 ): string {
   const head = [
-    `**${report.kind}**`,
+    report.tutorial ? `[tutorial] **${report.kind}**` : `**${report.kind}**`,
     report.community === "named" && report.reporter
       ? `from ${cut(report.reporter, 80)}`
       : null,

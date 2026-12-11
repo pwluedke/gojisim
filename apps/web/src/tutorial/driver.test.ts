@@ -3,6 +3,7 @@ import { parseDeckList } from "@gojisim/cards/deck-lists";
 import {
   advanceToDecision,
   applyAction,
+  replayAll,
   getLegalActions,
   type Action,
   type GameState,
@@ -20,6 +21,7 @@ import {
   playStep,
   startRun,
   type Starters,
+  tutorialRecord,
 } from "./driver";
 
 const deck = (file: string) => {
@@ -116,6 +118,30 @@ describe("#624 PR 2: the tutorial driver", () => {
     expect(a.index).toBe(script.steps.length);
     expect(JSON.stringify(a.state.players)).toBe(
       JSON.stringify(b.state.players),
+    );
+  });
+
+  it("#624 PR 4: a report's record replays to the board the player saw, marked as a tutorial game at its step", () => {
+    const script = generated(30);
+    let run = startRun(script, STARTERS);
+    for (let i = 0; i < 12; i++)
+      run = botToMove(run)
+        ? playStep(run)
+        : playStep(run, allowedMoves(run)[0]);
+    const report = {
+      actionIndex: run.actions.length,
+      text: "odd",
+      reporter: "Tester",
+      at: "2026-12-11T00:00:00Z",
+      community: "none" as const,
+    };
+    const record = tutorialRecord(run, STARTERS, report, "game-1");
+    expect(record.tutorial).toEqual({ script: script.id, step: 12 });
+    expect(record.gameId).toBe("game-1");
+    expect(record.bugReports).toEqual([report]);
+    const states = replayAll(record);
+    expect(JSON.stringify(states.at(-1)?.players)).toBe(
+      JSON.stringify(run.state.players),
     );
   });
 });
