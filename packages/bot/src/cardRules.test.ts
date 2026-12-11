@@ -1512,6 +1512,38 @@ describe(
       for (const d of idle(7, 2).on) expect(d).toBe(false);
     });
 
+    it("rules 22 and 22b narrowed (`targetFuel`, Paul, Dec 10; a tester's record 4176c030 move 95): Space Beam EBP01-031 with no Mechagodzilla in zone 8 changes nothing itself, but Multi-purpose Fighting System-3 EBP04-043 on your board places a strategy card with [invade-2] from your strategy zones under itself (its counter power), so it isn't ruled out; an [invade-1] strategy still is", () => {
+      const { state, p1 } = withGodzilla1995();
+      const opp = state.players[1] as PlayerState;
+      opp.monsterPosition = 7;
+      p1.rage = 10;
+      const verdict = (card: string, board: boolean, fuel: boolean) => {
+        for (const z of [1, 2, 3, 4, 5, 6, 7, 8] as const) p1.zones[z] = [];
+        if (board) p1.zones[1] = [[add(state, real("EBP04-043"), "P1")]];
+        const strategy = add(state, { ...real(card), rank: 1 }, "P1");
+        p1.hand = [strategy];
+        const legal = getLegalActions(state, "P1");
+        const plays = legal.filter(
+          (a) =>
+            a.type === "activateStrategy" &&
+            a.cardInstanceId === strategy.instanceId,
+        );
+        expect(plays.length).toBeGreaterThan(0);
+        return plays.every((a) =>
+          cardRulesDead(state, legal, "P1", undefined, {
+            targetFuel: fuel,
+          }).has(a),
+        );
+      };
+      // Without EBP04-043, 22b rules Space Beam out (nothing for it to destroy).
+      expect(verdict("EBP01-031", false, true)).toBe(true);
+      // With it: kept for the zone (`targetFuel` on), ruled out as before with the switch off.
+      expect(verdict("EBP01-031", true, true)).toBe(false);
+      expect(verdict("EBP01-031", true, false)).toBe(true);
+      // The Slithering Disaster EBP04-078 has [invade-1]: EBP04-043 can't use it, so 22b stands.
+      expect(verdict("EBP04-078", true, true)).toBe(true);
+    });
+
     it("rule 22b: a strategy with a continuous ability (Entangling Fear EBP04-081, whose effect is staying in play) isn't judged", () => {
       const { state, p1 } = withGodzilla1995();
       const fear = add(state, { ...real("EBP04-081"), rank: 1 }, "P1");

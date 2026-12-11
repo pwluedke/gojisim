@@ -32,6 +32,7 @@ export {
 } from "./stats";
 export {
   abilitiesOf,
+  fuelsBoardCard,
   hasAbilityData,
   REPLACEMENT_ORDER_IN_RULE_ACTION,
 } from "./interpreter";

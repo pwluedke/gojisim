@@ -476,6 +476,12 @@ Default 1 · built · from #336
 
 Card rule 22: don't activate a strategy card whose effects only destroy the opponent's battle cards when no answer to its choices destroys one.
 
+### `targetFuel`
+
+Default 1 · built · from #378
+
+Card rules 22 and 22b don't rule out a strategy card that one of your cards on the board uses from your strategy zones (read from the card data: an ability that picks your strategy-area cards and would pick this one, like Multi-purpose Fighting System-3 EBP04-043 placing a strategy card with [invade-2] under itself at your counter phase). Its own abilities may change nothing; in the zone it still counts. Only works while 22 or 22b is on.
+
 ### `targetKey`
 
 Default 1 · built · from #358

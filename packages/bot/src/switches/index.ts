@@ -78,6 +78,7 @@ import tanglerWorth from "./tanglerWorth";
 import tanglerZoneFive from "./tanglerZoneFive";
 import targetAll from "./targetAll";
 import targetCheck from "./targetCheck";
+import targetFuel from "./targetFuel";
 import targetKey from "./targetKey";
 import wranglerBio from "./wranglerBio";
 import wranglerBioHard from "./wranglerBioHard";
@@ -181,6 +182,7 @@ export const SWITCHES = [
   tanglerZoneFive,
   targetAll,
   targetCheck,
+  targetFuel,
   targetKey,
   wranglerBio,
   wranglerBioHard,

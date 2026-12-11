@@ -4,6 +4,7 @@ import type { GroupOptions } from "./switches/settings";
 import {
   type Action,
   advanceToDecision,
+  fuelsBoardCard,
   type CardInstance,
   applyAction,
   type GameState,
@@ -162,6 +163,9 @@ import type { Decklist } from "./types";
  *    activated when no way of answering its choices changes anything on the board, the rage, the
  *    discard pile or the decks and hands (beyond the card itself). The exception: with 2+
  *    copies of it in hand, a spare may still go as the turn's hand-cycling play. Any deck.
+ *    22 and 22b, narrowed (`targetFuel`, Paul, Dec 10): neither rules out a strategy that one of
+ *    your cards on the board uses from your strategy zones (`fuelsBoardCard`, read from the card
+ *    data: EBP04-043 places a strategy card with [invade-2] under itself at your counter phase).
  * 33. #419 (Wrangler group 1, Nov 19): Godzilla Landing EBP01-030 isn't activated while the
  *    opponent's monster is already in zone 8, where its push can't move it. Any deck.
  * 34. #364, #380 (a preference, in the search, not here): a Landing after which this turn's
@@ -2401,10 +2405,22 @@ export function cardRulesDead(
     add("card rule 23", ownCoverPlays(state, actions, me));
   if (options.modeBest !== false)
     add("card rule 30", weakerModes(state, actions, me));
+  // `targetFuel` (Paul, Dec 10): a strategy one of your board cards uses from your strategy
+  // zones isn't idle, whatever its own abilities do (EBP04-043's counter-under).
+  const fuel = (a: Action) =>
+    options.targetFuel !== false &&
+    a.type === "activateStrategy" &&
+    fuelsBoardCard(state, me, a.cardInstanceId);
   if (options.targetAll !== false)
-    add("card rule 22b", idleStrategies(state, actions, me));
+    add(
+      "card rule 22b",
+      idleStrategies(state, actions, me).filter((a) => !fuel(a)),
+    );
   if (options.targetCheck !== false)
-    add("card rule 22", fizzlingStrategies(state, actions, me));
+    add(
+      "card rule 22",
+      fizzlingStrategies(state, actions, me).filter((a) => !fuel(a)),
+    );
   if (options.coverToken !== false)
     add("card rule 23b", ownCoverPlays(state, actions, me, true));
   if (options.landingZone8 !== false)
