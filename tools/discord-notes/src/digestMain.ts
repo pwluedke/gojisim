@@ -84,11 +84,27 @@ async function main() {
         })
       ).status,
     log: (line) => console.log(line),
+    // Paul, Dec 11: the private Minilla testing channel, its id from an Actions variable only.
+    marked: markedChannels(process.env),
   });
   if (seenFile) {
     writeFileSync(seenFile, `${JSON.stringify([...seen])}\n`);
     console.log(`${seen.size} posted ids kept for the next run.`);
   }
+}
+
+/**
+ * Private channels to read and label (Paul, Dec 11): `DISCORD_MINILLA_CHANNEL_ID` (an Actions
+ * variable) is labelled `minilla-testing`. Unset or not an id: none.
+ */
+export function markedChannels(
+  env: Record<string, string | undefined>,
+): Map<string, string> {
+  const out = new Map<string, string>();
+  const minilla = env["DISCORD_MINILLA_CHANNEL_ID"]?.trim();
+  if (minilla && /^\d{5,30}$/.test(minilla))
+    out.set(minilla, "minilla-testing");
+  return out;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

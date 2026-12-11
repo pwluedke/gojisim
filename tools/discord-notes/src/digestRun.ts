@@ -35,6 +35,11 @@ export interface DigestRun {
   now: number;
   /** Posts one Slack message; resolves to the HTTP status. */
   post: (text: string) => Promise<number>;
+  /**
+   * Paul, Dec 11: private channels read too, by id, each with its label on its digest lines
+   * (`[minilla-testing]`). The ids come from Actions variables, never the repo.
+   */
+  marked?: ReadonlyMap<string, string>;
   log: (line: string) => void;
 }
 
@@ -48,11 +53,24 @@ export async function runDigest({
   now,
   post,
   log,
+  marked = new Map(),
 }: DigestRun): Promise<number> {
   const since = now - hours * 3600_000 - overlapMinutes * 60_000;
   const after = snowflakeAt(since);
   const all = await get<ApiChannel[]>(`/guilds/${guildId}/channels`);
   const read = digestChannels(all);
+  // A marked channel the guild's list left out (it lists private ones too): read it by id.
+  for (const id of marked.keys())
+    if (!read.some((r) => r.channel.id === id)) {
+      try {
+        read.push({
+          channel: await get<ApiChannel>(`/channels/${id}`),
+          category: "",
+        });
+      } catch (e) {
+        if (!notAllowed(e)) throw e;
+      }
+    }
   const community = read.map((r) => r.channel);
   const threads = await threadsOf(get, guildId, community, since);
   const byChannel: ChannelMessages[] = [];
@@ -102,7 +120,7 @@ export async function runDigest({
     `*GojiSim Discord digest, ${day}* (last ${hours} h, ${count} messages)`,
     [
       ...(decisions.length > 0 ? [decisionsSection(decisions, guildId)] : []),
-      ...sections(unseen, guildId),
+      ...sections(unseen, guildId, marked),
     ],
   );
   let sent = 0;
