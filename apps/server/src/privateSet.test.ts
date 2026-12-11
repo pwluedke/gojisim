@@ -25,13 +25,13 @@ writeFileSync(join(dist, "index.html"), "<!doctype html><title>x</title>");
 
 const CARD = {
   id: 990101,
-  cardNumber: "PRV-001",
-  baseCardNumber: "PRV-001",
+  cardNumber: "ZZZ-001",
+  baseCardNumber: "ZZZ-001",
   isParallel: false,
   parentId: null,
-  deckCardNumber: "PRV-001",
+  deckCardNumber: "ZZZ-001",
   name: "Private Test Card",
-  set: "PRV",
+  set: "ZZZ",
   colors: ["Red"],
   type: "Battle",
   traits: ["Weapon"],
@@ -54,14 +54,14 @@ function privateDir(): string {
   mkdirSync(join(data, "decks"));
   writeFileSync(join(data, "private-cards.json"), JSON.stringify([CARD]));
   writeFileSync(
-    join(data, "abilities", "PRV.json"),
+    join(data, "abilities", "ZZZ.json"),
     JSON.stringify({
-      "PRV-001": { deckCardNumber: "PRV-001", status: "manual", abilities: [] },
+      "ZZZ-001": { deckCardNumber: "ZZZ-001", status: "manual", abilities: [] },
     }),
   );
   writeFileSync(
-    join(data, "decks", "private-test.txt"),
-    "[deck] Private Test Deck\n[monster deck]\n1 ESD01-001\n[main deck]\n4 PRV-001\n",
+    join(data, "decks", "test-deck.txt"),
+    "[deck] Test Deck\n[monster deck]\n1 ESD01-001\n[main deck]\n4 ZZZ-001\n",
   );
   return dir;
 }
@@ -131,8 +131,8 @@ describe("the private card set", () => {
   it("reads the checkout's cards, abilities and decks; no checkout is no set", async () => {
     const set = await readPrivateSet(privateDir());
     expect(set?.cards).toHaveLength(1);
-    expect(Object.keys(set?.abilities ?? {})).toEqual(["PRV-001"]);
-    expect(set?.decks.map((d) => d.name)).toEqual(["Private Test Deck"]);
+    expect(Object.keys(set?.abilities ?? {})).toEqual(["ZZZ-001"]);
+    expect(set?.decks.map((d) => d.name)).toEqual(["Test Deck"]);
     expect(await readPrivateSet(join(tmpdir(), "no-such-private"))).toBeNull();
   });
 
@@ -141,27 +141,27 @@ describe("the private card set", () => {
     const pics = join(dir, "apps", "web", "public", "cards");
     mkdirSync(pics, { recursive: true });
     const bytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 1, 2, 3]);
-    writeFileSync(join(pics, "PRV-001.png"), bytes);
+    writeFileSync(join(pics, "ZZZ-001.png"), bytes);
     writeFileSync(join(pics, "notes.txt"), "not a picture");
     const { owner, other, call } = await serve(["111"], dir);
     const set = (await (await call("/api/private-set", owner)).json()) as {
       images: string[];
     };
-    expect(set.images).toEqual(["PRV-001"]);
-    const res = await call("/api/private-set/image/PRV-001", owner);
+    expect(set.images).toEqual(["ZZZ-001"]);
+    const res = await call("/api/private-set/image/ZZZ-001", owner);
     expect(res.status).toBe(200);
     expect(res.headers.get("content-type")).toBe("image/png");
     expect(res.headers.get("cache-control")).toBe("private, max-age=3600");
     expect(Buffer.from(await res.arrayBuffer())).toEqual(bytes);
     // Anyone else, or a card with no picture: the same 404. Signed out, the gate answers first.
     for (const r of [
-      await call("/api/private-set/image/PRV-001", other),
-      await call("/api/private-set/image/PRV-002", owner),
+      await call("/api/private-set/image/ZZZ-001", other),
+      await call("/api/private-set/image/ZZZ-002", owner),
     ]) {
       expect(r.status).toBe(404);
       expect(await r.text()).toBe("Not found");
     }
-    expect((await call("/api/private-set/image/PRV-001")).status).not.toBe(200);
+    expect((await call("/api/private-set/image/ZZZ-001")).status).not.toBe(200);
   });
 
   it("only an owner gets it, not cached; anyone else (or signed out) gets 404", async () => {
@@ -170,10 +170,10 @@ describe("the private card set", () => {
     expect(mine.status).toBe(200);
     expect(mine.headers.get("cache-control")).toBe("private, no-store");
     const body = (await mine.json()) as { cards: { cardNumber: string }[] };
-    expect(body.cards.map((c) => c.cardNumber)).toEqual(["PRV-001"]);
+    expect(body.cards.map((c) => c.cardNumber)).toEqual(["ZZZ-001"]);
     const theirs = await call("/api/private-set", other);
     expect(theirs.status).toBe(404);
-    expect(await theirs.text()).not.toContain("PRV-001");
+    expect(await theirs.text()).not.toContain("ZZZ-001");
     expect((await call("/api/private-set")).status).not.toBe(200);
   });
 

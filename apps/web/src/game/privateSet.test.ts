@@ -7,13 +7,13 @@ import { loadPrivateSet, privateBotSet } from "./privateSet";
 /** The private card set's client side, on a made-up set (one placeholder card). */
 const CARD = {
   id: 990201,
-  cardNumber: "PRV-101",
-  baseCardNumber: "PRV-101",
+  cardNumber: "ZZZ-101",
+  baseCardNumber: "ZZZ-101",
   isParallel: false,
   parentId: null,
-  deckCardNumber: "PRV-101",
+  deckCardNumber: "ZZZ-101",
   name: "Private Test Card",
-  set: "PRV",
+  set: "ZZZ",
   colors: ["Red"],
   type: "Battle",
   traits: ["Weapon"],
@@ -30,12 +30,12 @@ const CARD = {
 const SET = {
   cards: [CARD],
   abilities: {
-    "PRV-101": { deckCardNumber: "PRV-101", status: "manual", abilities: [] },
+    "ZZZ-101": { deckCardNumber: "ZZZ-101", status: "manual", abilities: [] },
   },
   decks: [
     {
-      name: "Private Test Deck",
-      list: "[deck] Private Test Deck\n[monster deck]\n1 ESD01-001\n[main deck]\n4 PRV-101\n",
+      name: "Test Deck",
+      list: "[deck] Test Deck\n[monster deck]\n1 ESD01-001\n[main deck]\n4 ZZZ-101\n",
     },
   ],
 };
@@ -46,16 +46,16 @@ const answer = (status: number, body: unknown) =>
 describe("the private card set, in the browser", () => {
   it("a 404 (any account without the set) registers nothing", async () => {
     expect(await loadPrivateSet(answer(404, {}))).toBeNull();
-    expect(findCardByNumber("PRV-101")).toBeUndefined();
+    expect(findCardByNumber("ZZZ-101")).toBeUndefined();
     expect(privateBotSet()).toBeNull();
     expect(cardImage(CARD.id, "thumb")).toBe(`/cards/${CARD.id}-thumb.webp`);
   });
 
   it("the owner's set is registered: cards, abilities, decks, and drawn faces", async () => {
     const set = await loadPrivateSet(answer(200, SET));
-    expect(set?.decks.map((d) => d.name)).toEqual(["Private Test Deck"]);
-    expect(findCardByNumber("PRV-101")?.name).toBe("Private Test Card");
-    expect(getCardAbilities("PRV-101").status).toBe("manual");
+    expect(set?.decks.map((d) => d.name)).toEqual(["Test Deck"]);
+    expect(findCardByNumber("ZZZ-101")?.name).toBe("Private Test Card");
+    expect(getCardAbilities("ZZZ-101").status).toBe("manual");
     // The bot's worker shares nothing with the page, so it gets the cards too (with their tokens).
     expect(privateBotSet()).toEqual({
       cards: SET.cards,
@@ -71,18 +71,18 @@ describe("the private card set, in the browser", () => {
     const PICTURED = {
       ...CARD,
       id: 990202,
-      cardNumber: "PRV-102",
-      baseCardNumber: "PRV-102",
-      deckCardNumber: "PRV-102",
+      cardNumber: "ZZZ-102",
+      baseCardNumber: "ZZZ-102",
+      deckCardNumber: "ZZZ-102",
     };
     await loadPrivateSet(
-      answer(200, { ...SET, cards: [CARD, PICTURED], images: ["PRV-102"] }),
+      answer(200, { ...SET, cards: [CARD, PICTURED], images: ["ZZZ-102"] }),
     );
     expect(cardImage(PICTURED.id, "thumb")).toBe(
-      "/api/private-set/image/PRV-102",
+      "/api/private-set/image/ZZZ-102",
     );
     expect(cardImage(PICTURED.id, "full")).toBe(
-      "/api/private-set/image/PRV-102",
+      "/api/private-set/image/ZZZ-102",
     );
     expect(cardImage(CARD.id, "thumb").startsWith("data:image/svg+xml")).toBe(
       true,

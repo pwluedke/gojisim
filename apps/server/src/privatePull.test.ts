@@ -44,8 +44,8 @@ function github(files: Record<string, string>, failOn?: string) {
 
 const FILES = {
   "packages/cards/data/private-cards.json": "[]",
-  "packages/cards/data/abilities/PRV.json": "{}",
-  "packages/cards/data/decks/private-test.txt": "[deck] Private Test Deck\n",
+  "packages/cards/data/abilities/ZZZ.json": "{}",
+  "packages/cards/data/decks/test-deck.txt": "[deck] Test Deck\n",
 };
 
 describe("pulling the private card set at start", () => {
@@ -63,10 +63,10 @@ describe("pulling the private card set at start", () => {
     expect(n).toBe(3);
     expect(
       readFileSync(
-        join(dir, "packages/cards/data/decks/private-test.txt"),
+        join(dir, "packages/cards/data/decks/test-deck.txt"),
         "utf8",
       ),
-    ).toContain("Private Test Deck");
+    ).toContain("Test Deck");
     expect(existsSync(join(dir, "README.md"))).toBe(false);
     for (const call of calls) {
       expect(call.url).not.toContain(TOKEN);
@@ -111,10 +111,10 @@ describe("pulling the private card set's pictures", () => {
     const png = String.fromCharCode(0x89, 0x50, 0x4e, 0x47);
     const { fetchImpl, calls } = github({
       ...FILES,
-      "apps/web/public/cards/PRV-001.png": png,
-      "apps/web/public/cards/PRV-002.jpeg": "jpeg",
+      "apps/web/public/cards/ZZZ-001.png": png,
+      "apps/web/public/cards/ZZZ-002.jpeg": "jpeg",
       "apps/web/public/cards/.DS_Store": "junk",
-      "apps/web/public/cards/old/PRV-003.png": "nested",
+      "apps/web/public/cards/old/ZZZ-003.png": "nested",
     });
     const dir = mkdtempSync(join(tmpdir(), "gojisim-pull-"));
     const lines: string[] = [];
@@ -127,10 +127,10 @@ describe("pulling the private card set's pictures", () => {
     });
     expect(n).toBe(2);
     const pics = join(dir, "apps", "web", "public", "cards");
-    expect(readFileSync(join(pics, "PRV-001.png"))).toEqual(
+    expect(readFileSync(join(pics, "ZZZ-001.png"))).toEqual(
       Buffer.from(png, "utf8"),
     );
-    expect(existsSync(join(pics, "PRV-002.jpeg"))).toBe(true);
+    expect(existsSync(join(pics, "ZZZ-002.jpeg"))).toBe(true);
     expect(existsSync(join(pics, ".DS_Store"))).toBe(false);
     expect(existsSync(join(pics, "old"))).toBe(false);
     // No data file is fetched by the pictures' pull.
@@ -143,8 +143,8 @@ describe("pulling the private card set's pictures", () => {
 
   it("a failure logs one line without the token and leaves the set's data alone", async () => {
     const { fetchImpl } = github(
-      { ...FILES, "apps/web/public/cards/PRV-001.png": "x" },
-      "PRV-001.png",
+      { ...FILES, "apps/web/public/cards/ZZZ-001.png": "x" },
+      "ZZZ-001.png",
     );
     const dir = mkdtempSync(join(tmpdir(), "gojisim-pull-"));
     const lines: string[] = [];
@@ -222,7 +222,7 @@ describe("online matches refuse the private set's cards", () => {
     const stamp = new Date(Date.UTC(2026, 10, 18)).toISOString();
     for (const [id, list] of [
       ["public", starter],
-      ["private", starter.replace("4 ESD01-008", "4 PRV-901")],
+      ["private", starter.replace("4 ESD01-008", "4 ZZZ-901")],
     ] as const)
       putDeck(db, player, {
         id,
