@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import {
+  type Action,
   advanceToDecision,
   applyAction,
   getLegalActions,
@@ -102,8 +103,7 @@ describe("card rule 41 (#621, a tester's record a253cfd6 move 43): a battle card
       { rule7Lethal: false },
       sink,
     );
-    const zoneOf = (a: { type: string }) =>
-      a.type === "playBattle" ? (a as { zone: number }).zone : null;
+    const zoneOf = (a: Action) => (a.type === "playBattle" ? a.zone : null);
     const live = legal.filter((a) => !dead.has(a)).map(zoneOf);
     expect(live.sort()).toEqual([6, 7]);
     const forced = sink.notes
