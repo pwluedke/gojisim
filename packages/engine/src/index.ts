@@ -92,3 +92,14 @@ export * from "./view";
 export * from "./boardModel";
 export * from "./combos";
 export * from "./classroom";
+export {
+  matchesMove,
+  playScript,
+  resolveStep,
+  ScriptError,
+  scriptDecks,
+  scriptStart,
+  type ScriptMove,
+  type ScriptStep,
+  type TutorialScript,
+} from "./tutorial";
