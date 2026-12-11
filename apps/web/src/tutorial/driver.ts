@@ -3,16 +3,20 @@
  * `TutorialRun` and asks this module what the player may do now and what comes next.
  *
  * Only the scripted move is allowed on the player's steps; the bot's steps play themselves, each
- * with its caption. Nothing here stores a record.
+ * with its caption. Nothing here stores a record; a Report bug sends one (`tutorialRecord`).
  */
 import {
   advanceToDecision,
   applyAction,
   type Action,
+  type BugReport,
+  type GameRecord,
   type GameState,
   type PlayerSetup,
   resolveStep,
   type ScriptStep,
+  scriptDecks,
+  scriptFirstPick,
   scriptStart,
   type TutorialScript,
 } from "@gojisim/engine";
@@ -26,6 +30,8 @@ export interface TutorialRun {
   index: number;
   /** The bot's last caption, shown until the player's next move. */
   caption: string | null;
+  /** Every move played so far, for a report's record. */
+  actions: Action[];
 }
 
 export function startRun(
@@ -37,6 +43,7 @@ export function startRun(
     state: scriptStart(script, starters),
     index: 0,
     caption: null,
+    actions: [],
   };
 }
 
@@ -72,6 +79,30 @@ export function playStep(run: TutorialRun, chosen?: Action): TutorialRun {
     state: advanceToDecision(applyAction(run.state, scripted)),
     index: run.index + 1,
     caption: step.who === "bot" ? step.coach : null,
+    actions: [...run.actions, scripted],
+  };
+}
+
+/**
+ * #624 PR 4: the game so far as a record, for a Report bug from the tutorial: it replays the
+ * moves played (the script's seed, decks and First / Second pick), and is marked `tutorial`, so the
+ * server keeps it out of My games and stats and its post goes to Paul.
+ */
+export function tutorialRecord(
+  run: TutorialRun,
+  starters: Starters,
+  report: BugReport,
+  gameId: string = crypto.randomUUID(),
+): GameRecord {
+  return {
+    version: 1,
+    gameId,
+    seed: run.script.seed,
+    decks: scriptDecks(run.script, starters),
+    firstPick: scriptFirstPick(run.script, starters),
+    actions: run.actions,
+    tutorial: { script: run.script.id, step: run.index },
+    bugReports: [report],
   };
 }
 

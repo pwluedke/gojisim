@@ -305,7 +305,7 @@ describe("#601 PR 2: the play screen in Discord's frame", () => {
     expect(activityOpenPath("/api/me", q(""), "iframe")).toBe(false);
   });
 
-  it("with sign-in on: files load without a session only while the Activity is on; the private set refuses the token", async () => {
+  it("with sign-in on: files load without a session (#624: with the Activity off too, for the tutorial); the frame's page only while it's on; the private set refuses the token", async () => {
     const { openDb } = await import("./db/db.js");
     const { activityTokenValue } = await import("./discordAuth.js");
     const { upsertDiscordPlayer } = await import("./players.js");
@@ -353,7 +353,16 @@ describe("#601 PR 2: the play screen in Discord's frame", () => {
       };
     };
     const off = await start(false);
-    expect((await fetch(`${off.base}/assets/app.js`)).status).toBe(401);
+    // #624 (Dec 11): the signed-out tutorial needs the app's files, so they load with the
+    // Activity off too; the frame's page doesn't.
+    expect(await (await fetch(`${off.base}/assets/app.js`)).text()).toBe("app");
+    expect(
+      (
+        await fetch(`${off.base}/?frame_id=f&instance_id=i`, {
+          redirect: "manual",
+        })
+      ).status,
+    ).toBe(303);
     const on = await start(true);
     expect(await (await fetch(`${on.base}/assets/app.js`)).text()).toBe("app");
     expect(

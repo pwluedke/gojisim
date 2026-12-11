@@ -2,13 +2,16 @@ import "./theme.css";
 import { useEffect, useState } from "react";
 import { fetchMe } from "./account";
 import styles from "./Menu.module.css";
+import { useSettings } from "./play/settings";
+import { shouldOfferTutorial } from "./tutorialOffer";
 import { PlayerBadge } from "./PlayerBadge";
 import { ThemeHeader } from "./ThemeHeader";
 import { WhatsNew } from "./WhatsNew";
 
 /**
  * The `/` menu (M5a): Play vs bot, Play online (M9b, head to head; hotseat was removed in M5h),
- * the Deckbuilder, Debug and What's new (#134).
+ * the Deckbuilder, Debug and What's new (#134). #624: Learn to play (the tutorial) for everyone,
+ * and a one-time offer of it per account.
  */
 export function App() {
   // #235: the players page link, for admins only (`/api/me` says so).
@@ -16,12 +19,47 @@ export function App() {
   useEffect(() => {
     void fetchMe().then((me) => setAdmin(me?.admin === true));
   }, []);
+  // #624: the one-time tutorial offer; either answer marks it shown (it follows the account).
+  const [, changeSettings] = useSettings();
+  const [offer, setOffer] = useState(false);
+  useEffect(() => {
+    let live = true;
+    void shouldOfferTutorial().then((yes) => live && setOffer(yes));
+    return () => {
+      live = false;
+    };
+  }, []);
+  const answerOffer = () => {
+    setOffer(false);
+    changeSettings({ tutorialOffered: true });
+  };
   return (
     <div className="gojisim">
       <ThemeHeader />
       <main className={styles.menu}>
         <h1 className={styles.title}>GojiSim</h1>
         <PlayerBadge className={styles.player} />
+        {offer && (
+          <section className={styles.offer} data-testid="tutorial-offer">
+            <p>New to the game? A short guided game teaches you the rules.</p>
+            <a
+              className={styles.item}
+              href="/tutorial"
+              onClick={answerOffer}
+              data-testid="tutorial-offer-yes"
+            >
+              Learn to play
+            </a>
+            <button
+              type="button"
+              className={styles.offerNo}
+              onClick={answerOffer}
+              data-testid="tutorial-offer-no"
+            >
+              Not now
+            </button>
+          </section>
+        )}
         <a
           className={styles.item}
           href="/play?mode=bot"
@@ -35,6 +73,9 @@ export function App() {
           data-testid="menu-play-online"
         >
           Play online
+        </a>
+        <a className={styles.item} href="/tutorial" data-testid="menu-tutorial">
+          Learn to play
         </a>
         <a className={styles.item} href="/decks" data-testid="menu-decks">
           Deckbuilder

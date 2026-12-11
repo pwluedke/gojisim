@@ -134,6 +134,28 @@ describe("Discord staff reports (#136)", () => {
     expect(mail.endsWith("`f.json`")).toBe(true);
   });
 
+  it('#624: a tutorial game\'s report says "[tutorial]" first, with its script and step, in staff and community posts', () => {
+    const record = {
+      ...base,
+      tutorial: { script: "esd01", step: 12 },
+      bugReports: [bug],
+    };
+    const [report] = newReports(record, null);
+    expect(report?.tutorial).toBe("esd01, step 13");
+    const text = reportMessage(report!, gameContext(record), "f.json");
+    expect(text.split("\n")[0]).toBe(
+      "[tutorial] **Report bug** · tutorial esd01, step 13 · from Tester · Turn 6, Main phase",
+    );
+    expect(
+      communityMessage({ ...report!, community: "named" }, null).startsWith(
+        "[tutorial] **Report bug** · from Tester",
+      ),
+    ).toBe(true);
+    // Other games' posts are unchanged.
+    const [plain] = newReports({ ...base, bugReports: [bug] }, null);
+    expect(plain?.tutorial).toBeUndefined();
+  });
+
   it("a crash post has the error and the first app frame; levels and Mystery Deck fill in", () => {
     const [c] = newReports({ ...base, crash }, null);
     const text = reportMessage(

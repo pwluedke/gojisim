@@ -77,6 +77,11 @@ export interface GameRecord {
   botFeedback?: FeedbackEntry[];
   /** Report bug notes (M13b), oldest first. Information only, like `botFeedback`. */
   bugReports?: BugReport[];
+  /**
+   * #624: a tutorial game, stored only for a report from it: the script's id and the step the
+   * player was on. Kept out of My games and stats; its reports go to Paul. Information only.
+   */
+  tutorial?: { script: string; step: number };
   /** Monster Island Mailbox suggestions (#107), oldest first. Information only. */
   ideas?: IdeaEntry[];
   /**

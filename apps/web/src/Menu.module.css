@@ -45,3 +45,21 @@
 .player {
   margin: calc(-1 * var(--space-3)) 0 var(--space-3);
 }
+
+/* #624: the one-time tutorial offer, above the menu's items. */
+.offer {
+  margin: 0 0 var(--space-6);
+  padding: var(--space-3);
+  border: var(--panel-border-width) solid var(--color-panel-border);
+  border-radius: var(--radius);
+  background: var(--color-panel-alt);
+}
+
+.offerNo {
+  background: none;
+  border: none;
+  color: var(--color-text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
