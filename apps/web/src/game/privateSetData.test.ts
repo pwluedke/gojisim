@@ -5,13 +5,13 @@ import { registerPrivateSet } from "./privateSetData";
 /** A made-up set with a token, registered as the bot's worker does on each request. */
 const TOKEN = {
   id: 990301,
-  cardNumber: "PRV-T01",
-  baseCardNumber: "PRV-T01",
+  cardNumber: "ZZZ-T01",
+  baseCardNumber: "ZZZ-T01",
   isParallel: false,
   parentId: null,
-  deckCardNumber: "PRV-T01",
+  deckCardNumber: "ZZZ-T01",
   name: "Private Test Token",
-  set: "PRV",
+  set: "ZZZ",
   colors: ["Red"],
   type: "Token",
   traits: ["Token"],
@@ -32,8 +32,8 @@ describe("the private set in the bot's worker", () => {
     const data = {
       cards: [TOKEN],
       abilities: {
-        "PRV-T01": {
-          deckCardNumber: "PRV-T01",
+        "ZZZ-T01": {
+          deckCardNumber: "ZZZ-T01",
           status: "manual",
           abilities: [],
         },

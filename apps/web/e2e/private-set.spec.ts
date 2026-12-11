@@ -4,7 +4,7 @@ import { expect, type Page, test } from "@playwright/test";
 test.use({ viewport: { width: 1440, height: 900 } });
 
 /**
- * The private card set, on a made-up set (one placeholder card, PRV-901). Only the accounts the
+ * The private card set, on a made-up set (one placeholder card, ZZZ-901). Only the accounts the
  * server names get `/api/private-set` (its gate is tested in `privateSet.test.ts` on the server);
  * the e2e dev server has no set, so every page here is "another account" until the route is
  * answered for the owner. The deck is the ESD01 starter with its four Shinseimaru swapped for the
@@ -19,13 +19,13 @@ const starter = readFileSync(
 );
 const CARD = {
   id: 990901,
-  cardNumber: "PRV-901",
-  baseCardNumber: "PRV-901",
+  cardNumber: "ZZZ-901",
+  baseCardNumber: "ZZZ-901",
   isParallel: false,
   parentId: null,
-  deckCardNumber: "PRV-901",
+  deckCardNumber: "ZZZ-901",
   name: "Private Test Card",
-  set: "PRV",
+  set: "ZZZ",
   colors: ["Red"],
   type: "Battle",
   traits: ["Boat"],
@@ -42,14 +42,14 @@ const CARD = {
 const SET = JSON.stringify({
   cards: [CARD],
   abilities: {
-    "PRV-901": { deckCardNumber: "PRV-901", status: "manual", abilities: [] },
+    "ZZZ-901": { deckCardNumber: "ZZZ-901", status: "manual", abilities: [] },
   },
   decks: [
     {
-      name: "Private Test Deck",
+      name: "Test Deck",
       list: starter
-        .replace(/^\[deck\].*$/m, "[deck] Private Test Deck")
-        .replace("4 ESD01-008", "4 PRV-901"),
+        .replace(/^\[deck\].*$/m, "[deck] Test Deck")
+        .replace("4 ESD01-008", "4 ZZZ-901"),
     },
   ],
 });
@@ -73,9 +73,7 @@ test("another account (no set from the server) sees no private deck or card", as
   await expect
     .poll(async () => (await pickerOptions(page)).length)
     .toBeGreaterThan(1);
-  expect((await pickerOptions(page)).join("|")).not.toContain(
-    "Private Test Deck",
-  );
+  expect((await pickerOptions(page)).join("|")).not.toContain("Test Deck");
   await page.goto("/decks?q=private+test+card");
   await expect(page.getByTestId("db-count")).toHaveText(/^0 /);
 });
@@ -87,11 +85,11 @@ test("the owner gets the set's deck in the pickers and its cards drawn as text c
   await page.goto("/play?mode=bot");
   await expect
     .poll(async () => (await pickerOptions(page)).join("|"))
-    .toContain("Private Test Deck");
+    .toContain("Test Deck");
   await page.goto("/decks?q=private+test+card");
   const card = page.getByTestId("db-card").first();
   await expect(card).toBeVisible();
-  await expect(card).toHaveAttribute("data-card-number", "PRV-901");
+  await expect(card).toHaveAttribute("data-card-number", "ZZZ-901");
   await expect(card.locator("img").first()).toHaveAttribute(
     "src",
     /^data:image\/svg\+xml/,

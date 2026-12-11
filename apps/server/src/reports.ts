@@ -86,6 +86,18 @@ const whenInLabel = (label: string | null) =>
   label ? (/\((Turn \d+, [^)]*)\)$/.exec(label)?.[1] ?? null) : null;
 
 /** Every feedback entry in a record, with the key that tells a repeat upload's copy apart. */
+/**
+ * Every report entry in a record with its key (the same key `newReports` compares), for the
+ * private-set feedback's delivered list (`privateFeedback.ts`). None for the smoke check's game.
+ */
+export function reportEntries(
+  record: unknown,
+): { key: string; report: NewReport }[] {
+  const r = obj(record);
+  if (!r || r["smokeCheck"] === true) return [];
+  return entries(r);
+}
+
 function entries(record: Json): { key: string; report: NewReport }[] {
   const out: { key: string; report: NewReport }[] = [];
   // #151: the signed-in player's display name; the typed name only for records from before accounts.

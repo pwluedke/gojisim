@@ -35,6 +35,7 @@ import { isResultsUploadPath, resultsMiddleware } from "./results.js";
 import { classroomStore } from "./classroom.js";
 import { isTestDecksUploadPath, testDecksMiddleware } from "./testDecks.js";
 import { pullPrivateImages, pullPrivateSet } from "./privatePull.js";
+import { createPrivateFeedback } from "./privateFeedback.js";
 import { holdsUnlistedCard } from "./privateRecords.js";
 import { privateSetMiddleware, privateSetOwnersFrom } from "./privateSet.js";
 import { replayMiddleware } from "./h2h/replayRoute.js";
@@ -52,6 +53,10 @@ import {
 
 export interface AppServerOptions {
   fetchImpl?: typeof fetch;
+  /** Paul, Dec 11: `SLACK_DEV_WEBHOOK_URL`, for "a private-set report could not be delivered". */
+  devWebhook?: string | undefined;
+  /** Paul, Dec 11: send the undelivered in-dev reports in `private-records` at start (main only). */
+  backfillPrivateFeedback?: boolean;
   /** #601 spike: the Discord Activity check (`GOJISIM_ACTIVITY=1`); off without it. */
   activity?: ActivitySettings | null | undefined;
   /**
@@ -196,7 +201,10 @@ export function createAppServer({
   now,
   interactions,
   activity = null,
+  devWebhook,
+  backfillPrivateFeedback = false,
 }: AppServerOptions = {}): Server {
+  let privateFeedback: ReturnType<typeof createPrivateFeedback> | null = null;
   const activityCheck = activity
     ? createActivity({
         fetchImpl,
@@ -254,6 +262,30 @@ export function createAppServer({
         : Promise.resolve(null),
     fetchImpl: reportsFetch ?? fetchImpl,
   });
+  // Paul, Dec 11: a game with an in-dev custom set's card: its reports go to that set's channel
+  // only, in the set's private Discord channel (`privateFeedback.ts`), never the shared ones.
+  const privateRecordsDir = join(dirname(recordsDir), "private-records");
+  privateFeedback = createPrivateFeedback({
+    privateSetDir,
+    privateRecordsDir,
+    botToken: interactions?.botToken,
+    devWebhook,
+    ...(discord
+      ? {
+          discordIdOf: (id: string) =>
+            playerById(discord.db, id)?.discordId ?? null,
+        }
+      : {}),
+    fetchImpl: reportsFetch ?? fetchImpl,
+  });
+  if (backfillPrivateFeedback)
+    void privateFeedback
+      .backfill()
+      .then((n) => {
+        if (n > 0)
+          console.log(`GojiSim: sent ${n} earlier private-set report(s)`);
+      })
+      .catch(() => undefined);
   const games = gamesMiddleware({
     config,
     recordsDir,
@@ -263,8 +295,10 @@ export function createAppServer({
     ...(discord ? { playerOf: requestPlayer, db: discord.db } : {}),
     isH2hGame: (id) => h2h?.isGame(id) ?? false,
     // The private card set's games: kept apart from the shared records.
-    privateRecordsDir: join(dirname(recordsDir), "private-records"),
+    privateRecordsDir,
     isPrivateRecord: holdsUnlistedCard,
+    onPrivateStored: (record, id) =>
+      privateFeedback!.onPrivateStored(record, id),
     onStored: (record, earlier, file) =>
       Promise.all([
         posted(record, earlier, file),
@@ -665,6 +699,8 @@ if (
             siteUrl: process.env.SITE_URL?.trim() || undefined,
           }
         : undefined,
+    devWebhook: process.env.SLACK_DEV_WEBHOOK_URL?.trim() || undefined,
+    backfillPrivateFeedback: true,
     activity: activitySettings(
       process.env,
       discordApplicationId(),
