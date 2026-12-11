@@ -70,7 +70,7 @@
       "move": {
         "type": "pass"
       },
-      "coach": "End your main phase.",
+      "coach": "Nothing in your hand helps this turn. End your main phase.",
       "rule": "7.5.2"
     },
     {
@@ -93,7 +93,7 @@
       "move": {
         "type": "pass"
       },
-      "coach": "End your main phase.",
+      "coach": "Nothing in your hand helps this turn. End your main phase.",
       "rule": "7.5.2"
     },
     {
@@ -445,7 +445,7 @@
         "type": "choose",
         "card": "ESD02-014"
       },
-      "coach": "Operation Wadatsumi: choose The Legend of Infant Island to discard it.",
+      "coach": "The bot's Operation Wadatsumi makes you discard 3 cards from your hand: choose The Legend of Infant Island first.",
       "rule": "5.7.2",
       "highlight": {
         "card": "ESD02-014"

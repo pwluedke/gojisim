@@ -34,7 +34,7 @@
       "move": {
         "type": "pass"
       },
-      "coach": "End your main phase.",
+      "coach": "Nothing in your hand helps this turn. End your main phase.",
       "rule": "7.5.2"
     },
     {
