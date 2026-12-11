@@ -63,6 +63,7 @@ export function ChoiceModal({
   onConfirmPicks,
   onUndo,
   name,
+  onePickAtATime = false,
 }: {
   state: GameState;
   heading: string;
@@ -80,6 +81,11 @@ export function ChoiceModal({
   onUndo?: (() => void) | undefined;
   /** Seats as the board names them ("You", "Bot"), for zone buttons ("Your zone 1"). */
   name?: (playerId: string) => string;
+  /**
+   * #624: each pick of a multi-card pick is sent at once, with no selection and Confirm (the
+   * tutorial's coach gives one pick per step).
+   */
+  onePickAtATime?: boolean;
 }) {
   const [hidden, setHidden] = useState(false);
   const view = useViewBoard();
@@ -101,7 +107,7 @@ export function ChoiceModal({
   const choose = actions.filter((a): a is Choose => a.type === "choose");
   const done = choose.find((a) => a.optionId === "done");
   const numbered = choose.filter((a) => a !== done);
-  const multi = multiPick(state);
+  const multi = onePickAtATime ? null : multiPick(state);
   const confirmable = !!multi && canConfirm(multi, selected.length);
   const confirmPicks = () => {
     if (!multi || !confirmable) return;
