@@ -38,6 +38,7 @@ import mxWhiteKeep from "./mxWhiteKeep";
 import noPlanEarlyRage from "./noPlanEarlyRage";
 import noPlanInvade from "./noPlanInvade";
 import noPlanUse from "./noPlanUse";
+import noStackFresh from "./noStackFresh";
 import ownBehind from "./ownBehind";
 import ownCover from "./ownCover";
 import ownPath from "./ownPath";
@@ -46,11 +47,13 @@ import rageOrStack from "./rageOrStack";
 import recognizer from "./recognizer";
 import recognizerRankOne from "./recognizerRankOne";
 import recurDiscard from "./recurDiscard";
+import removalBoost from "./removalBoost";
 import removalPrice from "./removalPrice";
 import removalPriceMeasured from "./removalPriceMeasured";
 import removalThreatIfLeft from "./removalThreatIfLeft";
 import revengeStep from "./revengeStep";
 import rule7Lethal from "./rule7Lethal";
+import rule7Rage from "./rule7Rage";
 import rules from "./rules";
 import spacegCover from "./spacegCover";
 import spacegCrystalCost from "./spacegCrystalCost";
@@ -142,6 +145,7 @@ export const SWITCHES = [
   noPlanEarlyRage,
   noPlanInvade,
   noPlanUse,
+  noStackFresh,
   ownBehind,
   ownCover,
   ownPath,
@@ -150,11 +154,13 @@ export const SWITCHES = [
   recognizer,
   recognizerRankOne,
   recurDiscard,
+  removalBoost,
   removalPrice,
   removalPriceMeasured,
   removalThreatIfLeft,
   revengeStep,
   rule7Lethal,
+  rule7Rage,
   rules,
   spacegCover,
   spacegCrystalCost,

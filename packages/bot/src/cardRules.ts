@@ -4,6 +4,7 @@ import type { GroupOptions } from "./switches/settings";
 import {
   type Action,
   advanceToDecision,
+  counterPowerOf,
   fuelsBoardCard,
   type CardInstance,
   applyAction,
@@ -22,6 +23,7 @@ import {
   counterMadeWith,
   counterOnly,
   counters,
+  heldCards,
 } from "./rules";
 import { isSpaceGDeck } from "./spacegDeck";
 import type { TraceSink } from "./trace";
@@ -911,6 +913,24 @@ function pushesOwnMonster(deckCardNumber: string, at: number): boolean {
 }
 
 /**
+ * `rule7Rage` (#621, R-79): whether rule 7 leaves a rage discard alone: of a spare monster card,
+ * one play rule 2 doesn't keep in hand (`heldCards`), or of a card one of rule 7's forced
+ * invasions would pay with anyway (raging with it instead of paying with it).
+ */
+function spareRage(
+  state: GameState,
+  me: PlayerId,
+  forced: ReadonlySet<Action>,
+): (a: Extract<Action, { type: "gainRage" }>) => boolean {
+  const player = state.players.find((p) => p.id === me);
+  const held = player ? heldCards(state, player) : new Set<string>();
+  const paid = new Set(
+    [...forced].flatMap((a) => (a.type === "invade" ? [a.cardInstanceId] : [])),
+  );
+  return (a) => !held.has(a.cardInstanceId) || paid.has(a.cardInstanceId);
+}
+
+/**
  * Rule 7 (#305): the plays taken while the opponent's monster is in reach of your open zone 8: a
  * way to make the counter this turn (rule 9's), else a way to block.
  */
@@ -1427,6 +1447,8 @@ export function removalVerdicts(
   prices: Readonly<Record<string, number>> = REMOVAL_PRICE,
   /** `removalThreatIfLeft` (#501, Nov 20): a target scores the larger of now and if left. */
   ifLeft = false,
+  /** `removalBoost` (#622): a target also scores the counter power it adds to their other cards. */
+  boost = false,
 ): RemovalVerdict[] {
   if (state.pendingChoice || state.turnPlayer !== me) return [];
   const player = state.players.find((p) => p.id === me);
@@ -1480,6 +1502,15 @@ export function removalVerdicts(
       continue;
     }
     const after = tops(s);
+    // #622: the drop in their total counter power, for the bonuses the removed cards gave.
+    const them = (x: GameState) => x.players.find((p) => p.id === opponent.id);
+    const drop = boost
+      ? Math.max(
+          0,
+          counterPowerOf(state, them(state)!) -
+            counterPowerOf(s, them(s) ?? them(state)!),
+        )
+      : 0;
     let score = 0;
     let fromIfLeft = 0;
     const targets: string[] = [];
@@ -1490,12 +1521,15 @@ export function removalVerdicts(
       const blocks = t.zone === 8 && (player.monsterPosition ?? 0) >= LOSS_ZONE;
       // #501 (Nov 20): the larger of its counter power now and its threat if left.
       const left = ifLeft ? threatIfLeft(state, opponent.id, t.card, me) : 0;
-      const base = Math.max(t.power, left);
+      // #622: or what it adds to their other cards (City of Tokyo: printed 0, up to +10,000).
+      const base = Math.max(t.power, left, boost ? boostOf(t.number) : 0);
       const worth = base + (blocks ? BLOCKER_BONUS : 0);
       const factor = recursFromDiscard(t.number) ? COMES_BACK : 1;
       score += worth * factor;
       fromIfLeft += (base - t.power) * factor;
     }
+    // #622: the measured drop, when it's more than the targets' own scores add up to.
+    if (boost && drop > score) score = drop;
     const wins =
       s.turnPlayer === me &&
       !s.pendingChoice &&
@@ -1519,6 +1553,30 @@ export function removalVerdicts(
   return out;
 }
 
+/**
+ * `removalBoost` (#622): the counter power a card's continuous abilities can add to its owner's
+ * other cards, every bonus counted (the most it can be worth while it stays), from its data.
+ */
+export function boostOf(deckCardNumber: string): number {
+  let total = 0;
+  for (const ability of getCardAbilities(deckCardNumber).abilities) {
+    const a = ability as unknown as Json;
+    if (a["kind"] !== "continuous") continue;
+    for (const m of (a["modifiers"] as Json[] | undefined) ?? []) {
+      const target = m["target"] as Json | undefined;
+      if (
+        m["stat"] === "counterPower" &&
+        typeof m["amount"] === "number" &&
+        m["amount"] > 0 &&
+        target?.["owner"] === "you" &&
+        target["other"] === true
+      )
+        total += m["amount"];
+    }
+  }
+  return total;
+}
+
 /** Rule 35 (#501): the removal activations below their price (and not winning or stopping a loss). */
 export function removalBelowPrice(
   state: GameState,
@@ -1526,8 +1584,9 @@ export function removalBelowPrice(
   me: PlayerId,
   prices: Readonly<Record<string, number>> = REMOVAL_PRICE,
   ifLeft = false,
+  boost = false,
 ): Action[] {
-  return removalVerdicts(state, actions, me, prices, ifLeft)
+  return removalVerdicts(state, actions, me, prices, ifLeft, boost)
     .filter((v) => !v.always && v.score < v.price)
     .map((v) => v.action);
 }
@@ -2427,12 +2486,15 @@ export function cardRulesDead(
     add("card rule 33", landingAtZone8(state, actions, me));
   // The card rules registered in their own files (`registry/rules.ts`), before rule 7's ways.
   let rule7StandsDown = false;
-  for (const [id, removed, outranksRule7] of cardRuleRemovals(
+  // #621: removals rule 7's "all of them when the others leave none" doesn't bring back.
+  const kept7 = new Set<Action>();
+  for (const [id, removed, outranksRule7, keepUnderRule7] of cardRuleRemovals(
     { state, actions, me, own },
     options,
   )) {
     add(id, removed);
     if (outranksRule7 && removed.length > 0) rule7StandsDown = true;
+    if (keepUnderRule7) for (const a of removed) kept7.add(a);
   }
   // Rule 7: a way to make the counter (#305), else to block zone 8, is taken: every other move
   // waits (but an invasion that wins now), and it outranks the others' holds. (Rule 9 alone only
@@ -2446,12 +2508,23 @@ export function cardRulesDead(
   if (blocks.size > 0) {
     // The ways the other card rules leave standing; all of them only when they leave none.
     const kept = [...blocks].filter((a) => !dead.has(a));
-    const taken = new Set(kept.length > 0 ? kept : blocks);
+    // With none left, all of them come back, except what a `keepUnderRule7` rule removed (#621).
+    const back = [...blocks].filter((a) => !kept7.has(a));
+    const taken = new Set(
+      kept.length > 0 ? kept : back.length > 0 ? back : blocks,
+    );
     // #582: the moves rule 7 itself removes (not those another rule removed first), so the trace
     // and the Advisor can name it.
     const removed: Action[] = [];
+    // `rule7Rage` (#621): a spare monster card's rage discard stays (its threat may matter more).
+    const spare =
+      options.rule7Rage !== false ? spareRage(state, me, taken) : null;
     for (const a of actions)
-      if (!taken.has(a) && !winsNow(state, a, me)) {
+      if (
+        !taken.has(a) &&
+        !winsNow(state, a, me) &&
+        !(spare && a.type === "gainRage" && spare(a))
+      ) {
         if (!dead.has(a)) removed.push(a);
         dead.add(a);
       }

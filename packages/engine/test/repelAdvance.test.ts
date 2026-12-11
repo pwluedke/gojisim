@@ -94,6 +94,20 @@ describe("repelsEndPhaseAdvance (7.5.2)", () => {
     expect(holds(after, me, 5, card.instanceId)).toBe(true);
   });
 
+  it("Paul (Dec 11): with a battle card already in the zone left (4), the retreat's token isn't played there and the card stays (no 11.5 destroy)", () => {
+    const state = at(newGame(), "7.5.2");
+    const me = turnPlayer(state);
+    me.monsterPosition = 4;
+    monsterWith(state, me, ["Godzilla"]);
+    const sharing = place(state, me, battleCard({ id: 970002 }), 4);
+    repeller(state, me, 5);
+    const after = advance(state);
+    expect(self(after, me).monsterPosition).toBe(3);
+    expect(has(after, me, 4, "Crystals")).toBe(false);
+    expect(holds(after, me, 4, sharing.instanceId)).toBe(true);
+    expect(after.pendingChoice).toBeNull();
+  });
+
   it("a monster without the trait advances as usual (and crushes it, 11.3)", () => {
     const { me, card, after } = endPhase(["Other"]);
     expect(self(after, me).monsterPosition).toBe(5);

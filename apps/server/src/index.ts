@@ -446,6 +446,24 @@ export function createAppServer({
         await app(req, res);
         return;
       }
+      // #624 (Paul, Dec 11): signed-out visitors can run the tutorial. With Discord sign-in, the
+      // `/tutorial` page and the app's files (code, sounds, public card images; never `/api/`)
+      // load without a session. The page holds no data; everything with data stays behind the gate.
+      if (
+        discord &&
+        (req.method === "GET" || req.method === "HEAD") &&
+        tutorialOpenPath(path)
+      ) {
+        if (path.startsWith("/cards/")) {
+          if (await passes((next) => cards(req, res, next))) {
+            res.writeHead(404);
+            res.end();
+          }
+          return;
+        }
+        await app(req, res);
+        return;
+      }
       // #235: the admin page and its API answer 404 to anyone but an admin, signed out too, so
       // they run before the sign-in gate (which would answer a signed-out visitor otherwise).
       if (isAdminPath(path) && !(await passes((next) => admin(req, res, next))))
@@ -563,6 +581,22 @@ export function activityOpenPath(
   // #601 PR 3: a page loaded inside a frame (the Activity moving from Play online to a game)
   // gets the app's shell, which holds no data; the app then uses its token.
   return dest === "iframe";
+}
+
+/**
+ * #624: what a signed-out visitor may load for the tutorial: the `/tutorial` page itself and the
+ * app's files (a path with an extension), never the API, sign-in or Activity routes.
+ */
+export function tutorialOpenPath(path: string): boolean {
+  if (path === "/tutorial" || path === "/tutorial/") return true;
+  if (
+    path.startsWith("/api/") ||
+    path.startsWith("/activity") ||
+    path.startsWith("/auth/") ||
+    path.includes("..")
+  )
+    return false;
+  return /\.[a-z0-9]+$/i.test(path);
 }
 
 export function discordApplicationId(

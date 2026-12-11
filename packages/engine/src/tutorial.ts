@@ -18,7 +18,7 @@ import { applyAction, getLegalActions } from "./actions";
 import { advanceToDecision } from "./phases";
 import { startGame } from "./record";
 import type { PlayerSetup } from "./setup";
-import type { Action, GameState, PlayerId } from "./types";
+import type { Action, FirstPick, GameState, PlayerId } from "./types";
 
 /** What a step's move is, as the player sees it. Unset fields match anything. */
 export interface ScriptMove {
@@ -186,22 +186,34 @@ export function scriptDecks(
   return [deck("P1"), deck("P2")];
 }
 
-/** The game a script starts from: its seed, decks and first player (6.3.1.4). */
-export function scriptStart(
+/**
+ * The First / Second pick (6.3.1.4) that makes the script's player first: one RNG draw either way,
+ * so the pick decides it. A record of the game (a tutorial report's) carries it for replay.
+ */
+export function scriptFirstPick(
   script: TutorialScript,
   starters: Record<"esd01" | "esd02", Omit<PlayerSetup, "id">>,
-): GameState {
-  // The First / Second pick, made so the first player is the script's (one RNG draw either way).
+): FirstPick {
   const probe = startGame({
     seed: script.seed,
     decks: scriptDecks(script, starters),
     firstPick: { player: "P1", card: 0 },
   });
-  const card = probe.firstPlayer === script.firstPlayer ? 0 : 1;
+  return {
+    player: "P1",
+    card: probe.firstPlayer === script.firstPlayer ? 0 : 1,
+  };
+}
+
+/** The game a script starts from: its seed, decks and first player (6.3.1.4). */
+export function scriptStart(
+  script: TutorialScript,
+  starters: Record<"esd01" | "esd02", Omit<PlayerSetup, "id">>,
+): GameState {
   return startGame({
     seed: script.seed,
     decks: scriptDecks(script, starters),
-    firstPick: { player: "P1", card },
+    firstPick: scriptFirstPick(script, starters),
   });
 }
 

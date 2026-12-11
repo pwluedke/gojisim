@@ -419,7 +419,8 @@ export function gamesMiddleware({
       stored = join(recordsDir, day, `${id}.json`);
       await writeFile(stored, body);
     }
-    if (db && player && gameId)
+    // #624: a tutorial game (stored only for its report) stays out of My games and stats.
+    if (db && player && gameId && !("tutorial" in fields))
       indexGame(
         db,
         {

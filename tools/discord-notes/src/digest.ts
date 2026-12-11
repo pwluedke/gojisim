@@ -93,6 +93,8 @@ export function sections(
   channels: readonly ChannelMessages[],
   /** The server's id (`DISCORD_GUILD_ID`); with it, each message links to itself. */
   guildId = "",
+  /** Paul, Dec 11: a label for each private channel's lines, by channel id. */
+  marked: ReadonlyMap<string, string> = new Map(),
 ): string[][] {
   const out: string[][] = [];
   const linkOf = (channelId: string, m: ApiMessage) =>
@@ -114,8 +116,16 @@ export function sections(
         );
     }
     if (blocks.length === 0) continue;
+    // Paul, Dec 11: a private channel's every line carries its label, e.g. `[minilla-testing]`.
+    const label = marked.get(channel.id);
+    if (label)
+      for (let i = 0; i < blocks.length; i++)
+        blocks[i] = (blocks[i] as string)
+          .split("\n")
+          .map((l) => `[${label}] ${l}`)
+          .join("\n");
     // Paul, Nov 15: the channel's id beside its name, so Monarch can reply there.
-    const heading = `*#${slackEscape(channel.name)}* (\`${channel.id}\`)`;
+    const heading = `${label ? `[${label}] ` : ""}*#${slackEscape(channel.name)}* (\`${channel.id}\`)`;
     // The category's heading over its first channel with news.
     if (category !== undefined && category !== shown) {
       shown = category;

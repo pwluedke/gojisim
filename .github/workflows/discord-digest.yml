@@ -46,6 +46,8 @@ jobs:
         env:
           DISCORD_BOT_TOKEN: ${{ secrets.DISCORD_BOT_TOKEN }}
           DISCORD_GUILD_ID: ${{ vars.DISCORD_GUILD_ID }}
+          # Paul, Dec 11: the private minilla-testing channel, read and labelled; id in a variable only.
+          DISCORD_MINILLA_CHANNEL_ID: ${{ vars.DISCORD_MINILLA_CHANNEL_ID }}
           SLACK_DIGEST_WEBHOOK: ${{ secrets.SLACK_DIGEST_WEBHOOK }}
           HOURS: ${{ inputs.hours || '3' }}
         run: pnpm discord-digest --hours "$HOURS" --overlap-minutes 10 --seen .digest-seen.json

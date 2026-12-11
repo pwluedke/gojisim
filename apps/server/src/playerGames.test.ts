@@ -154,6 +154,19 @@ describe("games linked to the player (#151)", () => {
     });
   });
 
+  it("#624: a tutorial game's record (stored for its report) stays out of My games and stats", async () => {
+    const { db, recordsDir, as } = await serve();
+    const ann = as("Ann", "1");
+    const res = await ann.upload(
+      record(G1, { tutorial: { script: "esd01", step: 12 } }),
+    );
+    expect(res.status).toBe(201);
+    // Stored for the report...
+    expect(readdirSync(recordsDir)).toHaveLength(1);
+    // ...but never indexed: no My games entry, no season or admin counts.
+    expect(playerGames(db, ann.player.id)).toEqual([]);
+  });
+
   it("another player can't overwrite your game, see it in their list, or load it", async () => {
     const { as } = await serve();
     const ann = as("Ann", "1");

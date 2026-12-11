@@ -270,6 +270,24 @@ describe("Discord sign-in (#150)", () => {
     expect(await cancelled.text()).toContain("Discord sign-in was cancelled.");
   });
 
+  it("#624: signed out, the /tutorial page and the app's files load; other pages, the API and private data stay behind sign-in", async () => {
+    const { request } = await serve(
+      fakeDiscord({ id: "9", username: "t" }, [TESTER]).fetchImpl,
+    );
+    const page = await request("/tutorial");
+    expect(page.status).toBe(200);
+    expect(await page.text()).toContain("<title>GojiSim</title>");
+    expect((await request("/assets/app.js")).status).not.toBe(401);
+    // Other pages still go to sign-in, and the API (the private set included) is 401.
+    expect((await request("/play")).status).toBe(303);
+    expect((await request("/tutorial/x")).status).toBe(303);
+    expect((await request("/api/me")).status).toBe(401);
+    expect((await request("/api/private-set")).status).toBe(401);
+    expect(
+      (await request("/api/games", { method: "POST", body: "{}" })).status,
+    ).toBe(401);
+  });
+
   it("24 hours after the role check, a page load goes back through Discord; API calls keep working", async () => {
     const clock = { t: Date.UTC(2026, 10, 1, 12) };
     const { request } = await serve(

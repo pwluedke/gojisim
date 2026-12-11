@@ -194,7 +194,13 @@ export function winRates(
 ): LevelRecord[] {
   const levels = new Map<string, LevelRecord>();
   for (const { record } of games) {
-    if (record.showOpponentHand || record.firstPickPeeked || record.classroom)
+    // #624: and the tutorial's scripted games.
+    if (
+      record.showOpponentHand ||
+      record.firstPickPeeked ||
+      record.classroom ||
+      record.tutorial
+    )
       continue;
     const seats = (["P1", "P2"] as const).map((id) => ({
       id,
