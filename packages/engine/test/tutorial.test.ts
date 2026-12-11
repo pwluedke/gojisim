@@ -71,10 +71,10 @@ describe("#624: tutorial scripts", () => {
       expect(script.ends, file).toBe("win");
       const states = playScript(script, STARTERS);
       expect(states.at(-1)?.result?.winner, file).toBe(script.playerSeat);
-      // Every step has the coach's words.
-      for (const step of script.steps) {
+      // Every player step has the coach's words (a bot step with no visible effect has none: the
+      // screen skips its caption).
+      for (const step of script.steps.filter((x) => x.who === "player"))
         expect(step.coach.trim().length, file).toBeGreaterThan(0);
-      }
       // #624's rule items, each taught on one of the player's steps: setup (6.3.1), advancing
       // in the end phase (7.5.2), battle cards (8.2), strategy cards (8.3), rage (8.4), monster
       // cards from hand (8.5) and invading (8.6). Being countered and the win are checked by
