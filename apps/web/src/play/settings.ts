@@ -74,6 +74,11 @@ export interface Settings {
    * Confirm or Cancel before the move is sent (default off).
    */
   confirmMoves: boolean;
+  /**
+   * #624: the menu's one-time "Learn to play" offer has been shown (answered either way). Kept
+   * with the settings so it follows the account (#152) and shows once per account.
+   */
+  tutorialOffered: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -98,6 +103,7 @@ export const DEFAULT_SETTINGS: Settings = {
   skipFirstPick: false,
   hoverPreview: true,
   confirmMoves: false,
+  tutorialOffered: false,
 };
 
 /** Applies a theme to the page (`:root[data-theme]`, see `theme.css`). */
