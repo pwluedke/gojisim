@@ -73,9 +73,7 @@ test("another account (no set from the server) sees no private deck or card", as
   await expect
     .poll(async () => (await pickerOptions(page)).length)
     .toBeGreaterThan(1);
-  expect((await pickerOptions(page)).join("|")).not.toContain(
-    "Test Deck",
-  );
+  expect((await pickerOptions(page)).join("|")).not.toContain("Test Deck");
   await page.goto("/decks?q=private+test+card");
   await expect(page.getByTestId("db-count")).toHaveText(/^0 /);
 });
