@@ -748,6 +748,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
           ? REMOVAL_PRICE_MEASURED
           : REMOVAL_PRICE,
         settings.removalThreatIfLeft > 0,
+        settings.removalBoost > 0,
       );
       if (below.length > 0) {
         input.trace?.rule("card rule 35", "against", below);

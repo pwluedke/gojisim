@@ -19,6 +19,8 @@ import {
 import { describe, expect, it } from "vitest";
 import {
   blockingPlays,
+  boostOf,
+  REMOVAL_PRICE_MEASURED,
   invasionWinsNextTurn,
   cardRulesDead,
   removalBelowPrice,
@@ -2294,5 +2296,48 @@ describe("Wrangler group 1: Godzilla Landing EBP01-030 (Nov 19)", () => {
     opp.monsterPosition = 8;
     const stuck = landing(state);
     expect(landingIntoCounter(state, stuck.legal, "P1")).toEqual([]);
+  });
+});
+
+describe("#622 (R-80, `removalBoost`): card rule 35 counts the counter power a target adds to its owner's other cards", () => {
+  it("City of Tokyo ESD01-010 prints 0 counter power but its two bonuses add up to 10,000 (10.8.1 layer 5 modifiers)", () => {
+    expect(boostOf("ESD01-010")).toBe(10000);
+    // A plain battle card adds nothing to others.
+    expect(boostOf("ESD01-012")).toBe(0);
+  });
+
+  it("the tester's game (a253cfd6 move 61): Heat Ray on City of Tokyo is argued against by its printed counter power, and isn't with `removalBoost`", () => {
+    const position = JSON.parse(
+      readFileSync(
+        new URL(
+          "../../../tools/bots/positions/heisei-622-at-61.json",
+          import.meta.url,
+        ),
+        "utf8",
+      ),
+    ) as { record: GameRecord };
+    const state = replayAll(position.record).at(-1) as GameState;
+    const me = state.turnPlayer as PlayerId;
+    const legal = getLegalActions(state, me);
+    const heatRay = legal.filter((a) => a.type === "activateStrategy");
+    expect(heatRay.length).toBeGreaterThan(0);
+    const old = removalBelowPrice(
+      state,
+      legal,
+      me,
+      REMOVAL_PRICE_MEASURED,
+      true,
+      false,
+    );
+    for (const a of heatRay) expect(old).toContain(a);
+    const now = removalBelowPrice(
+      state,
+      legal,
+      me,
+      REMOVAL_PRICE_MEASURED,
+      true,
+      true,
+    );
+    for (const a of heatRay) expect(now).not.toContain(a);
   });
 });
