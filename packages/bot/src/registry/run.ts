@@ -67,10 +67,16 @@ export function cardRuleRemovals(
   ctx: CardRuleContext,
   options: Readonly<Record<string, unknown>> | undefined,
   rules: readonly Rule[] = allRules(),
-): [id: string, removed: Action[], outranksRule7: boolean][] {
+): [
+  id: string,
+  removed: Action[],
+  outranksRule7: boolean,
+  keepUnderRule7: boolean,
+][] {
   return rulesAt("cardRulesDead", options, rules).map((rule: CardRule) => [
     rule.id,
     [...rule.apply(ctx)],
     rule.outranksRule7 === true,
+    rule.keepUnderRule7 === true,
   ]);
 }

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { type Card, getTokenCard } from "@gojisim/cards";
 import {
   advanceToDecision,
@@ -11,6 +12,9 @@ import {
   type ZoneNumber,
   hasFlag,
   sameColumn,
+  type GameRecord,
+  type PlayerId,
+  replayAll,
 } from "@gojisim/engine";
 import { describe, expect, it } from "vitest";
 import {
@@ -836,6 +840,41 @@ describe(
       // Every move it names is removed, and none of the moves it keeps is named.
       for (const a of removed) expect(dead.has(a)).toBe(true);
       for (const a of forced) expect(removed).not.toContain(a);
+    });
+
+    it("#621 (`rule7Rage`, a tester's record a253cfd6 move 39): while rule 7 forces an invasion, raging with the monster card it would pay with (+5,000 threat, 3.4.5) stays; with the switch off, rule 7 removes it", () => {
+      const position = JSON.parse(
+        readFileSync(
+          new URL(
+            "../../../tools/bots/positions/heisei-621-at-39.json",
+            import.meta.url,
+          ),
+          "utf8",
+        ),
+      ) as { record: GameRecord };
+      const state = replayAll(position.record).at(-1) as GameState;
+      const me = state.turnPlayer as PlayerId;
+      const legal = getLegalActions(state, me);
+      const rage = legal.find(
+        (a) =>
+          a.type === "gainRage" &&
+          state.cards[
+            state.players
+              .find((p) => p.id === me)!
+              .hand.find((h) => h.instanceId === a.cardInstanceId)!.cardId
+          ]?.deckCardNumber === "ESD02-003",
+      );
+      if (!rage) throw new Error("no rage discard of Godzilla (1992)");
+      const options = { rule7Lethal: false };
+      expect(
+        cardRulesDead(state, legal, me, undefined, options).has(rage),
+      ).toBe(false);
+      expect(
+        cardRulesDead(state, legal, me, undefined, {
+          ...options,
+          rule7Rage: false,
+        }).has(rage),
+      ).toBe(true);
     });
 
     it("#305: with the counter already made, rule 7 forces no block (a second King over your Godzilla (2023) would undo it)", () => {
