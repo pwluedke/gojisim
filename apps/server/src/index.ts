@@ -262,8 +262,8 @@ export function createAppServer({
         : Promise.resolve(null),
     fetchImpl: reportsFetch ?? fetchImpl,
   });
-  // Paul, Dec 11: a game with an in-dev custom set's card: its reports go to that set's owner
-  // only, as a DM from the GojiSim bot (`privateFeedback.ts`), never to the shared channels.
+  // Paul, Dec 11: a game with an in-dev custom set's card: its reports go to that set's channel
+  // only, in the set's private Discord channel (`privateFeedback.ts`), never the shared ones.
   const privateRecordsDir = join(dirname(recordsDir), "private-records");
   privateFeedback = createPrivateFeedback({
     privateSetDir,

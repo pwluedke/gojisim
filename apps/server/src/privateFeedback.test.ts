@@ -12,14 +12,14 @@ import {
 } from "./privateFeedback";
 
 // A made-up custom set (`ZZZ`); no real set's names or numbers in this public repo.
-const OWNER = "123456789012345678";
+const CHANNEL = "123456789012345678";
 const card = (n: string) => ({
   cardNumber: n,
   deckCardNumber: n,
   name: `Card ${n}`,
 });
 
-function privateRepo(status: string) {
+function privateRepo(status: string, feedbackTo = CHANNEL) {
   const dir = mkdtempSync(join(tmpdir(), "private-set-"));
   const data = join(dir, "packages", "cards", "data");
   mkdirSync(data, { recursive: true });
@@ -32,7 +32,7 @@ function privateRepo(status: string) {
   );
   writeFileSync(
     join(data, "private-sets.json"),
-    JSON.stringify([{ set: "ZZZ", status, feedbackTo: OWNER }]),
+    JSON.stringify([{ set: "ZZZ", status, feedbackTo }]),
   );
   return dir;
 }
@@ -61,17 +61,15 @@ const record = (extra: object = {}) => ({
   ...extra,
 });
 
-/** Discord's API as a mock: opening the DM channel, then each message. */
+/** Discord's API as a mock: each message posted in the set's channel. */
+const MESSAGES = `https://discord.com/api/v10/channels/${CHANNEL}/messages`;
 function discordApi(ok = true) {
   const calls: { url: string; body: Record<string, unknown> }[] = [];
   const fetchImpl = vi.fn(async (url: string | URL, init?: RequestInit) => {
     const u = String(url);
     calls.push({ url: u, body: JSON.parse(String(init?.body ?? "{}")) });
-    if (u.endsWith("/users/@me/channels"))
-      return ok
-        ? Response.json({ id: "dm-channel" })
-        : new Response("no", { status: 403 });
-    if (u.includes("/channels/dm-channel/messages")) return Response.json({});
+    if (u === MESSAGES)
+      return ok ? Response.json({}) : new Response("no", { status: 403 });
     return new Response("{}", { status: 200 });
   });
   return { fetchImpl, calls };
@@ -83,17 +81,24 @@ afterEach(() => {
   close = null;
 });
 
-describe("Paul, Dec 11: feedback from an in-dev custom set goes to its owner only", () => {
-  it("finds the owner from the private repo's flag; none for a set that isn't in-dev or a game without its cards", async () => {
+describe("Paul, Dec 11: feedback from an in-dev custom set goes to its own channel only", () => {
+  it("finds the set's channel from the private repo's flag; none for a set that isn't in-dev, a game without its cards, or a placeholder id", async () => {
     const inDev = await readSetFlags(privateRepo("in-dev"));
     expect(inDevRecipient(record(), inDev)).toEqual({
       set: "ZZZ",
-      feedbackTo: OWNER,
+      feedbackTo: CHANNEL,
     });
     expect(
       inDevRecipient(
         record({ decks: [{ monsterDeck: [card("ESD01-004")], mainDeck: [] }] }),
         inDev,
+      ),
+    ).toBeNull();
+    // Before the channel exists: a placeholder sends nothing (the reports wait for the backfill).
+    expect(
+      inDevRecipient(
+        record(),
+        await readSetFlags(privateRepo("in-dev", "CHANNEL_ID_PENDING")),
       ),
     ).toBeNull();
     const released = await readSetFlags(privateRepo("public"));
@@ -107,7 +112,7 @@ describe("Paul, Dec 11: feedback from an in-dev custom set goes to its owner onl
     ).toBeNull();
   });
 
-  it("DMs the report (reporter, bot level, decks with lists, turn, note, record id) through the bot token, once per report", async () => {
+  it("posts the report (reporter, bot level, decks with lists, turn, note, record id) in the set's channel with the bot token, once per report", async () => {
     const { fetchImpl, calls } = discordApi();
     const recordsDir = mkdtempSync(join(tmpdir(), "private-records-"));
     const feedback = createPrivateFeedback({
@@ -123,14 +128,9 @@ describe("Paul, Dec 11: feedback from an in-dev custom set goes to its owner onl
         "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee",
       ),
     ).toBe(1);
-    expect(calls[0]).toMatchObject({
-      url: "https://discord.com/api/v10/users/@me/channels",
-      body: { recipient_id: OWNER },
-    });
-    const text = calls
-      .slice(1)
-      .map((c) => String(c.body["content"]))
-      .join("\n");
+    // Posted in the set's channel by the bot, nowhere else.
+    expect(calls.every((c) => c.url === MESSAGES)).toBe(true);
+    const text = calls.map((c) => String(c.body["content"])).join("\n");
     for (const part of [
       "Bad Bot!",
       "Tester",
@@ -143,7 +143,7 @@ describe("Paul, Dec 11: feedback from an in-dev custom set goes to its owner onl
       "1 Card ZZZ-010 ZZZ-010",
     ])
       expect(text).toContain(part);
-    expect(calls[1]?.body["allowed_mentions"]).toEqual({ parse: [] });
+    expect(calls[0]?.body["allowed_mentions"]).toEqual({ parse: [] });
     // The same upload again: nothing new to send.
     expect(
       await feedback.onPrivateStored(
@@ -158,7 +158,7 @@ describe("Paul, Dec 11: feedback from an in-dev custom set goes to its owner onl
     ).toHaveLength(1);
   });
 
-  it("a failed DM is logged, the record kept, and one line with only the record id goes to #gojisim-dev; the next start sends it (backfill)", async () => {
+  it("a failed post is logged, the record kept, and one line with only the record id goes to #gojisim-dev; the next start sends it (backfill)", async () => {
     const failing = discordApi(false);
     const log = vi.fn();
     const recordsDir = mkdtempSync(join(tmpdir(), "private-records-"));
@@ -176,7 +176,7 @@ describe("Paul, Dec 11: feedback from an in-dev custom set goes to its owner onl
     });
     expect(await first.backfill()).toBe(0);
     expect(log).toHaveBeenCalledWith(
-      "GojiSim: opening a private-set feedback DM failed (403).",
+      "GojiSim: a private-set feedback post failed (403).",
     );
     const note = failing.calls.find(
       (c) => c.url === "https://hooks.example/dev",
@@ -194,13 +194,13 @@ describe("Paul, Dec 11: feedback from an in-dev custom set goes to its owner onl
     expect(await second.backfill()).toBe(1);
   });
 
-  it("cuts a long DM at line breaks under Discord's 2000 characters", () => {
+  it("cuts a long post at line breaks under Discord's 2000 characters", () => {
     const parts = chunks(`${"a".repeat(1500)}\n${"b".repeat(1500)}`);
     expect(parts).toHaveLength(2);
     expect(parts.every((p) => p.length <= 1950)).toBe(true);
   });
 
-  it("an upload of an in-dev game: stored in private-records, DMed to the owner, nothing to the shared channels", async () => {
+  it("an upload of an in-dev game: stored in private-records, posted in the set's channel, nothing to the shared channels", async () => {
     const { fetchImpl, calls } = discordApi();
     const base = mkdtempSync(join(tmpdir(), "server-"));
     const recordsDir = join(base, "records");
@@ -227,9 +227,7 @@ describe("Paul, Dec 11: feedback from an in-dev custom set goes to its owner onl
     });
     expect(res.status).toBe(201);
     await vi.waitFor(() =>
-      expect(
-        calls.some((c) => c.url.includes("/channels/dm-channel/messages")),
-      ).toBe(true),
+      expect(calls.some((c) => c.url === MESSAGES)).toBe(true),
     );
     expect(calls.some((c) => c.url.startsWith("https://hooks.example"))).toBe(
       false,

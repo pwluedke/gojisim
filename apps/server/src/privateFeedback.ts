@@ -1,12 +1,15 @@
 /**
  * Paul (Dec 11, 2026): feedback from a game with a custom set still in development goes only to
- * that set's owner, as a Discord DM from the GojiSim bot. Never to Discord #bugs, #bot-feedback
- * or #reports, Slack #gojisim-reports, or a public issue.
+ * that set's own private Discord channel, posted by the GojiSim bot (`DISCORD_BOT_TOKEN`). Never
+ * to Discord #bugs, #bot-feedback or #reports, Slack #gojisim-reports, or a public issue.
  *
  * The flag lives in the private repo (`packages/cards/data/private-sets.json`), so this repo keeps
  * no list of custom sets:
  *
- *   [{ "set": "<code>", "status": "in-dev", "feedbackTo": "<Discord user id>" }]
+ *   [{ "set": "<code>", "status": "in-dev", "feedbackTo": "<Discord channel id>" }]
+ *
+ * A `feedbackTo` that isn't a Discord id yet (a placeholder) sends nothing: the reports wait, and
+ * the first start after the id is set sends them (the backfill).
  *
  * A record holding a card of an in-dev set (the card's `set` in `private-cards.json`) has its
  * reports (Report bug, Bad Bot!/Good Bot!, in-app feedback, a crash) sent to `feedbackTo`: the same
@@ -16,7 +19,7 @@
  *
  * Each delivered report is remembered (`private-records/.feedback-delivered.json`, by record id and
  * report key), so an upload that repeats earlier reports sends only the new ones, and `backfill`
- * (run at the server's start) sends whatever was never delivered. A DM that fails is logged and
+ * (run at the server's start) sends whatever was never delivered. A post that fails is logged and
  * left for the next start; one line goes to #gojisim-dev with the record id and no card names.
  */
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
@@ -32,7 +35,7 @@ import {
 const API = "https://discord.com/api/v10";
 const DATA = join("packages", "cards", "data");
 /** Discord's message limit is 2000 characters. */
-const DM_MAX = 1950;
+const POST_MAX = 1950;
 const DELIVERED = ".feedback-delivered.json";
 
 export interface PrivateSetFlag {
@@ -102,7 +105,7 @@ export function inDevRecipient(
 }
 
 /** `text` cut into pieces of at most `max` characters, at line breaks where it can. */
-export function chunks(text: string, max = DM_MAX): string[] {
+export function chunks(text: string, max = POST_MAX): string[] {
   const out: string[] = [];
   let rest = text;
   while (rest.length > max) {
@@ -120,11 +123,11 @@ export interface PrivateFeedbackOptions {
   privateSetDir: string;
   /** The private games' folder (`private-records`). */
   privateRecordsDir: string;
-  /** `DISCORD_BOT_TOKEN`: the GojiSim bot that sends the DM. Without it nothing is sent. */
+  /** `DISCORD_BOT_TOKEN`: the GojiSim bot that posts in the set's channel. Without it nothing is sent. */
   botToken: string | undefined;
-  /** `SLACK_DEV_WEBHOOK_URL`: the one-line note when a DM can't be delivered. */
+  /** `SLACK_DEV_WEBHOOK_URL`: the one-line note when a report can't be delivered. */
   devWebhook?: string | undefined;
-  /** A signed-in reporter's Discord id, shown in the DM as in the Slack post. */
+  /** A signed-in reporter's Discord id, shown in the post as in the Slack post. */
   discordIdOf?: (playerId: string) => string | null;
   reporterDeckOf?: ReporterDeckOf;
   fetchImpl?: typeof fetch;
@@ -154,46 +157,36 @@ export function createPrivateFeedback({
   // One delivery at a time, so two uploads can't send the same report twice.
   let queue: Promise<unknown> = Promise.resolve();
 
-  const dm = async (userId: string, messages: string[]): Promise<boolean> => {
+  /** Posts `messages` in the set's private channel, in order; `false` at the first failure. */
+  const post = async (
+    channelId: string,
+    messages: string[],
+  ): Promise<boolean> => {
     if (!botToken) {
       log(
         "GojiSim: DISCORD_BOT_TOKEN isn't set; a private-set report wasn't sent.",
       );
       return false;
     }
-    const headers = {
-      Authorization: `Bot ${botToken}`,
-      "Content-Type": "application/json",
-    };
     try {
-      const open = await fetchImpl(`${API}/users/@me/channels`, {
-        method: "POST",
-        headers,
-        body: JSON.stringify({ recipient_id: userId }),
-      });
-      if (!open.ok) {
-        log(
-          `GojiSim: opening a private-set feedback DM failed (${open.status}).`,
-        );
-        return false;
-      }
-      const { id } = (await open.json()) as { id?: unknown };
-      if (typeof id !== "string") return false;
       for (const content of messages) {
-        const sent = await fetchImpl(`${API}/channels/${id}/messages`, {
+        const sent = await fetchImpl(`${API}/channels/${channelId}/messages`, {
           method: "POST",
-          headers,
+          headers: {
+            Authorization: `Bot ${botToken}`,
+            "Content-Type": "application/json",
+          },
           body: JSON.stringify({ content, allowed_mentions: { parse: [] } }),
         });
         if (!sent.ok) {
-          log(`GojiSim: a private-set feedback DM failed (${sent.status}).`);
+          log(`GojiSim: a private-set feedback post failed (${sent.status}).`);
           return false;
         }
       }
       return true;
     } catch (error) {
       log(
-        `GojiSim: a private-set feedback DM failed (${error instanceof Error ? error.name : "error"}).`,
+        `GojiSim: a private-set feedback post failed (${error instanceof Error ? error.name : "error"}).`,
       );
       return false;
     }
@@ -240,7 +233,7 @@ export function createPrivateFeedback({
       ]
         .filter(Boolean)
         .join("\n");
-      if (await dm(recipient.feedbackTo, chunks(text))) {
+      if (await post(recipient.feedbackTo, chunks(text))) {
         keys.add(`${recordId}|${entry.key}`);
         sent++;
       } else {

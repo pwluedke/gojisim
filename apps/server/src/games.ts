@@ -210,7 +210,7 @@ export interface GamesOptions {
   isPrivateRecord?: (record: unknown) => boolean;
   /**
    * Paul, Dec 11: called after a private game is stored, with the record and its id, for the
-   * in-dev set's owner DM (`privateFeedback.ts`). The answer doesn't wait for it.
+   * in-dev set's channel post (`privateFeedback.ts`). The answer doesn't wait for it.
    */
   onPrivateStored?: (record: unknown, id: string) => Promise<unknown>;
   now?: () => number;
