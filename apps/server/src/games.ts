@@ -208,6 +208,11 @@ export interface GamesOptions {
   privateRecordsDir?: string;
   /** Whether a record holds a private card (`privateRecords.ts`; the server passes it in). */
   isPrivateRecord?: (record: unknown) => boolean;
+  /**
+   * Paul, Dec 11: called after a private game is stored, with the record and its id, for the
+   * in-dev set's owner DM (`privateFeedback.ts`). The answer doesn't wait for it.
+   */
+  onPrivateStored?: (record: unknown, id: string) => Promise<unknown>;
   now?: () => number;
   /** Where the "records folder full" line goes (default `console.error`). */
   log?: (line: string) => void;
@@ -232,6 +237,7 @@ export function gamesMiddleware({
   isH2hGame,
   privateRecordsDir,
   isPrivateRecord,
+  onPrivateStored,
   now = Date.now,
   log = (line) => console.error(line),
 }: GamesOptions) {
@@ -378,6 +384,10 @@ export function gamesMiddleware({
       await mkdir(privateRecordsDir, { recursive: true });
       await writeFile(join(privateRecordsDir, `${id}.json`), body);
       sendJson(res, 201, { id });
+      if (onPrivateStored)
+        void onPrivateStored(record, id).catch(() => {
+          // The sender logs its own failures; nothing reaches the upload.
+        });
       return;
     }
     const earlier = gameId ? await storedGame(recordsDir, gameId) : null;
