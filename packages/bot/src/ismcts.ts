@@ -53,6 +53,7 @@ import {
   REMOVAL_PRICE,
   REMOVAL_PRICE_MEASURED,
   removalBelowPrice,
+  removalBestPicks,
   rescuedPlays,
 } from "./cardRules";
 import { type FestOptions, festVerdict } from "./festPlan";
@@ -751,6 +752,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
           : REMOVAL_PRICE,
         settings.removalThreatIfLeft > 0,
         settings.removalBoost > 0,
+        settings.removalRank > 0,
       );
       if (below.length > 0) {
         input.trace?.rule("card rule 35", "against", below);
@@ -760,6 +762,27 @@ export function search(input: BotInput, settings: IsmctsSettings) {
               actionKey(first, a),
               Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
             );
+      }
+      // #501 gap 1 (`removalRank`): at the removal's own pick, the target worth most is favored.
+      if (settings.removalRank > 0) {
+        const best = removalBestPicks(
+          first,
+          input.legalActions,
+          me,
+          settings.removalPriceMeasured > 0
+            ? REMOVAL_PRICE_MEASURED
+            : REMOVAL_PRICE,
+          settings.removalThreatIfLeft > 0,
+          settings.removalBoost > 0,
+        );
+        if (best.length > 0) {
+          input.trace?.rule("card rule 35", "favored", best);
+          for (const a of best)
+            favored.set(
+              actionKey(first, a),
+              Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
+            );
+        }
       }
     }
     // The Tangler plan (#403), a preference like the Wrangler plan.

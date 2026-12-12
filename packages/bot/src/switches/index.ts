@@ -50,6 +50,7 @@ import recurDiscard from "./recurDiscard";
 import removalBoost from "./removalBoost";
 import removalPrice from "./removalPrice";
 import removalPriceMeasured from "./removalPriceMeasured";
+import removalRank from "./removalRank";
 import removalThreatIfLeft from "./removalThreatIfLeft";
 import revengeStep from "./revengeStep";
 import rule7Lethal from "./rule7Lethal";
@@ -157,6 +158,7 @@ export const SWITCHES = [
   removalBoost,
   removalPrice,
   removalPriceMeasured,
+  removalRank,
   removalThreatIfLeft,
   revengeStep,
   rule7Lethal,

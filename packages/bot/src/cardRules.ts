@@ -1449,8 +1449,22 @@ export function removalVerdicts(
   ifLeft = false,
   /** `removalBoost` (#622): a target also scores the counter power it adds to their other cards. */
   boost = false,
+  /**
+   * `removalRank` (#501 gap 1, Paul's Nov 20 design): every target pick the card allows is scored
+   * and the best counts, instead of the first option's.
+   */
+  rank = false,
 ): RemovalVerdict[] {
-  if (state.pendingChoice || state.turnPlayer !== me) return [];
+  // `rank`: a pick open for a priced removal card's ability scores each option (its best end).
+  const picking =
+    rank &&
+    state.pendingChoice?.player === me &&
+    state.resolution?.standby.master === me
+      ? (state.cards[state.resolution.standby.sourceCardId]?.deckCardNumber ??
+        "")
+      : null;
+  if (picking === null && state.pendingChoice) return [];
+  if (state.turnPlayer !== me) return [];
   const player = state.players.find((p) => p.id === me);
   const opponent = state.players.find((p) => p.id !== me);
   if (!player || !opponent) return [];
@@ -1485,22 +1499,37 @@ export function removalVerdicts(
   const before = tops(state);
   const out: RemovalVerdict[] = [];
   for (const a of actions) {
-    if (a.type !== "activateStrategy") continue;
-    const c = player.hand.find((h) => h.instanceId === a.cardInstanceId);
-    const card = state.cards[c?.cardId ?? -1]?.deckCardNumber ?? "";
+    let card: string;
+    if (picking !== null) {
+      if (a.type !== "choose") continue;
+      card = picking;
+    } else {
+      if (a.type !== "activateStrategy") continue;
+      const c = player.hand.find((h) => h.instanceId === a.cardInstanceId);
+      card = state.cards[c?.cardId ?? -1]?.deckCardNumber ?? "";
+    }
     const price = prices[card];
     if (price === undefined) continue;
-    let s: GameState;
-    try {
-      s = advanceToDecision(applyAction(state, a));
-      for (let i = 0; i < 10 && s.pendingChoice?.player === me; i++) {
-        const first = getLegalActions(s, me).find((x) => x.type === "choose");
-        if (!first) break;
-        s = advanceToDecision(applyAction(s, first));
-      }
-    } catch {
-      continue;
+    // The states the activation can end in: the first option at each of its picks, or with
+    // `rank` every pick (at most RANK_LIMIT ends), each scored; the best counts.
+    const ends = rank ? removalEnds(state, a, me) : firstEnd(state, a, me);
+    if (ends.length === 0) continue;
+    let best: Omit<RemovalVerdict, "action" | "card" | "price"> | null = null;
+    for (const s of ends) {
+      const v = scoreEnd(s);
+      if (!best || v.score > best.score) best = v;
+      else if (v.always)
+        best = { ...(best as object), always: true } as typeof v;
     }
+    if (best) out.push({ action: a, card, price, ...best });
+  }
+  return out;
+
+  /** One end state's score: the targets it removed, and whether it wins or stops a loss. */
+  function scoreEnd(
+    s: GameState,
+  ): Omit<RemovalVerdict, "action" | "card" | "price"> {
+    if (!player || !opponent) return { score: 0, always: false, targets: [] };
     const after = tops(s);
     // #622: the drop in their total counter power, for the bonuses the removed cards gave.
     const them = (x: GameState) => x.players.find((p) => p.id === opponent.id);
@@ -1540,15 +1569,64 @@ export function removalVerdicts(
       (opponent.monsterPosition ?? 0) >= LOSS_ZONE &&
       !counters(state, me) &&
       counters(s, me);
-    out.push({
-      action: a,
-      card,
+    return {
       score,
-      price,
       always: wins || stopsLoss,
       targets,
       ...(ifLeft ? { ifLeft: fromIfLeft } : {}),
-    });
+    };
+  }
+}
+
+/** Rule 35 (`removalRank`): the most end states a removal's picks are tried in. */
+const RANK_LIMIT = 24;
+
+/** The activation's end with the first option at each of the bot's picks (the old way). */
+function firstEnd(state: GameState, a: Action, me: PlayerId): GameState[] {
+  try {
+    let s = advanceToDecision(applyAction(state, a));
+    for (let i = 0; i < 10 && s.pendingChoice?.player === me; i++) {
+      const first = getLegalActions(s, me).find((x) => x.type === "choose");
+      if (!first) break;
+      s = advanceToDecision(applyAction(s, first));
+    }
+    return [s];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * `removalRank` (#501 gap 1): every end the activation (or a pick already open) can reach through
+ * the bot's own picks, at most RANK_LIMIT; the opponent's picks end the look.
+ */
+export function removalEnds(
+  state: GameState,
+  start: Action | null,
+  me: PlayerId,
+): GameState[] {
+  const out: GameState[] = [];
+  const walk = (s: GameState, depth: number) => {
+    if (out.length >= RANK_LIMIT) return;
+    if (s.pendingChoice?.player === me && depth < 10) {
+      for (const x of getLegalActions(s, me)) {
+        if (x.type !== "choose") continue;
+        let t: GameState;
+        try {
+          t = advanceToDecision(applyAction(s, x));
+        } catch {
+          continue;
+        }
+        walk(t, depth + 1);
+      }
+      return;
+    }
+    out.push(s);
+  };
+  try {
+    walk(start ? advanceToDecision(applyAction(state, start)) : state, 0);
+  } catch {
+    return out;
   }
   return out;
 }
@@ -1585,10 +1663,41 @@ export function removalBelowPrice(
   prices: Readonly<Record<string, number>> = REMOVAL_PRICE,
   ifLeft = false,
   boost = false,
+  rank = false,
 ): Action[] {
-  return removalVerdicts(state, actions, me, prices, ifLeft, boost)
+  if (state.pendingChoice) return [];
+  return removalVerdicts(state, actions, me, prices, ifLeft, boost, rank)
     .filter((v) => !v.always && v.score < v.price)
     .map((v) => v.action);
+}
+
+/**
+ * Rule 35, `removalRank` (#501 gap 1): at a pick for a priced removal card's ability, the options
+ * whose best end scores highest (a preference toward the target worth most).
+ */
+export function removalBestPicks(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+  prices: Readonly<Record<string, number>> = REMOVAL_PRICE,
+  ifLeft = false,
+  boost = false,
+): Action[] {
+  if (state.pendingChoice?.player !== me) return [];
+  const verdicts = removalVerdicts(
+    state,
+    actions,
+    me,
+    prices,
+    ifLeft,
+    boost,
+    true,
+  );
+  if (verdicts.length < 2) return [];
+  const top = Math.max(...verdicts.map((v) => v.score));
+  const best = verdicts.filter((v) => v.score === top).map((v) => v.action);
+  // Every option scoring the same says nothing.
+  return best.length === verdicts.length ? [] : best;
 }
 
 /** Rule 26: an [invading] ability's under-count condition (`>= N` cards under it), if it has one. */

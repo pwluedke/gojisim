@@ -24,6 +24,7 @@ import {
   invasionWinsNextTurn,
   cardRulesDead,
   removalBelowPrice,
+  removalBestPicks,
   removalVerdicts,
   threatIfLeft,
   enterAwakening,
@@ -1186,6 +1187,70 @@ describe(
       expect(king.below).toBe(false);
       // Nothing in the column: a score of 0, below the price.
       expect(score(3, "EBP04-056", 5).v?.score).toBe(0);
+    });
+
+    it("rule 35, target ranking (#501 gap 1, `removalRank`): a removal that picks its target scores its best target, not its first option, and at its pick the best target is favored", () => {
+      const { state, p1 } = withGodzilla1995();
+      const p2 = state.players[1] as PlayerState;
+      // Despair EBP02-018 (2 or more rage: destroy 1 of their battle cards at or before your
+      // monster's zone), priced here at 5,000 for the test; the Heat Ray family never picks.
+      const PRICES = { "EBP02-018": 5000 };
+      p1.monsterPosition = 5;
+      p1.rage = 2;
+      for (const z of [1, 2, 3, 4, 5, 6, 7, 8] as const) {
+        p1.zones[z] = [];
+        p2.zones[z] = [];
+      }
+      // Kumonga (2004) EBP04-056, 2,000, and Anguirus (2004) EBP02-016, 7,000.
+      p2.zones[1] = [[add(state, real("EBP04-056"), "P2")]];
+      const anguirus = add(state, real("EBP02-016"), "P2");
+      p2.zones[3] = [[anguirus]];
+      p1.hand = [add(state, real("EBP02-018"), "P1")];
+      const legal = getLegalActions(state, "P1");
+      const ranked = removalVerdicts(
+        state,
+        legal,
+        "P1",
+        PRICES,
+        false,
+        false,
+        true,
+      );
+      const first = removalVerdicts(
+        state,
+        legal,
+        "P1",
+        PRICES,
+        false,
+        false,
+        false,
+      );
+      expect(ranked.length).toBeGreaterThan(0);
+      for (const v of ranked) expect(v.score).toBe(7000);
+      expect(
+        removalBelowPrice(state, legal, "P1", PRICES, false, false, true),
+      ).toEqual([]);
+      // Off: the first option's score (the Kumonga, 2,000), below the price.
+      expect(first.map((v) => v.score)).toContain(2000);
+      expect(
+        removalBelowPrice(state, legal, "P1", PRICES, false, false, false)
+          .length,
+      ).toBeGreaterThan(0);
+      // At Despair's pick, the Anguirus is the favored target.
+      const activate = ranked[0]!.action;
+      const pick = advanceToDecision(applyAction(state, activate));
+      expect(pick.pendingChoice?.player).toBe("P1");
+      const options = getLegalActions(pick, "P1");
+      const best = removalBestPicks(pick, options, "P1", PRICES);
+      expect(best.length).toBeGreaterThan(0);
+      for (const a of best)
+        expect(
+          a.type === "choose" &&
+            pick.pendingChoice?.options.find((o) => o.id === a.optionId)
+              ?.cardId,
+        ).toBe(anguirus.cardId);
+      // Not at a pick that isn't a priced removal's.
+      expect(removalBestPicks(pick, options, "P1", {})).toEqual([]);
     });
 
     it("rule 35, threat if left (#501, Paul, Nov 20; the sheet's scenario 5): Destoroyah Aggregate Form scores its next form plus the Godzilla vs. Destoroyah copies it turns on, over the 10,000 price; with `removalThreatIfLeft` off it's 3,000, below it", () => {
