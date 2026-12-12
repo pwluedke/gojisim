@@ -48,6 +48,7 @@ import recognizer from "./recognizer";
 import recognizerRankOne from "./recognizerRankOne";
 import recurDiscard from "./recurDiscard";
 import removalBoost from "./removalBoost";
+import removalCardValue from "./removalCardValue";
 import removalGuard from "./removalGuard";
 import removalPrice from "./removalPrice";
 import removalPriceMeasured from "./removalPriceMeasured";
@@ -157,6 +158,7 @@ export const SWITCHES = [
   recognizerRankOne,
   recurDiscard,
   removalBoost,
+  removalCardValue,
   removalGuard,
   removalPrice,
   removalPriceMeasured,

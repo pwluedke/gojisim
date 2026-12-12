@@ -1376,11 +1376,53 @@ const RAGE_VALUE = 5000;
  * 3. The rage its effects take from you (not its [enter], which is spent): a lowering by N is
  *    N x 5,000, a reset to 0 your rage now x 5,000 (Godzilla Against Mechagodzilla).
  */
+/**
+ * `removalCardValue` (#501 gap 3): the cards a card's effects that come again (not [enter]) draw
+ * its owner, net of their own discards (a draw-then-discard counts 0, Paul, Dec 11), plus the cards
+ * they make the opponent discard (`yourHand`: the opponent's hand now, for a discard down to N).
+ */
+export function cardEffectsWorth(
+  abilities: readonly unknown[],
+  yourHand: number,
+): number {
+  let theirs = 0;
+  let yours = 0;
+  for (const ability of abilities) {
+    const a = ability as Json;
+    const trigger = a["trigger"] as Json | undefined;
+    if (a["kind"] !== "triggered" || trigger?.["on"] === "enter") continue;
+    let drawn = 0;
+    let discarded = 0;
+    for (const e of (a["effects"] as Json[] | undefined) ?? []) {
+      const n = cardCount(e["count"]);
+      if (e["effect"] === "draw" && e["player"] === "you") drawn += n;
+      if (e["effect"] === "discard" && e["player"] === "you") discarded += n;
+      if (e["effect"] === "discard" && e["player"] === "opponent") yours += n;
+      if (e["effect"] === "discardDownTo" && e["player"] === "opponent")
+        yours += Math.max(0, yourHand - Number(e["size"] ?? 99));
+    }
+    theirs += Math.max(0, drawn - discarded);
+  }
+  return theirs + yours;
+}
+
+/** A draw or discard effect's card count: a number, `{ exact }` or `{ upTo }`; otherwise 0. */
+function cardCount(count: unknown): number {
+  if (typeof count === "number") return count;
+  const c = count as Json | undefined;
+  return Number(c?.["exact"] ?? c?.["upTo"] ?? 0) || 0;
+}
+
 export function threatIfLeft(
   state: GameState,
   owner: PlayerId,
   target: CardInstance,
   me: PlayerId,
+  /**
+   * `removalCardValue` (#501 gap 3, Paul, Dec 11: 5,000, like a rage): each card its effects draw
+   * them (net of their own discards) and each card they make you discard; 0 leaves them out.
+   */
+  cardValue = 0,
 ): number {
   const them = state.players.find((p) => p.id === owner);
   const mine = state.players.find((p) => p.id === me);
@@ -1419,6 +1461,12 @@ export function threatIfLeft(
           worth += (mine.rage ?? 0) * RAGE_VALUE;
       }
   }
+  // 4. The cards its effects draw them (net of their own discards) and make you discard.
+  worth +=
+    cardEffectsWorth(
+      getCardAbilities(card.deckCardNumber).abilities,
+      mine.hand.length,
+    ) * cardValue;
   // 2. What it turns on: only when no other battle card of theirs carries the trait.
   const sharing = (trait: string) =>
     Object.values(them.zones).some((stacks) =>
@@ -1478,6 +1526,8 @@ export function removalVerdicts(
   rank = false,
   /** `removalGuard` (#501 gap 2): +3,000 for a target that guards something its owner needs. */
   guard = false,
+  /** `removalCardValue` (#501 gap 3): each card drawn or discarded by a target's effects. */
+  cardValue = 0,
 ): RemovalVerdict[] {
   // `rank`: a pick open for a priced removal card's ability scores each option (its best end).
   const picking =
@@ -1573,7 +1623,9 @@ export function removalVerdicts(
       // A zone 8 card blocks your invasion win only once your monster can reach it.
       const blocks = t.zone === 8 && (player.monsterPosition ?? 0) >= LOSS_ZONE;
       // #501 (Nov 20): the larger of its counter power now and its threat if left.
-      const left = ifLeft ? threatIfLeft(state, opponent.id, t.card, me) : 0;
+      const left = ifLeft
+        ? threatIfLeft(state, opponent.id, t.card, me, cardValue)
+        : 0;
       // #622: or what it adds to their other cards (City of Tokyo: printed 0, up to +10,000).
       const base = Math.max(t.power, left, boost ? boostOf(t.number) : 0);
       const worth =
@@ -1700,9 +1752,20 @@ export function removalBelowPrice(
   boost = false,
   rank = false,
   guard = false,
+  cardValue = 0,
 ): Action[] {
   if (state.pendingChoice) return [];
-  return removalVerdicts(state, actions, me, prices, ifLeft, boost, rank, guard)
+  return removalVerdicts(
+    state,
+    actions,
+    me,
+    prices,
+    ifLeft,
+    boost,
+    rank,
+    guard,
+    cardValue,
+  )
     .filter((v) => !v.always && v.score < v.price)
     .map((v) => v.action);
 }
@@ -1719,6 +1782,7 @@ export function removalBestPicks(
   ifLeft = false,
   boost = false,
   guard = false,
+  cardValue = 0,
 ): Action[] {
   if (state.pendingChoice?.player !== me) return [];
   const verdicts = removalVerdicts(
@@ -1730,6 +1794,7 @@ export function removalBestPicks(
     boost,
     true,
     guard,
+    cardValue,
   );
   if (verdicts.length < 2) return [];
   const top = Math.max(...verdicts.map((v) => v.score));
