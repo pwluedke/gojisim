@@ -296,6 +296,12 @@ Default 1 · built · from #622
 
 Card rule 35's boost (#622, a tester's report): a removal target is worth the most of its own counter power, the drop in its owner's total counter power when it goes, and the counter power its abilities can add to their other cards (read from its data: City of Tokyo ESD01-010's two +5,000 bonuses to their zone 8 card). So removal goes to the card that adds the most counter power, even one printed with 0. Needs `removalPrice` on.
 
+### `removalGuard`
+
+Default 1 · built · from #501
+
+Card rule 35's guard bonus (#501 gap 2, the sheet's Target value input): +3,000 for a removal target that guards something its owner needs. That's +3,000 once when their counter is made now and not once the targets are gone, and +3,000 for a target whose abilities keep its owner's other cards from being destroyed by the opponent. Needs `removalPrice` on.
+
 ### `removalPrice`
 
 Default 1 · built · from #501

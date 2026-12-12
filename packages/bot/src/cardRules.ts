@@ -1320,6 +1320,28 @@ export const REMOVAL_PRICE_MEASURED: Readonly<Record<string, number>> = {
 };
 /** Rule 35: a target in their zone 8 blocks your invasion win (5.13.1.1.1). */
 const BLOCKER_BONUS = 5000;
+/**
+ * Rule 35, `removalGuard` (#501 gap 2; the sheet's Target value input): a target that guards
+ * something its owner needs, by making their counter or protecting their other cards.
+ */
+const GUARD_BONUS = 3000;
+
+/**
+ * `removalGuard`: whether a card's continuous abilities protect its owner's other cards from the
+ * opponent's destroy (its data: `cannotBeDestroyedByOpponent` on other cards).
+ */
+export function protectsOthers(deckCardNumber: string): boolean {
+  return getCardAbilities(deckCardNumber).abilities.some((ability) => {
+    const a = ability as unknown as Json;
+    if (a["kind"] !== "continuous") return false;
+    return ((a["modifiers"] as Json[] | undefined) ?? []).some((m) => {
+      const target = m["target"] as Json | undefined;
+      return (
+        m["flag"] === "cannotBeDestroyedByOpponent" && target?.["this"] !== true
+      );
+    });
+  });
+}
 /** Rule 35: a target that comes back from the discard pile is worth half. */
 const COMES_BACK = 0.5;
 /** Rule 35: from this zone a monster reaches the other side's zone 8 (an invasion of 2). */
@@ -1454,6 +1476,8 @@ export function removalVerdicts(
    * and the best counts, instead of the first option's.
    */
   rank = false,
+  /** `removalGuard` (#501 gap 2): +3,000 for a target that guards something its owner needs. */
+  guard = false,
 ): RemovalVerdict[] {
   // `rank`: a pick open for a priced removal card's ability scores each option (its best end).
   const picking =
@@ -1552,13 +1576,24 @@ export function removalVerdicts(
       const left = ifLeft ? threatIfLeft(state, opponent.id, t.card, me) : 0;
       // #622: or what it adds to their other cards (City of Tokyo: printed 0, up to +10,000).
       const base = Math.max(t.power, left, boost ? boostOf(t.number) : 0);
-      const worth = base + (blocks ? BLOCKER_BONUS : 0);
+      const worth =
+        base +
+        (blocks ? BLOCKER_BONUS : 0) +
+        (guard && protectsOthers(t.number) ? GUARD_BONUS : 0);
       const factor = recursFromDiscard(t.number) ? COMES_BACK : 1;
       score += worth * factor;
       fromIfLeft += (base - t.power) * factor;
     }
     // #622: the measured drop, when it's more than the targets' own scores add up to.
     if (boost && drop > score) score = drop;
+    // `removalGuard`: their counter is made now and not once the targets are gone (once per removal).
+    if (
+      guard &&
+      targets.length > 0 &&
+      counters(state, opponent.id) &&
+      !counters(s, opponent.id)
+    )
+      score += GUARD_BONUS;
     const wins =
       s.turnPlayer === me &&
       !s.pendingChoice &&
@@ -1664,9 +1699,10 @@ export function removalBelowPrice(
   ifLeft = false,
   boost = false,
   rank = false,
+  guard = false,
 ): Action[] {
   if (state.pendingChoice) return [];
-  return removalVerdicts(state, actions, me, prices, ifLeft, boost, rank)
+  return removalVerdicts(state, actions, me, prices, ifLeft, boost, rank, guard)
     .filter((v) => !v.always && v.score < v.price)
     .map((v) => v.action);
 }
@@ -1682,6 +1718,7 @@ export function removalBestPicks(
   prices: Readonly<Record<string, number>> = REMOVAL_PRICE,
   ifLeft = false,
   boost = false,
+  guard = false,
 ): Action[] {
   if (state.pendingChoice?.player !== me) return [];
   const verdicts = removalVerdicts(
@@ -1692,6 +1729,7 @@ export function removalBestPicks(
     ifLeft,
     boost,
     true,
+    guard,
   );
   if (verdicts.length < 2) return [];
   const top = Math.max(...verdicts.map((v) => v.score));
