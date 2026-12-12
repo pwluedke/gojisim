@@ -141,12 +141,13 @@ export function TutorialScreen() {
   const name = (id: string) => (id === seat ? "You" : "Bot");
   const take = (action: Parameters<typeof playStep>[1]) =>
     setRun((r) => (r ? playStep(r, action) : r));
+  const pass = allowed.find((a) => a.type === "pass");
   const highlight = new Set<string>();
   if (step?.who === "player" && step.highlight?.zone !== undefined)
     highlight.add(`${seat}|zone${step.highlight.zone}`);
 
   const coach = (
-    <div className={styles.panel} data-testid="tutorial-coach">
+    <div className={styles.promptBody} data-testid="tutorial-coach">
       <h2>Coach</h2>
       {run.caption && <p data-testid="tutorial-caption">Bot: {run.caption}</p>}
       {done ? (
@@ -155,7 +156,20 @@ export function TutorialScreen() {
           the bot with the same decks from the menu.
         </p>
       ) : step?.who === "player" ? (
-        <p data-testid="tutorial-text">{step.coach}</p>
+        <>
+          <p data-testid="tutorial-text">{step.coach}</p>
+          {/* The board has no Pass of its own (it's in /play's prompt panel): the coach's. */}
+          {pass && (
+            <button
+              type="button"
+              className={`${styles.button} ${styles.passButton}`}
+              data-testid="pass"
+              onClick={() => take(pass)}
+            >
+              End main phase
+            </button>
+          )}
+        </>
       ) : (
         <p>The bot is thinking…</p>
       )}
@@ -198,40 +212,44 @@ export function TutorialScreen() {
     state.pendingChoice.player === seat &&
     step?.who === "player";
 
+  // The page's class carries the board's layout (the left column's width and the theme), as /play's.
   return (
-    <BoardView
-      model={model}
-      prompt={coach}
-      actions={allowed}
-      locked={allowed.length === 0}
-      onAction={take}
-      labelOf={(action) => actionLabel(state, action)}
-      highlight={highlight}
-      name={name}
-      beside={
-        reporting ? (
-          <ReportModal
-            kind="bug"
-            name={settings.reporterName}
-            onSubmit={(reporter, text, _move, community) =>
-              void sendReport(reporter, text, community)
-            }
-            onCancel={() => setReporting(false)}
-          />
-        ) : playerChoice ? (
-          <ChoiceModal
-            key={state.pendingChoice?.id}
-            state={state}
-            heading={choiceHeading(state, name)}
-            source={choiceSource(state)}
-            actions={allowed}
-            manualCards={[]}
-            onAction={take}
-            labelOf={(action) => actionLabel(state, action)}
-            model={model}
-          />
-        ) : null
-      }
-    />
+    <div className="gojisim">
+      <BoardView
+        model={model}
+        prompt={coach}
+        actions={allowed}
+        locked={allowed.length === 0}
+        onAction={take}
+        labelOf={(action) => actionLabel(state, action)}
+        highlight={highlight}
+        name={name}
+        beside={
+          reporting ? (
+            <ReportModal
+              kind="bug"
+              name={settings.reporterName}
+              onSubmit={(reporter, text, _move, community) =>
+                void sendReport(reporter, text, community)
+              }
+              onCancel={() => setReporting(false)}
+            />
+          ) : playerChoice ? (
+            <ChoiceModal
+              key={state.pendingChoice?.id}
+              state={state}
+              heading={choiceHeading(state, name)}
+              source={choiceSource(state)}
+              actions={allowed}
+              manualCards={[]}
+              onAction={take}
+              labelOf={(action) => actionLabel(state, action)}
+              model={model}
+              onePickAtATime
+            />
+          ) : null
+        }
+      />
+    </div>
   );
 }

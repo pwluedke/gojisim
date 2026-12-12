@@ -1,0 +1,508 @@
+{
+  "id": "esd02",
+  "title": "Play Heisei Series Godzilla (ESD02) against Godzilla Minus One",
+  "seed": "tutorial-esd02-120",
+  "player": "esd02",
+  "playerSeat": "P1",
+  "firstPlayer": "P1",
+  "steps": [
+    {
+      "who": "player",
+      "move": {
+        "type": "gainRage",
+        "card": "ESD02-006"
+      },
+      "coach": "You play the first turn. Your monster deck is its own pile; your monster starts in your zone 1, and you hold five cards. Each turn runs start, main, counter and end phases. Discard Godzilla (1995) for rage. Each rage adds 5,000 to your monster's threat until the start of your next turn, so it's harder to counter on the bot's turn.",
+      "rule": "6.3.1",
+      "highlight": {
+        "card": "ESD02-006"
+      }
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "gainRage",
+        "card": "ESD02-005"
+      },
+      "coach": "Discard Godzilla (1993) for rage (+5,000 threat).",
+      "rule": "8.4",
+      "highlight": {
+        "card": "ESD02-005"
+      }
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "pass"
+      },
+      "coach": "End your main phase. In your end phase your monster advances 1 zone (it stops at zone 8).",
+      "rule": "7.5.2"
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "playBattle",
+        "card": "ESD01-008",
+        "zone": 8,
+        "onTop": false
+      },
+      "coach": "The bot played Shinseimaru into zone 8: more counter power against your monster."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "playBattle",
+        "card": "ESD01-008",
+        "zone": 4,
+        "onTop": false
+      },
+      "coach": "The bot played Shinseimaru into zone 4: more counter power against your monster."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "pass"
+      },
+      "coach": "The bot ended its turn."
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "pass"
+      },
+      "coach": "Nothing in your hand helps this turn. End your main phase.",
+      "rule": "7.5.2"
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "gainRage",
+        "card": "ESD01-006"
+      },
+      "coach": "The bot discarded Godzilla (2023) for rage: its monster's threat went up."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "pass"
+      },
+      "coach": "The bot ended its turn."
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "pass"
+      },
+      "coach": "Nothing in your hand helps this turn. End your main phase.",
+      "rule": "7.5.2"
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "playBattle",
+        "card": "ESD01-009",
+        "zone": 2,
+        "onTop": false
+      },
+      "coach": "The bot played Reinforcements into zone 2: more counter power against your monster."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "pass"
+      },
+      "coach": "The bot ended its turn."
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "choose",
+        "card": "ESD01-009"
+      },
+      "coach": "In each counter phase, your battle cards' total counter power is compared with the opponent's threat. At least equal: you counter it, it moves back and ranks up. The bot countered your monster: it moved back and ranked up. Godzilla (1989): choose Reinforcements to destroy it.",
+      "rule": "10.5.3",
+      "highlight": {
+        "card": "ESD01-009"
+      }
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "playBattle",
+        "card": "ESD02-008",
+        "zone": 3,
+        "onTop": false
+      },
+      "coach": "Play Battra (Larva) into zone 3. Battle cards in your zones add up to your counter power, which is how you stop the bot's monster.",
+      "rule": "8.2",
+      "highlight": {
+        "zone": 3
+      }
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "gainRage",
+        "card": "ESD02-003"
+      },
+      "coach": "Discard Godzilla (1992) for rage (+5,000 threat).",
+      "rule": "8.4",
+      "highlight": {
+        "card": "ESD02-003"
+      }
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "invade",
+        "card": "ESD02-010"
+      },
+      "coach": "Invade: discard Mothra (Imago) (1992) (2 claws), and your monster advances 1 zone for each claw on it.",
+      "rule": "8.6",
+      "highlight": {
+        "card": "ESD02-010"
+      }
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "activateStrategy",
+        "card": "ESD02-014",
+        "strategyZone": 1
+      },
+      "coach": "Activate The Legend of Infant Island. A strategy card's effect happens right away.",
+      "rule": "8.3",
+      "highlight": {
+        "card": "ESD02-014"
+      }
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "choose",
+        "card": "ESD02-011",
+        "copy": 3
+      },
+      "coach": "The Legend of Infant Island: choose Battra (Imago) to evolve into it.",
+      "rule": "12.6.2",
+      "highlight": {
+        "card": "ESD02-011"
+      }
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "pass"
+      },
+      "coach": "End your main phase.",
+      "rule": "7.5.2"
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "invade",
+        "card": "ESD01-002"
+      },
+      "coach": "The bot invaded: its monster advanced."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "choose",
+        "card": "ESD01-006",
+        "copy": 1
+      },
+      "coach": "The bot's Godzilla (2023) picked Godzilla (2023)."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "playMonster",
+        "card": "ESD01-006",
+        "copy": 1
+      },
+      "coach": "The bot played Godzilla (2023) on top of its monster: a higher rank and threat."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "playBattle",
+        "card": "ESD01-012",
+        "zone": 3,
+        "onTop": false,
+        "copy": 1
+      },
+      "coach": "The bot played Godzilla (2023) into zone 3: more counter power against your monster."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "playBattle",
+        "card": "ESD01-012",
+        "zone": 4,
+        "onTop": false,
+        "copy": 1
+      },
+      "coach": "The bot played Godzilla (2023) into zone 4: more counter power against your monster."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "playBattle",
+        "card": "ESD01-012",
+        "zone": 1,
+        "onTop": false
+      },
+      "coach": "The bot played Godzilla (2023) into zone 1: more counter power against your monster."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "pass"
+      },
+      "coach": "The bot ended its turn."
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "playBattle",
+        "card": "ESD02-009",
+        "zone": 8,
+        "onTop": false
+      },
+      "coach": "You countered the bot's monster: it moved back and ranked up. The bot countered your monster: it moved back and ranked up. Play Super-X into zone 8.",
+      "rule": "8.2",
+      "highlight": {
+        "zone": 8
+      }
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "pass"
+      },
+      "coach": "End your main phase.",
+      "rule": "7.5.2"
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "gainRage",
+        "card": "ESD01-006"
+      },
+      "coach": "The bot discarded Godzilla (2023) for rage: its monster's threat went up."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "pass"
+      },
+      "coach": "The bot ended its turn."
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "invade",
+        "card": "ESD02-008"
+      },
+      "coach": "You countered the bot's monster: it moved back and ranked up. The bot countered your monster: it moved back and ranked up. Invade: discard Battra (Larva) (1 claw).",
+      "rule": "8.6",
+      "highlight": {
+        "card": "ESD02-008"
+      }
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "choose",
+        "option": "yes"
+      },
+      "coach": "Choose Yes to use Godzilla (1994).",
+      "rule": "10.5.4"
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "choose",
+        "card": "ESD02-012",
+        "copy": 1
+      },
+      "coach": "Godzilla (1994): choose Mechagodzilla (1993) to destroy it.",
+      "rule": "5.7.1",
+      "highlight": {
+        "card": "ESD02-012"
+      }
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "gainRage",
+        "card": "ESD02-003"
+      },
+      "coach": "Discard Godzilla (1992) for rage (+5,000 threat).",
+      "rule": "8.4",
+      "highlight": {
+        "card": "ESD02-003"
+      }
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "playMonster",
+        "card": "ESD02-006"
+      },
+      "coach": "Play Godzilla (1995) on top of your monster. Its rank goes up, and so does its threat.",
+      "rule": "8.5",
+      "highlight": {
+        "card": "ESD02-006"
+      }
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "pass"
+      },
+      "coach": "End your main phase.",
+      "rule": "7.5.2"
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "playBattle",
+        "card": "ESD01-009",
+        "zone": 8,
+        "onTop": false
+      },
+      "coach": "The bot played Reinforcements into zone 8: more counter power against your monster."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "invade",
+        "card": "ESD01-016"
+      },
+      "coach": "The bot invaded: its monster advanced."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "playBattle",
+        "card": "ESD01-011",
+        "zone": 2,
+        "onTop": false
+      },
+      "coach": "The bot played Godzilla (2023) into zone 2: more counter power against your monster."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "playMonster",
+        "card": "ESD01-003",
+        "copy": 1
+      },
+      "coach": "The bot played Godzilla (2023) on top of its monster: a higher rank and threat."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "playBattle",
+        "card": "ESD01-009",
+        "zone": 5,
+        "onTop": false
+      },
+      "coach": "The bot played Reinforcements into zone 5: more counter power against your monster."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "playBattle",
+        "card": "ESD01-008",
+        "zone": 6,
+        "onTop": false
+      },
+      "coach": "The bot played Shinseimaru into zone 6: more counter power against your monster."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "gainRage",
+        "card": "ESD01-003"
+      },
+      "coach": "The bot discarded Godzilla (2023) for rage: its monster's threat went up."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "activateStrategy",
+        "card": "ESD01-015",
+        "strategyZone": 1
+      },
+      "coach": "The bot activated Operation Wadatsumi."
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "choose",
+        "card": "ESD02-014"
+      },
+      "coach": "The bot's Operation Wadatsumi makes you discard 3 cards from your hand: choose The Legend of Infant Island first.",
+      "rule": "5.7.2",
+      "highlight": {
+        "card": "ESD02-014"
+      }
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "choose",
+        "card": "ESD02-015"
+      },
+      "coach": "Operation Wadatsumi: choose Burning Godzilla's Rampage to discard it.",
+      "rule": "5.7.2",
+      "highlight": {
+        "card": "ESD02-015"
+      }
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "choose",
+        "card": "ESD02-012"
+      },
+      "coach": "Operation Wadatsumi: choose Mechagodzilla (1993) to discard it.",
+      "rule": "5.7.2",
+      "highlight": {
+        "card": "ESD02-012"
+      }
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "gainRage",
+        "card": "ESD01-005"
+      },
+      "coach": "The bot discarded Godzilla (2023) for rage: its monster's threat went up."
+    },
+    {
+      "who": "bot",
+      "move": {
+        "type": "pass"
+      },
+      "coach": "The bot ended its turn."
+    },
+    {
+      "who": "player",
+      "move": {
+        "type": "invade",
+        "card": "ESD02-014",
+        "copy": 1
+      },
+      "coach": "Invade: discard The Legend of Infant Island (2 claws). Your monster invades from zone 8 with no battle card in the bot's zone 8: you win!",
+      "rule": "8.6",
+      "highlight": {
+        "card": "ESD02-014"
+      }
+    }
+  ],
+  "ends": "win"
+}
