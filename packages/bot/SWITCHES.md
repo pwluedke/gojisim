@@ -308,6 +308,12 @@ Default 1 · built · from #501
 
 Card rule 35's price for the Heat Ray family (ESD01-016, EBP04-084, EPR-005, EBP03-072, PR-014), measured from game records: 10,000 counter power instead of the 5,000 estimate. Spends under 3,000 went with clearly worse results and spends of 10,000 and over with clearly better; 5,000 to 9,999 sat below average for the bot. Needs `removalPrice` on.
 
+### `removalRank`
+
+Default 1 · built · from #501
+
+Card rule 35's target ranking (#501 gap 1, Paul's Nov 20 design from a talk with BFW182): a removal card's target score is its best target's, every target it can pick scored (at most 24 ways through its picks), not the first option's. It's spent only when that best score meets the price. At the removal's own pick, the targets that score highest are favored. Needs `removalPrice` on.
+
 ### `removalThreatIfLeft`
 
 Default 1 · built · from #501
