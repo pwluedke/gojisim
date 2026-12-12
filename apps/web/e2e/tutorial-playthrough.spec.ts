@@ -59,7 +59,8 @@ for (const id of ["esd01", "esd02"])
     const done = page.getByTestId("tutorial-done");
     for (let moves = 0; ; moves++) {
       expect(moves, "more player moves than any script has").toBeLessThan(60);
-      await expect(text.or(done)).toBeVisible({ timeout: 15_000 });
+      // The bot's moves play first, 1.1 s each: ESD01 has a run of 12 (13 s and more on CI).
+      await expect(text.or(done)).toBeVisible({ timeout: 60_000 });
       if (await done.isVisible()) break;
       const before = await text.textContent();
       await playerMove(page);
