@@ -753,6 +753,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
         settings.removalThreatIfLeft > 0,
         settings.removalBoost > 0,
         settings.removalRank > 0,
+        settings.removalGuard > 0,
       );
       if (below.length > 0) {
         input.trace?.rule("card rule 35", "against", below);
@@ -774,6 +775,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
             : REMOVAL_PRICE,
           settings.removalThreatIfLeft > 0,
           settings.removalBoost > 0,
+          settings.removalGuard > 0,
         );
         if (best.length > 0) {
           input.trace?.rule("card rule 35", "favored", best);

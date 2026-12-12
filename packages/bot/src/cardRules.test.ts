@@ -20,12 +20,14 @@ import { describe, expect, it } from "vitest";
 import {
   blockingPlays,
   boostOf,
+  REMOVAL_PRICE,
   REMOVAL_PRICE_MEASURED,
   invasionWinsNextTurn,
   cardRulesDead,
   removalBelowPrice,
   removalBestPicks,
   removalVerdicts,
+  protectsOthers,
   threatIfLeft,
   enterAwakening,
   hasRevenge,
@@ -1187,6 +1189,45 @@ describe(
       expect(king.below).toBe(false);
       // Nothing in the column: a score of 0, below the price.
       expect(score(3, "EBP04-056", 5).v?.score).toBe(0);
+    });
+
+    it("rule 35, guard bonus (#501 gap 2, `removalGuard`; the sheet's \"guards something they need\"): +3,000 for a target that protects its owner's other cards, and +3,000 once when the removal breaks their counter", () => {
+      const heatRay = (target: string, low = false) => {
+        const { state, p1 } = withGodzilla1995();
+        const p2 = state.players[1] as PlayerState;
+        // Your monster in zone 3: Heat Ray ESD01-016 hits their zones 2, 3 and 8 (its column).
+        p1.monsterPosition = 3;
+        // A 5,000-threat monster (Godzilla (1954) EBP01-001), so a 7,000 card makes their counter.
+        if (low) p1.invadingMonsterZone = [add(state, real("EBP01-001"), "P1")];
+        for (const z of [1, 2, 3, 4, 5, 6, 7, 8] as const) {
+          p1.zones[z] = [];
+          p2.zones[z] = [];
+        }
+        p2.zones[2] = [[add(state, real(target), "P2")]];
+        p1.hand = [add(state, real("ESD01-016"), "P1")];
+        const legal = getLegalActions(state, "P1");
+        const at = (guard: boolean) =>
+          removalVerdicts(
+            state,
+            legal,
+            "P1",
+            REMOVAL_PRICE,
+            false,
+            false,
+            true,
+            guard,
+          )[0]?.score;
+        return { on: at(true), off: at(false) };
+      };
+      // Little Godzilla EBP04-048 (4,000): its strategy cards can't be destroyed by you.
+      expect(protectsOthers("EBP04-048")).toBe(true);
+      expect(protectsOthers("EBP01-075")).toBe(false);
+      expect(heatRay("EBP04-048")).toEqual({ off: 4000, on: 7000 });
+      // Anguirus (2004) EBP02-016 (7,000) makes their counter against a 5,000 threat: removing it
+      // breaks the counter.
+      expect(heatRay("EBP02-016", true)).toEqual({ off: 7000, on: 10000 });
+      // Against the 50,000 threat their counter isn't made either way: no bonus.
+      expect(heatRay("EBP02-016")).toEqual({ off: 7000, on: 7000 });
     });
 
     it("rule 35, target ranking (#501 gap 1, `removalRank`): a removal that picks its target scores its best target, not its first option, and at its pick the best target is favored", () => {
