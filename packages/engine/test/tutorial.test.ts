@@ -75,6 +75,14 @@ describe("#624: tutorial scripts", () => {
       // screen skips its caption).
       for (const step of script.steps.filter((x) => x.who === "player"))
         expect(step.coach.trim().length, file).toBeGreaterThan(0);
+      // #633 (8.5.1, 8.5.1.1): a monster card played on top is the same rank, so a monster play's
+      // text never says the rank goes up; the monster gains 1 rage.
+      for (const step of script.steps.filter(
+        (x) => x.move.type === "playMonster",
+      )) {
+        expect(step.coach, file).not.toMatch(/rank goes up|higher rank/);
+        expect(step.coach, file).toMatch(/rage/);
+      }
       // #624's rule items, each taught on one of the player's steps: setup (6.3.1), advancing
       // in the end phase (7.5.2), battle cards (8.2), strategy cards (8.3), rage (8.4), monster
       // cards from hand (8.5) and invading (8.6). Being countered and the win are checked by

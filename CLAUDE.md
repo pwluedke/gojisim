@@ -35,6 +35,7 @@
 
 ## Git
 
+- Working copies (Paul, Dec 11): when a PR merges, move its `gojisim-*` working copy into `~/projects/_to_delete/` (never `rm`; Paul empties it), run `git worktree prune` in the repo it belongs to, and say so in the merge follow-up post. A copy with uncommitted changes, unpushed commits or an open PR stays; push old work to a `parked/<name>` branch first.
 - Never push to main without Paul's approval. Work on a branch, open a PR. PR descriptions follow `.github/pull_request_template.md` (What changed, Release notes, Decisions, Tests, the Done checklist, `Closes #N`); issues use the forms in `.github/ISSUE_TEMPLATE/`.
 
 ## Release notes

@@ -221,7 +221,7 @@
         "card": "ESD01-006",
         "copy": 1
       },
-      "coach": "The bot played Godzilla (2023) on top of its monster: a higher rank and threat."
+      "coach": "The bot played Godzilla (2023) on top of its monster: +1 rage and the new card's threat."
     },
     {
       "who": "bot",
@@ -351,7 +351,7 @@
         "type": "playMonster",
         "card": "ESD02-006"
       },
-      "coach": "Play Godzilla (1995) on top of your monster. Its rank goes up, and so does its threat.",
+      "coach": "Play Godzilla (1995) on top of your monster. It must be the same rank and share a trait, so the rank stays: your monster gains 1 rage and takes the new card's threat.",
       "rule": "8.5",
       "highlight": {
         "card": "ESD02-006"
@@ -400,7 +400,7 @@
         "card": "ESD01-003",
         "copy": 1
       },
-      "coach": "The bot played Godzilla (2023) on top of its monster: a higher rank and threat."
+      "coach": "The bot played Godzilla (2023) on top of its monster: +1 rage and the new card's threat."
     },
     {
       "who": "bot",

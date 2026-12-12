@@ -430,7 +430,7 @@
         "type": "playMonster",
         "card": "ESD01-006"
       },
-      "coach": "You countered the bot's monster: it moved back and ranked up. Play Godzilla (2023) on top of your monster. Its rank goes up, and so does its threat.",
+      "coach": "You countered the bot's monster: it moved back and ranked up. Play Godzilla (2023) on top of your monster. It must be the same rank and share a trait, so the rank stays: your monster gains 1 rage and takes the new card's threat.",
       "rule": "8.5",
       "highlight": {
         "card": "ESD01-006"
