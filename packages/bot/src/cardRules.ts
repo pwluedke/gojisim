@@ -1729,6 +1729,7 @@ export function removalBestPicks(
     ifLeft,
     boost,
     true,
+    guard,
   );
   if (verdicts.length < 2) return [];
   const top = Math.max(...verdicts.map((v) => v.score));
