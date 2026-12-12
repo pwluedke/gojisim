@@ -57,3 +57,18 @@ export function groupOptions(
     ]);
   return Object.fromEntries([...own, ...registered]);
 }
+
+/**
+ * #493-#496: every registered (private) switch's option, whatever its group, for the `combo` rules
+ * that run for every deck: its setting when given, else its default.
+ */
+export function registeredOptions(
+  settings: SwitchSettings,
+): Record<string, boolean> {
+  return Object.fromEntries(
+    registeredSwitches().map((s) => [
+      s.option ?? s.name,
+      Number((settings as Record<string, unknown>)[s.name] ?? s.default) > 0,
+    ]),
+  );
+}
