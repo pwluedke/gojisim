@@ -12,6 +12,7 @@ import {
   type PlayerState,
 } from "../src";
 import { counterMonster } from "../src/counter";
+import { checkTiming } from "../src/rules";
 import { checkInvariants } from "../src/invariants";
 import { setTestAbilities } from "../src/testing";
 import {
@@ -313,6 +314,56 @@ describe("EBP04-033, EBP04-034 Kaizer Ghidorah: the next monster after a counter
       expect(me.invadingMonsterZone.at(-1)?.cardId).toBe(real(kaizer).id);
       expect(state.pendingLosses).toEqual([]);
     });
+
+  // #618's follow-up: the [enter] abilities through a real counter (5.15.1.2, then 5.11's entry,
+  // resolved at the next check timing, 10.6.2), now that the hand play is gone.
+  /** Battle cards of `colors` different colors in my discard pile (Red, Blue, Green). */
+  const discardColors = (state: GameState, me: PlayerState, colors: number) => {
+    for (const n of ["ESD01-008", "ESD02-007", "ESD05-003"].slice(0, colors))
+      inDiscard(state, me, real(n));
+  };
+  const enterAfterCounter = (state: GameState, me: PlayerState) => {
+    counterMonster(state, me);
+    checkTiming(state, "7.4.4");
+    return settle(state);
+  };
+
+  it("EBP04-033's [enter] after a real counter: 3 colors in the discard pile, their rage goes down by 1 (5.15.1.2, 10.6.2)", () => {
+    const { state, me } = start("EBP04-032", ["EBP04-033"]);
+    const opp = opponentOf(state, me);
+    discardColors(state, me, 3);
+    opp.rage = 2;
+    const after = enterAfterCounter(state, me);
+    expect(self(after, me).invadingMonsterZone.at(-1)?.cardId).toBe(
+      real("EBP04-033").id,
+    );
+    expect(self(after, opp).rage).toBe(1);
+  });
+
+  it("EBP04-033's [enter] with only 2 colors in the discard pile: their rage stays", () => {
+    const { state, me } = start("EBP04-032", ["EBP04-033"]);
+    const opp = opponentOf(state, me);
+    discardColors(state, me, 2);
+    opp.rage = 2;
+    expect(self(enterAfterCounter(state, me), opp).rage).toBe(2);
+  });
+
+  it("EBP04-034's [enter] after a real counter: 3 colors in the discard pile, their rank 5 or lower battle card is destroyed (5.15.1.2, 10.6.2)", () => {
+    const { state, me } = start("EBP04-032", ["EBP04-034"]);
+    const opp = opponentOf(state, me);
+    discardColors(state, me, 3);
+    const target = place(state, opp, real("ESD01-008"), 2);
+    const after = enterAfterCounter(state, me);
+    expect(self(after, me).invadingMonsterZone.at(-1)?.cardId).toBe(
+      real("EBP04-034").id,
+    );
+    const zones = Object.values(self(after, opp).zones).flat(2);
+    expect(zones.map((c) => c.instanceId)).not.toContain(target.instanceId);
+    // A card that moves to another area is a new instance there: match it by card.
+    expect(self(after, opp).discard.map((c) => c.cardId)).toContain(
+      real("ESD01-008").id,
+    );
+  });
 
   it("5.15.1.2, Q23: Monster X I countered: Kaizer Ghidorah III isn't offered (the rank must be II + 1)", () => {
     const { state, me } = start("EBP04-031", ["EBP04-033"]);
