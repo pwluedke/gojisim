@@ -29,6 +29,7 @@ import { cfPlanDead } from "./cfPlan";
 import { cfTargetDead } from "./cfTarget";
 import {
   groupOptions,
+  registeredOptions,
   SWITCH_DEFAULTS,
   type SwitchSettings,
 } from "./switches/settings";
@@ -56,6 +57,7 @@ import {
 } from "./cardRules";
 import { type FestOptions, festVerdict } from "./festPlan";
 import { hasPlan, noPlanVerdict } from "./noPlan";
+import { comboVerdict } from "./comboVerdict";
 import {
   type SpaceGOptions,
   spacegCostDead,
@@ -842,6 +844,30 @@ export function search(input: BotInput, settings: IsmctsSettings) {
             festPlan: settings.festPlan > 0,
             spacegPlan: settings.spacegPlan > 0,
           },
+        ),
+      );
+      if (against.size > 0)
+        for (const a of input.legalActions)
+          if (a.type !== "concede" && !against.has(a))
+            favored.set(
+              actionKey(first, a),
+              Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
+            );
+    }
+    // #493-#496: the play guides' combo lines (private rules, every deck), a preference like the
+    // plans. Nothing is registered there in the web bot.
+    if (iterations === 1 && settings.rules > 0) {
+      const first = state;
+      const against = withTrace(input.trace, () =>
+        comboVerdict(
+          first,
+          input.legalActions,
+          me,
+          input.knowledge.decks[me],
+          input.knowledge.decks[
+            first.players.find((p) => p.id !== me)?.id ?? ""
+          ],
+          registeredOptions(settings),
         ),
       );
       if (against.size > 0)

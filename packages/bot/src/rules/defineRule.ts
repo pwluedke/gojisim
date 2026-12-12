@@ -47,7 +47,11 @@ interface RuleBase {
 }
 
 export interface PlanRule extends RuleBase {
-  where: "wrangler" | "tangler" | "spaceg";
+  /**
+   * The plan whose verdict the rule adds to. `combo` (#493-#496): every deck, after the plans; a
+   * rule there checks its own deck (the play guides' combo lines, kept in gojisim-private).
+   */
+  where: "wrangler" | "tangler" | "spaceg" | "combo";
   apply(ctx: PlanRuleContext): void;
 }
 
