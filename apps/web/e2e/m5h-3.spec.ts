@@ -58,6 +58,45 @@ test("Showa Poster's fight card: boxed deck names in Dela Gothic One over a star
     ).toBe(true);
 });
 
+test("#480 (R-49): in Showa Poster, the bot's level is on its own line under a short deck name, smaller, and both are centered", async ({
+  page,
+}) => {
+  const list = readFileSync(
+    new URL(
+      "../../../packages/cards/data/decks/esd02-starter.txt",
+      import.meta.url,
+    ),
+    "utf8",
+  );
+  // A short name leaves room beside it, where the level used to sit.
+  await importInDeckbuilder(page, list, "Short");
+  await page.goto("/play");
+  await page
+    .getByTestId("deck-P2")
+    .selectOption(
+      (await page
+        .getByTestId("deck-P2")
+        .locator("option", { hasText: "Short" })
+        .getAttribute("value")) ?? "",
+    );
+  await page.getByTestId("start-game").click();
+  await page.getByTestId("first-pick-card-0").click();
+  await page.getByTestId("first-pick-continue").click();
+  await expect(page.getByTestId("fight-deck-opp")).toHaveText("Short");
+  const [name, bot, card] = [
+    await page.getByTestId("fight-deck-opp").boundingBox(),
+    await page.getByTestId("fight-bot-opp").boundingBox(),
+    await page.getByTestId("fight-card").boundingBox(),
+  ];
+  expect(bot?.y ?? 0).toBeGreaterThanOrEqual(
+    (name?.y ?? 0) + (name?.height ?? 0) - 1,
+  );
+  expect(bot?.height ?? 0).toBeLessThan(name?.height ?? 0);
+  const middle = (b: typeof card) => (b?.x ?? 0) + (b?.width ?? 0) / 2;
+  expect(Math.abs(middle(name) - middle(card))).toBeLessThan(3);
+  expect(Math.abs(middle(bot) - middle(card))).toBeLessThan(3);
+});
+
 /** The M5h-3 fight card's own design (Anton and Bungee): Showa Poster restyles it (below). */
 const greyTheme = (page: Page) =>
   page.addInitScript(() =>
