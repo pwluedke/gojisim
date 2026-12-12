@@ -28,6 +28,7 @@ import {
   removalBestPicks,
   removalVerdicts,
   protectsOthers,
+  cardEffectsWorth,
   threatIfLeft,
   enterAwakening,
   hasRevenge,
@@ -1189,6 +1190,58 @@ describe(
       expect(king.below).toBe(false);
       // Nothing in the column: a score of 0, below the price.
       expect(score(3, "EBP04-056", 5).v?.score).toBe(0);
+    });
+
+    it("rule 35, threat if left's cards (#501 gap 3, `removalCardValue`; Paul, Dec 11: 5,000 a card): the cards a target's effects that come again draw its owner, net of their own discards, and make you discard", () => {
+      const triggered = (on: string, effects: object[]) => ({
+        kind: "triggered",
+        trigger: { on },
+        effects,
+      });
+      // Draw 2 each start phase: 2 cards.
+      expect(
+        cardEffectsWorth(
+          [
+            triggered("phaseBegins", [
+              { effect: "draw", player: "you", count: 2 },
+            ]),
+          ],
+          5,
+        ),
+      ).toBe(2);
+      // A draw-then-discard of their own (Orga's shape, but coming again): 0.
+      expect(
+        cardEffectsWorth(
+          [
+            triggered("phaseBegins", [
+              { effect: "draw", player: "you", count: 1 },
+              { effect: "discard", player: "you", count: { exact: 1 } },
+            ]),
+          ],
+          5,
+        ),
+      ).toBe(0);
+      // You discard up to 1, and down to 3 from a hand of 5: 1 + 2.
+      expect(
+        cardEffectsWorth(
+          [
+            triggered("invading", [
+              { effect: "discard", player: "opponent", count: { upTo: 1 } },
+            ]),
+            triggered("rageChanged", [
+              { effect: "discardDownTo", player: "opponent", size: 3 },
+            ]),
+          ],
+          5,
+        ),
+      ).toBe(3);
+      // An [enter] has already happened: it isn't a threat if left.
+      expect(
+        cardEffectsWorth(
+          [triggered("enter", [{ effect: "draw", player: "you", count: 2 }])],
+          5,
+        ),
+      ).toBe(0);
     });
 
     it("rule 35, guard bonus (#501 gap 2, `removalGuard`; the sheet's \"guards something they need\"): +3,000 for a target that protects its owner's other cards, and +3,000 once when the removal breaks their counter", () => {

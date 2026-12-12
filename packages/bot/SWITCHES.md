@@ -296,6 +296,12 @@ Default 1 · built · from #622
 
 Card rule 35's boost (#622, a tester's report): a removal target is worth the most of its own counter power, the drop in its owner's total counter power when it goes, and the counter power its abilities can add to their other cards (read from its data: City of Tokyo ESD01-010's two +5,000 bonuses to their zone 8 card). So removal goes to the card that adds the most counter power, even one printed with 0. Needs `removalPrice` on.
 
+### `removalCardValue`
+
+Default 5000 counter power per card (0 is off) · built · from #501
+
+Card rule 35's threat if left, its last term (#501 gap 3, Paul's Nov 20 design; Paul set the value Dec 11): each card a removal target's effects would draw its owner, net of their own discards (a draw-then-discard counts 0), and each card they'd make you discard, is worth this much counter power. The default is 5,000, the same as a rage. 0 leaves cards out. Only effects that come again count, not [enter]. Needs `removalPrice` and `removalThreatIfLeft` on.
+
 ### `removalGuard`
 
 Default 1 · built · from #501
