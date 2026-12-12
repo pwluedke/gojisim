@@ -2154,9 +2154,10 @@
   color: var(--color-marigold);
 }
 
+/* #480 (R-49): its own line under the deck name, centered (`table` keeps it as wide as its text). */
 :global([data-theme="showa"]) .fightBot {
-  display: inline-block;
-  margin-top: 2px;
+  display: table;
+  margin: 2px auto 0;
   padding: 0 6px;
   background: var(--color-panel);
   color: var(--color-ink);
