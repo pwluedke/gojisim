@@ -21,7 +21,7 @@ function official(file: string, id: PlayerId): PlayerSetup {
   return { id, monsterDeck: deck.monsterDeck, mainDeck: deck.mainDeck };
 }
 
-const decks = [
+const decks: [PlayerSetup, PlayerSetup] = [
   official("esd01-starter.txt", "P1"),
   official("esd02-starter.txt", "P2"),
 ];
