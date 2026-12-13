@@ -19,6 +19,8 @@ import {
   declineRematch,
   historyBoard,
   joinRoom,
+  advisorAllowed,
+  setAdvisor,
   openGames,
   phaseOf,
   pickCards,
@@ -354,6 +356,9 @@ export function attachH2h(
       if (!allowed(player.id, "create"))
         return { ok: false, error: "rate-limited" };
       const mode = body["mode"] === "tournament" ? "tournament" : "casual";
+      // #478 phase 4: the Advisor may be allowed in a casual game only.
+      const advisor = advisorAllowed(mode, body["advisor"]);
+      if (!advisor.ok) return advisor;
       const deck = resolveDeck(
         db,
         player.id,
@@ -376,6 +381,7 @@ export function attachH2h(
         now: now(),
         ...(claimAfterMs === undefined ? {} : { claimAfterMs }),
         listed: body["listed"] === true,
+        advisor: body["advisor"] === true,
       });
       rooms.set(gameId, room);
       await enter(room, "P1");
@@ -417,6 +423,8 @@ export function attachH2h(
         mode: room.data.mode,
         phase: phaseOf(room),
         seat,
+        // #478 phase 4: the joiner is asked to agree to the Advisor.
+        advisor: !!room.data.advisor,
       };
     });
 
@@ -477,12 +485,17 @@ export function attachH2h(
           new Date(now()),
         );
         if (!deck.ok) return deck;
-        const result = joinRoom(room, {
-          playerId: player.id,
-          name: player.displayName,
-          deckName: deck.deckName,
-          deck: deck.deck,
-        });
+        const result = joinRoom(
+          room,
+          {
+            playerId: player.id,
+            name: player.displayName,
+            deckName: deck.deckName,
+            deck: deck.deck,
+          },
+          undefined,
+          body["advisor"] === true,
+        );
         if (!result.ok) return result;
       }
       const seat = seatOf(room, player.id) as SeatId;
@@ -504,6 +517,23 @@ export function attachH2h(
     on("leave", async () => {
       await leave();
       return { ok: true };
+    });
+
+    /**
+     * #478 phase 4: turns the player's own Advisor on or off in a game where both agreed; the
+     * other player sees it. Turned on, the answer carries the player's own deck (never the
+     * other's) for the Advisor in their browser.
+     */
+    on("advisor", async (body) => {
+      const at = mine(body);
+      if (!at) return { ok: false, error: "not-in-game" };
+      const turnOn = body["on"] === true;
+      const result = await answer(at.room, () =>
+        setAdvisor(at.room, at.seat, turnOn),
+      );
+      if (!result.ok || !turnOn) return result;
+      const own = at.room.data.seats[at.seat]?.deck;
+      return { ok: true, deck: own ?? null };
     });
 
     on("pick", async (body) => {

@@ -1,3 +1,4 @@
+import type { Decklist } from "@gojisim/bot";
 import type { Action } from "@gojisim/engine";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Socket } from "socket.io-client";
@@ -32,7 +33,12 @@ export interface OnlinePlay {
   seat: "P1" | "P2" | null;
   /** Whether the first rejoin has answered (until then the seat isn't known). */
   checked: boolean;
-  join: (deck: DeckChoice) => Promise<boolean>;
+  /** #478 phase 4: `advisor`, the joiner agrees to the Advisor in a game that allows it. */
+  join: (deck: DeckChoice, advisor?: boolean) => Promise<boolean>;
+  /** #478 phase 4: turns this player's own Advisor on or off (in a game where both agreed). */
+  setAdvisor: (on: boolean) => void;
+  /** #478 phase 4: this player's own deck, from the server once their Advisor is on. */
+  advisorDeck: Decklist | null;
   pick: (card: 0 | 1) => void;
   takeAction: (action: Action) => void;
   takeChoices: (optionIds: readonly string[], done: boolean) => void;
@@ -56,6 +62,7 @@ export function useOnline(gameId: string): OnlinePlay {
   const [error, setError] = useState<string | null>(null);
   const [seat, setSeat] = useState<"P1" | "P2" | null>(null);
   const [checked, setChecked] = useState(false);
+  const [advisorDeck, setAdvisorDeck] = useState<Decklist | null>(null);
   const socketRef = useRef<Socket | null>(null);
   const gameRef = useRef<OnlineState | null>(null);
   gameRef.current = game;
@@ -120,12 +127,18 @@ export function useOnline(gameId: string): OnlinePlay {
     clearError: () => setError(null),
     seat,
     checked,
-    join: async (deck) => {
-      const answer = await send("join", { deck });
+    join: async (deck, advisor = false) => {
+      const answer = await send("join", { deck, advisor });
       if (!answer?.ok) return false;
       setSeat(answer["seat"] as "P1" | "P2");
       return true;
     },
+    setAdvisor: (on) =>
+      void send("advisor", { on }).then((answer) => {
+        if (answer?.ok && on && answer["deck"])
+          setAdvisorDeck(answer["deck"] as Decklist);
+      }),
+    advisorDeck,
     pick: (card) => void send("pick", { card }),
     takeAction: (action) =>
       void (action.type === "concede"

@@ -76,6 +76,12 @@ export interface RoomData {
   invited?: string[];
   /** #251: a rematch offered at game over. */
   rematch?: Rematch;
+  /**
+   * #478 phase 4 (Paul, Nov 18): the Advisor in a casual game against a person. The creator
+   * allows it; the joiner agrees (`agreed`) or not, and only with both is it on for either.
+   * Each player then turns their own Advisor on or off, and the other sees it (`on`).
+   */
+  advisor?: { agreed: boolean | null; on: Record<SeatId, boolean> };
 }
 
 /**
@@ -122,6 +128,7 @@ export function createRoom({
   now,
   claimAfterMs,
   listed,
+  advisor,
 }: {
   gameId: string;
   seed: number;
@@ -132,6 +139,8 @@ export function createRoom({
   claimAfterMs?: number;
   /** M9d: list it in the lobby (otherwise only its link joins it). */
   listed?: boolean;
+  /** #478 phase 4: the creator allows the Advisor (casual games only; `advisorAllowed`). */
+  advisor?: boolean;
 }): Room {
   return {
     data: {
@@ -148,6 +157,9 @@ export function createRoom({
       endedAt: null,
       ...(claimAfterMs === undefined ? {} : { claimAfterMs }),
       ...(listed ? { listed: true } : {}),
+      ...(advisor
+        ? { advisor: { agreed: null, on: { P1: false, P2: false } } }
+        : {}),
     },
     states: [],
     presence: {
@@ -187,11 +199,33 @@ export function joinRoom(
   room: Room,
   player: SeatPlayer,
   pickFirst: () => SeatId = firstPicker,
+  /** #478 phase 4: in a game that allows the Advisor, whether the joiner agrees. */
+  advisorAgreed = false,
 ): Result {
   if (seatOf(room, player.playerId)) return ok;
   if (phaseOf(room) !== "waiting") return fail("full");
   room.data.seats.P2 = player;
   room.data.picker = pickFirst();
+  if (room.data.advisor) room.data.advisor.agreed = advisorAgreed;
+  return ok;
+}
+
+/**
+ * #478 phase 4: whether a game may be created with the Advisor allowed: casual only, never a
+ * Tournament game (Paul, Nov 18: never ranked or Tournament).
+ */
+export function advisorAllowed(mode: MatchMode, asked: unknown): Result {
+  if (asked !== true) return ok;
+  return mode === "casual" ? ok : fail("advisor-not-casual");
+}
+
+/** #478 phase 4: the Advisor is usable in this game: allowed by the creator, agreed by the joiner. */
+export const advisorOn = (room: Room) => room.data.advisor?.agreed === true;
+
+/** #478 phase 4: `seat` turns their own Advisor on or off; the other player sees it. */
+export function setAdvisor(room: Room, seat: SeatId, on: boolean): Result {
+  if (!advisorOn(room) || !room.data.advisor) return fail("advisor-off");
+  room.data.advisor.on[seat] = on;
   return ok;
 }
 
@@ -689,6 +723,11 @@ export interface SeatMessage {
    * an undo (`seq` went down) or a (re)join; the client then asks for what it lacks.
    */
   steps: Step[];
+  /**
+   * #478 phase 4: the game's Advisor: `allowed` once both agreed (`null` before the joiner
+   * answered), and whose is on. Missing in a game that doesn't allow it.
+   */
+  advisor?: { allowed: boolean | null; you: boolean; opponent: boolean };
 }
 
 export function seatMessage(
@@ -738,6 +777,15 @@ export function seatMessage(
       canOffer: canRematch(room, seat),
     },
     steps,
+    ...(room.data.advisor
+      ? {
+          advisor: {
+            allowed: room.data.advisor.agreed,
+            you: room.data.advisor.on[seat],
+            opponent: room.data.advisor.on[other],
+          },
+        }
+      : {}),
   };
 }
 

@@ -41,6 +41,9 @@ import {
   stepsFor,
   sweepVerdict,
   abandon,
+  advisorAllowed,
+  advisorOn,
+  setAdvisor,
 } from "./room.js";
 
 const GAME_ID = "0f8b6c3e-4b7a-4c1e-9d2a-5e6f7a8b9c0d";
@@ -602,5 +605,77 @@ describe("#251: a rematch at game over", () => {
     expect(offerRematch(room, "P2", bob).ok).toBe(true);
     expect(offerRematch(room, "P1", alice).ok).toBe(true);
     expect(rematchPlayers(room)).toEqual({ P1: alice, P2: bob });
+  });
+});
+
+describe("#478 phase 4 (Paul, Nov 18): the Advisor in a casual game against a person", () => {
+  const room = (allow: boolean, agree: boolean) => {
+    const r = createRoom({
+      gameId: GAME_ID,
+      seed: 42,
+      mode: "casual",
+      creator: alice,
+      now: 0,
+      advisor: allow,
+    });
+    joinRoom(r, bob, () => "P2", agree);
+    return r;
+  };
+
+  it("never in a Tournament game: asking for it there is refused", () => {
+    expect(advisorAllowed("tournament", true)).toEqual({
+      ok: false,
+      error: "advisor-not-casual",
+    });
+    expect(advisorAllowed("casual", true).ok).toBe(true);
+    expect(advisorAllowed("tournament", undefined).ok).toBe(true);
+  });
+
+  it("both agree per game: allowed by the creator and agreed by the joiner, else off for both", () => {
+    expect(advisorOn(room(true, true))).toBe(true);
+    expect(advisorOn(room(true, false))).toBe(false);
+    expect(advisorOn(room(false, true))).toBe(false);
+    const declined = room(true, false);
+    expect(setAdvisor(declined, "P1", true)).toEqual({
+      ok: false,
+      error: "advisor-off",
+    });
+    // A game that never allowed it says nothing about the Advisor.
+    expect(seatMessage(room(false, true), "P1", 0).advisor).toBeUndefined();
+  });
+
+  it("each player turns their own on; the other player sees it", () => {
+    const r = room(true, true);
+    expect(seatMessage(r, "P2", 0).advisor).toEqual({
+      allowed: true,
+      you: false,
+      opponent: false,
+    });
+    expect(setAdvisor(r, "P1", true).ok).toBe(true);
+    expect(seatMessage(r, "P1", 0).advisor).toMatchObject({
+      you: true,
+      opponent: false,
+    });
+    expect(seatMessage(r, "P2", 0).advisor).toMatchObject({
+      you: false,
+      opponent: true,
+    });
+    setAdvisor(r, "P1", false);
+    expect(seatMessage(r, "P2", 0).advisor?.opponent).toBe(false);
+  });
+
+  it("before the joiner answers, it's waiting (allowed: null)", () => {
+    const r = createRoom({
+      gameId: GAME_ID,
+      seed: 42,
+      mode: "casual",
+      creator: alice,
+      now: 0,
+      advisor: true,
+    });
+    expect(seatMessage(r, "P1", 0).advisor?.allowed).toBeNull();
+    // Saved and loaded again (a restart), the agreement stays.
+    joinRoom(r, bob, () => "P2", true);
+    expect(advisorOn(roomFromData(r.data, 0))).toBe(true);
   });
 });

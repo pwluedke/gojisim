@@ -2873,3 +2873,13 @@
     box-shadow: var(--shadow);
   }
 }
+
+/* #478 phase 4: "<opponent>'s Advisor is on", in the prompt, in a game against a person. */
+.advisorBadge {
+  padding: 0 var(--space-1);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: var(--color-panel);
+  font-size: var(--font-size-sm);
+  font-weight: 600;
+}

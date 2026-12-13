@@ -120,6 +120,8 @@ function CreateGame() {
   const [mode, setMode] = useState<"casual" | "tournament">("casual");
   // M9d: open games show in the lobby unless the player wants the link only.
   const [listed, setListed] = useState(true);
+  // #478 phase 4: the Advisor, Casual games only, if the joiner agrees too.
+  const [advisor, setAdvisor] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const create = async () => {
@@ -130,6 +132,7 @@ function CreateGame() {
       mode,
       deck: deck.choice,
       listed,
+      advisor: advisor && mode === "casual",
     });
     socket.disconnect();
     setBusy(false);
@@ -164,6 +167,18 @@ function CreateGame() {
         />
         Show in the lobby (anyone signed in can join; otherwise only your link)
       </label>
+      {mode === "casual" && (
+        <label className={styles.check}>
+          <input
+            type="checkbox"
+            data-testid="online-advisor"
+            checked={advisor}
+            onChange={(e) => setAdvisor(e.target.checked)}
+          />
+          Allow the Advisor (each player may turn on their own, and the other
+          sees it; only if your opponent agrees too)
+        </label>
+      )}
       {error && (
         <p className={styles.error} role="alert">
           {error}
@@ -246,7 +261,9 @@ function JoinGame({ play }: { play: OnlinePlay }) {
     name: string | null;
     mode: string;
     phase: string;
+    advisor: boolean;
   } | null>(null);
+  const [agree, setAgree] = useState(false);
   // The refusal to show (#600: "not-invited" for a Discord challenge's game), or `null`.
   const [missing, setMissing] = useState<string | null>(null);
   useEffect(() => {
@@ -262,6 +279,7 @@ function JoinGame({ play }: { play: OnlinePlay }) {
           name: (answer["host"] as string | null) ?? null,
           mode: String(answer["mode"]),
           phase: String(answer["phase"]),
+          advisor: answer["advisor"] === true,
         });
     });
   }, [play.gameId]);
@@ -294,6 +312,19 @@ function JoinGame({ play }: { play: OnlinePlay }) {
         head.
       </p>
       <DeckPicker value={deck?.key ?? ""} onChange={setDeck} />
+      {host.advisor && (
+        <label className={styles.check}>
+          <input
+            type="checkbox"
+            data-testid="online-advisor-agree"
+            checked={agree}
+            onChange={(e) => setAgree(e.target.checked)}
+          />
+          {host.name ?? "The host"} allows the Advisor in this game. Agree (each
+          player may turn on their own, and the other sees it); if you
+          don&apos;t, it stays off for both.
+        </label>
+      )}
       {play.error && (
         <p className={styles.error} role="alert">
           {play.error}
@@ -304,7 +335,7 @@ function JoinGame({ play }: { play: OnlinePlay }) {
         data-primary
         data-testid="online-join"
         disabled={!deck}
-        onClick={() => deck && void play.join(deck.choice)}
+        onClick={() => deck && void play.join(deck.choice, agree)}
       >
         Join
       </button>
@@ -690,6 +721,8 @@ function Replay({ gameId }: { gameId: string }) {
     seat: start.you,
     checked: true,
     join: async () => false,
+    setAdvisor: () => {},
+    advisorDeck: null,
     pick: () => {},
     takeAction: () => {},
     takeChoices: () => {},
