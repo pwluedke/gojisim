@@ -4,6 +4,7 @@ import type { LogLine, LogTag } from "./logLines";
 import { useInteraction } from "./interaction";
 import { ruleByNumber } from "../rules/rules";
 import { Tooltip } from "./Tooltip";
+import { longPress } from "./longPress";
 
 /** A rule number's tooltip (M5h #11): the rule's text, shortened. */
 function ruleTip(number: string): string {
@@ -127,6 +128,10 @@ export function BattleLog({
                 data-testid="log-card"
                 data-card-id={part.card.id}
                 onMouseEnter={() => previewCard(part.card)}
+                {...longPress(
+                  () => previewCard(part.card),
+                  () => previewCard(null),
+                )}
                 onMouseLeave={() => previewCard(null)}
                 onClick={(e) => {
                   // A card name opens the preview; the line's history view stays a line click.

@@ -613,7 +613,7 @@ body {
       var(--mat-frame)
   );
   --card-h: min(
-    (100vh - var(--board-chrome)) /
+    (100vh - var(--top-bar-height) - var(--board-chrome)) /
       (5.432 + var(--hand-scale) * var(--hand-peek)),
     (var(--mat-room) - 2 * var(--space-2)) * 88 / 460
   );
@@ -627,8 +627,8 @@ body {
       max(
         0px,
         (
-            100vh - var(--board-chrome) - var(--card-h) *
-              (5.432 + var(--hand-scale) * var(--hand-peek))
+            100vh - var(--top-bar-height) - var(--board-chrome) -
+              var(--card-h) * (5.432 + var(--hand-scale) * var(--hand-peek))
           ) /
           2
       )
@@ -638,6 +638,8 @@ body {
   /* The battle log column (M5d), or a thin strip while it is collapsed (M5f). */
   --right-column-width: calc(var(--side-column-width) + 2 * var(--space-4));
   --log-strip-width: 36px;
+  /* Issue 298: the top bar the left column becomes on narrow windows (Board.module.css); none here. */
+  --top-bar-height: 0px;
 }
 
 /* The collapsed battle log (M5f): the board takes the freed width, so --card-h recomputes here. */

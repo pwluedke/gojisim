@@ -139,6 +139,16 @@ for (const [width, height] of [
     }) => {
       await handOfTen(page);
       await expect(page.getByTestId("sidebar")).toHaveCount(0);
+      // #298 (Paul, Dec 13): under 1200 px wide the log and fight card are a drawer, closed at
+      // first; it opens over the board's right side.
+      const narrow = width < 1200;
+      if (narrow) {
+        await expect(page.getByTestId("right-column")).toHaveAttribute(
+          "data-collapsed",
+          "true",
+        );
+        await page.getByTestId("log-expand").click();
+      }
       const box = async (id: string) => {
         const b = await page.getByTestId(id).first().boundingBox();
         if (!b) throw new Error(`no ${id}`);
@@ -165,8 +175,11 @@ for (const [width, height] of [
       }
       expect(oppHand.x).toBeGreaterThanOrEqual(leftColumn.x + leftColumn.width);
       expect(mat.x).toBeGreaterThanOrEqual(leftColumn.x + leftColumn.width);
-      // The log fills the right column, right of the mats.
-      expect(log.x).toBeGreaterThanOrEqual(mat.x + mat.width);
+      // The log fills the right column, right of the mats (narrow: the drawer at the window's
+      // right edge, over the board).
+      if (narrow)
+        expect(Math.abs(right.x + right.width - width)).toBeLessThanOrEqual(1);
+      else expect(log.x).toBeGreaterThanOrEqual(mat.x + mat.width);
       expect(log.x).toBeGreaterThanOrEqual(right.x);
       // Below the fight card (M5h #18), which is taller in Showa Poster.
       const fight = await box("fight-card");
@@ -193,10 +206,15 @@ for (const [width, height] of [
       // The card preview covers the log while a card is previewed.
       await cards.first().hover();
       const preview = await box("card-preview");
-      expect(preview.x).toBeGreaterThanOrEqual(right.x);
-      expect(preview.x + preview.width).toBeLessThanOrEqual(
-        right.x + right.width + 1,
-      );
+      if (narrow) {
+        // Narrow: the preview opens at the window's right edge, inside the window.
+        expect(preview.x + preview.width).toBeLessThanOrEqual(width + 1);
+      } else {
+        expect(preview.x).toBeGreaterThanOrEqual(right.x);
+        expect(preview.x + preview.width).toBeLessThanOrEqual(
+          right.x + right.width + 1,
+        );
+      }
     });
 
     test("the playmat's arrows sit in the gaps, clear of every card and chip", async ({

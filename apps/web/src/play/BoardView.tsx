@@ -895,6 +895,22 @@ function Mat({
   );
 }
 
+/** #298: whether the window matches a media query now, following changes (a rotated tablet). */
+function useMediaQuery(query: string): boolean {
+  const [matches, setMatches] = useState(
+    () => typeof window !== "undefined" && !!window.matchMedia?.(query).matches,
+  );
+  useEffect(() => {
+    const list = window.matchMedia?.(query);
+    if (!list) return;
+    const update = () => setMatches(list.matches);
+    update();
+    list.addEventListener("change", update);
+    return () => list.removeEventListener("change", update);
+  }, [query]);
+  return matches;
+}
+
 /**
  * Collisions for a drop: the target under the pointer (keyboard drags fall back to overlap), and
  * the monster before the zone it sits in.
@@ -1004,6 +1020,15 @@ export function BoardView({
   /** Illegal decks in play (Casual), by player id: one line per failure, shown on that mat. */
   deckWarnings?: Readonly<Record<string, readonly string[]>>;
 }) {
+  // #298 (Paul, Dec 13: only what's needed to play): under 1200 px wide the battle log and fight
+  // card are a drawer, closed until opened (this view's own state, not the Settings toggle); under
+  // 900 px the top bar keeps the prompt and phase, and the rest is behind Menu.
+  const narrow = useMediaQuery("(max-width: 1199px)");
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const collapsed = narrow ? !drawerOpen : logCollapsed;
+  const toggleLog = narrow ? () => setDrawerOpen((open) => !open) : onToggleLog;
+
   const [selected, setSelected] = useState<string | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
   const [menu, setMenu] = useState<HandAction[] | null>(null);
@@ -1208,7 +1233,21 @@ export function BoardView({
           data-play-board
           data-bottom={model.bottom}
         >
-          <aside className={styles.leftColumn} data-testid="left-column">
+          <aside
+            className={styles.leftColumn}
+            data-testid="left-column"
+            data-menu-open={menuOpen ? "true" : "false"}
+          >
+            {/* #298: under 900 px wide, what isn't needed for a turn is behind this button. */}
+            <button
+              type="button"
+              className={styles.barMenu}
+              data-testid="bar-menu"
+              aria-expanded={menuOpen}
+              onClick={() => setMenuOpen((open) => !open)}
+            >
+              {menuOpen ? "Close" : "Menu"}
+            </button>
             {/* #478: the title, the player and the account links stay put. */}
             <div className={styles.leftHeader}>{header}</div>
             <section className={styles.panel} data-testid="prompt">
@@ -1234,7 +1273,7 @@ export function BoardView({
                 {advisor}
               </section>
             )}
-            {settings}
+            <div className={styles.settingsSlot}>{settings}</div>
           </aside>
           <main
             className={styles.main}
@@ -1345,19 +1384,20 @@ export function BoardView({
           </main>
           <aside
             className={
-              logCollapsed ? styles.rightColumnCollapsed : styles.rightColumn
+              collapsed ? styles.rightColumnCollapsed : styles.rightColumn
             }
             data-testid="right-column"
-            data-collapsed={logCollapsed ? "true" : "false"}
+            data-collapsed={collapsed ? "true" : "false"}
+            data-drawer={narrow && drawerOpen ? "open" : undefined}
           >
-            {logCollapsed ? (
+            {collapsed ? (
               <button
                 type="button"
                 className={styles.logToggle}
                 data-testid="log-expand"
                 title="Show the battle log [L]"
                 aria-label="Show the battle log"
-                onClick={onToggleLog}
+                onClick={toggleLog}
               >
                 «
               </button>
@@ -1371,14 +1411,14 @@ export function BoardView({
                   >
                     <div className={`${styles.panelTitle} ${styles.logTitle}`}>
                       Battle log
-                      {onToggleLog && (
+                      {toggleLog && (
                         <button
                           type="button"
                           className={styles.logToggle}
                           data-testid="log-collapse"
                           title="Collapse the battle log [L]"
                           aria-label="Collapse the battle log"
-                          onClick={onToggleLog}
+                          onClick={toggleLog}
                         >
                           »
                         </button>

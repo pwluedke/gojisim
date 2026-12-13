@@ -2604,3 +2604,120 @@
   cursor: move;
   user-select: none;
 }
+
+/*
+ * #298 (tablets, PR 1): under 900 px wide in portrait (an iPad held upright), the left column becomes
+ * a top bar. A short landscape window (a small Discord Activity, 800x450) keeps the column.
+ * Its panels (prompt, phase, settings, the advisor) sit side by side and scroll sideways, and the
+ * board takes the full width below it. The bar's height comes off the cards' height
+ * (`--top-bar-height` in theme.css), and its width no longer comes off the mat's.
+ */
+@media (max-width: 899px) and (orientation: portrait) {
+  :global(.gojisim) {
+    --left-column-width: 0px;
+    --top-bar-height: 168px;
+  }
+
+  .layout {
+    flex-wrap: wrap;
+    align-content: flex-start;
+  }
+
+  .leftColumn {
+    width: 100%;
+    height: var(--top-bar-height);
+    flex-direction: row;
+    align-items: stretch;
+    gap: var(--space-2);
+    overflow-x: auto;
+    overflow-y: hidden;
+    border-right: none;
+    border-bottom: 1px solid var(--color-border);
+  }
+
+  .leftHeader {
+    position: static;
+    flex: none;
+    width: min(220px, 30vw);
+    overflow: hidden;
+  }
+
+  .leftColumn > .panel,
+  .leftColumn > .advisorSlot {
+    flex: none;
+    width: min(320px, 46vw);
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .main,
+  .rightColumn {
+    height: calc(100vh - var(--top-bar-height));
+  }
+}
+
+/* #298: the top bar's Menu button; shown only under 900 px wide. */
+.barMenu {
+  display: none;
+}
+
+.settingsSlot {
+  display: contents;
+}
+
+/*
+ * #298 (Paul, Dec 13): under 1200 px wide the battle log and fight card are a drawer, closed until
+ * the strip's button opens it, and it opens over the board: the board always keeps the strip's
+ * width only.
+ */
+@media (max-width: 1199px) {
+  :global(.gojisim) {
+    --right-column-width: var(--log-strip-width);
+  }
+
+  .rightColumn[data-drawer="open"] {
+    position: fixed;
+    top: 0;
+    right: 0;
+    z-index: 40;
+    width: min(380px, 85vw);
+    height: 100vh;
+    box-shadow: var(--shadow);
+  }
+}
+
+/* #298: under 900 px the top bar keeps the prompt and phase; Menu shows the rest over the board. */
+@media (max-width: 899px) and (orientation: portrait) {
+  .barMenu {
+    display: block;
+    flex: none;
+    align-self: center;
+  }
+
+  .leftColumn[data-menu-open="false"] > .leftHeader,
+  .leftColumn[data-menu-open="false"] > .advisorSlot,
+  .leftColumn[data-menu-open="false"] > .settingsSlot {
+    display: none;
+  }
+
+  .leftColumn[data-menu-open="true"] {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 41;
+    height: auto;
+    max-height: 85vh;
+    flex-wrap: wrap;
+    overflow-y: auto;
+    box-shadow: var(--shadow);
+  }
+
+  /* The open menu leaves the page's flow: the board keeps its place under where the bar was. */
+  .layout:has(> .leftColumn[data-menu-open="true"]) {
+    padding-top: var(--top-bar-height);
+  }
+
+  .leftColumn[data-menu-open="true"] > .settingsSlot {
+    display: block;
+    width: min(320px, 46vw);
+  }
+}

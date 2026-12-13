@@ -85,6 +85,12 @@ export function OpponentHand({
       aria-label={`${player.id} hand: ${count} card${count === 1 ? "" : "s"}`}
       onMouseEnter={() => fannable && setFanned(true)}
       onMouseLeave={() => setFanned(false)}
+      // #298: on a touch screen (no hover), a tap fans the bot's hand out and another folds it.
+      onClick={() =>
+        fannable &&
+        window.matchMedia?.("(hover: none)").matches &&
+        setFanned((f) => !f)
+      }
     >
       {count === 0 ? (
         // No cards: an empty slot with the count, like an empty pile.
