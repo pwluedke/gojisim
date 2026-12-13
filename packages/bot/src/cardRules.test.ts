@@ -21,6 +21,7 @@ import {
   blockingPlays,
   boostOf,
   REMOVAL_PRICE,
+  REMOVAL_PRICE_GROUP1,
   REMOVAL_PRICE_MEASURED,
   invasionWinsNextTurn,
   cardRulesDead,
@@ -1281,6 +1282,52 @@ describe(
       expect(heatRay("EBP02-016", true)).toEqual({ off: 7000, on: 10000 });
       // Against the 50,000 threat their counter isn't made either way: no bonus.
       expect(heatRay("EBP02-016")).toEqual({ off: 7000, on: 7000 });
+    });
+
+    it("rule 35, group 1's price (#501 gap 4, `removalPriceGroup1`; measured Dec 13: a spend must remove something): Despair below 2 rage removes nothing and is held; at 2 rage with a target in reach it's spent", () => {
+      const despair = (rage: number) => {
+        const { state, p1 } = withGodzilla1995();
+        const p2 = state.players[1] as PlayerState;
+        p1.monsterPosition = 5;
+        p1.rage = rage;
+        for (const z of [1, 2, 3, 4, 5, 6, 7, 8] as const) {
+          p1.zones[z] = [];
+          p2.zones[z] = [];
+        }
+        // Kumonga (2004) EBP04-056, 2,000, at or before your monster's zone.
+        p2.zones[3] = [[add(state, real("EBP04-056"), "P2")]];
+        p1.hand = [add(state, real("EBP02-018"), "P1")];
+        const legal = getLegalActions(state, "P1");
+        return {
+          verdicts: removalVerdicts(
+            state,
+            legal,
+            "P1",
+            REMOVAL_PRICE_GROUP1,
+            false,
+            false,
+            true,
+          ),
+          below: removalBelowPrice(
+            state,
+            legal,
+            "P1",
+            REMOVAL_PRICE_GROUP1,
+            false,
+            false,
+            true,
+          ).length,
+        };
+      };
+      expect(Object.values(REMOVAL_PRICE_GROUP1)).toEqual([1000, 1000, 1000]);
+      // 1 rage: Despair does nothing (it needs 2 or more), so it scores 0 and is held.
+      const weak = despair(1);
+      if (weak.verdicts.length > 0) expect(weak.verdicts[0]?.score).toBe(0);
+      expect(weak.below).toBeGreaterThan(0);
+      // 2 rage: it destroys the Kumonga (2,000), over the 1,000 price.
+      const strong = despair(2);
+      expect(strong.verdicts[0]?.score).toBe(2000);
+      expect(strong.below).toBe(0);
     });
 
     it("rule 35, target ranking (#501 gap 1, `removalRank`): a removal that picks its target scores its best target, not its first option, and at its pick the best target is favored", () => {

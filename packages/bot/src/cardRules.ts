@@ -1318,6 +1318,19 @@ export const REMOVAL_PRICE_MEASURED: Readonly<Record<string, number>> = {
   "EBP03-072": 10000,
   "PR-014": 10000,
 };
+/**
+ * Rule 35, `removalPriceGroup1` (#501 gap 4, group 1; Monarch, Dec 13): the removal cards that pick
+ * a single target (Despair, Godzilla 2000: Millennium, Godzilla vs. Megaguirus), priced at 1,000:
+ * a spend must remove something. Measured from 358 spends in the tester records: a spend that
+ * removed nothing went with losing (42.3% against 49.7%); above that, 5,000 to 9,999 and 10,000
+ * and over won alike. (Destroy All Monsters destroys only when the monster invades later, so it
+ * scores nothing when activated; it's left out.)
+ */
+export const REMOVAL_PRICE_GROUP1: Readonly<Record<string, number>> = {
+  "EBP02-018": 1000,
+  "EBP02-038": 1000,
+  "EBP01-064": 1000,
+};
 /** Rule 35: a target in their zone 8 blocks your invasion win (5.13.1.1.1). */
 const BLOCKER_BONUS = 5000;
 /**
