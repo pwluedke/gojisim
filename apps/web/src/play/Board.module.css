@@ -2721,3 +2721,155 @@
     width: min(320px, 46vw);
   }
 }
+
+/* #298 PR 2 (phones): the phase chip and the bar's log button show only on phones. */
+.phaseChip,
+.barLog {
+  display: none;
+}
+
+/*
+ * #298 PR 2: phones (Paul, Dec 13: only what's needed to play). The board's gaps shrink, the log
+ * strip goes (its button is in Menu), and the mat takes the width: 441/88 card heights across.
+ */
+@media (max-width: 599px) and (orientation: portrait),
+  (max-height: 499px) and (orientation: landscape) and (pointer: coarse) {
+  :global(.gojisim) {
+    --mat-gap: 4px;
+    --mat-pad: 4px;
+    --right-column-width: 0px;
+    --mat-room: calc(
+      100vw - var(--left-column-width) - 2 * var(--space-1) - 2px - 6 *
+        var(--mat-gap) - 2 * var(--mat-pad) - 2 * var(--mat-frame)
+    );
+    --card-h: min(
+      (100vh - var(--top-bar-height) - var(--board-chrome)) /
+        (5.432 + var(--hand-scale) * var(--hand-peek)),
+      var(--mat-room) * 88 / 441
+    );
+  }
+
+  .main {
+    padding: var(--space-1) var(--space-1) 0;
+  }
+
+  /* The bot's hand may use the board's (now smaller) right padding, never past the window. */
+  .opponentHand {
+    margin-right: calc(-1 * var(--space-1));
+  }
+
+  /* No strip: the closed drawer takes no room; open, it covers the board as on tablets. */
+  .rightColumnCollapsed {
+    display: none;
+  }
+
+  .barMenu {
+    display: block;
+    flex: none;
+    align-self: center;
+  }
+
+  .leftColumn[data-menu-open="true"] > .barLog {
+    display: block;
+  }
+
+  /* Closed: the prompt's step and its buttons, and the phase chip. Concede is in Menu. */
+  .leftColumn[data-menu-open="false"] > .leftHeader,
+  .leftColumn[data-menu-open="false"] > .advisorSlot,
+  .leftColumn[data-menu-open="false"] > .settingsSlot,
+  .leftColumn[data-menu-open="false"] > [data-testid="phase-tracker"],
+  .leftColumn[data-menu-open="false"] .panelTitle,
+  .leftColumn[data-menu-open="false"] [data-testid="turn-flags"],
+  .leftColumn[data-menu-open="false"] [data-testid="concede"] {
+    display: none;
+  }
+
+  .leftColumn[data-menu-open="false"] > .phaseChip {
+    display: block;
+    flex: none;
+    align-self: center;
+    padding: 2px var(--space-1);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-panel);
+    font-size: var(--font-size-sm);
+    white-space: nowrap;
+  }
+
+  .leftColumn[data-menu-open="false"] > [data-testid="prompt"] {
+    min-width: 0;
+    margin: 0;
+    padding: 2px var(--space-1);
+    font-size: var(--font-size-sm);
+  }
+}
+
+/* Phone portrait: one row across the top. */
+@media (max-width: 599px) and (orientation: portrait) {
+  :global(.gojisim) {
+    --top-bar-height: 64px;
+  }
+
+  .leftColumn[data-menu-open="false"] {
+    gap: var(--space-1);
+    padding: var(--space-1);
+  }
+
+  .leftColumn[data-menu-open="false"] > [data-testid="prompt"] {
+    flex: 1;
+    width: auto;
+    overflow: hidden;
+  }
+
+  /* Menu open: one column over the board, each part the bar's full width. */
+  .leftColumn[data-menu-open="true"] {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
+
+  .leftColumn[data-menu-open="true"] > * {
+    width: auto;
+  }
+
+  .leftColumn[data-menu-open="true"] > .barMenu {
+    align-self: flex-start;
+  }
+
+  /* No room beside the mat: the bot's hand is one card with the count, on the mat's corner. */
+  .oppRow {
+    position: relative;
+    grid-template-columns: 0 auto 0;
+    column-gap: 0;
+  }
+
+  .opponentHand {
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 2;
+    width: calc(var(--card-w) / 2 + 4px);
+    margin-right: 0;
+  }
+}
+
+/* Phone landscape: a narrow column at the left; Menu opens the rest over the board. */
+@media (max-height: 499px) and (orientation: landscape) and (pointer: coarse) {
+  :global(.gojisim) {
+    --left-column-width: 200px;
+    --hand-peek: 0.3;
+  }
+
+  .leftColumn {
+    gap: var(--space-1);
+    padding: var(--space-1);
+  }
+
+  .leftColumn[data-menu-open="true"] {
+    position: fixed;
+    inset: 0 auto 0 0;
+    z-index: 41;
+    width: min(340px, 60vw);
+    box-shadow: var(--shadow);
+  }
+}
