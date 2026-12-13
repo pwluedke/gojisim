@@ -2,7 +2,7 @@ import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page, test } from "@playwright/test";
-import { loadFixture, testSite } from "./helpers";
+import { fixture, loadFixture, testSite } from "./helpers";
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -319,6 +319,45 @@ test("Bad Bot!: the popup names the bot's last move, needs a name and a text, Es
   // And Report bug's upload has it too.
   const record = await reportBug(page);
   expect(record["botFeedback"]).toEqual(feedback);
+});
+
+test('#330: Bad Bot! lists a choice the bot made on your turn, marked "(on your turn)", and its report points at it', async ({
+  page,
+}) => {
+  // The discard-bot-turn fixture stops at P1's discard during P2's turn. With the seats swapped,
+  // the bot (P1) makes that discard on your (P2's) turn.
+  await loadFixture(page, "discard-bot-turn", {
+    seats: {
+      P1: { kind: "bot", bot: "ismcts", settings: { difficulty: 20 } },
+      P2: { kind: "human" },
+    },
+  });
+  const choiceAt = (fixture("discard-bot-turn")["actions"] as unknown[]).length;
+  // The bot answers the discard first (a report window open would make it wait): one more of its
+  // lines in the battle log.
+  const botLines = async () =>
+    ((await page.getByTestId("log-panel").textContent()) ?? "").split(
+      "Bot (Easy):",
+    ).length;
+  const before = await botLines();
+  await expect.poll(botLines, { timeout: 15_000 }).toBeGreaterThan(before);
+  await (await testSite(page)).getByTestId("bad-bot").click();
+  const option = page
+    .getByTestId("bad-bot-move-option")
+    .filter({ hasText: "(on your turn)" });
+  await expect(option.first()).toBeVisible({ timeout: 15_000 });
+  await expect(option.first()).toHaveAttribute(
+    "data-action-index",
+    String(choiceAt),
+  );
+  await option.first().click();
+  const text = marker("the discard on my turn");
+  await fill(page, "Dr. Serizawa", text);
+  await page.getByTestId("report-submit").click();
+  await expect.poll(() => uploadsWith(text).length).toBe(1);
+  const [sent] = uploadsWith(text);
+  const feedback = sent?.["botFeedback"] as Record<string, unknown>[];
+  expect(feedback[0]).toMatchObject({ kind: "bad", actionIndex: choiceAt });
 });
 
 test("one file per game: two Bad Bot! reports and the game end leave one stored file", async ({

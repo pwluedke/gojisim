@@ -4,6 +4,7 @@ import {
   fetchConfig,
   latestBotMove,
   recentBotMoves,
+  REPORT_MOVES_MAX,
   testSiteEnabled,
   uploadRecord,
   isSmokeCheck,
@@ -48,51 +49,48 @@ function play(session: Session, n: number): Session {
 }
 
 describe("game collection in the browser (M13b)", () => {
-  it("#106: the moves offered are the bot's latest turn plus its actions since the human's last one, newest first", () => {
-    let session = newSession(2, decks(), { P1: human, P2: bot });
-    // Until the bot has finished a turn and the human has acted in the next one.
-    const turnOf = (i: number) => (session.states[i] as GameState).turn;
-    const botTurns = () =>
-      new Set(
-        session.record.actions
-          .map((a, i) =>
-            a.player === "P2" &&
-            (session.states[i] as GameState).turnPlayer === "P2"
-              ? turnOf(i)
-              : -1,
-          )
-          .filter((t) => t >= 0),
+  it('#330: the moves offered are every bot decision since the last report, newest first, choices on the human\'s turn marked "(on your turn)", at most 30', () => {
+    // Seed 1: first-legal play gives the bot a choice on the human's turn by action 35.
+    let session = newSession(1, decks(), { P1: human, P2: bot });
+    // Play until the bot has made a choice during the human's own turn (a decision of P2's
+    // while P1 is the turn player).
+    const onHumanTurn = () =>
+      session.record.actions.some(
+        (a, i) =>
+          a.player === "P2" &&
+          (session.states[i] as GameState).turnPlayer === "P1",
       );
-    for (
-      let n = 0;
-      n < 400 && (botTurns().size < 2 || recentBotMoves(session).length < 2);
-      n++
-    )
-      session = play(session, 1);
+    for (let n = 0; n < 600 && !onHumanTurn(); n++) session = play(session, 1);
+    expect(onHumanTurn()).toBe(true);
     const moves = recentBotMoves(session);
     const { actions } = session.record;
-    const lastHuman = actions.map((a) => a.player).lastIndexOf("P1");
-    let botTurn = -1;
-    for (let i = actions.length - 1; i >= 0 && botTurn < 0; i--)
-      if ((session.states[i] as GameState).turnPlayer === "P2")
-        botTurn = turnOf(i);
-    const expected = actions
+    const bots = actions
       .map((a, i) => i)
-      .filter(
-        (i) =>
-          actions[i]?.player === "P2" &&
-          (i > lastHuman || turnOf(i) === botTurn),
-      )
-      .reverse();
-    expect(moves.map((m) => m.actionIndex)).toEqual(expected);
-    expect(moves.length).toBeGreaterThan(1);
+      .filter((i) => actions[i]?.player === "P2")
+      .reverse()
+      .slice(0, REPORT_MOVES_MAX);
+    expect(moves.map((m) => m.actionIndex)).toEqual(bots);
     expect(moves[0]).toEqual(latestBotMove(session));
-    // Nothing from an earlier bot turn.
-    expect(
-      moves.every(
-        (m) => m.actionIndex > lastHuman || turnOf(m.actionIndex) === botTurn,
-      ),
-    ).toBe(true);
+    for (const m of moves) {
+      const yours =
+        (session.states[m.actionIndex] as GameState).turnPlayer === "P1";
+      expect(m.onYourTurn === true).toBe(yours);
+      expect(m.when.endsWith("(on your turn)")).toBe(yours);
+    }
+    // The cap: never more than REPORT_MOVES_MAX.
+    expect(moves.length).toBeLessThanOrEqual(REPORT_MOVES_MAX);
+    // After a Bad Bot! report, the reported move and the bot's decisions after it (a second report
+    // on the same move still works).
+    const at = moves[0]!.actionIndex;
+    const reported = withFeedback(session, {
+      kind: "bad",
+      actionIndex: at,
+      label: moves[0]!.label,
+      text: "x",
+      reporter: "T",
+      at: "2026-12-13T00:00:00Z",
+    } as never);
+    expect(recentBotMoves(reported).map((m) => m.actionIndex)).toEqual([at]);
   });
 
   it("Bad Bot! marks the bot's latest action, and nothing before the bot has acted", () => {
