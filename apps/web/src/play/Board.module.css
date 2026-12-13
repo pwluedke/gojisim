@@ -2682,7 +2682,7 @@
     z-index: 40;
     width: min(380px, 85vw);
     height: 100vh;
-    box-shadow: -8px 0 24px rgb(0 0 0 / 35%);
+    box-shadow: var(--shadow);
   }
 }
 
@@ -2708,7 +2708,7 @@
     max-height: 85vh;
     flex-wrap: wrap;
     overflow-y: auto;
-    box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
+    box-shadow: var(--shadow);
   }
 
   /* The open menu leaves the page's flow: the board keeps its place under where the bar was. */

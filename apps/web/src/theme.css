@@ -638,7 +638,7 @@ body {
   /* The battle log column (M5d), or a thin strip while it is collapsed (M5f). */
   --right-column-width: calc(var(--side-column-width) + 2 * var(--space-4));
   --log-strip-width: 36px;
-  /* #298: the top bar the left column becomes on narrow windows (Board.module.css); none here. */
+  /* Issue 298: the top bar the left column becomes on narrow windows (Board.module.css); none here. */
   --top-bar-height: 0px;
 }
 
