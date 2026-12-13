@@ -112,8 +112,10 @@ export interface BotMoveRef {
   label: string;
   /** The move in announcement wording, for the popups: "Bot (Hard): activates Scale Attack" */
   plain: string;
-  /** "Turn 7, Main phase" */
+  /** "Turn 7, Main phase"; #330: "(on your turn)" added for a choice made on the tester's turn. */
   when: string;
+  /** #330: the bot's choice was made on the tester's own turn. */
+  onYourTurn?: boolean;
 }
 
 /** The bot action at `i` as Bad Bot! names it, or `null` when a human took it. */
@@ -146,45 +148,39 @@ export function whenAt(state: GameState): string {
   return `Turn ${state.turn}, ${PHASES[stepPhase(state.currentStep)]}`;
 }
 
+/** The most moves Bad Bot! and Good Bot! offer (#330): the newest ones. */
+export const REPORT_MOVES_MAX = 30;
+
 /**
- * The bot moves Bad Bot! and Good Bot! offer (#106), newest first: every bot action after the
- * human's last action, plus the bot's latest turn (a bad play is often followed by a Pass, the
- * latest move); between two bots, the latest turn. Empty before the bot has acted.
+ * The bot moves Bad Bot! and Good Bot! offer (#106, #330), newest first: every bot decision from
+ * the tester's last Bad Bot! or Good Bot! report on (the reported move included, so a second report
+ * on it still works; from the start without one), at most
+ * REPORT_MOVES_MAX. #330: that includes the choices the bot made on the tester's own turn (a
+ * discard their card forced), marked "(on your turn)", so they can be reported too. Empty before
+ * the bot has acted.
  */
 export function recentBotMoves(session: Session): BotMoveRef[] {
-  const { actions } = session.record;
-  const isBot = (i: number) =>
-    session.seats[actions[i]?.player as PlayerId]?.kind === "bot";
-  let lastHuman = -1;
-  let lastBot = -1;
+  const { actions, botFeedback = [] } = session.record;
+  const from =
+    botFeedback.length > 0
+      ? Math.max(...botFeedback.map((e) => e.actionIndex))
+      : 0;
+  const moves: BotMoveRef[] = [];
   for (
     let i = actions.length - 1;
-    i >= 0 && (lastHuman < 0 || lastBot < 0);
+    i >= from && moves.length < REPORT_MOVES_MAX;
     i--
   ) {
-    if (isBot(i)) lastBot = lastBot < 0 ? i : lastBot;
-    else lastHuman = lastHuman < 0 ? i : lastHuman;
-  }
-  if (lastBot < 0) return [];
-  // The latest turn a bot seat took, read from the states before each action.
-  let botTurn: number | null = null;
-  for (let i = actions.length - 1; i >= 0; i--) {
-    const state = session.states[i] as GameState;
-    if (session.seats[state.turnPlayer as PlayerId]?.kind === "bot") {
-      botTurn = state.turn;
-      break;
-    }
-  }
-  const moves: BotMoveRef[] = [];
-  for (let i = actions.length - 1; i >= 0; i--) {
-    const inBotTurn = (session.states[i] as GameState).turn === botTurn;
-    // Between two bots there is no human action: the latest turn only.
-    if ((i <= lastHuman || lastHuman < 0) && !inBotTurn) {
-      if ((session.states[i] as GameState).turn < (botTurn ?? 0)) break;
-      continue;
-    }
     const move = botMoveAt(session, i);
-    if (move) moves.push(move);
+    if (!move) continue;
+    const state = session.states[i] as GameState;
+    const onYourTurn =
+      session.seats[state.turnPlayer as PlayerId]?.kind === "human";
+    moves.push(
+      onYourTurn
+        ? { ...move, when: `${move.when} (on your turn)`, onYourTurn: true }
+        : move,
+    );
   }
   return moves;
 }
