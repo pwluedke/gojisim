@@ -18,6 +18,7 @@ import type {
   PlayerAreasView,
   ZoneNumber,
 } from "@gojisim/engine";
+import { stepPhase } from "@gojisim/engine";
 import {
   type CSSProperties,
   type ReactNode,
@@ -1254,6 +1255,30 @@ export function BoardView({
               <div className={styles.panelTitle}>Prompt</div>
               {prompt}
             </section>
+            {/* #298 PR 2 (phones): the phase in a few characters; the full tracker is in Menu. */}
+            {!picking && (
+              <span className={styles.phaseChip} data-testid="phase-chip">
+                T{view.turn} ·{" "}
+                {stepPhase(view.currentStep).replace(/^./, (c) =>
+                  c.toUpperCase(),
+                )}{" "}
+                {view.currentStep.slice(4)}
+              </span>
+            )}
+            {/* #298 PR 2 (phones): the battle log's button, in Menu (no strip at the right). */}
+            {toggleLog && (
+              <button
+                type="button"
+                className={styles.barLog}
+                data-testid="bar-log"
+                onClick={() => {
+                  setMenuOpen(false);
+                  toggleLog();
+                }}
+              >
+                Battle log
+              </button>
+            )}
             <section className={styles.panel} data-testid="phase-tracker">
               <div className={styles.panelTitle}>Phase</div>
               {picking ? (

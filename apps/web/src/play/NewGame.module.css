@@ -112,6 +112,10 @@ form.screen input[type="file"] {
 
 .presets {
   display: flex;
+  /* #298 PR 2: on a phone the Easy / Medium / Hard buttons wrap instead of running off the page. */
+  flex-wrap: wrap;
+  min-width: 0;
+  max-width: 100%;
   gap: var(--space-1);
 }
 
