@@ -50,11 +50,8 @@ import {
   finalCounterPlays,
   landingIntoCounter,
   winsNow,
-  REMOVAL_PRICE,
-  REMOVAL_PRICE_GROUP1,
-  REMOVAL_PRICE_GROUP2,
-  REMOVAL_PRICE_MEASURED,
   removalBelowPrice,
+  removalOptions,
   removalBestPicks,
   rescuedPlays,
 } from "./cardRules";
@@ -744,23 +741,18 @@ export function search(input: BotInput, settings: IsmctsSettings) {
     // Card rule 35 (#501): a removal card below its price is argued against, a preference.
     if (iterations === 1 && settings.rules > 0 && settings.removalPrice > 0) {
       const first = state;
-      // #501 step 2: the measured price (10,000) unless `removalPriceMeasured` is off (5,000).
+      // #478: the same inputs the Advisor's removal line uses (`removalOptions`).
+      const removal = removalOptions(settings);
       const below = removalBelowPrice(
         first,
         input.legalActions,
         me,
-        {
-          ...(settings.removalPriceMeasured > 0
-            ? REMOVAL_PRICE_MEASURED
-            : REMOVAL_PRICE),
-          ...(settings.removalPriceGroup1 > 0 ? REMOVAL_PRICE_GROUP1 : {}),
-          ...(settings.removalPriceGroup2 > 0 ? REMOVAL_PRICE_GROUP2 : {}),
-        },
-        settings.removalThreatIfLeft > 0,
-        settings.removalBoost > 0,
-        settings.removalRank > 0,
-        settings.removalGuard > 0,
-        Number(settings.removalCardValue),
+        removal.prices,
+        removal.ifLeft,
+        removal.boost,
+        removal.rank,
+        removal.guard,
+        removal.cardValue,
       );
       if (below.length > 0) {
         input.trace?.rule("card rule 35", "against", below);
@@ -777,17 +769,11 @@ export function search(input: BotInput, settings: IsmctsSettings) {
           first,
           input.legalActions,
           me,
-          {
-            ...(settings.removalPriceMeasured > 0
-              ? REMOVAL_PRICE_MEASURED
-              : REMOVAL_PRICE),
-            ...(settings.removalPriceGroup1 > 0 ? REMOVAL_PRICE_GROUP1 : {}),
-            ...(settings.removalPriceGroup2 > 0 ? REMOVAL_PRICE_GROUP2 : {}),
-          },
-          settings.removalThreatIfLeft > 0,
-          settings.removalBoost > 0,
-          settings.removalGuard > 0,
-          Number(settings.removalCardValue),
+          removal.prices,
+          removal.ifLeft,
+          removal.boost,
+          removal.guard,
+          removal.cardValue,
         );
         if (best.length > 0) {
           input.trace?.rule("card rule 35", "favored", best);
