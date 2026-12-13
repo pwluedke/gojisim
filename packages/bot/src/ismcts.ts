@@ -52,6 +52,7 @@ import {
   winsNow,
   REMOVAL_PRICE,
   REMOVAL_PRICE_GROUP1,
+  REMOVAL_PRICE_GROUP2,
   REMOVAL_PRICE_MEASURED,
   removalBelowPrice,
   removalBestPicks,
@@ -753,6 +754,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
             ? REMOVAL_PRICE_MEASURED
             : REMOVAL_PRICE),
           ...(settings.removalPriceGroup1 > 0 ? REMOVAL_PRICE_GROUP1 : {}),
+          ...(settings.removalPriceGroup2 > 0 ? REMOVAL_PRICE_GROUP2 : {}),
         },
         settings.removalThreatIfLeft > 0,
         settings.removalBoost > 0,
@@ -780,6 +782,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
               ? REMOVAL_PRICE_MEASURED
               : REMOVAL_PRICE),
             ...(settings.removalPriceGroup1 > 0 ? REMOVAL_PRICE_GROUP1 : {}),
+            ...(settings.removalPriceGroup2 > 0 ? REMOVAL_PRICE_GROUP2 : {}),
           },
           settings.removalThreatIfLeft > 0,
           settings.removalBoost > 0,

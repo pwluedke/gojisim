@@ -1331,6 +1331,17 @@ export const REMOVAL_PRICE_GROUP1: Readonly<Record<string, number>> = {
   "EBP02-038": 1000,
   "EBP01-064": 1000,
 };
+/**
+ * Rule 35, `removalPriceGroup2` (#501 gap 4, group 2; Monarch, Dec 13): the removal cards with
+ * several targets or modes (Godzilla vs. King Ghidorah, Together / The Two of the Beginning),
+ * priced at 5,000. Measured from 237 spends in the tester records (236 of Godzilla vs. King
+ * Ghidorah): spends under 5,000 won 48 to 53%, spends of 5,000 or more 68 to 71%, against 61.6%.
+ * Together has 1 spend, so it takes the same price.
+ */
+export const REMOVAL_PRICE_GROUP2: Readonly<Record<string, number>> = {
+  "EBP02-071": 5000,
+  "EBP04-087": 5000,
+};
 /** Rule 35: a target in their zone 8 blocks your invasion win (5.13.1.1.1). */
 const BLOCKER_BONUS = 5000;
 /**
