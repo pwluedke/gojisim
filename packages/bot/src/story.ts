@@ -1,8 +1,4 @@
-import {
-  REMOVAL_PRICE,
-  REMOVAL_PRICE_MEASURED,
-  removalVerdicts,
-} from "./cardRules";
+import { removalOptions, removalVerdicts } from "./cardRules";
 import "./registry/rules";
 import { allRules } from "./registry/store";
 import {
@@ -187,14 +183,10 @@ function removalLine(input: StoryInput): string | null {
     Number(settings?.["removalPrice"] ?? 1) <= 0
   )
     return null;
-  // The price the search used: the measured one unless `removalPriceMeasured` is off (#555).
-  const prices =
-    Number(settings?.["removalPriceMeasured"] ?? 1) > 0
-      ? REMOVAL_PRICE_MEASURED
-      : REMOVAL_PRICE;
-  // #501 (Nov 20): the threat if left, unless `removalThreatIfLeft` is off.
-  const ifLeft = Number(settings?.["removalThreatIfLeft"] ?? 1) > 0;
-  const boost = Number(settings?.["removalBoost"] ?? 1) > 0;
+  // #478: the prices and parts the search used (`removalOptions`): the measured table with the
+  // group 1 and 2 prices over it (#501 gap 4), and the rank, guard and card value parts.
+  const { prices, ifLeft, boost, rank, guard, cardValue } =
+    removalOptions(settings);
   const leftPart = (v: { ifLeft?: number }) =>
     (v.ifLeft ?? 0) > 0 ? ` (${about(v.ifLeft ?? 0)} of it if left)` : "";
   for (const step of line) {
@@ -206,6 +198,9 @@ function removalLine(input: StoryInput): string | null {
       prices,
       ifLeft,
       boost,
+      rank,
+      guard,
+      cardValue,
     );
     if (!v) continue;
     const card = nameOf(step.state, step.action.cardInstanceId);
@@ -220,7 +215,17 @@ function removalLine(input: StoryInput): string | null {
           : ", but the search found it worth spending now";
     return `${card} on ${on}: worth about ${about(v.score)}${leftPart(v)}, ${vs} the ${number(v.price)} price${tail}.`;
   }
-  const held = removalVerdicts(start, legal, me, prices, ifLeft, boost);
+  const held = removalVerdicts(
+    start,
+    legal,
+    me,
+    prices,
+    ifLeft,
+    boost,
+    rank,
+    guard,
+    cardValue,
+  );
   const best = held.reduce<(typeof held)[number] | undefined>(
     (a, b) => (!a || b.score > a.score ? b : a),
     undefined,

@@ -1,6 +1,6 @@
 import { getCardAbilities } from "@gojisim/cards";
 import { cardRuleRemovals } from "./registry/run";
-import type { GroupOptions } from "./switches/settings";
+import { type GroupOptions, SWITCH_DEFAULTS } from "./switches/settings";
 import {
   type Action,
   advanceToDecision,
@@ -1342,6 +1342,41 @@ export const REMOVAL_PRICE_GROUP2: Readonly<Record<string, number>> = {
   "EBP02-071": 5000,
   "EBP04-087": 5000,
 };
+
+/** Card rule 35's inputs, as the bot's settings set them. */
+export interface RemovalOptions {
+  prices: Readonly<Record<string, number>>;
+  ifLeft: boolean;
+  boost: boolean;
+  rank: boolean;
+  guard: boolean;
+  cardValue: number;
+}
+
+/**
+ * Card rule 35's inputs from the bot's settings (each switch at its default where unset), so
+ * that the search and the Advisor's removal line (#478, `story.ts`) price a removal the same way:
+ * the measured price table, then the group 1 and group 2 prices (#501 gap 4) over it, and the
+ * rank, guard and card value parts.
+ */
+export function removalOptions(settings?: object): RemovalOptions {
+  const set = settings as Readonly<Record<string, unknown>> | undefined;
+  const value = (name: keyof typeof SWITCH_DEFAULTS) =>
+    Number(set?.[name] ?? SWITCH_DEFAULTS[name]);
+  const on = (name: keyof typeof SWITCH_DEFAULTS) => value(name) > 0;
+  return {
+    prices: {
+      ...(on("removalPriceMeasured") ? REMOVAL_PRICE_MEASURED : REMOVAL_PRICE),
+      ...(on("removalPriceGroup1") ? REMOVAL_PRICE_GROUP1 : {}),
+      ...(on("removalPriceGroup2") ? REMOVAL_PRICE_GROUP2 : {}),
+    },
+    ifLeft: on("removalThreatIfLeft"),
+    boost: on("removalBoost"),
+    rank: on("removalRank"),
+    guard: on("removalGuard"),
+    cardValue: value("removalCardValue"),
+  };
+}
 /** Rule 35: a target in their zone 8 blocks your invasion win (5.13.1.1.1). */
 const BLOCKER_BONUS = 5000;
 /**

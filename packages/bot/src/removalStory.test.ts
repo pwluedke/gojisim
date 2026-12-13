@@ -4,6 +4,12 @@ import {
   type PlayerState,
 } from "@gojisim/engine";
 import { describe, expect, it } from "vitest";
+import {
+  REMOVAL_PRICE_GROUP1,
+  REMOVAL_PRICE_GROUP2,
+  REMOVAL_PRICE_MEASURED,
+  removalOptions,
+} from "./cardRules";
 import { adviceStory } from "./story";
 import { add, real, withGodzilla1995 } from "./testkit/cardRules";
 import type { DecisionTrace } from "./trace";
@@ -158,5 +164,81 @@ describe("the Advisor's removal price line (#501 step 3, card rule 35)", () => {
       settings: { removalPrice: 0 },
     });
     expect(story).not.toContain("Heat Ray");
+  });
+});
+
+/**
+ * `card` (a removal strategy) in P1's hand, P1's monster in zone 5 at `rage`, `targets` in their
+ * zones 1, 2, ...; their hand and deck empty, so nothing counts as a threat if left.
+ */
+function removal(card: string, targets: string[], rage = 0) {
+  const { state, p1 } = withGodzilla1995();
+  const p2 = state.players[1] as PlayerState;
+  // Zone 5: a rank 4 strategy can be activated (8.3.1).
+  p1.monsterPosition = 5;
+  p1.rage = rage;
+  for (const z of [1, 2, 3, 4, 5, 6, 7, 8] as const) {
+    p1.zones[z] = [];
+    p2.zones[z] = [];
+  }
+  targets.forEach((t, i) => {
+    p2.zones[(i + 1) as 1 | 2 | 3] = [[add(state, real(t), "P2")]];
+  });
+  p2.hand = [];
+  p2.deck = [];
+  p1.hand = [add(state, real(card), "P1")];
+  const legal = getLegalActions(state, "P1");
+  const use = legal.find((a) => a.type === "activateStrategy");
+  if (!use) throw new Error(`${card} can't be used here`);
+  const story = (settings: Record<string, number>) =>
+    adviceStory({
+      start: state,
+      me: "P1",
+      line: [{ action: use, state }],
+      trace: trace(use),
+      own: undefined,
+      legal,
+      settings,
+    });
+  return story;
+}
+
+describe("the removal line prices like the search (#478, #501 gap 4)", () => {
+  it("removalOptions: the measured table with the group 1 and 2 prices over it, each switch at its default where unset", () => {
+    const all = removalOptions({});
+    expect(all.prices).toEqual({
+      ...REMOVAL_PRICE_MEASURED,
+      ...REMOVAL_PRICE_GROUP1,
+      ...REMOVAL_PRICE_GROUP2,
+    });
+    expect(all).toMatchObject({
+      ifLeft: true,
+      boost: true,
+      rank: true,
+      guard: true,
+      cardValue: 5000,
+    });
+    // A group switched off keeps the measured price for its cards.
+    const off = removalOptions({
+      removalPriceGroup1: 0,
+      removalPriceGroup2: 0,
+    });
+    expect(off.prices).toEqual(REMOVAL_PRICE_MEASURED);
+    expect(removalOptions({ removalRank: 0 }).rank).toBe(false);
+  });
+
+  it("group 1: Despair EBP02-018 at 2 rage on a 2,000 target is over its 1,000 price, as the search sees it (before, the line skipped it)", () => {
+    // Kumonga (2004) EBP04-056, 2,000, in their zone 1.
+    const story = removal("EBP02-018", ["EBP04-056"], 2);
+    expect(story({})).toContain("over the 1,000 price.");
+    // Group 1 off: Despair has no price, and the story has no removal line.
+    expect(story({ removalPriceGroup1: 0 })).not.toContain("price");
+  });
+
+  it("group 2: Godzilla vs. King Ghidorah EBP02-071 on 2,000 and 3,000 targets is at its 5,000 price (before, the line skipped it)", () => {
+    // Kumonga (2004) EBP04-056 (2,000) and Super-X ESD02-009 (3,000): its first mode destroys both.
+    const story = removal("EBP02-071", ["EBP04-056", "ESD02-009"]);
+    expect(story({})).toContain("the 5,000 price");
+    expect(story({ removalPriceGroup2: 0 })).not.toContain("price");
   });
 });
