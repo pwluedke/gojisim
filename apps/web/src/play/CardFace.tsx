@@ -5,6 +5,7 @@ import { printedText } from "../game/printed";
 import styles from "./Board.module.css";
 import { useInteraction } from "./interaction";
 import { cardImage } from "../game/cardImage";
+import { longPress } from "./longPress";
 
 export function CardBack({
   testId = "card-back",
@@ -84,6 +85,11 @@ export function CardFace({
       title={`${data.name} [${data.cardNumber}]`}
       onMouseEnter={() => preview(card.instanceId)}
       onMouseLeave={() => preview(null)}
+      // #298: a long press opens the preview on a touch screen.
+      {...longPress(
+        () => preview(card.instanceId),
+        () => preview(null),
+      )}
     >
       {/* Shown only when the image is missing (as on CI, where `pnpm images` hasn't run). */}
       <div className={styles.cardFallback}>{data.name}</div>

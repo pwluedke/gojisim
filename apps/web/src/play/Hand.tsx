@@ -6,6 +6,7 @@ import { CardFace } from "./CardFace";
 import { useInteraction } from "./interaction";
 import { type BoardModel, discardNeededText, mechaCheckText } from "./model";
 import { TipBubble } from "./Tooltip";
+import { longPress } from "./longPress";
 
 /** Each hand card shows this share of its width before the next card covers it. */
 export const HAND_STEP = 0.75;
@@ -105,6 +106,11 @@ function HandCard({
           preview(null);
           setTipAt(null);
         }}
+        // #298: a long press opens the preview on a touch screen; a tap still selects the card.
+        {...longPress(
+          () => preview(card.instanceId),
+          () => preview(null),
+        )}
       />
     </div>
   );
