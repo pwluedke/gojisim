@@ -17,6 +17,9 @@ export const MESSAGE_MAX = 1900;
 export const NOTE_MAX = 1000;
 /** Posts per upload: more new entries than this get one "and N more" line instead. */
 export const POSTS_PER_UPLOAD = 5;
+/** Discord's REST API (#478 phase 3: a Disagree is posted by channel id with the bot token). */
+const DISCORD_API = "https://discord.com/api/v10";
+
 /** How long one post may take. */
 export const POST_TIMEOUT_MS = 5000;
 
@@ -57,8 +60,10 @@ export interface NewReport {
   /** A crash's first frame from the app's code, and where the error came from. */
   frame: string | null;
   source: string | null;
-  /** #214: Report bug, Bad Bot! and Good Bot! only; "none" for the rest. */
+  /** #214: Report bug, Bad Bot!, Good Bot! and (#478) Disagree only; "none" for the rest. */
   community: CommunityPost;
+  /** #478 phase 3: a Disagree's deck, the advised player's (its Discord channel's key). */
+  deck?: string;
   /** #624: from a tutorial game: its script and step ("esd01, step 12"); every post says so. */
   tutorial?: string;
 }
@@ -159,6 +164,10 @@ function entries(record: Json): { key: string; report: NewReport }[] {
       const note = str(e["note"]) ?? "";
       const why = str(e["why"]);
       const turn = num(e["turn"]);
+      // #478 phase 3: the advised player's deck, for its Discord channel.
+      const deck = str(
+        obj(record["deckNames"])?.[str(e["player"]) ?? ""] ?? null,
+      );
       out.push({
         key: `advice|${turn}|${num(e["actionIndex"])}`,
         report: {
@@ -178,7 +187,9 @@ function entries(record: Json): { key: string; report: NewReport }[] {
           move: str(e["pickLabel"]),
           frame: null,
           source: null,
-          community: "none",
+          // #478 phase 3 (Paul, Dec 13): a Disagree posts with the player's #214 choice.
+          community: answer === "disagree" ? community(e["community"]) : "none",
+          ...(answer === "disagree" && deck ? { deck } : {}),
         },
       });
     }
@@ -446,6 +457,55 @@ export const slackBody = (content: string) => ({
   unfurl_media: false,
 });
 
+/**
+ * #478 phase 3 (Paul, Dec 13): where a Disagree posts in Discord, a fixed list in server config
+ * (`DISAGREE_CHANNELS`), never guessed: `{"general": "<channel id>", "decks": {"<deck name>":
+ * "<channel id>"}}`. A deck not on the list posts to `general`.
+ */
+export interface DisagreeChannels {
+  general: string | null;
+  decks: Map<string, string>;
+}
+
+const deckKey = (name: string) => name.trim().toLowerCase();
+const channelId = (v: unknown): string | null =>
+  typeof v === "string" && /^\d{5,25}$/.test(v.trim()) ? v.trim() : null;
+
+/** `DISAGREE_CHANNELS` read; unset, blank or not valid JSON is no channels (logged once). */
+export function disagreeChannelsFrom(
+  env: Record<string, string | undefined>,
+  log: (line: string) => void = (line) => console.warn(line),
+): DisagreeChannels {
+  const none: DisagreeChannels = { general: null, decks: new Map() };
+  const text = env["DISAGREE_CHANNELS"]?.trim();
+  if (!text) return none;
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    log(
+      "GojiSim: DISAGREE_CHANNELS isn't valid JSON; Disagree isn't posted to Discord.",
+    );
+    return none;
+  }
+  const o = obj(parsed);
+  if (!o) return none;
+  const decks = new Map<string, string>();
+  for (const [name, id] of Object.entries(obj(o["decks"]) ?? {})) {
+    const channel = channelId(id);
+    if (channel && name.trim() !== "") decks.set(deckKey(name), channel);
+  }
+  return { general: channelId(o["general"]), decks };
+}
+
+/** The channel a Disagree about `deck` posts to: the deck's on the list, else `general`. */
+export function disagreeChannel(
+  channels: DisagreeChannels,
+  deck: string | undefined,
+): string | null {
+  return (deck && channels.decks.get(deckKey(deck))) || channels.general;
+}
+
 export interface ReportsOptions {
   /** The Discord staff #reports webhook (`DISCORD_REPORTS_WEBHOOK`). */
   webhook: string | undefined;
@@ -455,6 +515,10 @@ export interface ReportsOptions {
   bugsWebhook?: string | undefined;
   /** #214: the community Discord #bot-feedback webhook (`DISCORD_BOT_FEEDBACK_WEBHOOK`). */
   botFeedbackWebhook?: string | undefined;
+  /** #478 phase 3: the Discord bot token (`DISCORD_BOT_TOKEN`), to post a Disagree by channel id. */
+  botToken?: string | undefined;
+  /** #478 phase 3: where a Disagree posts (`DISAGREE_CHANNELS`). */
+  disagreeChannels?: DisagreeChannels;
   /**
    * Paul, Nov 12: a signed-in player's Discord id (the record's `playerId`), shown in the Slack
    * #gojisim-reports post only. Ids aren't secret; the Discord posts don't carry it.
@@ -477,6 +541,8 @@ export function reportPoster({
   slackWebhook,
   bugsWebhook,
   botFeedbackWebhook,
+  botToken,
+  disagreeChannels = { general: null, decks: new Map() },
   discordIdOf,
   reporterDeckOf,
   fetchImpl = fetch,
@@ -519,11 +585,17 @@ export function reportPoster({
       warned: false,
     },
   ];
-  const post = async (name: string, url: string, body: unknown) => {
+  let disagreeWarned = false;
+  const post = async (
+    name: string,
+    url: string,
+    body: unknown,
+    headers: Record<string, string> = {},
+  ) => {
     try {
       const res = await fetchImpl(url, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", ...headers },
         body: JSON.stringify(body),
         signal: AbortSignal.timeout(POST_TIMEOUT_MS),
       });
@@ -602,6 +674,35 @@ export function reportPoster({
           )
         )
           posted++;
+    }
+    // #478 phase 3: each Disagree the player allowed in public, to its deck's channel (or the
+    // general one), by the bot token; the deck's name only, never a list.
+    const disagrees = reports.filter(
+      (r) => r.kind === "Disagree" && r.community !== "none",
+    );
+    const token = botToken?.trim();
+    for (const report of disagrees.slice(0, POSTS_PER_UPLOAD)) {
+      const channel = disagreeChannel(disagreeChannels, report.deck);
+      if (!token || !channel) {
+        if (!disagreeWarned)
+          log(
+            `GojiSim: ${!token ? "DISCORD_BOT_TOKEN" : "DISAGREE_CHANNELS"} isn't set; Disagree isn't posted to Discord.`,
+          );
+        disagreeWarned = true;
+        break;
+      }
+      if (
+        await post(
+          "Discord Disagree",
+          `${DISCORD_API}/channels/${channel}/messages`,
+          {
+            content: communityMessage(report, bots, report.deck ?? null),
+            allowed_mentions: { parse: [] },
+          },
+          { Authorization: `Bot ${token}` },
+        )
+      )
+        posted++;
     }
     return posted;
   };

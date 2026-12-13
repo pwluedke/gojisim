@@ -174,6 +174,12 @@ export interface ClassroomAdvice {
   why?: string;
   /** `BOT_VERSION` of the bot that advised. */
   botVersion?: string;
+  /**
+   * #478 phase 3 (Paul, Dec 13): with `disagree`, what the player allowed in Discord, the same
+   * choice as Bad Bot! (#214): posted with the name, without it, or not publicly ("none"; still
+   * saved and sent to the staff channels). Missing is "none".
+   */
+  community?: CommunityPost;
   /** ISO time the player answered. */
   at: string;
 }

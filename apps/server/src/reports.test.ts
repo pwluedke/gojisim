@@ -8,6 +8,8 @@ import {
   botLevels,
   communityMessage,
   deckLabel,
+  disagreeChannel,
+  disagreeChannelsFrom,
   firstAppFrame,
   gameContext,
   MESSAGE_MAX,
@@ -697,5 +699,126 @@ describe("#478 phase 2c: the Advisor's answers go to #gojisim-reports", () => {
   it("an unsigned game's answers post nothing", () => {
     const { playerId: _p, ...unsigned } = record;
     expect(newReports(unsigned, null)).toEqual([]);
+  });
+});
+
+describe("#478 phase 3 (Paul, Dec 13): a Disagree posts to its deck's Discord channel", () => {
+  const GENERAL = "111111111111111111";
+  const RUSH = "222222222222222222";
+  const config = JSON.stringify({
+    general: GENERAL,
+    decks: { "Kaiju Rush": RUSH, "Bad id": "not-a-channel" },
+  });
+  const disagree = (player: string, community?: string) => ({
+    actionIndex: 5,
+    player,
+    turn: 3,
+    pick: { type: "pass", player },
+    pickLabel: "Pass",
+    alternatives: [],
+    rules: [],
+    answer: "disagree",
+    reason: "wrongCard",
+    note: "play the larva",
+    at: AT(5),
+    ...(community ? { community } : {}),
+  });
+  const record = (player: string, community?: string) => ({
+    ...base,
+    playerId: "player-1",
+    playerName: "Tester",
+    classroomAdvice: [disagree(player, community)],
+  });
+  const fakeFetch = () => {
+    const calls: {
+      url: string;
+      body: Record<string, unknown>;
+      auth: string | null;
+    }[] = [];
+    const fake = (async (url: string | URL | Request, init?: RequestInit) => {
+      calls.push({
+        url: String(url),
+        body: JSON.parse(String(init?.body)) as Record<string, unknown>,
+        auth: new Headers(init?.headers).get("Authorization"),
+      });
+      return new Response("ok");
+    }) as typeof fetch;
+    return { calls, fake };
+  };
+
+  it("DISAGREE_CHANNELS: a fixed list of deck names (any case) to channel ids, else general; a bad id or bad JSON is left out", () => {
+    const channels = disagreeChannelsFrom({ DISAGREE_CHANNELS: config });
+    expect(disagreeChannel(channels, "Kaiju Rush")).toBe(RUSH);
+    expect(disagreeChannel(channels, " kaiju rush ")).toBe(RUSH);
+    expect(disagreeChannel(channels, "ESD01 official")).toBe(GENERAL);
+    expect(disagreeChannel(channels, "Bad id")).toBe(GENERAL);
+    expect(disagreeChannel(channels, undefined)).toBe(GENERAL);
+    const log: string[] = [];
+    const broken = disagreeChannelsFrom({ DISAGREE_CHANNELS: "{" }, (l) =>
+      log.push(l),
+    );
+    expect(disagreeChannel(broken, "Kaiju Rush")).toBeNull();
+    expect(log).toHaveLength(1);
+    expect(disagreeChannel(disagreeChannelsFrom({}), "Kaiju Rush")).toBeNull();
+  });
+
+  it("the report carries the advised player's deck and the #214 choice; missing is not public", () => {
+    expect(newReports(record("P2", "named"), null)[0]).toMatchObject({
+      kind: "Disagree",
+      community: "named",
+      deck: "Kaiju Rush",
+    });
+    expect(newReports(record("P1"), null)[0]?.community).toBe("none");
+  });
+
+  it("posts by the bot token to the deck's channel (named or anonymous), with the deck's name only; not public posts nowhere in Discord", async () => {
+    const channels = disagreeChannelsFrom({ DISAGREE_CHANNELS: config });
+    const run = async (player: string, community?: string) => {
+      const { calls, fake } = fakeFetch();
+      const post = reportPoster({
+        webhook: undefined,
+        botToken: "TOKEN",
+        disagreeChannels: channels,
+        fetchImpl: fake,
+        log: () => {},
+      });
+      await post(record(player, community), null, "f.json");
+      return calls;
+    };
+    const named = await run("P2", "named");
+    expect(named).toHaveLength(1);
+    expect(named[0]?.url).toBe(
+      `https://discord.com/api/v10/channels/${RUSH}/messages`,
+    );
+    expect(named[0]?.auth).toBe("Bot TOKEN");
+    expect(named[0]?.body).toMatchObject({ allowed_mentions: { parse: [] } });
+    const text = String(named[0]?.body["content"]);
+    expect(text).toContain("**Disagree** · from Tester · Turn 3");
+    expect(text).toContain("Kaiju Rush");
+    expect(text).toContain("play the larva");
+    for (const secret of ["SECRET", "f.json", GAME])
+      expect(text, secret).not.toContain(secret);
+    // Anonymous: no name; a deck not on the list goes to general.
+    const anon = await run("P1", "anonymous");
+    expect(anon[0]?.url).toContain(`/channels/${GENERAL}/`);
+    expect(String(anon[0]?.body["content"])).not.toContain("Tester");
+    // Not public, or no choice saved: no Discord post.
+    expect(await run("P2", "none")).toHaveLength(0);
+    expect(await run("P2")).toHaveLength(0);
+  });
+
+  it("without the token or the list, nothing posts and one line is logged", async () => {
+    const log: string[] = [];
+    const { calls, fake } = fakeFetch();
+    const post = reportPoster({
+      webhook: undefined,
+      botToken: "TOKEN",
+      fetchImpl: fake,
+      log: (l) => log.push(l),
+    });
+    await post(record("P2", "named"), null, "f.json");
+    await post(record("P2", "named"), null, "g.json");
+    expect(calls).toHaveLength(0);
+    expect(log.filter((l) => l.includes("DISAGREE_CHANNELS"))).toHaveLength(1);
   });
 });
