@@ -51,6 +51,7 @@ import {
   landingIntoCounter,
   winsNow,
   REMOVAL_PRICE,
+  REMOVAL_PRICE_GROUP1,
   REMOVAL_PRICE_MEASURED,
   removalBelowPrice,
   removalBestPicks,
@@ -747,9 +748,12 @@ export function search(input: BotInput, settings: IsmctsSettings) {
         first,
         input.legalActions,
         me,
-        settings.removalPriceMeasured > 0
-          ? REMOVAL_PRICE_MEASURED
-          : REMOVAL_PRICE,
+        {
+          ...(settings.removalPriceMeasured > 0
+            ? REMOVAL_PRICE_MEASURED
+            : REMOVAL_PRICE),
+          ...(settings.removalPriceGroup1 > 0 ? REMOVAL_PRICE_GROUP1 : {}),
+        },
         settings.removalThreatIfLeft > 0,
         settings.removalBoost > 0,
         settings.removalRank > 0,
@@ -771,9 +775,12 @@ export function search(input: BotInput, settings: IsmctsSettings) {
           first,
           input.legalActions,
           me,
-          settings.removalPriceMeasured > 0
-            ? REMOVAL_PRICE_MEASURED
-            : REMOVAL_PRICE,
+          {
+            ...(settings.removalPriceMeasured > 0
+              ? REMOVAL_PRICE_MEASURED
+              : REMOVAL_PRICE),
+            ...(settings.removalPriceGroup1 > 0 ? REMOVAL_PRICE_GROUP1 : {}),
+          },
           settings.removalThreatIfLeft > 0,
           settings.removalBoost > 0,
           settings.removalGuard > 0,

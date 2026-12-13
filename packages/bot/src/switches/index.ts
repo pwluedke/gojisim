@@ -51,6 +51,7 @@ import removalBoost from "./removalBoost";
 import removalCardValue from "./removalCardValue";
 import removalGuard from "./removalGuard";
 import removalPrice from "./removalPrice";
+import removalPriceGroup1 from "./removalPriceGroup1";
 import removalPriceMeasured from "./removalPriceMeasured";
 import removalRank from "./removalRank";
 import removalThreatIfLeft from "./removalThreatIfLeft";
@@ -161,6 +162,7 @@ export const SWITCHES = [
   removalCardValue,
   removalGuard,
   removalPrice,
+  removalPriceGroup1,
   removalPriceMeasured,
   removalRank,
   removalThreatIfLeft,
