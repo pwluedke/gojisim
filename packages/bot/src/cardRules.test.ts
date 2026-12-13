@@ -22,6 +22,7 @@ import {
   boostOf,
   REMOVAL_PRICE,
   REMOVAL_PRICE_GROUP1,
+  REMOVAL_PRICE_GROUP2,
   REMOVAL_PRICE_MEASURED,
   invasionWinsNextTurn,
   cardRulesDead,
@@ -1328,6 +1329,38 @@ describe(
       const strong = despair(2);
       expect(strong.verdicts[0]?.score).toBe(2000);
       expect(strong.below).toBe(0);
+    });
+
+    it("rule 35, group 2's price (#501 gap 4, `removalPriceGroup2`; measured Dec 13: 5,000): Godzilla vs. King Ghidorah on one 2,000 target is held; on 2,000 and 3,000 together it's spent", () => {
+      const gvkg = (targets: string[]) => {
+        const { state, p1 } = withGodzilla1995();
+        const p2 = state.players[1] as PlayerState;
+        // Zone 5: the rank 4 strategy can be activated (8.3.1).
+        p1.monsterPosition = 5;
+        for (const z of [1, 2, 3, 4, 5, 6, 7, 8] as const) {
+          p1.zones[z] = [];
+          p2.zones[z] = [];
+        }
+        targets.forEach((t, i) => {
+          p2.zones[(i + 1) as ZoneNumber] = [[add(state, real(t), "P2")]];
+        });
+        p1.hand = [add(state, real("EBP02-071"), "P1")];
+        const legal = getLegalActions(state, "P1");
+        return removalBelowPrice(
+          state,
+          legal,
+          "P1",
+          REMOVAL_PRICE_GROUP2,
+          false,
+          false,
+          true,
+        ).length;
+      };
+      expect(REMOVAL_PRICE_GROUP2["EBP02-071"]).toBe(5000);
+      // Kumonga (2004) EBP04-056 (rank 2, 2,000) alone: under the price.
+      expect(gvkg(["EBP04-056"])).toBeGreaterThan(0);
+      // With Super-X ESD02-009 (rank 4, 3,000): its first mode destroys both, 5,000.
+      expect(gvkg(["EBP04-056", "ESD02-009"])).toBe(0);
     });
 
     it("rule 35, target ranking (#501 gap 1, `removalRank`): a removal that picks its target scores its best target, not its first option, and at its pick the best target is favored", () => {

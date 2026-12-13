@@ -320,6 +320,12 @@ Default 1 · built · from #501
 
 Card rule 35's price for the removal cards that pick a single target (#501 gap 4, group 1): Despair EBP02-018, Godzilla 2000: Millennium EBP02-038 and Godzilla vs. Megaguirus EBP01-064, at 1,000, so a spend must remove something. Measured from 358 spends in the tester records: a spend that removed nothing went with losing (42.3% against 49.7% overall), and above that the amount made no difference. With `removalRank`, the best target's score counts. Needs `removalPrice` on.
 
+### `removalPriceGroup2`
+
+Default 1 · built · from #501
+
+Card rule 35's price for the removal cards with several targets or modes (#501 gap 4, group 2): Godzilla vs. King Ghidorah EBP02-071 and Together / The Two of the Beginning EBP04-087, at 5,000. Measured from 237 spends in the tester records: spends that removed under 5,000 won 48 to 53%, and spends of 5,000 or more won 68 to 71%, against 61.6% overall. With `removalRank`, the best mode and targets count. Needs `removalPrice` on.
+
 ### `removalPriceMeasured`
 
 Default 1 · built · from #501
