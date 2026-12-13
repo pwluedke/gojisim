@@ -210,6 +210,129 @@ const percent = (rate: number | null) =>
   rate === null ? "–" : `${Math.round(rate * 100)}%`;
 
 /**
+ * #478: a decision's Why (the story, or the one-sentence reason), shared by the Advisor on your
+ * turn, the Kaiju Classroom bot's turn and "Show bot thinking". `prefix` starts its test ids.
+ */
+export function DecisionWhy({
+  advice,
+  prefix = "advisor",
+}: {
+  advice: Advice;
+  prefix?: string;
+}) {
+  return (
+    <>
+      {advice.story ? (
+        <p data-testid={`${prefix}-why`}>
+          <strong>Why:</strong> {advice.story}
+        </p>
+      ) : (
+        whySentence(advice) && (
+          <p data-testid={`${prefix}-why`}>
+            {whySentence(advice).startsWith("Why: ") ? (
+              <>
+                <strong>Why:</strong> {whySentence(advice).slice(5)}
+              </>
+            ) : (
+              whySentence(advice)
+            )}
+          </p>
+        )
+      )}
+    </>
+  );
+}
+
+/**
+ * #478: a decision's numbers: the alternatives with % to win and looks, and the rules that fired,
+ * grouped. Shared like `DecisionWhy`.
+ */
+export function DecisionScores({
+  advice,
+  labelOf,
+  prefix = "advisor",
+}: {
+  advice: Advice;
+  labelOf: (action: Action) => string;
+  prefix?: string;
+}) {
+  return (
+    <>
+      {advice.trace.alternatives.length > 1 && (
+        <ol className={styles.list} data-testid={`${prefix}-alternatives`}>
+          {advice.trace.alternatives.map((a, i) => (
+            <li key={i}>
+              {withTips(labelOf(a.action))}{" "}
+              <span className={styles.muted}>
+                (
+                <Tooltip tip={winTip(a.visits)} testId={`${prefix}-win-tip`}>
+                  {percent(a.winRate)} to win
+                </Tooltip>
+                ,{" "}
+                <Tooltip tip={LOOKS_TIP} testId={`${prefix}-looks-tip`}>
+                  {a.visits} looks
+                </Tooltip>
+                )
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+      {advice.trace.rules.some((r) => r.effect === "removed") && (
+        <p className={styles.muted} data-testid={`${prefix}-untried`}>
+          Moves the rules took off the list weren&apos;t tried, so they have no
+          %.
+        </p>
+      )}
+      {advice.trace.rules.length > 0 &&
+        GROUPS.map(([key, heading]) => {
+          const rules = ruleGroups(advice)[key];
+          if (rules.length === 0) return null;
+          return (
+            <div
+              key={key}
+              className={
+                key === "why"
+                  ? styles.whyGroup
+                  : key === "other"
+                    ? styles.muted
+                    : undefined
+              }
+              data-testid={`${prefix}-rules-${key}`}
+            >
+              <h4 className={styles.groupTitle}>{heading}</h4>
+              <ul className={styles.list} data-testid={`${prefix}-rules`}>
+                {rules.map((r, i) => (
+                  <li key={i}>
+                    <Tooltip tip={ruleTip(r.id)} testId={`${prefix}-rule-tip`}>
+                      <strong
+                        className={key === "why" ? styles.whyId : undefined}
+                      >
+                        {r.id}
+                      </strong>
+                    </Tooltip>{" "}
+                    <span className={styles.muted}>
+                      (
+                      <Tooltip
+                        tip={EFFECT_TIP[r.effect] ?? r.effect}
+                        testId={`${prefix}-effect-tip`}
+                      >
+                        {EFFECT[r.effect] ?? r.effect}
+                      </Tooltip>
+                      )
+                    </span>
+                    : {r.text}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          );
+        })}
+    </>
+  );
+}
+
+/**
  * #478 (Bot Advisor, phase 2a): in a Kaiju Classroom game, at each of your decisions, the move
  * the bot would make in your seat, the moves it weighed and the rules behind it, with Agree or
  * Disagree. Nothing is played for you. Below, this turn's answers.
@@ -296,23 +419,7 @@ export function AdvisorPanel({
               <strong>The bot would:</strong>{" "}
               {withTips(labelOf(advice.trace.pick))}
             </p>
-            {advice.story ? (
-              <p data-testid="advisor-why">
-                <strong>Why:</strong> {advice.story}
-              </p>
-            ) : (
-              whySentence(advice) && (
-                <p data-testid="advisor-why">
-                  {whySentence(advice).startsWith("Why: ") ? (
-                    <>
-                      <strong>Why:</strong> {whySentence(advice).slice(5)}
-                    </>
-                  ) : (
-                    whySentence(advice)
-                  )}
-                </p>
-              )
-            )}
+            <DecisionWhy advice={advice} />
           </>
         )}
         {turnPlan && turnPlan.length > 0 && (
@@ -334,85 +441,7 @@ export function AdvisorPanel({
             The bot is thinking about your move…
           </p>
         )}
-        {advice && (
-          <>
-            {advice.trace.alternatives.length > 1 && (
-              <ol className={styles.list} data-testid="advisor-alternatives">
-                {advice.trace.alternatives.map((a, i) => (
-                  <li key={i}>
-                    {withTips(labelOf(a.action))}{" "}
-                    <span className={styles.muted}>
-                      (
-                      <Tooltip tip={winTip(a.visits)} testId="advisor-win-tip">
-                        {percent(a.winRate)} to win
-                      </Tooltip>
-                      ,{" "}
-                      <Tooltip tip={LOOKS_TIP} testId="advisor-looks-tip">
-                        {a.visits} looks
-                      </Tooltip>
-                      )
-                    </span>
-                  </li>
-                ))}
-              </ol>
-            )}
-            {advice.trace.rules.some((r) => r.effect === "removed") && (
-              <p className={styles.muted} data-testid="advisor-untried">
-                Moves the rules took off the list weren&apos;t tried, so they
-                have no %.
-              </p>
-            )}
-            {advice.trace.rules.length > 0 &&
-              GROUPS.map(([key, heading]) => {
-                const rules = ruleGroups(advice)[key];
-                if (rules.length === 0) return null;
-                return (
-                  <div
-                    key={key}
-                    className={
-                      key === "why"
-                        ? styles.whyGroup
-                        : key === "other"
-                          ? styles.muted
-                          : undefined
-                    }
-                    data-testid={`advisor-rules-${key}`}
-                  >
-                    <h4 className={styles.groupTitle}>{heading}</h4>
-                    <ul className={styles.list} data-testid="advisor-rules">
-                      {rules.map((r, i) => (
-                        <li key={i}>
-                          <Tooltip
-                            tip={ruleTip(r.id)}
-                            testId="advisor-rule-tip"
-                          >
-                            <strong
-                              className={
-                                key === "why" ? styles.whyId : undefined
-                              }
-                            >
-                              {r.id}
-                            </strong>
-                          </Tooltip>{" "}
-                          <span className={styles.muted}>
-                            (
-                            <Tooltip
-                              tip={EFFECT_TIP[r.effect] ?? r.effect}
-                              testId="advisor-effect-tip"
-                            >
-                              {EFFECT[r.effect] ?? r.effect}
-                            </Tooltip>
-                            )
-                          </span>
-                          : {r.text}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                );
-              })}
-          </>
-        )}
+        {advice && <DecisionScores advice={advice} labelOf={labelOf} />}
         {turnAnswers.length > 0 && (
           <details className={styles.summary} data-testid="advisor-summary">
             <summary>
@@ -535,6 +564,47 @@ export function AdvisorPanel({
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+/**
+ * #478 (gap 2; Paul, Nov 18: testers only): "Show bot thinking", the bot's latest decision in a
+ * game against it: the move, its Why, the alternatives and the rules that fired.
+ */
+export function BotThinking({
+  decision,
+  labelOf,
+}: {
+  decision: Advice | null;
+  /** An action as the battle log words it, at the decision's position. */
+  labelOf: (action: Action, decision: Advice) => string;
+}) {
+  return (
+    <div className={styles.panel} data-testid="bot-thinking-panel">
+      <div className={styles.header}>
+        <h3 className={styles.title}>Bot thinking</h3>
+      </div>
+      <div className={styles.body}>
+        {decision ? (
+          <>
+            <p data-testid="bot-thinking-pick">
+              <strong>Turn {decision.turn}, the bot played:</strong>{" "}
+              {withTips(labelOf(decision.trace.pick, decision))}
+            </p>
+            <DecisionWhy advice={decision} prefix="bot-thinking" />
+            <DecisionScores
+              advice={decision}
+              labelOf={(a) => labelOf(a, decision)}
+              prefix="bot-thinking"
+            />
+          </>
+        ) : (
+          <p className={styles.muted} data-testid="bot-thinking-empty">
+            The bot&apos;s next decision shows here.
+          </p>
+        )}
+      </div>
     </div>
   );
 }

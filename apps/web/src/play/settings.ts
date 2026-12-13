@@ -79,6 +79,11 @@ export interface Settings {
    * with the settings so it follows the account (#152) and shows once per account.
    */
   tutorialOffered: boolean;
+  /**
+   * #478 (Paul, Nov 18: testers only): a panel shows the bot's latest decision, with its Why, the
+   * alternatives and the rules that fired (default off; shown in Test settings).
+   */
+  showBotThinking: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -104,6 +109,7 @@ export const DEFAULT_SETTINGS: Settings = {
   hoverPreview: true,
   confirmMoves: false,
   tutorialOffered: false,
+  showBotThinking: false,
 };
 
 /** Applies a theme to the page (`:root[data-theme]`, see `theme.css`). */

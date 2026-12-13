@@ -2,6 +2,7 @@ import { botInput, decklistsOf } from "@gojisim/bot";
 import type { Action, GameState } from "@gojisim/engine";
 import { useEffect, useRef, useState } from "react";
 import { type BotRequest, type BotResponse, botLabel } from "./bots";
+import type { Advice } from "./useAdvisor";
 import { privateBotSet } from "./privateSet";
 import { answerFailed, recordAnswer, recordError } from "./errors";
 import { actionLabel } from "./labels";
@@ -46,6 +47,12 @@ export interface GameSessionOptions {
    * very render that reaches the position; a new session (a Classroom turn saved) asks again.
    */
   waits?: (session: Session) => boolean;
+  /**
+   * #478 (gap 2): whether to ask the worker for each bot decision's trace (Kaiju Classroom, or
+   * "Show bot thinking"). The same search and seed, so the move doesn't change; read at each
+   * request. The traced decisions are `botDecisions`.
+   */
+  trace?: () => boolean;
 }
 
 /**
@@ -53,6 +60,15 @@ export interface GameSessionOptions {
  * through them, seats, and bot seats thinking in a Web Worker with a delay, Play / Pause / Step,
  * plus import and export. The worker gets each bot's `BotInput` only, never the real state.
  */
+/** A bot decision asked of the worker: its position, and (#478) who decides on which turn. */
+interface Job {
+  id: number;
+  posted: boolean;
+  key: number;
+  player?: PlayerId;
+  turn?: number;
+}
+
 export function useGameSession(options: GameSessionOptions = {}) {
   const [session, setSession] = useState<Session | null>(null);
   const [playing, setPlaying] = useState(false);
@@ -62,10 +78,10 @@ export function useGameSession(options: GameSessionOptions = {}) {
   const [now, setNow] = useState(0);
   const [botMs, setBotMs] = useState<number[]>([]);
   const [botError, setBotError] = useState<string | null>(null);
+  // #478 (gap 2): the bot's traced decisions this session, oldest first.
+  const [botDecisions, setBotDecisions] = useState<Advice[]>([]);
   const workerRef = useRef<Worker | null>(null);
-  const jobRef = useRef<{ id: number; posted: boolean; key: number } | null>(
-    null,
-  );
+  const jobRef = useRef<Job | null>(null);
   const nextJobId = useRef(1);
   const optionsRef = useRef(options);
   optionsRef.current = options;
@@ -74,7 +90,7 @@ export function useGameSession(options: GameSessionOptions = {}) {
   runningRef.current = playing || stepping;
   const heldRef = useRef<{
     reply: BotResponse;
-    job: { id: number; posted: boolean; key: number };
+    job: Job;
   } | null>(null);
 
   const state = session
@@ -99,6 +115,7 @@ export function useGameSession(options: GameSessionOptions = {}) {
     setThinking(null);
     setBotMs([]);
     setBotError(null);
+    setBotDecisions([]);
     setSession(next);
     const bots = PLAYER_IDS.filter(
       (id) => next.seats[id].kind === "bot",
@@ -113,10 +130,24 @@ export function useGameSession(options: GameSessionOptions = {}) {
   /** Applies a bot's answer, unless the game has moved on since it was asked. */
   const applyReply = (
     reply: Extract<BotResponse, { action: unknown }>,
-    job: { id: number; posted: boolean; key: number },
+    job: Job,
   ) => {
     setBotMs((ms) => [...ms, reply.ms]);
     setStepping(false);
+    if (reply.trace && job.turn !== undefined && job.player) {
+      const decision: Advice = {
+        actionIndex: job.key,
+        player: job.player,
+        turn: job.turn,
+        trace: reply.trace,
+        plan: reply.plan ?? [],
+        ...(reply.story ? { story: reply.story } : {}),
+      };
+      setBotDecisions((list) => [
+        ...list.filter((d) => d.actionIndex < job.key),
+        decision,
+      ]);
+    }
     setSession((prev) => {
       if (
         !prev ||
@@ -204,7 +235,13 @@ export function useGameSession(options: GameSessionOptions = {}) {
     const seat = session.seats[who];
     if (seat.kind !== "bot") return;
     const key = session.record.actions.length;
-    const job = { id: nextJobId.current++, posted: false, key };
+    const job: Job = {
+      id: nextJobId.current++,
+      posted: false,
+      key,
+      player: who,
+      turn: state.turn,
+    };
     jobRef.current = job;
     const timer = setTimeout(() => {
       // Only the bot's own decklist reaches the worker (Q42: the opponent's is presented, never
@@ -229,6 +266,7 @@ export function useGameSession(options: GameSessionOptions = {}) {
         seed: `${session.botSeed}-${key}`,
         difficulty: seat.difficulty,
         ...(privateBotSet() ? { privateSet: privateBotSet()! } : {}),
+        ...(optionsRef.current.trace?.() ? { trace: true } : {}),
       };
       workerRef.current?.postMessage(request);
     }, delay);
@@ -331,5 +369,6 @@ export function useGameSession(options: GameSessionOptions = {}) {
     now,
     botMs,
     botError,
+    botDecisions,
   };
 }

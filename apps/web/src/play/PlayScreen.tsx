@@ -71,7 +71,7 @@ import {
 } from "../game/errors";
 import { FloatingWindow } from "./FloatingWindow";
 import { ReportModal } from "./ReportModal";
-import { AdvisorPanel } from "./AdvisorPanel";
+import { AdvisorPanel, BotThinking } from "./AdvisorPanel";
 import { ClassroomCompare, ClassroomSame } from "./ClassroomCompare";
 import { useAdvisor } from "../game/useAdvisor";
 import {
@@ -274,6 +274,9 @@ function onlineGame(
  */
 export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
   const [settings, updateSettings] = useSettings();
+  // Read by the bot session at each request (#478: whether to trace).
+  const settingsRef = useRef(settings);
+  settingsRef.current = settings;
   const [botMove, setBotMove] = useState<BotMove | null>(null);
   // Bot announcements: the lines waiting (the first shows), the action count seen last, and the
   // first action index that may be announced (a loaded record's actions are history).
@@ -398,6 +401,11 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
     pause,
     // #365: in a Kaiju Classroom game the bot waits while the player plays its turn or rates it.
     waits: (s) => classroomStage(s) !== null,
+    // #478 (gap 2): the bot's decisions keep their traces in Kaiju Classroom (its turn's Why) and
+    // with "Show bot thinking" (testers only).
+    trace: () =>
+      !!local.session?.record.classroom ||
+      (testSite && settingsRef.current.showBotThinking),
   });
   // #365 Kaiju Classroom: the sandbox the player plays the bot's turn in. Its own session and bot
   // worker (the bot answers any choice of the player's own seat there); the real game never sees
@@ -1846,7 +1854,20 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
           model={model}
           prompt={prompt}
           advisor={
-            advisorOn && advisorState ? (
+            !advisorOn &&
+            testSite &&
+            settings.showBotThinking &&
+            local.session ? (
+              <BotThinking
+                decision={local.botDecisions.at(-1) ?? null}
+                labelOf={(a, d) =>
+                  actionLabel(
+                    local.session?.states[d.actionIndex] as GameState,
+                    a,
+                  )
+                }
+              />
+            ) : advisorOn && advisorState ? (
               <AdvisorPanel
                 advice={advice}
                 thinking={advising}
@@ -2166,6 +2187,18 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
               key={stage.index}
               playerMoves={stage.entry.playerLabels}
               botMoves={botTurnLabels(local.session, stage)}
+              botDecisions={local.botDecisions.filter(
+                (d) =>
+                  d.player === stage.entry.player &&
+                  d.actionIndex >= stage.entry.actionIndex &&
+                  d.actionIndex <= stage.botEnd.index,
+              )}
+              labelOf={(a, d) =>
+                actionLabel(
+                  local.session?.states[d.actionIndex] as GameState,
+                  a,
+                )
+              }
               differences={stage.differences.map(differenceName)}
               canReport={
                 testSite && settings.shareGames && classroomMove !== null
