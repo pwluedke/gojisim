@@ -3,7 +3,7 @@ import "./privateRules";
 import { spawn } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
-import { dirname, resolve } from "node:path";
+import { basename, dirname, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import {
   BOTS,
@@ -229,6 +229,20 @@ const journal =
       : {}),
   });
 const played = await readJournal(journal);
+// Dec 13 (bot-check report job): writing reports must never play. A game missing from this run's
+// journal means the report job computed another journal than the play jobs (a hung add-up once
+// replayed a whole check on one runner): stop at once and say which folder, never a deck.
+if (process.env["GOJISIM_REPORT_ONLY"] === "1") {
+  const missing = Array.from({ length: games }, (_, g) => g).filter(
+    (g) => mine(g) && !played.has(g),
+  ).length;
+  if (missing > 0) {
+    console.error(
+      `report-only: ${basename(journal)} has ${played.size} of ${games} games; refusing to play the ${missing} missing.`,
+    );
+    process.exit(3);
+  }
+}
 if (!shard && played.size > 0)
   console.log(
     `  resuming ${journal}: ${played.size} / ${games} games already played`,

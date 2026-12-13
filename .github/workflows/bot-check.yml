@@ -177,6 +177,8 @@ jobs:
     needs: [plan, play]
     if: always()
     runs-on: ubuntu-latest
+    # Dec 13: adding up takes minutes; a hang (once 4 h, until a force-cancel) stops here instead.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
         with:
