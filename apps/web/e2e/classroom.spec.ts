@@ -142,6 +142,13 @@ test("one Classroom bot turn: played in the sandbox, submitted, compared and rat
   await expect(page.getByTestId("classroom-differences")).toContainText(
     "Bot's",
   );
+  // #478 (gap 2): under the bot's turn, each of its moves has its Why: the story or reason,
+  // the moves it weighed and the rules that fired.
+  const why = page.getByTestId("classroom-bot-reasons");
+  await why.locator("summary").click();
+  const decision = why.getByTestId("classroom-bot-decision").first();
+  await expect(decision).toBeVisible();
+  await expect(decision.getByTestId("classroom-bot-why")).toBeVisible();
 
   // Paul, Nov 16: a floating window, dragged by its title, the board's cards preview beside it.
   await dragWindowAndHover(page, "classroom-compare");

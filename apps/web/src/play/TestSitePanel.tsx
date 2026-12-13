@@ -188,6 +188,22 @@ export function TestSitePanel({
                 Sends the game record, including both decks, to the GojiSim
                 server.
               </div>
+              {/* #478 (Paul, Nov 18): testers only, so only here. */}
+              <label>
+                <input
+                  type="checkbox"
+                  data-testid="setting-show-bot-thinking"
+                  checked={settings.showBotThinking}
+                  onChange={(e) =>
+                    updateSettings({ showBotThinking: e.target.checked })
+                  }
+                />{" "}
+                Show bot thinking{" "}
+                <span className={styles.muted}>
+                  (the bot&apos;s latest decision: why, its alternatives and the
+                  rules that fired)
+                </span>
+              </label>
               {canShowHand && (
                 <label>
                   <input

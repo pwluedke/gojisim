@@ -1,6 +1,8 @@
-import type { ClassroomRating } from "@gojisim/engine";
+import type { Action, ClassroomRating } from "@gojisim/engine";
 import { useEffect, useState } from "react";
 import { MAX_REPORT_LENGTH } from "../game/collection";
+import type { Advice } from "../game/useAdvisor";
+import { DecisionScores, DecisionWhy } from "./AdvisorPanel";
 import styles from "./Board.module.css";
 import { FloatingWindow } from "./FloatingWindow";
 
@@ -13,6 +15,8 @@ import { FloatingWindow } from "./FloatingWindow";
 export function ClassroomCompare({
   playerMoves,
   botMoves,
+  botDecisions = [],
+  labelOf,
   differences,
   canReport,
   onRate,
@@ -20,6 +24,10 @@ export function ClassroomCompare({
 }: {
   playerMoves: readonly string[];
   botMoves: readonly string[];
+  /** #478 (gap 2): the bot's traced decisions in this turn, oldest first: each move's Why. */
+  botDecisions?: readonly Advice[];
+  /** An action as the battle log words it, at a decision's position. */
+  labelOf?: (action: Action, decision: Advice) => string;
   /** The differences in plain words ("Bot's hand"). */
   differences: readonly string[];
   canReport: boolean;
@@ -54,6 +62,24 @@ export function ClassroomCompare({
         {column("Your turn", playerMoves, "classroom-player-moves")}
         {column("The bot's turn", botMoves, "classroom-bot-moves")}
       </div>
+      {botDecisions.length > 0 && labelOf && (
+        <details data-testid="classroom-bot-reasons">
+          <summary>Why the bot played its turn this way</summary>
+          <ol>
+            {botDecisions.map((d) => (
+              <li key={d.actionIndex} data-testid="classroom-bot-decision">
+                <strong>{labelOf(d.trace.pick, d)}</strong>
+                <DecisionWhy advice={d} prefix="classroom-bot" />
+                <DecisionScores
+                  advice={d}
+                  labelOf={(a) => labelOf(a, d)}
+                  prefix="classroom-bot"
+                />
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
       <p data-testid="classroom-differences">
         Different at the end of the main phase: {differences.join(", ")}.
       </p>
