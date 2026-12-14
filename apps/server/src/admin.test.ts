@@ -228,6 +228,35 @@ describe("#235: the players page for admins", () => {
     expect(after?.losses).toBe(before?.losses);
   });
 
+  it("#478 phase 4 (Paul, Dec 13): a head to head game that allowed the Advisor counts as a game but not as a win or loss", () => {
+    const { db, ann, bo } = seeded();
+    const report = () => playersReport(db, NOW, null).players;
+    const before = report().find((p) => p.name.startsWith("=Bo"));
+    indexH2hGame(
+      db,
+      {
+        gameId: "h-advisor",
+        file: "ha.json",
+        players: { P1: ann, P2: bo },
+        winner: "P2",
+        abandoned: false,
+        deckNames: "A vs B",
+        startedAt: NOW - DAY,
+        advisor: true,
+      },
+      NOW - DAY,
+    );
+    const after = report().find((p) => p.name.startsWith("=Bo"));
+    expect(after?.wins).toBe(before?.wins);
+    expect(after?.losses).toBe(before?.losses);
+    expect(
+      db
+        .prepare("SELECT advisor FROM games WHERE game_id = 'h-advisor'")
+        .all()
+        .map((r) => (r as { advisor: number }).advisor),
+    ).toEqual([1, 1]);
+  });
+
   it("a season filter counts only that season's games", () => {
     const { db } = seeded();
     const beta = playersReport(db, NOW, "beta");

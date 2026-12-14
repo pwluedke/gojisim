@@ -444,6 +444,59 @@ describe("head to head over Socket.io (M9a)", () => {
     expect((await seen).advisor).toMatchObject({ opponent: true });
   });
 
+  it("#478 phase 4 (Paul, Dec 13): an Advisor answer is saved and handed on for posting with the advised player's deck", async () => {
+    const posts: unknown[] = [];
+    const { client } = await start(undefined, undefined, undefined, {
+      onAdvice: (a) => posts.push(a),
+    });
+    const alice = client("alice");
+    const bob = client("bob");
+    await Promise.all([connected(alice), connected(bob)]);
+    const made = await ask(alice, "create", { deck: ESD01, advisor: true });
+    const gameId = made["gameId"] as string;
+    const picking = nextState(alice, (m) => m.phase === "picking");
+    await ask(bob, "join", { gameId, deck: ESD02, advisor: true });
+    const { picker } = await picking;
+    const playing = nextState(alice, (m) => m.phase === "playing");
+    await ask(picker === "P1" ? alice : bob, "pick", { gameId, card: 0 });
+    await playing;
+    const entry = {
+      actionIndex: 0,
+      turn: 1,
+      pick: { type: "pass", player: "P1" },
+      pickLabel: "You: Pass",
+      alternatives: [],
+      rules: [],
+      answer: "disagree",
+      reason: "other",
+      note: "hold it",
+      community: "named",
+    };
+    // Off until the player turns theirs on.
+    expect(await ask(alice, "advisor-answer", { gameId, entry })).toEqual({
+      ok: false,
+      error: "advisor-off",
+    });
+    await ask(alice, "advisor", { gameId, on: true });
+    expect(await ask(alice, "advisor-answer", { gameId, entry })).toEqual({
+      ok: true,
+    });
+    expect(posts).toEqual([
+      expect.objectContaining({
+        gameId,
+        playerId: "alice",
+        playerName: "Alice",
+        deckNames: expect.objectContaining({ P1: expect.any(String) }),
+        entry: expect.objectContaining({
+          player: "P1",
+          answer: "disagree",
+          note: "hold it",
+          community: "named",
+        }),
+      }),
+    ]);
+  });
+
   it("#478 phase 4: a joiner who doesn't agree leaves the Advisor off for both", async () => {
     const { client } = await start();
     const alice = client("alice");

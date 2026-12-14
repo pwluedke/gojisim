@@ -479,8 +479,9 @@ test("#478 phase 4: with the Advisor allowed and agreed, a player turns theirs o
   await expect(me.getByTestId("advisor-pick")).toContainText("The bot would:", {
     timeout: 30_000,
   });
-  // No Agree / Disagree in a game against a person (yet).
-  await expect(me.getByTestId("advisor-footer")).toHaveCount(0);
+  // Paul, Dec 13: Agree / Disagree here too, saved to the game record by the server.
+  await me.getByTestId("advisor-agree").click();
+  await expect(me.getByTestId("advisor-answered")).toBeVisible();
   await expect(other.getByTestId("online-advisor-opponent")).toHaveText(
     `${myName}'s Advisor is on`,
   );

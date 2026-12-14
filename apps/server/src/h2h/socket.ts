@@ -1,7 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import type { IncomingMessage, Server as HttpServer } from "node:http";
 import type { DatabaseSync } from "node:sqlite";
-import type { SeatId } from "@gojisim/engine";
+import type { ClassroomAdvice, SeatId } from "@gojisim/engine";
 import { Server, type Socket } from "socket.io";
 import type { Player } from "../players.js";
 import { resolveDeck } from "./decks.js";
@@ -20,6 +20,7 @@ import {
   historyBoard,
   joinRoom,
   advisorAllowed,
+  answerAdvice,
   setAdvisor,
   openGames,
   phaseOf,
@@ -82,6 +83,17 @@ export interface H2hOptions {
   onGameEnded?: (gameId: string, result: GameSummary) => void;
   /** #605: a reserved or waiting game was dropped unstarted (its thread is closed). */
   onGameDropped?: (gameId: string) => void;
+  /**
+   * #478 phase 4: a player answered their Advisor; the server posts it like a Kaiju Classroom
+   * answer (staff channels, and a Disagree to its deck's Discord channel if allowed).
+   */
+  onAdvice?: (advice: {
+    gameId: string;
+    playerId: string;
+    playerName: string;
+    deckNames: Record<SeatId, string>;
+    entry: ClassroomAdvice;
+  }) => void;
 }
 
 /** #605: how a game ended, for its Discord thread. */
@@ -149,6 +161,7 @@ export function attachH2h(
     claimAfterMs,
     onGameEnded,
     onGameDropped,
+    onAdvice,
   }: H2hOptions,
 ): H2h {
   const rooms = new Map<string, Room>();
@@ -534,6 +547,28 @@ export function attachH2h(
       if (!result.ok || !turnOn) return result;
       const own = at.room.data.seats[at.seat]?.deck;
       return { ok: true, deck: own ?? null };
+    });
+
+    /** #478 phase 4 (Paul, Dec 13): the player's answer to their Advisor, saved and posted. */
+    on("advisor-answer", async (body) => {
+      const at = mine(body);
+      if (!at) return { ok: false, error: "not-in-game" };
+      if (!allowed(player.id, "move"))
+        return { ok: false, error: "rate-limited" };
+      const result = answerAdvice(at.room, at.seat, body["entry"]);
+      if (!result.ok) return result;
+      await changed(at.room);
+      const seats = at.room.data.seats;
+      const me = seats[at.seat];
+      if (me && seats.P1 && seats.P2)
+        onAdvice?.({
+          gameId: at.room.data.gameId,
+          playerId: me.playerId,
+          playerName: me.name,
+          deckNames: { P1: seats.P1.deckName, P2: seats.P2.deckName },
+          entry: result.entry,
+        });
+      return { ok: true };
     });
 
     on("pick", async (body) => {

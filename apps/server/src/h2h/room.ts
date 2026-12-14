@@ -7,6 +7,7 @@ import {
   boardModel,
   canUndo,
   deckLegalityFor,
+  type ClassroomAdvice,
   type GameRecord,
   type GameState,
   getLegalActions,
@@ -222,6 +223,90 @@ export function advisorAllowed(mode: MatchMode, asked: unknown): Result {
 /** #478 phase 4: the Advisor is usable in this game: allowed by the creator, agreed by the joiner. */
 export const advisorOn = (room: Room) => room.data.advisor?.agreed === true;
 
+/** #478 phase 4: what a player's note may hold (the app's `MAX_REPORT_LENGTH`). */
+const NOTE_MAX = 1000;
+
+/**
+ * #478 phase 4 (Paul, Dec 13): `seat`'s answer to their Advisor (Agree / Right move, wrong
+ * reason / Disagree), saved to the game record like a Kaiju Classroom answer. Only the fields the
+ * record keeps, checked; a second answer at the same decision replaces the first. Answers the
+ * saved entry.
+ */
+export function answerAdvice(
+  room: Room,
+  seat: SeatId,
+  body: unknown,
+): { ok: true; entry: ClassroomAdvice } | { ok: false; error: string } {
+  const record = room.data.record;
+  if (!advisorOn(room) || !room.data.advisor?.on[seat] || !record)
+    return fail("advisor-off") as { ok: false; error: string };
+  const e = (typeof body === "object" && body !== null ? body : {}) as Record<
+    string,
+    unknown
+  >;
+  const answer = e["answer"];
+  const index = e["actionIndex"];
+  if (
+    (answer !== "agree" && answer !== "disagree" && answer !== "wrongReason") ||
+    typeof index !== "number" ||
+    !Number.isInteger(index) ||
+    index < 0 ||
+    index > record.actions.length ||
+    typeof e["turn"] !== "number" ||
+    typeof e["pickLabel"] !== "string" ||
+    typeof e["pick"] !== "object" ||
+    e["pick"] === null
+  )
+    return fail("bad-answer") as { ok: false; error: string };
+  const text = (v: unknown, max: number) =>
+    typeof v === "string" ? v.slice(0, max) : "";
+  const note = text(e["note"], NOTE_MAX);
+  const why = text(e["why"], 2000);
+  const botVersion = text(e["botVersion"], 40);
+  const reasons = ["wrongCard", "wrongZone", "wrongTiming", "other"];
+  const community = e["community"];
+  const entry: ClassroomAdvice = {
+    actionIndex: index,
+    player: seat,
+    turn: e["turn"],
+    pick: e["pick"] as ClassroomAdvice["pick"],
+    pickLabel: e["pickLabel"].slice(0, 300),
+    alternatives: (Array.isArray(e["alternatives"]) ? e["alternatives"] : [])
+      .slice(0, 3)
+      .map((a: Record<string, unknown>) => ({
+        label: String(a?.["label"] ?? "").slice(0, 300),
+        visits: Number(a?.["visits"]) || 0,
+        winRate: typeof a?.["winRate"] === "number" ? a["winRate"] : null,
+      })),
+    rules: (Array.isArray(e["rules"]) ? e["rules"] : [])
+      .slice(0, 20)
+      .map((r: Record<string, unknown>) => ({
+        id: String(r?.["id"] ?? "").slice(0, 80),
+        effect: String(r?.["effect"] ?? "").slice(0, 40),
+        text: String(r?.["text"] ?? "").slice(0, 400),
+      })),
+    answer,
+    ...(answer === "disagree" && reasons.includes(String(e["reason"]))
+      ? { reason: e["reason"] as NonNullable<ClassroomAdvice["reason"]> }
+      : {}),
+    ...(note ? { note } : {}),
+    ...(why ? { why } : {}),
+    ...(answer === "disagree" &&
+    (community === "named" || community === "anonymous")
+      ? { community }
+      : {}),
+    ...(botVersion ? { botVersion } : {}),
+    at: new Date().toISOString(),
+  };
+  record.classroomAdvice = [
+    ...(record.classroomAdvice ?? []).filter(
+      (a) => !(a.actionIndex === index && a.player === seat),
+    ),
+    entry,
+  ];
+  return { ok: true, entry };
+}
+
 /** #478 phase 4: `seat` turns their own Advisor on or off; the other player sees it. */
 export function setAdvisor(room: Room, seat: SeatId, on: boolean): Result {
   if (!advisorOn(room) || !room.data.advisor) return fail("advisor-off");
@@ -293,6 +378,10 @@ export function pickFirst(
     firstPick: { player: seat, card },
     mode: room.data.mode,
     deckNames: { P1: P1.deckName, P2: P2.deckName },
+    // #478 phase 4 (Paul, Dec 13): a game that allows the Advisor is left out of statistics.
+    ...(room.data.advisor?.agreed
+      ? { advisor: true, excludedFromAchievements: true }
+      : {}),
   };
   room.data.record = record;
   room.states = [startGame(record)];

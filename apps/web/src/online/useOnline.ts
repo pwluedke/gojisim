@@ -1,5 +1,5 @@
 import type { Decklist } from "@gojisim/bot";
-import type { Action } from "@gojisim/engine";
+import type { Action, ClassroomAdvice } from "@gojisim/engine";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Socket } from "socket.io-client";
 import {
@@ -39,6 +39,8 @@ export interface OnlinePlay {
   setAdvisor: (on: boolean) => void;
   /** #478 phase 4: this player's own deck, from the server once their Advisor is on. */
   advisorDeck: Decklist | null;
+  /** #478 phase 4: this player's answer to their Advisor, saved to the game record. */
+  answerAdvice: (entry: ClassroomAdvice) => Promise<boolean>;
   pick: (card: 0 | 1) => void;
   takeAction: (action: Action) => void;
   takeChoices: (optionIds: readonly string[], done: boolean) => void;
@@ -139,6 +141,8 @@ export function useOnline(gameId: string): OnlinePlay {
           setAdvisorDeck(answer["deck"] as Decklist);
       }),
     advisorDeck,
+    answerAdvice: async (entry) =>
+      !!(await send("advisor-answer", { entry }))?.ok,
     pick: (card) => void send("pick", { card }),
     takeAction: (action) =>
       void (action.type === "concede"

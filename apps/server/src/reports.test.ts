@@ -822,3 +822,44 @@ describe("#478 phase 3 (Paul, Dec 13): a Disagree posts to its deck's Discord ch
     expect(log.filter((l) => l.includes("DISAGREE_CHANNELS"))).toHaveLength(1);
   });
 });
+
+describe("#478 phase 4: a head to head Advisor answer posts like a Kaiju Classroom one", () => {
+  it("the record index.ts builds (just the answer, against none) gives one Disagree with the advised player's deck", () => {
+    const base = {
+      gameId: GAME,
+      playerId: "player-1",
+      playerName: "Tester",
+      deckNames: { P1: "Kaiju Rush", P2: "ESD01 official" },
+      h2h: true,
+    };
+    const entry = {
+      actionIndex: 4,
+      player: "P1",
+      turn: 2,
+      pick: { type: "pass", player: "P1" },
+      pickLabel: "You: Pass",
+      alternatives: [],
+      rules: [],
+      answer: "disagree",
+      reason: "wrongZone",
+      note: "zone 2",
+      community: "named",
+      at: AT(9),
+    };
+    const posts = newReports(
+      { ...base, classroomAdvice: [entry] },
+      { ...base, classroomAdvice: [] },
+    );
+    expect(posts).toHaveLength(1);
+    expect(posts[0]).toMatchObject({
+      kind: "Disagree",
+      reporter: "Tester",
+      community: "named",
+      deck: "Kaiju Rush",
+    });
+    // No bot in the game: the community post names the deck, not a bot level.
+    expect(communityMessage(posts[0]!, null, posts[0]?.deck ?? null)).toBe(
+      "**Disagree** · from Tester · Turn 2 · Kaiju Rush\n> (wrong zone) zone 2",
+    );
+  });
+});

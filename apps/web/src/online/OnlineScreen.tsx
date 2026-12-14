@@ -723,6 +723,7 @@ function Replay({ gameId }: { gameId: string }) {
     join: async () => false,
     setAdvisor: () => {},
     advisorDeck: null,
+    answerAdvice: async () => false,
     pick: () => {},
     takeAction: () => {},
     takeChoices: () => {},

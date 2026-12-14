@@ -73,7 +73,7 @@ import { FloatingWindow } from "./FloatingWindow";
 import { ReportModal } from "./ReportModal";
 import { AdvisorPanel, BotThinking } from "./AdvisorPanel";
 import { ClassroomCompare, ClassroomSame } from "./ClassroomCompare";
-import { useAdvisor } from "../game/useAdvisor";
+import { type Advice, useAdvisor } from "../game/useAdvisor";
 import { useOnlineAdvisor } from "../game/useOnlineAdvisor";
 import {
   botTurnLabels,
@@ -452,6 +452,38 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
     turnPlan,
   } = useAdvisor(advisorSession, advisorState, advisorOn);
   const adviceAnswers = advisorSession?.record.classroomAdvice ?? [];
+  /** An answer to `advice` as the record keeps it (Kaiju Classroom, and #478 phase 4 online). */
+  const adviceEntry = (
+    advice: Advice,
+    label: (a: Action) => string,
+    answer: AdviceAnswer,
+    reason?: AdviceReason,
+    note?: string,
+    community?: CommunityPost,
+  ): ClassroomAdvice => ({
+    actionIndex: advice.actionIndex,
+    player: advice.player,
+    turn: advice.turn,
+    pick: advice.trace.pick,
+    pickLabel: label(advice.trace.pick),
+    alternatives: advice.trace.alternatives.map((a) => ({
+      label: label(a.action),
+      visits: a.visits,
+      winRate: a.winRate,
+    })),
+    rules: advice.trace.rules.map((r) => ({
+      id: r.id,
+      effect: r.effect,
+      text: r.text,
+    })),
+    answer,
+    ...(reason ? { reason } : {}),
+    ...(note ? { note } : {}),
+    ...(advice.story ? { why: advice.story } : {}),
+    ...(community ? { community } : {}),
+    botVersion: BOT_VERSION,
+    at: new Date().toISOString(),
+  });
   const answerAdvice = (
     answer: AdviceAnswer,
     reason?: AdviceReason,
@@ -459,31 +491,14 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
     community?: CommunityPost,
   ) => {
     if (!advice || !advisorState) return;
-    const label = (a: Action) => actionLabel(advisorState, a);
-    const entry: ClassroomAdvice = {
-      actionIndex: advice.actionIndex,
-      player: advice.player,
-      turn: advice.turn,
-      pick: advice.trace.pick,
-      pickLabel: label(advice.trace.pick),
-      alternatives: advice.trace.alternatives.map((a) => ({
-        label: label(a.action),
-        visits: a.visits,
-        winRate: a.winRate,
-      })),
-      rules: advice.trace.rules.map((r) => ({
-        id: r.id,
-        effect: r.effect,
-        text: r.text,
-      })),
+    const entry = adviceEntry(
+      advice,
+      (a) => actionLabel(advisorState, a),
       answer,
-      ...(reason ? { reason } : {}),
-      ...(note ? { note } : {}),
-      ...(advice.story ? { why: advice.story } : {}),
-      ...(community ? { community } : {}),
-      botVersion: BOT_VERSION,
-      at: new Date().toISOString(),
-    };
+      reason,
+      note,
+      community,
+    );
     local.setSession((s) => (s ? withClassroomAdvice(s, entry) : s));
   };
   // M9b: a head to head game uses the server's session, legal actions and boards instead.
@@ -491,6 +506,8 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
   // #478 phase 4: the Advisor in a casual game against a person, once both agreed; each player
   // turns their own on, it runs in their own browser, and the other player sees it's on.
   const onlineAdvisor = online?.message?.advisor ?? null;
+  // #478 phase 4: this player's answers in this game, as the server saved them.
+  const [onlineAnswers, setOnlineAnswers] = useState<ClassroomAdvice[]>([]);
   const onlineAdvisorOn =
     !!onlineAdvisor?.allowed &&
     onlineAdvisor.you &&
@@ -1909,11 +1926,38 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
                         a,
                       )
                     }
-                    answered={null}
+                    answered={
+                      onlineAnswers.find(
+                        (a) => a.actionIndex === onlineAdvice?.actionIndex,
+                      ) ?? null
+                    }
                     turnPlan={null}
-                    turnAnswers={[]}
-                    onAnswer={() => {}}
-                    answers={false}
+                    turnAnswers={onlineAnswers.filter(
+                      (a) => a.turn === onlineAdvice?.turn,
+                    )}
+                    onAnswer={(answer, reason, note, community) => {
+                      if (!onlineAdvice) return;
+                      const state = online.game?.session.states.at(
+                        -1,
+                      ) as GameState;
+                      const entry = adviceEntry(
+                        onlineAdvice,
+                        (a) => actionLabel(state, a),
+                        answer,
+                        reason,
+                        note,
+                        community,
+                      );
+                      void online.answerAdvice(entry).then((saved) => {
+                        if (saved)
+                          setOnlineAnswers((list) => [
+                            ...list.filter(
+                              (a) => a.actionIndex !== entry.actionIndex,
+                            ),
+                            entry,
+                          ]);
+                      });
+                    }}
                   />
                 )}
               </section>

@@ -553,6 +553,16 @@ export function createAppServer({
       roomsDir,
       recordsDir,
       ...(now ? { now } : {}),
+      // #478 phase 4: a head to head Advisor answer is posted like a Kaiju Classroom one: a
+      // record of just that answer against one without it, so only it is new.
+      onAdvice: ({ gameId, playerId, playerName, deckNames, entry }) => {
+        const base = { gameId, playerId, playerName, deckNames, h2h: true };
+        void posted(
+          { ...base, classroomAdvice: [entry] },
+          { ...base, classroomAdvice: [] },
+          `head to head game ${gameId} (in progress)`,
+        );
+      },
       ...(threads
         ? {
             onGameEnded: (gameId, result) =>

@@ -166,12 +166,14 @@ export function indexH2hGame(
     abandoned: boolean;
     deckNames: string;
     startedAt: number;
+    /** #478 phase 4: the game allowed the Advisor; left out of win/loss statistics. */
+    advisor?: boolean;
   },
   now: number,
 ): void {
   const insert = db.prepare(
-    `INSERT INTO games (game_id, player_id, file, started_at, updated_at, ended_at, result, bot_level, deck_names, season, h2h)
-     VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, 1)
+    `INSERT INTO games (game_id, player_id, file, started_at, updated_at, ended_at, result, bot_level, deck_names, season, h2h, advisor)
+     VALUES (?, ?, ?, ?, ?, ?, ?, NULL, ?, ?, 1, ?)
      ON CONFLICT(game_id, player_id) DO NOTHING`,
   );
   const season = currentSeason(db);
@@ -193,6 +195,7 @@ export function indexH2hGame(
       result,
       game.deckNames,
       season,
+      game.advisor ? 1 : 0,
     );
   }
 }
