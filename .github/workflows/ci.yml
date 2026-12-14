@@ -25,6 +25,9 @@ jobs:
 
       - name: Typecheck
         run: pnpm typecheck
+      # #219: the generated system inventory must match the code (run `pnpm system-inventory`).
+      - name: System inventory up to date
+        run: node tools/system-inventory/src/inventory.mjs --check
 
   unit:
     name: Unit tests

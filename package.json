@@ -38,7 +38,8 @@
     "abilities:coverage": "pnpm --filter @gojisim/ability-survey coverage",
     "results": "pnpm --filter @gojisim/bots results",
     "test-decks": "pnpm --filter @gojisim/bots test-decks",
-    "switches": "pnpm --filter @gojisim/bots switches"
+    "switches": "pnpm --filter @gojisim/bots switches",
+    "system-inventory": "pnpm --filter @gojisim/system-inventory system-inventory"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
