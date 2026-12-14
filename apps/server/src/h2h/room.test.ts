@@ -41,6 +41,10 @@ import {
   stepsFor,
   sweepVerdict,
   abandon,
+  advisorAllowed,
+  advisorOn,
+  answerAdvice,
+  setAdvisor,
 } from "./room.js";
 
 const GAME_ID = "0f8b6c3e-4b7a-4c1e-9d2a-5e6f7a8b9c0d";
@@ -602,5 +606,152 @@ describe("#251: a rematch at game over", () => {
     expect(offerRematch(room, "P2", bob).ok).toBe(true);
     expect(offerRematch(room, "P1", alice).ok).toBe(true);
     expect(rematchPlayers(room)).toEqual({ P1: alice, P2: bob });
+  });
+});
+
+describe("#478 phase 4 (Paul, Nov 18): the Advisor in a casual game against a person", () => {
+  const room = (allow: boolean, agree: boolean) => {
+    const r = createRoom({
+      gameId: GAME_ID,
+      seed: 42,
+      mode: "casual",
+      creator: alice,
+      now: 0,
+      advisor: allow,
+    });
+    joinRoom(r, bob, () => "P2", agree);
+    return r;
+  };
+
+  it("never in a Tournament game: asking for it there is refused", () => {
+    expect(advisorAllowed("tournament", true)).toEqual({
+      ok: false,
+      error: "advisor-not-casual",
+    });
+    expect(advisorAllowed("casual", true).ok).toBe(true);
+    expect(advisorAllowed("tournament", undefined).ok).toBe(true);
+  });
+
+  it("both agree per game: allowed by the creator and agreed by the joiner, else off for both", () => {
+    expect(advisorOn(room(true, true))).toBe(true);
+    expect(advisorOn(room(true, false))).toBe(false);
+    expect(advisorOn(room(false, true))).toBe(false);
+    const declined = room(true, false);
+    expect(setAdvisor(declined, "P1", true)).toEqual({
+      ok: false,
+      error: "advisor-off",
+    });
+    // A game that never allowed it says nothing about the Advisor.
+    expect(seatMessage(room(false, true), "P1", 0).advisor).toBeUndefined();
+  });
+
+  it("each player turns their own on; the other player sees it", () => {
+    const r = room(true, true);
+    expect(seatMessage(r, "P2", 0).advisor).toEqual({
+      allowed: true,
+      you: false,
+      opponent: false,
+    });
+    expect(setAdvisor(r, "P1", true).ok).toBe(true);
+    expect(seatMessage(r, "P1", 0).advisor).toMatchObject({
+      you: true,
+      opponent: false,
+    });
+    expect(seatMessage(r, "P2", 0).advisor).toMatchObject({
+      you: false,
+      opponent: true,
+    });
+    setAdvisor(r, "P1", false);
+    expect(seatMessage(r, "P2", 0).advisor?.opponent).toBe(false);
+  });
+
+  it("before the joiner answers, it's waiting (allowed: null)", () => {
+    const r = createRoom({
+      gameId: GAME_ID,
+      seed: 42,
+      mode: "casual",
+      creator: alice,
+      now: 0,
+      advisor: true,
+    });
+    expect(seatMessage(r, "P1", 0).advisor?.allowed).toBeNull();
+    // Saved and loaded again (a restart), the agreement stays.
+    joinRoom(r, bob, () => "P2", true);
+    expect(advisorOn(roomFromData(r.data, 0))).toBe(true);
+  });
+});
+
+describe("#478 phase 4 (Paul, Dec 13): Advisor answers and statistics in a game against a person", () => {
+  const playing = (agree: boolean) => {
+    const r = createRoom({
+      gameId: GAME_ID,
+      seed: 42,
+      mode: "casual",
+      creator: alice,
+      now: 0,
+      advisor: true,
+    });
+    joinRoom(r, bob, () => "P2", agree);
+    setConnected(r, "P1", true, 0);
+    setConnected(r, "P2", true, 0);
+    pickFirst(r, "P2", 0, 0);
+    return r;
+  };
+  const answer = (extra = {}) => ({
+    actionIndex: 0,
+    turn: 1,
+    pick: { type: "pass", player: "P1" },
+    pickLabel: "You: Pass",
+    alternatives: [{ label: "Pass", visits: 9, winRate: 0.5 }],
+    rules: [{ id: "play rule 1", effect: "favored", text: "x" }],
+    answer: "disagree",
+    reason: "wrongCard",
+    note: "play the larva",
+    community: "anonymous",
+    ...extra,
+  });
+
+  it("the record of a game both agreed to says so and is left out of achievements", () => {
+    expect(playing(true).data.record).toMatchObject({
+      advisor: true,
+      excludedFromAchievements: true,
+    });
+    expect(playing(false).data.record?.advisor).toBeUndefined();
+  });
+
+  it("an answer is saved to the record like a Kaiju Classroom one; a second at the same decision replaces it", () => {
+    const r = playing(true);
+    setAdvisor(r, "P1", true);
+    const saved = answerAdvice(r, "P1", answer());
+    expect(saved.ok).toBe(true);
+    expect(r.data.record?.classroomAdvice).toEqual([
+      expect.objectContaining({
+        player: "P1",
+        answer: "disagree",
+        reason: "wrongCard",
+        note: "play the larva",
+        community: "anonymous",
+      }),
+    ]);
+    answerAdvice(r, "P1", answer({ answer: "agree", community: "named" }));
+    const list = r.data.record?.classroomAdvice ?? [];
+    expect(list).toHaveLength(1);
+    // Consent is a Disagree's only.
+    expect(list[0]).toMatchObject({ answer: "agree" });
+    expect(list[0]?.community).toBeUndefined();
+  });
+
+  it("refused with the player's Advisor off, from a game not agreed, or for a bad answer; a long note is cut", () => {
+    const r = playing(true);
+    expect(answerAdvice(r, "P1", answer()).ok).toBe(false);
+    setAdvisor(r, "P1", true);
+    expect(answerAdvice(r, "P1", answer({ answer: "maybe" }))).toEqual({
+      ok: false,
+      error: "bad-answer",
+    });
+    expect(answerAdvice(r, "P1", answer({ actionIndex: 999 })).ok).toBe(false);
+    answerAdvice(r, "P1", answer({ note: "x".repeat(5000) }));
+    expect(r.data.record?.classroomAdvice?.[0]?.note).toHaveLength(1000);
+    expect(answerAdvice(playing(false), "P1", answer()).ok).toBe(false);
   });
 });

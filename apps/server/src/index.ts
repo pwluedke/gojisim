@@ -152,6 +152,30 @@ export type Handler = (req: IncomingMessage, res: ServerResponse) => unknown;
  * answered with 500 if nothing was sent yet (otherwise the response is cut off), and the server
  * keeps serving. Node exits on an unhandled rejection, so every request goes through this.
  */
+/**
+ * #478 phase 4: what a head to head Advisor answer is posted as, like a Kaiju Classroom one: a
+ * record of just that answer against one without it, so only it is new. `null` for a game with a
+ * private-set card (Paul, Dec 11 and Dec 13: never a shared or public channel); its answer stays
+ * in the game's record.
+ */
+export function adviceRecords(advice: {
+  gameId: string;
+  playerId: string;
+  playerName: string;
+  deckNames: Record<string, string>;
+  decks: unknown[];
+  entry: unknown;
+}): { record: object; earlier: object; file: string } | null {
+  if (holdsUnlistedCard({ decks: advice.decks })) return null;
+  const { gameId, playerId, playerName, deckNames, entry } = advice;
+  const base = { gameId, playerId, playerName, deckNames, h2h: true };
+  return {
+    record: { ...base, classroomAdvice: [entry] },
+    earlier: { ...base, classroomAdvice: [] },
+    file: `head to head game ${gameId} (in progress)`,
+  };
+}
+
 export function safeHandler(
   handler: Handler,
   log: (error: unknown) => void = (error) =>
@@ -553,6 +577,12 @@ export function createAppServer({
       roomsDir,
       recordsDir,
       ...(now ? { now } : {}),
+      // #478 phase 4: a head to head Advisor answer is posted like a Kaiju Classroom one: a
+      // record of just that answer against one without it, so only it is new.
+      onAdvice: (advice) => {
+        const post = adviceRecords(advice);
+        if (post) void posted(post.record, post.earlier, post.file);
+      },
       ...(threads
         ? {
             onGameEnded: (gameId, result) =>

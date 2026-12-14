@@ -2,8 +2,10 @@ import {
   type GameState,
   getLegalActions,
   getPlayerView,
+  type Action,
   type PlayerId,
   type PlayerSetup,
+  type PlayerView,
 } from "@gojisim/engine";
 import type { BotInput, BotSettings, Decklist, Knowledge } from "./types";
 
@@ -83,6 +85,36 @@ export function botInput(
     legalActions: getLegalActions(state, botId).filter(
       (a) => a.type !== "concede",
     ),
+    knowledge,
+    rng,
+    settings,
+  };
+}
+
+/**
+ * #478 phase 4: a bot's input from a seat's own view, as a head to head browser has it (the
+ * server sends the seat's `PlayerView` and legal actions; the player knows their own deck). For
+ * the Advisor in a casual game against a person: it sees only what the advised player sees,
+ * their hand, the board, the public zones and their own deck's contents (never its order), the
+ * same as `botInput` builds from the whole state (a test checks they match).
+ */
+export function botInputFromView(
+  view: PlayerView,
+  legal: readonly Action[],
+  own: Decklist | undefined,
+  rng: () => number,
+  settings: BotSettings = {},
+  asOf?: string,
+): BotInput {
+  const me = view.viewer as PlayerId;
+  const knowledge: Knowledge = {
+    decks: own ? { [me]: own } : {},
+    log: view.log,
+    ...(asOf ? { asOf } : {}),
+  };
+  return {
+    view,
+    legalActions: legal.filter((a) => a.type !== "concede"),
     knowledge,
     rng,
     settings,

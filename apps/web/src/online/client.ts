@@ -48,6 +48,11 @@ export interface SeatMessage {
     canOffer: boolean;
   };
   steps: Step[];
+  /**
+   * #478 phase 4: the game's Advisor, in a game that allows it: `allowed` once both agreed
+   * (`null` before the joiner answered), and whose is on.
+   */
+  advisor?: { allowed: boolean | null; you: boolean; opponent: boolean };
 }
 
 /** M9d: an open game in the lobby. */
@@ -96,6 +101,8 @@ export function errorText(error: string): string {
     "not-signed-in": "Sign in with Discord to play online.",
     "no-such-game": "That game doesn't exist, or it has ended.",
     full: "Someone else already joined this game.",
+    "advisor-not-casual": "The Advisor can only be allowed in a Casual game.",
+    "advisor-off": "The Advisor isn't allowed in this game.",
     // #600: a Discord challenge's game is for its two players only.
     "not-invited":
       "This game is a Discord challenge between two other players. Only they can join it.",

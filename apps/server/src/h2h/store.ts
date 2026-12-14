@@ -117,6 +117,7 @@ export async function storeRecord(
       abandoned: record.h2hEnd === "abandoned",
       deckNames: `${P1.deckName} vs ${P2.deckName}`,
       startedAt: room.data.createdAt,
+      ...(room.data.advisor?.agreed ? { advisor: true } : {}),
     },
     now,
   );

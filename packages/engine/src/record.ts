@@ -138,6 +138,11 @@ export interface GameRecord {
    * answered, oldest first. Information only; replay never reads it.
    */
   classroomAdvice?: ClassroomAdvice[];
+  /**
+   * #478 phase 4: a head to head game that allowed the Advisor (both players agreed); with it,
+   * `excludedFromAchievements`. Its answers are in `classroomAdvice`. Information only.
+   */
+  advisor?: boolean;
 }
 
 /** #478: why the player disagreed with the bot's advice (`other` comes with a note). */

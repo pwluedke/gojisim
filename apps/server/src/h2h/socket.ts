@@ -1,7 +1,7 @@
 import { randomInt, randomUUID } from "node:crypto";
 import type { IncomingMessage, Server as HttpServer } from "node:http";
 import type { DatabaseSync } from "node:sqlite";
-import type { SeatId } from "@gojisim/engine";
+import type { ClassroomAdvice, SeatId } from "@gojisim/engine";
 import { Server, type Socket } from "socket.io";
 import type { Player } from "../players.js";
 import { resolveDeck } from "./decks.js";
@@ -19,6 +19,9 @@ import {
   declineRematch,
   historyBoard,
   joinRoom,
+  advisorAllowed,
+  answerAdvice,
+  setAdvisor,
   openGames,
   phaseOf,
   pickCards,
@@ -80,6 +83,19 @@ export interface H2hOptions {
   onGameEnded?: (gameId: string, result: GameSummary) => void;
   /** #605: a reserved or waiting game was dropped unstarted (its thread is closed). */
   onGameDropped?: (gameId: string) => void;
+  /**
+   * #478 phase 4: a player answered their Advisor; the server posts it like a Kaiju Classroom
+   * answer (staff channels, and a Disagree to its deck's Discord channel if allowed).
+   */
+  onAdvice?: (advice: {
+    gameId: string;
+    playerId: string;
+    playerName: string;
+    deckNames: Record<SeatId, string>;
+    /** Both decks, only to tell a game with a private-set card (never posted). */
+    decks: unknown[];
+    entry: ClassroomAdvice;
+  }) => void;
 }
 
 /** #605: how a game ended, for its Discord thread. */
@@ -147,6 +163,7 @@ export function attachH2h(
     claimAfterMs,
     onGameEnded,
     onGameDropped,
+    onAdvice,
   }: H2hOptions,
 ): H2h {
   const rooms = new Map<string, Room>();
@@ -354,6 +371,9 @@ export function attachH2h(
       if (!allowed(player.id, "create"))
         return { ok: false, error: "rate-limited" };
       const mode = body["mode"] === "tournament" ? "tournament" : "casual";
+      // #478 phase 4: the Advisor may be allowed in a casual game only.
+      const advisor = advisorAllowed(mode, body["advisor"]);
+      if (!advisor.ok) return advisor;
       const deck = resolveDeck(
         db,
         player.id,
@@ -376,6 +396,7 @@ export function attachH2h(
         now: now(),
         ...(claimAfterMs === undefined ? {} : { claimAfterMs }),
         listed: body["listed"] === true,
+        advisor: body["advisor"] === true,
       });
       rooms.set(gameId, room);
       await enter(room, "P1");
@@ -417,6 +438,8 @@ export function attachH2h(
         mode: room.data.mode,
         phase: phaseOf(room),
         seat,
+        // #478 phase 4: the joiner is asked to agree to the Advisor.
+        advisor: !!room.data.advisor,
       };
     });
 
@@ -477,12 +500,17 @@ export function attachH2h(
           new Date(now()),
         );
         if (!deck.ok) return deck;
-        const result = joinRoom(room, {
-          playerId: player.id,
-          name: player.displayName,
-          deckName: deck.deckName,
-          deck: deck.deck,
-        });
+        const result = joinRoom(
+          room,
+          {
+            playerId: player.id,
+            name: player.displayName,
+            deckName: deck.deckName,
+            deck: deck.deck,
+          },
+          undefined,
+          body["advisor"] === true,
+        );
         if (!result.ok) return result;
       }
       const seat = seatOf(room, player.id) as SeatId;
@@ -503,6 +531,46 @@ export function attachH2h(
 
     on("leave", async () => {
       await leave();
+      return { ok: true };
+    });
+
+    /**
+     * #478 phase 4: turns the player's own Advisor on or off in a game where both agreed; the
+     * other player sees it. Turned on, the answer carries the player's own deck (never the
+     * other's) for the Advisor in their browser.
+     */
+    on("advisor", async (body) => {
+      const at = mine(body);
+      if (!at) return { ok: false, error: "not-in-game" };
+      const turnOn = body["on"] === true;
+      const result = await answer(at.room, () =>
+        setAdvisor(at.room, at.seat, turnOn),
+      );
+      if (!result.ok || !turnOn) return result;
+      const own = at.room.data.seats[at.seat]?.deck;
+      return { ok: true, deck: own ?? null };
+    });
+
+    /** #478 phase 4 (Paul, Dec 13): the player's answer to their Advisor, saved and posted. */
+    on("advisor-answer", async (body) => {
+      const at = mine(body);
+      if (!at) return { ok: false, error: "not-in-game" };
+      if (!allowed(player.id, "move"))
+        return { ok: false, error: "rate-limited" };
+      const result = answerAdvice(at.room, at.seat, body["entry"]);
+      if (!result.ok) return result;
+      await changed(at.room);
+      const seats = at.room.data.seats;
+      const me = seats[at.seat];
+      if (me && seats.P1 && seats.P2)
+        onAdvice?.({
+          gameId: at.room.data.gameId,
+          playerId: me.playerId,
+          playerName: me.name,
+          deckNames: { P1: seats.P1.deckName, P2: seats.P2.deckName },
+          decks: at.room.data.record?.decks ?? [],
+          entry: result.entry,
+        });
       return { ok: true };
     });
 

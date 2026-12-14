@@ -346,6 +346,7 @@ export function AdvisorPanel({
   turnPlan,
   turnAnswers,
   onAnswer,
+  answers = true,
 }: {
   advice: Advice | null;
   thinking: boolean;
@@ -363,6 +364,11 @@ export function AdvisorPanel({
     note?: string,
     community?: CommunityPost,
   ) => void;
+  /**
+   * #478 phase 4: Agree / Disagree under the advice (Kaiju Classroom). Off in a game against a
+   * person until Paul decides whether they belong there.
+   */
+  answers?: boolean;
 }) {
   // Phase 2c: the open answer form: "right move, wrong reason" or "disagree".
   const [answering, setAnswering] = useState<Exclude<
@@ -470,7 +476,7 @@ export function AdvisorPanel({
           </details>
         )}
       </div>
-      {advice && (
+      {advice && answers && (
         <div className={styles.footer} data-testid="advisor-footer">
           {answered ? (
             <p className={styles.muted} data-testid="advisor-answered">

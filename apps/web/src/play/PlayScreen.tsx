@@ -73,7 +73,8 @@ import { FloatingWindow } from "./FloatingWindow";
 import { ReportModal } from "./ReportModal";
 import { AdvisorPanel, BotThinking } from "./AdvisorPanel";
 import { ClassroomCompare, ClassroomSame } from "./ClassroomCompare";
-import { useAdvisor } from "../game/useAdvisor";
+import { type Advice, useAdvisor } from "../game/useAdvisor";
+import { useOnlineAdvisor } from "../game/useOnlineAdvisor";
 import {
   botTurnLabels,
   classroomBotSeat,
@@ -235,6 +236,9 @@ interface PendingGame {
  * prompt panel (and Casual undo), the choice and search modals and the bot's move toast. It is
  * human vs bot (or two bots) only: M5h removed hotseat until M9 adds online play.
  */
+/** #478 phase 4: no legal moves (a stable empty list, so the online Advisor waits). */
+const EMPTY_ACTIONS: readonly Action[] = [];
+
 /**
  * M9b: `useGameSession`'s answer for a head to head game: the server's session, no bot, and moves
  * sent to the server. Undo and the record helpers that change the session locally do nothing.
@@ -448,6 +452,38 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
     turnPlan,
   } = useAdvisor(advisorSession, advisorState, advisorOn);
   const adviceAnswers = advisorSession?.record.classroomAdvice ?? [];
+  /** An answer to `advice` as the record keeps it (Kaiju Classroom, and #478 phase 4 online). */
+  const adviceEntry = (
+    advice: Advice,
+    label: (a: Action) => string,
+    answer: AdviceAnswer,
+    reason?: AdviceReason,
+    note?: string,
+    community?: CommunityPost,
+  ): ClassroomAdvice => ({
+    actionIndex: advice.actionIndex,
+    player: advice.player,
+    turn: advice.turn,
+    pick: advice.trace.pick,
+    pickLabel: label(advice.trace.pick),
+    alternatives: advice.trace.alternatives.map((a) => ({
+      label: label(a.action),
+      visits: a.visits,
+      winRate: a.winRate,
+    })),
+    rules: advice.trace.rules.map((r) => ({
+      id: r.id,
+      effect: r.effect,
+      text: r.text,
+    })),
+    answer,
+    ...(reason ? { reason } : {}),
+    ...(note ? { note } : {}),
+    ...(advice.story ? { why: advice.story } : {}),
+    ...(community ? { community } : {}),
+    botVersion: BOT_VERSION,
+    at: new Date().toISOString(),
+  });
   const answerAdvice = (
     answer: AdviceAnswer,
     reason?: AdviceReason,
@@ -455,35 +491,35 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
     community?: CommunityPost,
   ) => {
     if (!advice || !advisorState) return;
-    const label = (a: Action) => actionLabel(advisorState, a);
-    const entry: ClassroomAdvice = {
-      actionIndex: advice.actionIndex,
-      player: advice.player,
-      turn: advice.turn,
-      pick: advice.trace.pick,
-      pickLabel: label(advice.trace.pick),
-      alternatives: advice.trace.alternatives.map((a) => ({
-        label: label(a.action),
-        visits: a.visits,
-        winRate: a.winRate,
-      })),
-      rules: advice.trace.rules.map((r) => ({
-        id: r.id,
-        effect: r.effect,
-        text: r.text,
-      })),
+    const entry = adviceEntry(
+      advice,
+      (a) => actionLabel(advisorState, a),
       answer,
-      ...(reason ? { reason } : {}),
-      ...(note ? { note } : {}),
-      ...(advice.story ? { why: advice.story } : {}),
-      ...(community ? { community } : {}),
-      botVersion: BOT_VERSION,
-      at: new Date().toISOString(),
-    };
+      reason,
+      note,
+      community,
+    );
     local.setSession((s) => (s ? withClassroomAdvice(s, entry) : s));
   };
   // M9b: a head to head game uses the server's session, legal actions and boards instead.
   const real = online ? onlineGame(local, online) : local;
+  // #478 phase 4: the Advisor in a casual game against a person, once both agreed; each player
+  // turns their own on, it runs in their own browser, and the other player sees it's on.
+  const onlineAdvisor = online?.message?.advisor ?? null;
+  // #478 phase 4: this player's answers in this game, as the server saved them.
+  const [onlineAnswers, setOnlineAnswers] = useState<ClassroomAdvice[]>([]);
+  const onlineAdvisorOn =
+    !!onlineAdvisor?.allowed &&
+    onlineAdvisor.you &&
+    online?.message?.phase === "playing";
+  const { advice: onlineAdvice, thinking: onlineAdvising } = useOnlineAdvisor({
+    enabled: onlineAdvisorOn,
+    gameId: online?.gameId ?? "",
+    view: online?.message?.model?.view ?? null,
+    legal: online?.message?.legal ?? EMPTY_ACTIONS,
+    seq: online?.message?.seq ?? 0,
+    deck: online?.advisorDeck ?? null,
+  });
   const game = inSandbox ? sandboxGame : real;
   const onlineEpoch = online?.game?.epoch;
   useEffect(() => {
@@ -1274,6 +1310,15 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
             Invasion {flags.invasionUsed ? "used" : "unused"} · Monster{" "}
             {flags.monsterPlayed ? "played" : "not played"}
           </span>
+          {/* #478 phase 4: the other player sees when this game's Advisor is on for them. */}
+          {onlineAdvisor?.opponent && (
+            <span
+              className={styles.advisorBadge}
+              data-testid="online-advisor-opponent"
+            >
+              {opponentName}&apos;s Advisor is on
+            </span>
+          )}
         </div>
         <div className={styles.promptRow}>
           {game.botToMove && seat?.kind === "bot" ? (
@@ -1856,10 +1901,70 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
           model={model}
           prompt={prompt}
           advisor={
-            !advisorOn &&
-            testSite &&
-            settings.showBotThinking &&
-            local.session ? (
+            online && onlineAdvisor?.allowed ? (
+              <section data-testid="online-advisor">
+                <label>
+                  <input
+                    type="checkbox"
+                    data-testid="online-advisor-toggle"
+                    checked={onlineAdvisor.you}
+                    onChange={(e) => online.setAdvisor(e.target.checked)}
+                  />{" "}
+                  My Advisor{" "}
+                  <span className={styles.muted}>
+                    ({opponentName} sees when it&apos;s on)
+                  </span>
+                </label>
+                {onlineAdvisorOn && online.message?.model && (
+                  <AdvisorPanel
+                    advice={onlineAdvice}
+                    thinking={onlineAdvising}
+                    labelOf={(a) =>
+                      actionLabel(
+                        (online.game?.session.states.at(-1) ??
+                          null) as GameState,
+                        a,
+                      )
+                    }
+                    answered={
+                      onlineAnswers.find(
+                        (a) => a.actionIndex === onlineAdvice?.actionIndex,
+                      ) ?? null
+                    }
+                    turnPlan={null}
+                    turnAnswers={onlineAnswers.filter(
+                      (a) => a.turn === onlineAdvice?.turn,
+                    )}
+                    onAnswer={(answer, reason, note, community) => {
+                      if (!onlineAdvice) return;
+                      const state = online.game?.session.states.at(
+                        -1,
+                      ) as GameState;
+                      const entry = adviceEntry(
+                        onlineAdvice,
+                        (a) => actionLabel(state, a),
+                        answer,
+                        reason,
+                        note,
+                        community,
+                      );
+                      void online.answerAdvice(entry).then((saved) => {
+                        if (saved)
+                          setOnlineAnswers((list) => [
+                            ...list.filter(
+                              (a) => a.actionIndex !== entry.actionIndex,
+                            ),
+                            entry,
+                          ]);
+                      });
+                    }}
+                  />
+                )}
+              </section>
+            ) : !advisorOn &&
+              testSite &&
+              settings.showBotThinking &&
+              local.session ? (
               <BotThinking
                 decision={local.botDecisions.at(-1) ?? null}
                 labelOf={(a, d) =>

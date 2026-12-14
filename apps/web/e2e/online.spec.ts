@@ -23,6 +23,8 @@ async function signedIn(browser: Browser, name: string, next: string) {
 async function startOnline(
   browser: Browser,
   mode: "casual" | "tournament" = "casual",
+  /** #478 phase 4: Ann allows the Advisor; Bo agrees or not. */
+  advisor?: { agree: boolean },
 ) {
   // Names of their own per test run: creating games is limited per player per minute.
   const run = Math.floor(Math.random() * 1e6);
@@ -31,6 +33,7 @@ async function startOnline(
   await ann.getByTestId("menu-play-online").click();
   await expect(ann.getByTestId("online-deck")).toHaveValue("official:ESD01");
   await ann.getByTestId("online-mode").selectOption(mode);
+  if (advisor) await ann.getByTestId("online-advisor").check();
   await ann.getByTestId("online-create").click();
   await expect(ann).toHaveURL(/\/online\/[0-9a-f-]{36}$/);
   const link = await ann.getByTestId("online-link").inputValue();
@@ -41,6 +44,7 @@ async function startOnline(
     `${names.ann} invited you`,
   );
   await bo.getByTestId("online-deck").selectOption("official:ESD02");
+  if (advisor?.agree) await bo.getByTestId("online-advisor-agree").check();
   await bo.getByTestId("online-join").click();
 
   // One of them picks First / Second; the other waits for it.
@@ -454,4 +458,52 @@ test("#251: Bo declines Ann's rematch; Ann is told, and may offer again", async 
     "declined the rematch",
   );
   await expect(ann.getByTestId("online-rematch-offer")).toBeEnabled();
+});
+
+test("#478 phase 4: with the Advisor allowed and agreed, a player turns theirs on and gets advice at their decision; the other player sees it's on", async ({
+  browser,
+}) => {
+  test.setTimeout(120_000);
+  const { ann, bo, names } = await startOnline(browser, "casual", {
+    agree: true,
+  });
+  const me = await decider(ann, bo);
+  const other = me === ann ? bo : ann;
+  const myName = me === ann ? names.ann : names.bo;
+  await expect(other.getByTestId("online-advisor-opponent")).toHaveCount(0);
+  // The box shows the server's state: it ticks once the server has it.
+  const toggle = me.getByTestId("online-advisor-toggle");
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  // Advice in the player's own browser: the move it would make, and why.
+  await expect(me.getByTestId("advisor-pick")).toContainText("The bot would:", {
+    timeout: 30_000,
+  });
+  // Paul, Dec 13: Agree / Disagree here too, saved to the game record by the server.
+  await me.getByTestId("advisor-agree").click();
+  await expect(me.getByTestId("advisor-answered")).toBeVisible();
+  await expect(other.getByTestId("online-advisor-opponent")).toHaveText(
+    `${myName}'s Advisor is on`,
+  );
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
+  await expect(other.getByTestId("online-advisor-opponent")).toHaveCount(0);
+});
+
+test("#478 phase 4: if the joiner doesn't agree, neither player has the Advisor", async ({
+  browser,
+}) => {
+  const { ann, bo } = await startOnline(browser, "casual", { agree: false });
+  for (const page of [ann, bo])
+    await expect(page.getByTestId("online-advisor-toggle")).toHaveCount(0);
+});
+
+test("#478 phase 4: a Tournament game doesn't offer the Advisor", async ({
+  browser,
+}) => {
+  const page = await signedIn(browser, `Ty ${Math.random()}`, "/online");
+  await page.getByTestId("online-mode").selectOption("tournament");
+  await expect(page.getByTestId("online-advisor")).toHaveCount(0);
+  await page.getByTestId("online-mode").selectOption("casual");
+  await expect(page.getByTestId("online-advisor")).toBeVisible();
 });
