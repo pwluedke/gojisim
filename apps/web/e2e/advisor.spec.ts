@@ -99,6 +99,13 @@ test("Classroom advisor: Disagree takes a reason and needs your words", async ({
   const send = page.getByTestId("advisor-send");
   await note.fill("");
   await expect(send).toBeDisabled();
+  // #478 phase 3 (Paul, Dec 13): the Bad Bot! choice for the deck's Discord channel.
+  const community = page.getByTestId("advisor-community");
+  await expect(community).toContainText("your deck's channel (or #general)");
+  await page.getByTestId("advisor-not-public").check();
+  await expect(page.getByTestId("advisor-without-name")).toBeDisabled();
+  await page.getByTestId("advisor-not-public").uncheck();
+  await page.getByTestId("advisor-without-name").check();
   await reason.selectOption("other");
   await note.fill("hold it for the counter");
   await send.click();

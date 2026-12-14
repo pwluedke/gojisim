@@ -42,7 +42,11 @@ import { replayMiddleware } from "./h2h/replayRoute.js";
 import { reporterDeck } from "./h2h/reportDeck.js";
 import { attachH2h, type H2h } from "./h2h/socket.js";
 import { playerById } from "./players.js";
-import { reportPoster } from "./reports.js";
+import {
+  type DisagreeChannels,
+  disagreeChannelsFrom,
+  reportPoster,
+} from "./reports.js";
 import { cardImages, webApp } from "./static.js";
 import {
   activityOrigin,
@@ -99,6 +103,9 @@ export interface AppServerOptions {
   /** #214: the community Discord #bugs and #bot-feedback webhooks; unset posts nothing there. */
   bugsWebhook?: string | undefined;
   botFeedbackWebhook?: string | undefined;
+  /** #478 phase 3: the bot token and the deck channels a Disagree posts with; unset posts nothing. */
+  disagreeToken?: string | undefined;
+  disagreeChannels?: DisagreeChannels;
   /** The Discord posts' `fetch` (tests pass a fake webhook); defaults to `fetchImpl`. */
   reportsFetch?: typeof fetch;
   /**
@@ -192,6 +199,8 @@ export function createAppServer({
   slackReportsWebhook,
   bugsWebhook,
   botFeedbackWebhook,
+  disagreeToken,
+  disagreeChannels,
   reportsFetch,
   discord,
   discordFetch,
@@ -248,6 +257,8 @@ export function createAppServer({
     slackWebhook: slackReportsWebhook,
     bugsWebhook,
     botFeedbackWebhook,
+    botToken: disagreeToken,
+    ...(disagreeChannels ? { disagreeChannels } : {}),
     // Paul, Nov 12: the reporter's Discord id in the Slack post, from the players table.
     ...(discord
       ? {
@@ -710,6 +721,8 @@ if (
     slackReportsWebhook: process.env.SLACK_REPORTS_WEBHOOK,
     bugsWebhook: process.env.DISCORD_BUGS_WEBHOOK,
     botFeedbackWebhook: process.env.DISCORD_BOT_FEEDBACK_WEBHOOK,
+    disagreeToken: process.env.DISCORD_BOT_TOKEN,
+    disagreeChannels: disagreeChannelsFrom(process.env),
     commit: process.env.RAILWAY_GIT_COMMIT_SHA || null,
     config: siteConfig(process.env),
     admins: adminIdsFrom(process.env),
