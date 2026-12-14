@@ -74,5 +74,7 @@ describe("#219 system inventory", () => {
     expect(render(tracked)).toBe(text);
     expect(text).not.toMatch(/https?:\/\//);
     expect(text).not.toMatch(/\b\d{17,20}\b/);
+    // Dec 14: no versions, so a Dependabot bump doesn't make the file stale.
+    expect(text).not.toMatch(/\| `\^?~?\d+\.\d+/);
   });
 });
