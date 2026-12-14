@@ -35,6 +35,12 @@ const played = (dir) => {
 };
 const reported = (u) =>
   existsSync(join(root, "bot-reports", "plans", u.arm, `${u.matchup.id}.json`));
+// Dec 13: progress lines, so a hang leaves a log (matchup ids, folder names and counts only:
+// never a deck name or list).
+const stamp = () => new Date().toISOString().slice(11, 19);
+console.log(
+  `${stamp()} ${all.length} units, ${folders.length} journal folders`,
+);
 // Each matchup's folders, one per arm: every one full, and as many as the unreported arms.
 let short = 0;
 const ids = [...new Set(all.map((u) => u.matchup.id))];
@@ -45,7 +51,11 @@ for (const id of ids) {
   const dirs = folders.filter((f) =>
     new RegExp(`^${prefix.replace(/[.]/g, "\\.")}-[0-9a-f]{12}$`).test(f),
   );
-  const full = dirs.filter((d) => played(d) >= mine[0].matchup.games).length;
+  const counts = dirs.map((d) => played(d));
+  const full = counts.filter((n) => n >= mine[0].matchup.games).length;
+  console.log(
+    `${stamp()} ${id}: ${full} of ${mine.length} arms full (${counts.join(", ") || "no folders"} of ${mine[0].matchup.games} games)`,
+  );
   if (full < mine.length) short += mine.length - full;
 }
 if (short > 0) {
@@ -55,21 +65,40 @@ if (short > 0) {
   process.exit(1);
 }
 const tsx = join(root, "tools", "bots", "node_modules", ".bin", "tsx");
-for (const file of Object.values(files)) {
+for (const [arm, file] of Object.entries(files)) {
+  const started = Date.now();
+  console.log(`${stamp()} writing arm ${arm}'s reports`);
   const r = spawnSync(
     tsx,
     [join(root, "tools", "bots", "src", "plan.ts"), file],
     {
       cwd: join(root, "tools", "bots"),
-      env: { ...process.env, INIT_CWD: root, GOJISIM_FREEZE: "1" },
+      // Dec 13: report-only: a game missing from the journal it reads fails at once (main.ts)
+      // instead of being played here on one runner.
+      env: {
+        ...process.env,
+        INIT_CWD: root,
+        GOJISIM_FREEZE: "1",
+        GOJISIM_REPORT_ONLY: "1",
+      },
       encoding: "utf8",
       maxBuffer: 64 * 1024 * 1024,
+      timeout: 20 * 60 * 1000,
     },
   );
+  const secs = Math.round((Date.now() - started) / 1000);
   if (r.status !== 0) {
-    console.error(`writing the reports failed (exit ${r.status})`);
+    // Only the tool's report-only line (a folder name and counts), never its other output.
+    const why = `${r.stderr ?? ""}`
+      .split("\n")
+      .filter((l) => l.startsWith("report-only:"));
+    console.error(
+      `${stamp()} writing arm ${arm}'s reports failed after ${secs} s (${r.error?.code === "ETIMEDOUT" ? "timed out" : `exit ${r.status}`})`,
+    );
+    for (const line of why) console.error(line);
     process.exit(1);
   }
+  console.log(`${stamp()} arm ${arm}'s reports written in ${secs} s`);
 }
 const missing = all.filter((u) => !reported(u)).length;
 if (missing > 0) {
