@@ -306,7 +306,7 @@ if (
     const now = existsSync(path) ? readFileSync(path, "utf8") : "";
     if (now !== text) {
       console.error(
-        `${OUT} is out of date: run \`pnpm system-inventory\` and commit it.`,
+        `${OUT} is out of date: \`git add\` any new files (it reads only tracked ones), run \`pnpm system-inventory\` and commit it.`,
       );
       process.exit(1);
     }
