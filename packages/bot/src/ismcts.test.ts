@@ -13,6 +13,8 @@ import { pickWith, tacticalPick } from "./baseline";
 import { determinize } from "./determinize";
 import {
   difficultySettings,
+  HARD_MAX_MS,
+  HARD_SEARCH_FACTOR,
   HARD_PRIOR_VISITS,
   M12_SETTINGS,
   PRESETS,
@@ -304,12 +306,13 @@ describe("ismcts (M6c)", { timeout: 60_000 }, () => {
       temperature: 1,
       blunder: 0.6,
     });
-    expect(difficultySettings(100)).toMatchObject({
+    // The full search; #658: with `hardSearch` (default on) Hard has three times it.
+    expect(difficultySettings(100, { hardSearch: 0 })).toMatchObject({
       iterations: 1000,
       temperature: 0,
       blunder: 0,
     });
-    const levels = [0, 20, 55, 90, 100].map(difficultySettings);
+    const levels = [0, 20, 55, 90, 100].map((l) => difficultySettings(l));
     for (let i = 1; i < levels.length; i++) {
       expect(levels[i]?.iterations).toBeGreaterThan(
         levels[i - 1]?.iterations ?? 0,
@@ -346,5 +349,28 @@ describe("ismcts (M6c)", { timeout: 60_000 }, () => {
       ismctsSettings({ ...difficultySettings(PRESETS.hard), ...M12_SETTINGS })
         .priorVisits,
     ).toBe(0);
+  });
+});
+
+describe("#658 (Paul, Dec 14, option a): Hard's search count and time cap (`hardSearch`)", () => {
+  it("from Hard up, three times the searches and a 3 s cap; Easy and Medium keep theirs and 1 s", () => {
+    expect(HARD_SEARCH_FACTOR).toBe(3);
+    expect(HARD_MAX_MS).toBe(3000);
+    expect(difficultySettings(100)).toMatchObject({
+      iterations: 3000,
+      maxMs: 3000,
+    });
+    const off = (l: number) => difficultySettings(l, { hardSearch: 0 });
+    expect(difficultySettings(PRESETS.hard).iterations).toBe(
+      off(PRESETS.hard).iterations * 3,
+    );
+    for (const level of [PRESETS.easy, PRESETS.medium, 89])
+      expect(difficultySettings(level)).toEqual(off(level));
+    expect(off(100)).toMatchObject({ iterations: 1000, maxMs: 1000 });
+  });
+
+  it("the switch reaches the bot: a `hardSearch=0` setting keeps the old search", () => {
+    expect(difficultySettings(100, { hardSearch: "0" }).iterations).toBe(1000);
+    expect(difficultySettings(100, { hardSearch: 1 }).iterations).toBe(3000);
   });
 });
