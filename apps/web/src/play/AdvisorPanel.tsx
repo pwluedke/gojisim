@@ -1,4 +1,5 @@
 import type {
+  CommunityPost,
   Action,
   AdviceAnswer,
   AdviceReason,
@@ -360,6 +361,7 @@ export function AdvisorPanel({
     answer: AdviceAnswer,
     reason?: AdviceReason,
     note?: string,
+    community?: CommunityPost,
   ) => void;
 }) {
   // Phase 2c: the open answer form: "right move, wrong reason" or "disagree".
@@ -369,6 +371,9 @@ export function AdvisorPanel({
   > | null>(null);
   const [reason, setReason] = useState<AdviceReason>("wrongCard");
   const [note, setNote] = useState("");
+  // #478 phase 3: a Disagree posts to the deck's Discord channel, with the Bad Bot! choice (#214).
+  const [withoutName, setWithoutName] = useState(false);
+  const [notPublic, setNotPublic] = useState(false);
   const [copied, setCopied] = useState(false);
   const copy = async () => {
     try {
@@ -520,11 +525,42 @@ export function AdvisorPanel({
                 data-testid="advisor-note"
                 aria-label="What would you play, and why?"
               />
+              <div data-testid="advisor-community">
+                <p className={styles.muted}>
+                  Your name and note will also be posted in the GojiSim Discord,
+                  in your deck&apos;s channel (or #general), so others can see
+                  it and join in.
+                </p>
+                <label>
+                  <input
+                    type="checkbox"
+                    data-testid="advisor-without-name"
+                    checked={withoutName}
+                    disabled={notPublic}
+                    onChange={(e) => setWithoutName(e.target.checked)}
+                  />{" "}
+                  Post without my name
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    data-testid="advisor-not-public"
+                    checked={notPublic}
+                    onChange={(e) => setNotPublic(e.target.checked)}
+                  />{" "}
+                  Don&apos;t post publicly
+                </label>
+              </div>
               <button
                 type="button"
                 disabled={note.trim() === ""}
                 onClick={() => {
-                  onAnswer("disagree", reason, note.trim());
+                  onAnswer(
+                    "disagree",
+                    reason,
+                    note.trim(),
+                    notPublic ? "none" : withoutName ? "anonymous" : "named",
+                  );
                   close();
                 }}
                 data-testid="advisor-send"

@@ -452,6 +452,7 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
     answer: AdviceAnswer,
     reason?: AdviceReason,
     note?: string,
+    community?: CommunityPost,
   ) => {
     if (!advice || !advisorState) return;
     const label = (a: Action) => actionLabel(advisorState, a);
@@ -475,6 +476,7 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
       ...(reason ? { reason } : {}),
       ...(note ? { note } : {}),
       ...(advice.story ? { why: advice.story } : {}),
+      ...(community ? { community } : {}),
       botVersion: BOT_VERSION,
       at: new Date().toISOString(),
     };
