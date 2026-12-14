@@ -92,6 +92,8 @@ export interface H2hOptions {
     playerId: string;
     playerName: string;
     deckNames: Record<SeatId, string>;
+    /** Both decks, only to tell a game with a private-set card (never posted). */
+    decks: unknown[];
     entry: ClassroomAdvice;
   }) => void;
 }
@@ -566,6 +568,7 @@ export function attachH2h(
           playerId: me.playerId,
           playerName: me.name,
           deckNames: { P1: seats.P1.deckName, P2: seats.P2.deckName },
+          decks: at.room.data.record?.decks ?? [],
           entry: result.entry,
         });
       return { ok: true };

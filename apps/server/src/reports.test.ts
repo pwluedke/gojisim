@@ -3,7 +3,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createAppServer } from "./index.js";
+import { adviceRecords, createAppServer } from "./index.js";
 import {
   botLevels,
   communityMessage,
@@ -861,5 +861,25 @@ describe("#478 phase 4: a head to head Advisor answer posts like a Kaiju Classro
     expect(communityMessage(posts[0]!, null, posts[0]?.deck ?? null)).toBe(
       "**Disagree** · from Tester · Turn 2 · Kaiju Rush\n> (wrong zone) zone 2",
     );
+  });
+});
+
+describe("#478 phase 4: a head to head answer from a private-set game is never posted", () => {
+  const advice = (card: string) => ({
+    gameId: GAME,
+    playerId: "player-1",
+    playerName: "Tester",
+    deckNames: { P1: "A", P2: "B" },
+    decks: [
+      { id: "P1", monsterDeck: [{ deckCardNumber: card }], mainDeck: [] },
+    ],
+    entry: { answer: "disagree" },
+  });
+
+  it("a public card's game is posted as just that answer; a card not in the public data posts nothing", () => {
+    expect(adviceRecords(advice("ESD01-001"))?.record).toMatchObject({
+      classroomAdvice: [{ answer: "disagree" }],
+    });
+    expect(adviceRecords(advice("ZZZ99-001"))).toBeNull();
   });
 });
