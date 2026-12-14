@@ -236,7 +236,7 @@ Every variable the code reads (tests left out), by name only, and the files that
 | `DISCORD_CLIENT_ID` | `apps/server/src/index.ts` |
 | `DISCORD_CLIENT_SECRET` | `apps/server/src/index.ts` |
 | `DISCORD_GUILD_ID` | `apps/server/src/index.ts`, `tools/discord-notes/src/digestMain.ts` |
-| `DISCORD_MINILLA_CHANNEL_ID` | `tools/discord-notes/src/digestMain.ts` |
+| `DISCORD_PRIVATE_SET_CHANNEL_ID` | `tools/discord-notes/src/digestMain.ts` |
 | `DISCORD_PUBLIC_KEY` | `apps/server/src/index.ts`, `apps/web/vite.config.ts` |
 | `DISCORD_REDIRECT_URI` | `apps/server/src/index.ts` |
 | `DISCORD_REPORTS_WEBHOOK` | `apps/server/src/index.ts` |
