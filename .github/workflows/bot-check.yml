@@ -74,6 +74,7 @@ jobs:
     outputs:
       matrix: ${{ steps.split.outputs.matrix }}
       date: ${{ steps.date.outputs.date }}
+      private_sha: ${{ steps.pin.outputs.sha }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -85,6 +86,34 @@ jobs:
           ssh-key: ${{ secrets.PRIVATE_DEPLOY_KEY }}
           path: private
           sparse-checkout: bot-check
+      # #654 (Dec 13): one private-repo commit for every job. `private_ref` is a branch, and a push
+      # to it while a check ran gave the report job other deck lists than the play jobs, so its
+      # games' journal names didn't match and it replayed the whole check on one runner. A resume
+      # takes the commit of the run it resumes (its `private-ref` artifact).
+      - id: pin
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESUME: ${{ inputs.resume_run }}
+        run: |
+          sha=$(git -C private rev-parse HEAD)
+          if [ -n "$RESUME" ]; then
+            if gh run download "$RESUME" -R "${{ github.repository }}" -n private-ref -D prior-ref >/dev/null 2>&1; then
+              sha=$(cat prior-ref/private-ref.txt)
+              git -C private fetch --depth 1 origin "$sha"
+              git -C private checkout --quiet "$sha"
+            else
+              echo "The resumed run has no pinned private commit (before #654); this run pins the branch's head."
+            fi
+          fi
+          echo "$sha" | grep -Eq '^[0-9a-f]{40}$' || { echo "not a commit: $sha"; exit 1; }
+          echo "$sha" > private-ref.txt
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+          echo "The private repo's commit for every job: ${sha:0:12}"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: private-ref
+          path: private-ref.txt
+          retention-days: 7
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -130,7 +159,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: pwluedke/gojisim-private
-          ref: ${{ inputs.private_ref }}
+          ref: ${{ needs.plan.outputs.private_sha }}
           ssh-key: ${{ secrets.PRIVATE_DEPLOY_KEY }}
           path: private
           # The private bot rules too (Dec 7): the bots load them from private/packages/bot/src/rules.
@@ -191,7 +220,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           repository: pwluedke/gojisim-private
-          ref: ${{ inputs.private_ref }}
+          ref: ${{ needs.plan.outputs.private_sha }}
           ssh-key: ${{ secrets.PRIVATE_DEPLOY_KEY }}
           path: private
           sparse-checkout: bot-check
