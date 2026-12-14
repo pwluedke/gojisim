@@ -19,6 +19,7 @@ The generated half of the system knowledge base (#219): what the code itself say
 | `@gojisim/server` | `apps/server` | – | `@gojisim/cards`, `@gojisim/engine` |
 | `@gojisim/slack-watch` | `tools/slack-watch` | – | – |
 | `@gojisim/stress` | `tools/stress` | `.` | `@gojisim/bot`, `@gojisim/cards`, `@gojisim/engine` |
+| `@gojisim/system-inventory` | `tools/system-inventory` | – | – |
 | `@gojisim/web` | `apps/web` | – | `@gojisim/bot`, `@gojisim/cards`, `@gojisim/engine` |
 
 ## Scripts
@@ -156,6 +157,13 @@ The generated half of the system knowledge base (#219): what the code itself say
 | `bench` | `tsx src/bench.ts` |
 | `stress` | `GOJISIM_FREEZE=1 tsx src/main.ts` |
 | `typecheck` | `tsc -b` |
+
+### `@gojisim/system-inventory`
+
+| Script | Runs |
+| --- | --- |
+| `system-inventory` | `node src/inventory.mjs` |
+| `test` | `vitest run` |
 
 ### `@gojisim/web`
 
