@@ -213,44 +213,29 @@ export function render(files) {
   push(
     "## Dependencies",
     "",
-    "Outside packages only (workspace packages are under Packages).",
+    "Outside packages only (workspace packages are under Packages). Versions live in each `package.json` and `pnpm-lock.yaml`, not here, so a version bump (Dependabot) doesn't change this file.",
     "",
   );
   const deps = new Map();
-  const note = (dep, version, who, dev) => {
+  const note = (dep, who, dev) => {
     if (names.has(dep)) return;
-    if (!deps.has(dep))
-      deps.set(dep, {
-        versions: new Set(),
-        runtime: new Set(),
-        dev: new Set(),
-      });
-    const d = deps.get(dep);
-    d.versions.add(version);
-    (dev ? d.dev : d.runtime).add(who);
+    if (!deps.has(dep)) deps.set(dep, { runtime: new Set(), dev: new Set() });
+    (dev ? deps.get(dep).dev : deps.get(dep).runtime).add(who);
   };
-  for (const [d, v] of Object.entries(rootPkg.devDependencies ?? {}))
-    note(d, v, "root", true);
-  for (const [d, v] of Object.entries(rootPkg.dependencies ?? {}))
-    note(d, v, "root", false);
+  for (const d of Object.keys(rootPkg.devDependencies ?? {}))
+    note(d, "root", true);
+  for (const d of Object.keys(rootPkg.dependencies ?? {}))
+    note(d, "root", false);
   for (const { pkg } of pkgs) {
-    for (const [d, v] of Object.entries(pkg.dependencies ?? {}))
-      note(d, v, pkg.name, false);
-    for (const [d, v] of Object.entries(pkg.devDependencies ?? {}))
-      note(d, v, pkg.name, true);
+    for (const d of Object.keys(pkg.dependencies ?? {}))
+      note(d, pkg.name, false);
+    for (const d of Object.keys(pkg.devDependencies ?? {}))
+      note(d, pkg.name, true);
   }
-  push(
-    "| Dependency | Version | Runtime in | Dev in |",
-    "| --- | --- | --- | --- |",
-  );
+  push("| Dependency | Runtime in | Dev in |", "| --- | --- | --- |");
   for (const [d, info] of [...deps].sort(([a], [b]) => a.localeCompare(b)))
     push(
-      `| \`${d}\` | ${[...info.versions]
-        .sort()
-        .map((v) => `\`${v}\``)
-        .join(
-          ", ",
-        )} | ${list([...info.runtime].sort())} | ${list([...info.dev].sort())} |`,
+      `| \`${d}\` | ${list([...info.runtime].sort())} | ${list([...info.dev].sort())} |`,
     );
   push("");
 

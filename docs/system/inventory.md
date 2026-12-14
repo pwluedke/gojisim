@@ -180,41 +180,41 @@ The generated half of the system knowledge base (#219): what the code itself say
 
 ## Dependencies
 
-Outside packages only (workspace packages are under Packages).
+Outside packages only (workspace packages are under Packages). Versions live in each `package.json` and `pnpm-lock.yaml`, not here, so a version bump (Dependabot) doesn't change this file.
 
-| Dependency | Version | Runtime in | Dev in |
-| --- | --- | --- | --- |
-| `@axe-core/playwright` | `4.14.1` | – | `@gojisim/web` |
-| `@discord/embedded-app-sdk` | `2.5.0` | `@gojisim/web` | `@gojisim/server` |
-| `@dnd-kit/core` | `^6.3.1` | `@gojisim/web` | – |
-| `@eslint/js` | `^10.0.1` | – | `root` |
-| `@fontsource/anton` | `5.3.0` | `@gojisim/web` | – |
-| `@fontsource/bungee` | `5.3.0` | `@gojisim/web` | – |
-| `@fontsource/dela-gothic-one` | `5.3.0` | `@gojisim/web` | – |
-| `@fontsource/zen-kaku-gothic-new` | `5.3.1` | `@gojisim/web` | – |
-| `@playwright/test` | `^1.65.2` | – | `@gojisim/web` |
-| `@types/node` | `^26.6.11` | – | `root` |
-| `@types/react` | `^19.3.3` | – | `@gojisim/web` |
-| `@types/react-dom` | `^19.3.0` | – | `@gojisim/web` |
-| `@vitejs/plugin-react` | `^6.3.1` | – | `@gojisim/web` |
-| `esbuild` | `0.28.2` | – | `@gojisim/server` |
-| `eslint` | `^10.16.0` | – | `root` |
-| `eslint-config-prettier` | `^10.1.9` | – | `root` |
-| `fake-indexeddb` | `6.2.8` | – | `@gojisim/web` |
-| `globals` | `^17.15.0` | – | `root` |
-| `prettier` | `^3.10.2` | – | `root` |
-| `railway` | `3.20.3` | – | `root` |
-| `react` | `^19.3.1` | `@gojisim/web` | – |
-| `react-dom` | `^19.3.1` | `@gojisim/web` | – |
-| `sharp` | `^0.35.6` | `@gojisim/scraper` | – |
-| `socket.io` | `4.8.4` | `@gojisim/server` | – |
-| `socket.io-client` | `4.8.4` | `@gojisim/web` | `@gojisim/server` |
-| `tsx` | `^4.23.15` | – | `@gojisim/ability-survey`, `@gojisim/bots`, `@gojisim/discord-notes`, `@gojisim/release-notes`, `@gojisim/scraper`, `@gojisim/slack-watch`, `@gojisim/stress`, `@gojisim/web` |
-| `typescript` | `~6.0.3` | – | `root` |
-| `typescript-eslint` | `^8.74.0` | – | `root` |
-| `vite` | `^8.4.1` | – | `@gojisim/web` |
-| `vitest` | `^5.1.2` | – | `root` |
-| `zod` | `^4.6.7` | `@gojisim/cards`, `@gojisim/scraper`, `@gojisim/server` | – |
+| Dependency | Runtime in | Dev in |
+| --- | --- | --- |
+| `@axe-core/playwright` | – | `@gojisim/web` |
+| `@discord/embedded-app-sdk` | `@gojisim/web` | `@gojisim/server` |
+| `@dnd-kit/core` | `@gojisim/web` | – |
+| `@eslint/js` | – | `root` |
+| `@fontsource/anton` | `@gojisim/web` | – |
+| `@fontsource/bungee` | `@gojisim/web` | – |
+| `@fontsource/dela-gothic-one` | `@gojisim/web` | – |
+| `@fontsource/zen-kaku-gothic-new` | `@gojisim/web` | – |
+| `@playwright/test` | – | `@gojisim/web` |
+| `@types/node` | – | `root` |
+| `@types/react` | – | `@gojisim/web` |
+| `@types/react-dom` | – | `@gojisim/web` |
+| `@vitejs/plugin-react` | – | `@gojisim/web` |
+| `esbuild` | – | `@gojisim/server` |
+| `eslint` | – | `root` |
+| `eslint-config-prettier` | – | `root` |
+| `fake-indexeddb` | – | `@gojisim/web` |
+| `globals` | – | `root` |
+| `prettier` | – | `root` |
+| `railway` | – | `root` |
+| `react` | `@gojisim/web` | – |
+| `react-dom` | `@gojisim/web` | – |
+| `sharp` | `@gojisim/scraper` | – |
+| `socket.io` | `@gojisim/server` | – |
+| `socket.io-client` | `@gojisim/web` | `@gojisim/server` |
+| `tsx` | – | `@gojisim/ability-survey`, `@gojisim/bots`, `@gojisim/discord-notes`, `@gojisim/release-notes`, `@gojisim/scraper`, `@gojisim/slack-watch`, `@gojisim/stress`, `@gojisim/web` |
+| `typescript` | – | `root` |
+| `typescript-eslint` | – | `root` |
+| `vite` | – | `@gojisim/web` |
+| `vitest` | – | `root` |
+| `zod` | `@gojisim/cards`, `@gojisim/scraper`, `@gojisim/server` | – |
 
 ## Environment variables
 
