@@ -94,16 +94,16 @@ async function main() {
 }
 
 /**
- * Private channels to read and label (Paul, Dec 11): `DISCORD_MINILLA_CHANNEL_ID` (an Actions
- * variable) is labelled `minilla-testing`. Unset or not an id: none.
+ * Private channels to read and label (Paul, Dec 11): `DISCORD_PRIVATE_SET_CHANNEL_ID` (an Actions
+ * variable) is labelled `private-set`. Unset or not an id: none.
  */
 export function markedChannels(
   env: Record<string, string | undefined>,
 ): Map<string, string> {
   const out = new Map<string, string>();
-  const minilla = env["DISCORD_MINILLA_CHANNEL_ID"]?.trim();
-  if (minilla && /^\d{5,30}$/.test(minilla))
-    out.set(minilla, "minilla-testing");
+  const privateSet = env["DISCORD_PRIVATE_SET_CHANNEL_ID"]?.trim();
+  if (privateSet && /^\d{5,30}$/.test(privateSet))
+    out.set(privateSet, "private-set");
   return out;
 }
 
