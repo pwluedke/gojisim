@@ -428,6 +428,12 @@ Default 1 · built · from #478
 
 Play rule 1, every turn: when you can play a monster card on top of your monster this turn, the bot favors doing it, even when no card needs a bigger stack. A deck with GAM EBP01-073 doesn't: it would rather discard its monster cards toward GAM's 8 or more, so it stacks only when a card needs the bigger stack.
 
+### `stackFirst`
+
+Default 1 · built · from #665
+
+Play rule 3, stack first: a monster card you can play on top of your monster now isn't discarded for rage, because stacking gives the same +1 rage (8.5.1.1, against 8.4.1) and keeps the card's rank and abilities in play. That holds even when the rage stops the opponent's counter. A deck with GAM EBP01-073 is left out (it wants monster cards in its discard pile). From two Bad Bot! reports (Level 100 Ghidorat discarding King Ghidorah (1991) and Thousand-Year Dragon King Ghidorah).
+
 ### `takeAfterYes`
 
 Default 1 · built · from #566

@@ -23,6 +23,7 @@ import { actionKey, decide, rageStopsCounter } from "./ismcts";
 import { botInput, decklistsOf, seededRng } from "./input";
 import {
   applyRules,
+  GAM_MONSTERS,
   boostedZones,
   counterOffer,
   columnCard,
@@ -31,6 +32,7 @@ import {
   oneRankUp,
   statBoostZones,
   RULE_BONUS,
+  stackFirstRage,
   stackWants,
 } from "./rules";
 
@@ -668,5 +670,57 @@ describe("play rule 2, looser for rage (Paul, Dec 6, `rageHoldLoose`)", () => {
       rageHoldLoose: true,
     });
     expect(on.killed.has(rage8)).toBe(true);
+  });
+});
+
+describe("play rule 3, stack first (R-85 #665; Paul, Dec 14, `stackFirst`)", () => {
+  // A rank 1 Godzilla (2023) ESD01-001 on top, a second copy in hand: it can be stacked (8.5.1) or
+  // discarded for rage (8.4.1); stacking gives the same rage (8.5.1.1).
+  const PLAIN = "ESD01-001";
+  const setup = (monstersInDiscard: number) => {
+    const { state, p1 } = base();
+    p1.monsterDeck = [];
+    p1.invadingMonsterZone = [];
+    monster(state, p1, PLAIN);
+    p1.hand.push(add(state, real(PLAIN), "P1"));
+    p1.discard = Array.from({ length: monstersInDiscard }, () =>
+      add(state, real(PLAIN), "P1"),
+    );
+    const actions = getLegalActions(state, "P1").filter(
+      (a) => a.type !== "concede",
+    );
+    const key = (a: Action) => actionKey(state, a);
+    const rage = actions.find((a) => a.type === "gainRage") as Action;
+    const stack = actions.find((a) => a.type === "playMonster") as Action;
+    return { state, actions, key, rage, stack };
+  };
+
+  it("a monster card that can be stacked now isn't discarded for rage; the stack stays", () => {
+    const { state, actions, key, rage, stack } = setup(0);
+    expect(rage).toBeDefined();
+    expect(stack).toBeDefined();
+    const on = applyRules(state, actions, "P1", key, true, undefined, {
+      stackFirst: true,
+    });
+    expect(on.dead.has(key(rage))).toBe(true);
+    expect(on.dead.has(key(stack))).toBe(false);
+    // Off, the rage discard stays a choice.
+    const off = applyRules(state, actions, "P1", key, true, undefined, {
+      stackFirst: false,
+    });
+    expect(off.dead.has(key(rage))).toBe(false);
+  });
+
+  it("a GAM deck keeps its rage discards until its discard pile holds GAM's 8 monster cards (the KG guide's early rage); then it stacks first too", () => {
+    expect(GAM_MONSTERS).toBe(8);
+    const early = setup(3);
+    expect(stackFirstRage(early.state, early.actions, "P1", true).size).toBe(0);
+    expect(
+      stackFirstRage(early.state, early.actions, "P1", false).has(early.rage),
+    ).toBe(true);
+    const fed = setup(GAM_MONSTERS);
+    expect(
+      stackFirstRage(fed.state, fed.actions, "P1", true).has(fed.rage),
+    ).toBe(true);
   });
 });
