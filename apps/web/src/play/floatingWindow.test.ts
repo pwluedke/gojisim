@@ -17,8 +17,8 @@ const HAND_DRAWN =
 const ALLOWED: Record<string, { count: number; why: string }> = {
   "play/FloatingWindow.tsx": { count: 0, why: "the window itself" },
   "play/PlayScreen.tsx": {
-    count: 2,
-    why: "the yes / no confirm (a one-line question, fixed in the middle) and the expanded hand (H: a view of the whole hand, not a dialog)",
+    count: 3,
+    why: "the yes / no confirm (a one-line question, fixed in the middle), the expanded hand (H: a view of the whole hand, not a dialog) and #664's Goldfish pass screen (it must cover the whole board)",
   },
   "online/OnlineScreen.tsx": {
     count: 1,
