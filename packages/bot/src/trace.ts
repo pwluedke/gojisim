@@ -199,6 +199,8 @@ const RULE_TEXT: Record<string, string> = {
     "Play a battle card that works in the same column as the opponent's monster into that monster's column.",
   "play rule 6":
     "Play a battle card that gets a boost in a certain zone into that zone, but never away from an empty zone 8 of yours that the opponent's monster can reach next turn.",
+  "play rule 8":
+    "Don't spend a strategy card that only clears the opponent's battle cards from your monster's column (Heat Ray) while this turn's invasion can't win: one battle card in their zone 8 blocks the path again next turn.",
   "play rule #195":
     "When the opponent's card offers to counter its own monster in exchange for a discard, pay with your cheapest card (one you can't play now) instead of declining.",
   "card rule 1":

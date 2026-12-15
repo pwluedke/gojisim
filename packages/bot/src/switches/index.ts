@@ -19,6 +19,7 @@ import festRankThreeSave from "./festRankThreeSave";
 import festRankTwoPush from "./festRankTwoPush";
 import festWall from "./festWall";
 import finalCounter from "./finalCounter";
+import heatRayHold from "./heatRayHold";
 import invadeDisrupts from "./invadeDisrupts";
 import keepLowRank from "./keepLowRank";
 import keepStrategy from "./keepStrategy";
@@ -133,6 +134,7 @@ export const SWITCHES = [
   festRankTwoPush,
   festWall,
   finalCounter,
+  heatRayHold,
   invadeDisrupts,
   keepLowRank,
   keepStrategy,
