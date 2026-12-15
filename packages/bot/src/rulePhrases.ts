@@ -205,6 +205,12 @@ export const RULE_PHRASES: Record<string, RulePhrases> = {
     leftOut:
       "it would skip a Godzilla Landing that sets up this turn's counter",
   },
+  "card rule 42": {
+    chose:
+      "a push strategy is played only when this turn's counter follows it, and this one's does",
+    leftOut:
+      "a push strategy that this turn's counter doesn't follow would only move their monster closer to your zone 8",
+  },
   "card rule 36": {
     chose:
       "their monster deck is empty, so this turn's counter wins the game, and this play starts a way to it",

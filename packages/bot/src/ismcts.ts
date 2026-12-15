@@ -49,6 +49,7 @@ import {
   cardRulesDead,
   finalCounterPlays,
   landingIntoCounter,
+  pushesIntoCounter,
   winsNow,
   removalBelowPrice,
   removalOptions,
@@ -761,6 +762,33 @@ export function search(input: BotInput, settings: IsmctsSettings) {
           actionKey(first, a),
           Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
         );
+    }
+    // #503a (`pushCounterOnly`): every deck pushes only into this turn's counter: a push strategy
+    // the counter follows is favored; one it doesn't is argued against (the other moves favored).
+    if (
+      iterations === 1 &&
+      settings.rules > 0 &&
+      settings.pushCounterOnly > 0
+    ) {
+      const first = state;
+      const { into, idle } = pushesIntoCounter(first, input.legalActions, me);
+      if (into.length > 0) {
+        input.trace?.rule("card rule 42", "favored", into);
+        for (const a of into)
+          favored.set(
+            actionKey(first, a),
+            Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
+          );
+      }
+      if (idle.length > 0) {
+        input.trace?.rule("card rule 42", "against", idle);
+        for (const a of input.legalActions)
+          if (a.type !== "concede" && !idle.includes(a) && !into.includes(a))
+            favored.set(
+              actionKey(first, a),
+              Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
+            );
+      }
     }
     // Card rule 35 (#501): a removal card below its price is argued against, a preference.
     if (iterations === 1 && settings.rules > 0 && settings.removalPrice > 0) {
