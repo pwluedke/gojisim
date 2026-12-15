@@ -101,6 +101,7 @@ describe("games linked to the player (#151)", () => {
       botLevel: "Medium",
       deckNames: "ESD01 official vs Kaiju Rush",
       classroom: false,
+      goldfish: false,
     });
     // #365: a Kaiju Classroom game keeps its result, flagged for the statistics to leave out.
     expect(

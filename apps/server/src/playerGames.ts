@@ -32,6 +32,8 @@ export function gameFacts(record: Json): {
   deckNames: string | null;
   /** #365: a Kaiju Classroom game, left out of win/loss statistics. */
   classroom: boolean;
+  /** #664: a Goldfish game (one person in both seats), left out of win/loss statistics. */
+  goldfish: boolean;
 } {
   const seats = obj(record["seats"]) ?? {};
   const human =
@@ -62,6 +64,7 @@ export function gameFacts(record: Json): {
     botLevel: typeof difficulty === "number" ? levelName(difficulty) : null,
     deckNames,
     classroom: record["classroom"] === true,
+    goldfish: record["goldfish"] === true,
   };
 }
 
@@ -71,10 +74,12 @@ export function indexGame(
   game: { gameId: string; playerId: string; file: string; record: Json },
   now: number,
 ): void {
-  const { result, botLevel, deckNames, classroom } = gameFacts(game.record);
+  const { result, botLevel, deckNames, classroom, goldfish } = gameFacts(
+    game.record,
+  );
   db.prepare(
-    `INSERT INTO games (game_id, player_id, file, started_at, updated_at, ended_at, result, bot_level, deck_names, season, classroom)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO games (game_id, player_id, file, started_at, updated_at, ended_at, result, bot_level, deck_names, season, classroom, goldfish)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(game_id, player_id) DO UPDATE SET
        file = excluded.file,
        updated_at = excluded.updated_at,
@@ -82,7 +87,8 @@ export function indexGame(
        result = COALESCE(excluded.result, games.result),
        bot_level = excluded.bot_level,
        deck_names = excluded.deck_names,
-       classroom = excluded.classroom
+       classroom = excluded.classroom,
+       goldfish = excluded.goldfish
      WHERE games.h2h = 0`,
   ).run(
     game.gameId,
@@ -97,6 +103,7 @@ export function indexGame(
     // #153: a game stays in the season it started in (the update keeps it).
     currentSeason(db),
     classroom ? 1 : 0,
+    goldfish ? 1 : 0,
   );
 }
 

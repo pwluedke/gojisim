@@ -143,6 +143,11 @@ export interface GameRecord {
    * `excludedFromAchievements`. Its answers are in `classroomAdvice`. Information only.
    */
   advisor?: boolean;
+  /**
+   * #664 (Paul, Dec 14): Goldfish mode, one person playing both seats on one device (Hotseat);
+   * with it, `excludedFromAchievements`. Information only.
+   */
+  goldfish?: boolean;
 }
 
 /** #478: why the player disagreed with the bot's advice (`other` comes with a note). */
