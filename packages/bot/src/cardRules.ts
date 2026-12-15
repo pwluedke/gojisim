@@ -782,6 +782,7 @@ export function rescuedPlays(
   me: PlayerId,
   own?: Decklist,
   options: CardRulesOptions = {},
+  stacked: ReadonlySet<Action> = new Set(),
 ): Set<Action> {
   const dead = cardRulesDead(state, actions, me, own, options);
   if (RULE7_STOOD_DOWN.has(dead)) return new Set();
@@ -791,8 +792,13 @@ export function rescuedPlays(
     const kept = [...blocks].filter((a) => !dead.has(a));
     return new Set(kept.length > 0 ? kept : blocks);
   }
+  // R-85 (#665): rule 9 doesn't free a rage discard that play rule 3's stack first removed (`stacked`):
+  // the same card stacked gives the same rage, so the counter is made either way. Rule 7's block
+  // above does free it: feeding GAM's discard pile to block zone 8 needs the discard itself (#265).
   const freed = new Set(
-    [...counterPlays(state, actions, me)].filter((a) => !dead.has(a)),
+    [...counterPlays(state, actions, me)].filter(
+      (a) => !dead.has(a) && !stacked.has(a),
+    ),
   );
   // Rule 14: with the early rage discards held, passing is allowed (play rule 3 forbids it
   // while a monster card can go to rage).
