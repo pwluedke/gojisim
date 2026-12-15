@@ -272,6 +272,12 @@ Default 1 · built · from #304
 
 Card rule 21: don't play a battle card into the next two zones your own monster will move into (its advance or invasion would crush the card there) while it can legally be played into an empty zone outside them. [revenge] cards are the exception.
 
+### `placeByJob`
+
+Default 1 · built · from #673
+
+Play rule 9, battle cards placed by their job, as leans (never removals): a card with [revenge] (Dorat) is favored in a zone your own monster will crush it in (the zones an invasion this turn reaches, or the zone behind it that it steps back into when countered); any other battle card is leaned against there; against an invasion that can win next turn with your zone 8 blocked, a second column card (Mecha-King Ghidorah EBP02-068: they cannot invade) is favored in the other zone of their monster's column (your zone 3 behind zone 8), so a single-target removal can't open the way; and a battle card on top of one of yours that doesn't come back from the discard pile is leaned against (the overload destroys it, 11.5.1). From a tester's Bad Bot! reports (Level 100 Ghidorat, turns 10 and 14).
+
 ### `rageHoldLoose`
 
 Default 1 · kept · from #478

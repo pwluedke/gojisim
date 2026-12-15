@@ -2,9 +2,15 @@ import type { TraceSink } from "./trace";
 import { getCardAbilities, getCardTraits } from "@gojisim/cards";
 import { evaluate } from "./evaluate";
 import {
+  hasRevenge,
+  invasionWinsNextTurn,
+  recursFromDiscard,
+} from "./cardRules";
+import {
   type Action,
   advanceToDecision,
   applyAction,
+  behind,
   type CardInstance,
   counterPowerOf,
   type GameState,
@@ -106,6 +112,11 @@ export interface PlayRuleOptions {
    * battle cards in your monster's column gets a prior penalty while this turn's invasion can't win.
    */
   heatRayHold?: boolean;
+  /**
+   * `placeByJob` (R-90 #673; a tester, Dec 15): play rule 9 places battle cards by their job, as
+   * prior leans (see `placeByJobs`).
+   */
+  placeByJob?: boolean;
 }
 
 /** The prior bonus a rule-preferred root action gets, in evaluation units. */
@@ -163,6 +174,82 @@ export function invasionCanWinNow(
     ...me.hand.map((c) => state.cards[c.cardId]?.invadeZones ?? 0),
   );
   return icon > 0 && at + icon >= 9;
+}
+
+/**
+ * R-90 (#673): the zones where your own monster crushes your battle cards (11.3.2-11.3.3): the
+ * zones an invasion this turn takes it into (up to the best icon in your hand, short of zone 8),
+ * and the zone behind it, which it steps back into when countered from zone 6 or beyond (5.15.1.1,
+ * 4.4.5.1).
+ */
+export function crushZones(state: GameState, me: PlayerState): Set<ZoneNumber> {
+  const at = me.monsterPosition;
+  const zones = new Set<ZoneNumber>();
+  if (at === null) return zones;
+  const icon = Math.max(
+    1,
+    ...me.hand.map((c) => state.cards[c.cardId]?.invadeZones ?? 0),
+  );
+  for (let z = at + 1; z <= Math.min(at + icon, 7); z++)
+    zones.add(z as ZoneNumber);
+  const back = behind(at);
+  if (back !== null) zones.add(back);
+  return zones;
+}
+
+/**
+ * Play rule 9 (R-90 #673, `placeByJob`; a tester, Dec 15), all prior leans:
+ * 1. a [revenge] card (Dorat) is favored in a crush zone: its revenge fires when your own monster
+ *    crushes it (11.3.3);
+ * 2. any other battle card is leaned against in a crush zone (crushed for nothing);
+ * 3. against an invasion that can win next turn, with one of your column cards (e.g. Mecha-King
+ *    Ghidorah EBP02-068: "they cannot invade") already in their monster's column, a second column
+ *    card is favored in that column's other, empty zone (4.4.5.4: your 3 and 8 with their 8). A
+ *    single-target removal then can't open the way; only a column wipe can;
+ * 4. a battle card onto one of yours that doesn't come back from the discard pile is leaned against:
+ *    the overload destroys the one under it (11.5.1).
+ */
+function placeByJobs(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerState,
+  opponent: PlayerState,
+  monster: (a: Action) => Card | undefined,
+  favor: (a: Action) => void,
+  lean: (a: Action) => void,
+): void {
+  const crush = crushZones(state, me);
+  const oppAt = opponent.monsterPosition;
+  const inTheirColumn = (zone: ZoneNumber) =>
+    oppAt !== null &&
+    sameColumn({ player: me.id, zone }, { player: opponent.id, zone: oppAt });
+  const topIn = (zone: ZoneNumber) => {
+    const stack = me.zones[zone].at(-1);
+    return stack ? cardOf(state, topOf(stack)) : undefined;
+  };
+  const columnHeld =
+    oppAt !== null &&
+    invasionWinsNextTurn(state, me.id) &&
+    ([1, 2, 3, 4, 5, 6, 7, 8] as ZoneNumber[]).some(
+      (z) => inTheirColumn(z) && columnCard(topIn(z)),
+    );
+  for (const a of actions) {
+    if (a.type !== "playBattle") continue;
+    const card = monster(a);
+    if (!card) continue;
+    const under = topIn(a.zone);
+    if (columnHeld && !under && columnCard(card) && inTheirColumn(a.zone)) {
+      favor(a);
+      continue;
+    }
+    if (under && isBattle(under) && !recursFromDiscard(under.deckCardNumber)) {
+      lean(a);
+      continue;
+    }
+    if (a.zone === 8 || !crush.has(a.zone)) continue;
+    if (hasRevenge(card.deckCardNumber)) favor(a);
+    else lean(a);
+  }
 }
 
 /** Every object nested anywhere in an ability (conditions sit at several depths). */
@@ -480,6 +567,7 @@ export function applyRules(
     stackFirst = false,
     stackFirstGam = false,
     heatRayHold = false,
+    placeByJob = false,
   } = options;
   const killed = new Set<Action>();
   // #478: each kill and bonus remembers its rule, reported once the verdict stands.
@@ -720,5 +808,15 @@ export function applyRules(
     for (const a of actions)
       if (a.type === "activateStrategy" && columnClearer(monster(a)))
         against(a, "play rule 8", HEAT_RAY_PENALTY);
+  if (placeByJob)
+    placeByJobs(
+      state,
+      actions,
+      me,
+      opponent,
+      monster,
+      (a) => add(a, "play rule 9"),
+      (a) => against(a, "play rule 9", -RULE_BONUS),
+    );
   return verdict();
 }

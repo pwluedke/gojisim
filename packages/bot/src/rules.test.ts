@@ -37,6 +37,7 @@ import {
   invasionCanWinNow,
   HEAT_RAY_PENALTY,
   stackWants,
+  crushZones,
 } from "./rules";
 
 /**
@@ -782,5 +783,77 @@ describe("play rule 8, Heat Ray holds while the invasion can't win (R-89 #672, `
       heatRayHold: false,
     });
     expect(off.bonus.has(key(ray))).toBe(false);
+  });
+});
+
+describe("play rule 9, battle cards placed by their job (R-90 #673, `placeByJob`)", () => {
+  // Dorat EBP02-058 has [revenge]; King Ghidorah (1964) EBP02-066 doesn't; Mecha-King Ghidorah
+  // EBP02-068 is a column card (in the opponent's monster's column, they cannot invade).
+  const DORAT = "EBP02-058";
+  const KG64 = "EBP02-066";
+  const MKG = "EBP02-068";
+  const play = (
+    state: GameState,
+    p1: PlayerState,
+    number: string,
+    zone: number,
+  ) => {
+    const card = add(state, real(number), "P1");
+    p1.hand.push(card);
+    return {
+      type: "playBattle",
+      player: "P1",
+      cardInstanceId: card.instanceId,
+      zone,
+    } as Action;
+  };
+  const verdictOf = (state: GameState, actions: Action[], on: boolean) => {
+    const key = (a: Action) => actionKey(state, a);
+    return {
+      key,
+      v: applyRules(state, actions, "P1", key, true, undefined, {
+        placeByJob: on,
+      }),
+    };
+  };
+
+  it("the crush zones are the zones an invasion reaches and the zone behind (11.3.3, 5.15.1.1, 4.4.5.1)", () => {
+    const { state, p1 } = base();
+    p1.monsterPosition = 7;
+    expect([...crushZones(state, p1)]).toEqual([4]);
+    p1.monsterPosition = 3;
+    expect([...crushZones(state, p1)].sort()).toEqual([4]);
+  });
+
+  it("a [revenge] card is favored in a crush zone, another battle card leaned against there; off, neither", () => {
+    const { state, p1 } = base();
+    p1.monsterPosition = 7;
+    const dorat = play(state, p1, DORAT, 4);
+    const keeper = play(state, p1, KG64, 4);
+    const { key, v } = verdictOf(state, [dorat, keeper], true);
+    expect(v.bonus.get(key(dorat))).toBeGreaterThan(0);
+    expect(v.bonus.get(key(keeper))).toBeLessThan(0);
+    const off = verdictOf(state, [dorat, keeper], false);
+    expect(off.v.bonus.has(off.key(dorat))).toBe(false);
+    expect(off.v.bonus.has(off.key(keeper))).toBe(false);
+  });
+
+  it("a battle card onto one of yours that doesn't come back is leaned against (the overload destroys it, 11.5.1)", () => {
+    const { state, p1 } = base();
+    p1.monsterPosition = 2;
+    p1.zones[6] = [[add(state, real(KG64), "P1")]];
+    const onto = play(state, p1, DORAT, 6);
+    const { key, v } = verdictOf(state, [onto], true);
+    expect(v.bonus.get(key(onto))).toBeLessThan(0);
+  });
+
+  it("against an invasion that can win, a second column card is favored in zone 3 behind the zone 8 one (4.4.5.4, 5.13.1.1.2)", () => {
+    const { state, p1, p2 } = base();
+    p1.monsterPosition = 2;
+    p2.monsterPosition = 8;
+    p1.zones[8] = [[add(state, real(MKG), "P1")]];
+    const behindIt = play(state, p1, MKG, 3);
+    const { key, v } = verdictOf(state, [behindIt], true);
+    expect(v.bonus.get(key(behindIt))).toBeGreaterThan(0);
   });
 });
