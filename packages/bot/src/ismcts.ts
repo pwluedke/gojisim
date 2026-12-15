@@ -72,6 +72,7 @@ import {
   GAM,
   type PlayRuleOptions,
   type RageOrStack,
+  stackFirstRage,
 } from "./rules";
 import { counterWithin, playOut } from "./counterReach";
 import type { Bot, BotInput, BotSettings, Decklist } from "./types";
@@ -233,6 +234,7 @@ function playRuleOptions(
   return {
     stackEveryTurn: settings.stackEveryTurn > 0,
     rageHoldLoose: settings.rageHoldLoose > 0,
+    stackFirst: settings.stackFirst > 0,
     gam: own?.mainDeck.some((c) => c.deckCardNumber === GAM) ?? false,
   };
 }
@@ -615,6 +617,18 @@ export function search(input: BotInput, settings: IsmctsSettings) {
         input.knowledge.decks[me],
         options,
       );
+      // R-85 (#665): a rage discard that play rule 3's stack first removed stays removed: the
+      // same card stacked gives the same rage, so the counter is made either way.
+      const stackFirst =
+        settings.rules > 0 && settings.stackFirst > 0
+          ? stackFirstRage(
+              first,
+              input.legalActions,
+              me,
+              playRuleOptions(settings, input.knowledge.decks[me]).gam ?? false,
+            )
+          : new Set<Action>();
+      for (const a of stackFirst) blocks.delete(a);
       for (const a of blocks) keys.delete(actionKey(first, a));
       input.trace?.rule("card rule 9", "freed", blocks);
       if (blocks.size > 0)

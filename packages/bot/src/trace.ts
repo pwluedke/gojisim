@@ -192,7 +192,7 @@ const RULE_TEXT: Record<string, string> = {
   "play rule 2":
     "Keep in your hand one monster card of each rank that can still be played on top of your monster for its ability: don't discard it for rage, pay for an invasion with it, or pay a discard cost with it while another card can pay.",
   "play rule 3":
-    "Discard for rage every monster card that play rule 2 doesn't keep, and don't end the turn while a monster card in your hand can still be discarded for rage.",
+    "Discard for rage every monster card that play rule 2 doesn't keep, and don't end the turn while a monster card in your hand can still be discarded for rage. A monster card you can play on top of your monster now is stacked instead: stacking gives the same rage.",
   "play rule 4":
     "Hold a strategy card that only adds counter power until it gives you enough counter power to counter the opponent's monster, then prefer playing it. While this turn's invasion can still be made, wait for the invasion first.",
   "play rule 5":
