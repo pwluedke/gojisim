@@ -140,6 +140,12 @@ Default 1 · built · from #353
 
 Card rule 27: when you discard from your hand (5.7.1, 5.7.2), don't discard a strategy card while you could discard a battle card that you can't play this turn or next turn (its rank is more than 2 above the zone of the opponent's monster).
 
+### `kgCounterHold`
+
+Default 1 · built · from #669
+
+Card rule 20 holds back against a deck with Thousand-Year Dragon King Ghidorah EBP03-029: the bot isn't forced to build enough counter power to counter the opponent's monster unless their invasion next turn could win the game. Counter power on the board early lets them choose when they are countered up a rank, and their rank IV clears the field. The search still may build it. From a tester's Bad Bot! report (Level 100 Ghidorat, Desghidorah to zone 1 on turn 4).
+
 ### `landingIntoCounter`
 
 Default 1 · built · from #364
