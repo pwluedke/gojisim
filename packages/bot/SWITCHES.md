@@ -140,6 +140,12 @@ Default 1 · built · from #326
 
 Card rule 28: when you discard from your hand (5.7.1, 5.7.2), don't discard your only copy of a lower-rank monster card while a higher-rank monster card or a spare copy of a monster card can go instead. A card that plays itself back from the discard pile (card rule 24) goes first.
 
+### `keepPayoff`
+
+Default 1 · built · from #503
+
+Card rule 43, don't pay costs with your payoff card (every deck): a payoff card isn't paid for an invasion, discarded for rage, or picked for a discard cost while another card can pay, unless that invasion wins now. A payoff card is a counter-only strategy (its only effects add counter power, as God of Destruction's Counterattack EBP02-072 or Godzilla vs. Destoroyah EBP01-062), or the last copy you can still get of a card such a strategy in your decklist names in its condition, while that condition isn't met on your field (a Destoroyah battle card for Godzilla vs. Destoroyah). Generalizes the SpaceG plan's rules 5 and 7 and the Tangler plan's rule 6.
+
 ### `keepStrategy`
 
 Default 1 · built · from #353
