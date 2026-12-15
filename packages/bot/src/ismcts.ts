@@ -242,6 +242,7 @@ function playRuleOptions(
     stackFirst: settings.stackFirst > 0,
     stackFirstGam: settings.stackFirstGam > 0,
     heatRayHold: settings.heatRayHold > 0,
+    placeByJob: settings.placeByJob > 0,
     gam: own?.mainDeck.some((c) => c.deckCardNumber === GAM) ?? false,
   };
 }
