@@ -895,6 +895,29 @@ export function invasionWinsNextTurn(state: GameState, me: PlayerId): boolean {
   return at + push + Math.max(icon, 1) >= 9;
 }
 
+/**
+ * R-86 (#669, `kgCounterHold`): monster cards whose rank IV clears the field: Thousand-Year Dragon
+ * King Ghidorah EBP03-029.
+ */
+const FIELD_CLEARERS = new Set(["EBP03-029"]);
+
+/**
+ * R-86 (#669, `kgCounterHold`): whether the opponent may have a monster card in `FIELD_CLEARERS`
+ * (their monster deck, board or monster, the bot's guess for the hidden ones).
+ */
+export function clearsField(state: GameState, me: PlayerId): boolean {
+  const opponent = state.players.find((p) => p.id !== me);
+  if (!opponent) return false;
+  return [
+    ...opponent.monsterDeck,
+    ...opponent.hand,
+    ...opponent.deck,
+    ...opponent.invadingMonsterZone,
+  ].some((c) =>
+    FIELD_CLEARERS.has(state.cards[c.cardId]?.deckCardNumber ?? ""),
+  );
+}
+
 /** `rule7Lethal`: a card whose effect advances its own player's monster past `at` (5.13.1). */
 function pushesOwnMonster(deckCardNumber: string, at: number): boolean {
   const found = (node: unknown): boolean => {
@@ -955,8 +978,13 @@ function forcedPlays(
   // the King into the zone it opens" is a way, not only plays from the board as it is.
   const invade = options.counterInvadeFirst !== false;
   // Rule 20: without a block to make, a way to the counter is taken all the same.
+  // R-86 (#669, `kgCounterHold`): not against a deck whose rank IV clears the field, unless their
+  // invasion next turn can win; there, counter power built early is theirs to time (Ian, Dec 15).
   if (blocks.size === 0)
-    return options.counterAlways === false
+    return options.counterAlways === false ||
+      (options.kgCounterHold !== false &&
+        clearsField(state, me) &&
+        !invasionWinsNextTurn(state, me))
       ? blocks
       : counterPlays(state, actions, me, true, invade);
   if (options.counterFirst === false) return blocks;

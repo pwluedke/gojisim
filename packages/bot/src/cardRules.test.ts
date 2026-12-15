@@ -1103,6 +1103,29 @@ describe(
         if (a.type === "pass") expect(dead.has(a)).toBe(true);
     });
 
+    it("rule 20, `kgCounterHold` (R-86 #669): against a deck with Thousand-Year Dragon King Ghidorah, the counter isn't forced while their invasion next turn can't win; passing stays (7.4.3)", () => {
+      const { state, king } = counterNoBlock(3);
+      const opp = state.players[1] as PlayerState;
+      opp.monsterDeck.push(add(state, real("EBP03-029"), "P2"));
+      const legal = getLegalActions(state, "P1");
+      const on = cardRulesDead(state, legal, "P1");
+      for (const a of legal)
+        if (a.type === "pass") expect(on.has(a)).toBe(false);
+      const zone1 = legal.find(
+        (a) =>
+          a.type === "playBattle" &&
+          a.cardInstanceId === king.instanceId &&
+          a.zone === 1,
+      );
+      expect(on.has(zone1!)).toBe(false);
+      // Off (the control): rule 20 forces the counter again.
+      const off = cardRulesDead(state, legal, "P1", undefined, {
+        kgCounterHold: false,
+      });
+      for (const a of legal)
+        if (a.type === "pass") expect(off.has(a)).toBe(true);
+    });
+
     it("rule 20: with the counter made, a play after which it isn't made any more is left out (Baby Godzilla over your King)", () => {
       const { state, king } = counterNoBlock();
       const made = advanceToDecision(
