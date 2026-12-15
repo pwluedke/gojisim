@@ -140,6 +140,12 @@ Default 1 · built · from #353
 
 Card rule 27: when you discard from your hand (5.7.1, 5.7.2), don't discard a strategy card while you could discard a battle card that you can't play this turn or next turn (its rank is more than 2 above the zone of the opponent's monster).
 
+### `kg1998Invade`
+
+Default 0 · built · from #671
+
+Play rule 7: on your own turns 1 to 4, an invasion paid with King Ghidorah (1998) EBP03-063 gets a prior bonus (a lean, not a forced play). From your discard pile it plays itself back whenever you play a monster card on your turn with your monster in zone 4 or beyond, so paying with it costs little; the search's play-outs rarely set that up and undervalue it. From a tester's Classroom Disagree and Bad Bot! reports (Level 100 Ghidorat passing or raging on turns 2-3 instead).
+
 ### `landingIntoCounter`
 
 Default 1 · built · from #364

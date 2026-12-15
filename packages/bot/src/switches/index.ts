@@ -22,6 +22,7 @@ import finalCounter from "./finalCounter";
 import invadeDisrupts from "./invadeDisrupts";
 import keepLowRank from "./keepLowRank";
 import keepStrategy from "./keepStrategy";
+import kg1998Invade from "./kg1998Invade";
 import landingIntoCounter from "./landingIntoCounter";
 import landingZone8 from "./landingZone8";
 import modeBest from "./modeBest";
@@ -135,6 +136,7 @@ export const SWITCHES = [
   invadeDisrupts,
   keepLowRank,
   keepStrategy,
+  kg1998Invade,
   landingIntoCounter,
   landingZone8,
   modeBest,

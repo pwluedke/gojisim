@@ -235,6 +235,7 @@ function playRuleOptions(
     stackEveryTurn: settings.stackEveryTurn > 0,
     rageHoldLoose: settings.rageHoldLoose > 0,
     stackFirst: settings.stackFirst > 0,
+    kg1998Invade: settings.kg1998Invade > 0,
     gam: own?.mainDeck.some((c) => c.deckCardNumber === GAM) ?? false,
   };
 }

@@ -33,6 +33,9 @@ import {
   statBoostZones,
   RULE_BONUS,
   stackFirstRage,
+  KG_1998,
+  KG_1998_LAST_TURN,
+  KG_1998_BONUS,
   stackWants,
 } from "./rules";
 
@@ -722,5 +725,64 @@ describe("play rule 3, stack first (R-85 #665; Paul, Dec 14, `stackFirst`)", () 
     expect(
       stackFirstRage(fed.state, fed.actions, "P1", true).has(fed.rage),
     ).toBe(true);
+  });
+});
+
+describe("play rule 7, King Ghidorah (1998) invades early (R-88 #671, `kg1998Invade`)", () => {
+  // King Ghidorah (1998) EBP03-063 in hand pays for an invasion (8.6.1); from the discard pile it
+  // plays itself back (its awakening gate, zone 4).
+  const setup = (turn: number) => {
+    const { state, p1 } = base();
+    state.turn = turn;
+    p1.hand = [add(state, real(KG_1998), "P1")];
+    const actions = getLegalActions(state, "P1").filter(
+      (a) => a.type !== "concede",
+    );
+    const key = (a: Action) => actionKey(state, a);
+    const invade = actions.find((a) => a.type === "invade") as Action;
+    return { state, actions, key, invade };
+  };
+
+  it("on your own turns 1-4 the invasion paid with it is favored; off, or after turn 4, it isn't (8.6.1)", () => {
+    const early = setup(3);
+    expect(early.invade).toBeDefined();
+    const on = applyRules(
+      early.state,
+      early.actions,
+      "P1",
+      early.key,
+      true,
+      undefined,
+      {
+        kg1998Invade: true,
+      },
+    );
+    expect(on.bonus.get(early.key(early.invade))).toBe(KG_1998_BONUS);
+    expect(KG_1998_BONUS).toBeCloseTo(3 * RULE_BONUS);
+    const off = applyRules(
+      early.state,
+      early.actions,
+      "P1",
+      early.key,
+      true,
+      undefined,
+      {
+        kg1998Invade: false,
+      },
+    );
+    expect(off.bonus.has(early.key(early.invade))).toBe(false);
+    const late = setup(KG_1998_LAST_TURN + 1);
+    const after = applyRules(
+      late.state,
+      late.actions,
+      "P1",
+      late.key,
+      true,
+      undefined,
+      {
+        kg1998Invade: true,
+      },
+    );
+    expect(after.bonus.has(late.key(late.invade))).toBe(false);
   });
 });

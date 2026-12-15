@@ -199,6 +199,8 @@ const RULE_TEXT: Record<string, string> = {
     "Play a battle card that works in the same column as the opponent's monster into that monster's column.",
   "play rule 6":
     "Play a battle card that gets a boost in a certain zone into that zone, but never away from an empty zone 8 of yours that the opponent's monster can reach next turn.",
+  "play rule 7":
+    "On your own turns 1 to 4, prefer paying for an invasion with King Ghidorah (1998): from your discard pile it plays itself back when you play a monster card with your monster in zone 4 or beyond.",
   "play rule #195":
     "When the opponent's card offers to counter its own monster in exchange for a discard, pay with your cheapest card (one you can't play now) instead of declining.",
   "card rule 1":

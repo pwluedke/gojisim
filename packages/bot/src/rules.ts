@@ -96,10 +96,25 @@ export interface PlayRuleOptions {
    * isn't discarded for rage (stacking gives the same rage, 8.5.1.1); not in a GAM deck.
    */
   stackFirst?: boolean;
+  /**
+   * `kg1998Invade` (R-88 #671; a tester, Dec 15): on your own turns 1-4, an invasion paid with King
+   * Ghidorah (1998) EBP03-063 is favored (it plays itself back from the discard pile).
+   */
+  kg1998Invade?: boolean;
 }
+
+/** R-88 (#671): King Ghidorah (1998), which plays itself back from your discard pile. */
+export const KG_1998 = "EBP03-063";
+/** R-88 (#671): the last game turn of your own turn 4 (own turn n is game turn 2n-1 or 2n). */
+export const KG_1998_LAST_TURN = 8;
 
 /** The prior bonus a rule-preferred root action gets, in evaluation units. */
 export const RULE_BONUS = 0.15;
+/**
+ * R-88 (#671): play rule 7's bonus, 3 times the usual (Monarch, Dec 15): deep searches rate the
+ * invasion close to or above the best move once it has visits, but the usual bonus left it at ~22.
+ */
+export const KG_1998_BONUS = 3 * RULE_BONUS;
 
 type Json = Record<string, unknown>;
 type Card = GameState["cards"][number];
@@ -421,6 +436,7 @@ export function applyRules(
     rageOrStack,
     rageHoldLoose = false,
     stackFirst = false,
+    kg1998Invade = false,
   } = options;
   const killed = new Set<Action>();
   // #478: each kill and bonus remembers its rule, reported once the verdict stands.
@@ -503,8 +519,8 @@ export function applyRules(
   const [me, opponent] = players(state, player);
   const held = heldCards(state, me, collector);
   const monster = (a: Action) => cardOf(state, handCard(me, actionCard(a)));
-  const add = (a: Action, id: string) => {
-    bonus.set(keyOf(a), RULE_BONUS);
+  const add = (a: Action, id: string, size = RULE_BONUS) => {
+    bonus.set(keyOf(a), size);
     byRule.push({ id, effect: "favored", action: a });
   };
 
@@ -645,5 +661,13 @@ export function applyRules(
     if (exposed && a.zone !== 8) continue;
     add(a, "play rule 6");
   }
+  // Rule 7 (R-88 #671, `kg1998Invade`): early on (your own turns 1-4), paying for an invasion with
+  // King Ghidorah (1998) is favored. In your discard pile it plays itself back each time you play a
+  // monster card on your turn with your monster in zone 4 or beyond (its awakening gate), so it
+  // isn't lost; the search's play-outs rarely reach that and undervalue it. A lean, not a must.
+  if (kg1998Invade && state.turn <= KG_1998_LAST_TURN)
+    for (const a of actions)
+      if (a.type === "invade" && monster(a)?.deckCardNumber === KG_1998)
+        add(a, "play rule 7", KG_1998_BONUS);
   return verdict();
 }
