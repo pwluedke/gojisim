@@ -763,9 +763,7 @@ describe("play rule 8, Heat Ray holds while the invasion can't win (R-89 #672, `
 
   it("Heat Ray is a column clearer; a card with another effect isn't", () => {
     const { state, p1 } = setup(2);
-    expect(
-      columnClearer(state.cards[(p1.hand[0] as { cardId: string }).cardId]),
-    ).toBe(true);
+    expect(columnClearer(state.cards[p1.hand[0]!.cardId])).toBe(true);
     expect(
       columnClearer(state.cards[add(state, real("EBP03-079"), "P1").cardId]),
     ).toBe(false);
