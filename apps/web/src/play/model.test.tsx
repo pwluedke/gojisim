@@ -86,6 +86,17 @@ describe("/play board model (M5a)", () => {
     ).toBe("P1");
   });
 
+  it("#664 (Goldfish): with two human seats, the board turns to whoever decides", () => {
+    const state = game();
+    const both = {
+      P1: { kind: "human" as const },
+      P2: { kind: "human" as const },
+    };
+    expect(bottomPlayer(state, both)).toBe(state.turnPlayer);
+    const other = state.turnPlayer === "P1" ? "P2" : "P1";
+    expect(bottomPlayer({ ...state, turnPlayer: other }, both)).toBe(other);
+  });
+
   it("#245: battle cards show the printed counter power at the bottom and the boost as a CP tag", () => {
     const state = game();
     const p1 = state.players[0];

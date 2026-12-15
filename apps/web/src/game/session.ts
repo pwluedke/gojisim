@@ -211,6 +211,10 @@ export function newSession(
     ...(classroom && humans.length === 1
       ? { classroom: true, excludedFromAchievements: true }
       : {}),
+    // #664 (Paul, Dec 14): Goldfish, one person playing both seats: left out of statistics.
+    ...(humans.length === 2
+      ? { goldfish: true, excludedFromAchievements: true }
+      : {}),
     deckNames: { P1: picked[0].label, P2: picked[1].label },
   };
   return {
@@ -270,6 +274,7 @@ export function sessionFromRecord(text: string): Session {
       ...(record.excludedFromAchievements
         ? { excludedFromAchievements: true }
         : {}),
+      ...(record.goldfish ? { goldfish: true } : {}),
       // A record from before game ids gets one now, so its uploads become one file too.
       gameId: record.gameId ?? crypto.randomUUID(),
       ...(record.botFeedback ? { botFeedback: record.botFeedback } : {}),

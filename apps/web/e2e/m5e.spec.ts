@@ -47,7 +47,7 @@ test("vs bot: the human picks one of two face-down cards, and First goes first",
   );
 });
 
-test("a record with two human seats (hotseat, removed in M5h) doesn't load in /play; /debug still loads it", async ({
+test("#664: a record with two human seats (Goldfish) loads in /play again; /debug still loads it", async ({
   page,
 }) => {
   const record = {
@@ -61,8 +61,8 @@ test("a record with two human seats (hotseat, removed in M5h) doesn't load in /p
   };
   await page.goto("/play");
   await page.getByTestId("load-record").setInputFiles(file);
-  await expect(page.getByTestId("load-error")).toContainText("/debug");
-  await expect(page.getByTestId("board")).toHaveCount(0);
+  await expect(page.getByTestId("board")).toBeVisible();
+  await expect(page.getByTestId("load-error")).toHaveCount(0);
   await page.goto("/debug");
   await page.getByTestId("import-file").setInputFiles(file);
   await expect(page.getByTestId("status-turn")).toHaveText("13");

@@ -84,6 +84,12 @@ export interface Settings {
    * alternatives and the rules that fired (default off; shown in Test settings).
    */
   showBotThinking: boolean;
+  /**
+   * #664 (Paul, Dec 14): in a Goldfish game, the other player's hand is hidden and a pass screen
+   * covers the board whenever the player to decide changes, for two people sharing one device
+   * (default off: one person sees both hands).
+   */
+  goldfishCover: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
@@ -110,6 +116,7 @@ export const DEFAULT_SETTINGS: Settings = {
   confirmMoves: false,
   tutorialOffered: false,
   showBotThinking: false,
+  goldfishCover: false,
 };
 
 /** Applies a theme to the page (`:root[data-theme]`, see `theme.css`). */
