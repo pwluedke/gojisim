@@ -33,6 +33,9 @@ import {
   statBoostZones,
   RULE_BONUS,
   stackFirstRage,
+  columnClearer,
+  invasionCanWinNow,
+  HEAT_RAY_PENALTY,
   stackWants,
 } from "./rules";
 
@@ -739,5 +742,45 @@ describe("play rule 3, stack first (R-85 #665; Paul, Dec 14, `stackFirst`)", () 
       stackFirstGam: false,
     });
     expect(off.dead.has(key(rage))).toBe(false);
+  });
+});
+
+describe("play rule 8, Heat Ray holds while the invasion can't win (R-89 #672, `heatRayHold`)", () => {
+  // Heat Ray ESD01-016: placed in a strategy zone, destroys the opponent's battle cards in your
+  // monster's column (4.4.5.4).
+  const HEAT_RAY = "ESD01-016";
+  const setup = (at: number) => {
+    const { state, p1 } = base();
+    p1.monsterPosition = at as typeof p1.monsterPosition;
+    p1.hand = [add(state, real(HEAT_RAY), "P1")];
+    const actions = getLegalActions(state, "P1").filter(
+      (a) => a.type !== "concede",
+    );
+    const key = (a: Action) => actionKey(state, a);
+    const ray = actions.find((a) => a.type === "activateStrategy") as Action;
+    return { state, p1, actions, key, ray };
+  };
+
+  it("Heat Ray is a column clearer; a card with another effect isn't", () => {
+    const { state, p1 } = setup(2);
+    expect(columnClearer(state.cards[p1.hand[0]!.cardId])).toBe(true);
+    expect(
+      columnClearer(state.cards[add(state, real("EBP03-079"), "P1").cardId]),
+    ).toBe(false);
+  });
+
+  it("while this turn's invasion can't win, playing Heat Ray gets a prior penalty; off, none (5.13.1.1.2)", () => {
+    const { state, p1, actions, key, ray } = setup(2);
+    expect(ray).toBeDefined();
+    expect(invasionCanWinNow(state, p1)).toBe(false);
+    const on = applyRules(state, actions, "P1", key, true, undefined, {
+      heatRayHold: true,
+    });
+    expect(on.bonus.get(key(ray))).toBe(HEAT_RAY_PENALTY);
+    expect(HEAT_RAY_PENALTY).toBeLessThan(0);
+    const off = applyRules(state, actions, "P1", key, true, undefined, {
+      heatRayHold: false,
+    });
+    expect(off.bonus.has(key(ray))).toBe(false);
   });
 });
