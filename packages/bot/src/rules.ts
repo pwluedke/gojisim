@@ -93,9 +93,14 @@ export interface PlayRuleOptions {
   rageHoldLoose?: boolean;
   /**
    * `stackFirst` (Paul, Dec 14, R-85 #665): a monster card that can be stacked on your monster now
-   * isn't discarded for rage (stacking gives the same rage, 8.5.1.1); not in a GAM deck.
+   * isn't discarded for rage (stacking gives the same rage, 8.5.1.1).
    */
   stackFirst?: boolean;
+  /**
+   * `stackFirstGam` (Paul, Dec 14, R-85 #665): stack first holds in a GAM deck too, as Paul's rule
+   * reads; `false` brings back the GAM exception (rage discards until GAM's 8 monster cards).
+   */
+  stackFirstGam?: boolean;
 }
 
 /** The prior bonus a rule-preferred root action gets, in evaluation units. */
@@ -376,22 +381,23 @@ export interface RuleVerdict {
 /** The play rules on the root's actions for `player` (#175). */
 /**
  * Play rule 3, stack first (Paul, Dec 14, R-85 #665, `stackFirst`): the rage discards of monster
- * cards that can be played on top of your monster now (stacking gives the same rage, 8.5.1.1). A
- * GAM deck keeps them until its discard pile holds GAM's 8 monster cards. Card rule 9 doesn't free
+ * cards that can be played on top of your monster now (stacking gives the same rage, 8.5.1.1). With
+ * `gamException`, a GAM deck keeps them until its discard pile holds GAM's 8 monster cards (the
+ * caller passes it only while `stackFirstGam` is off). Card rule 9 doesn't free
  * these either: the stack makes the same counter power.
  */
 export function stackFirstRage(
   state: GameState,
   actions: readonly Action[],
   player: PlayerId,
-  gam: boolean,
+  gamException: boolean,
 ): Set<Action> {
   const me = state.players.find((p) => p.id === player);
   if (!me) return new Set();
   const fed =
     me.discard.filter((c) => cardOf(state, c)?.type === "Monster").length >=
     GAM_MONSTERS;
-  if (gam && !fed) return new Set();
+  if (gamException && !fed) return new Set();
   return new Set(
     actions.filter(
       (a) =>
@@ -421,6 +427,7 @@ export function applyRules(
     rageOrStack,
     rageHoldLoose = false,
     stackFirst = false,
+    stackFirstGam = false,
   } = options;
   const killed = new Set<Action>();
   // #478: each kill and bonus remembers its rule, reported once the verdict stands.
@@ -574,11 +581,16 @@ export function applyRules(
   // Rule 3, stack first (Paul, Dec 14, R-85 #665, `stackFirst`): stacking gives a rage too
   // (8.5.1.1), as a rage discard does (8.4.1), and keeps the card's rank and abilities in play. So a
   // monster card that can be played on top of your monster now isn't discarded for rage, even when
-  // that rage stops the opponent's counter (the stack gives the same rage). A GAM deck still feeds
-  // its discard pile until it holds GAM's 8 monster cards (the KG guide's early rage); after that it
-  // stacks first too (R-85's turn 13 had 12).
+  // that rage stops the opponent's counter (the stack gives the same rage). With `stackFirstGam`
+  // off, a GAM deck still feeds its discard pile until it holds GAM's 8 monster cards (the KG
+  // guide's early rage); on (Paul's rule as written), a GAM deck stacks first from turn 1.
   if (stackFirst)
-    for (const a of stackFirstRage(state, actions, player, gam))
+    for (const a of stackFirstRage(
+      state,
+      actions,
+      player,
+      gam && !stackFirstGam,
+    ))
       kill(a, "play rule 3");
   // Rule 4: a counter-only strategy is held while the counter isn't made, even with the others
   // still playable (a prune); when it is made, playing it is preferred (a prior: early on, the

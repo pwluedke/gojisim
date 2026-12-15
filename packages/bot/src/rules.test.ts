@@ -723,4 +723,21 @@ describe("play rule 3, stack first (R-85 #665; Paul, Dec 14, `stackFirst`)", () 
       stackFirstRage(fed.state, fed.actions, "P1", true).has(fed.rage),
     ).toBe(true);
   });
+
+  it("`stackFirstGam` on (the default) stacks first in a GAM deck from turn 1; off brings back the GAM exception (8.5.1.1)", () => {
+    const { state, actions, key, rage, stack } = setup(0);
+    const on = applyRules(state, actions, "P1", key, true, undefined, {
+      stackFirst: true,
+      gam: true,
+      stackFirstGam: true,
+    });
+    expect(on.dead.has(key(rage))).toBe(true);
+    expect(on.dead.has(key(stack))).toBe(false);
+    const off = applyRules(state, actions, "P1", key, true, undefined, {
+      stackFirst: true,
+      gam: true,
+      stackFirstGam: false,
+    });
+    expect(off.dead.has(key(rage))).toBe(false);
+  });
 });

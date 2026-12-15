@@ -432,7 +432,13 @@ Play rule 1, every turn: when you can play a monster card on top of your monster
 
 Default 1 · built · from #665
 
-Play rule 3, stack first: a monster card you can play on top of your monster now isn't discarded for rage, because stacking gives the same +1 rage (8.5.1.1, against 8.4.1) and keeps the card's rank and abilities in play. That holds even when the rage stops the opponent's counter. A deck with GAM EBP01-073 is left out (it wants monster cards in its discard pile). From two Bad Bot! reports (Level 100 Ghidorat discarding King Ghidorah (1991) and Thousand-Year Dragon King Ghidorah).
+Play rule 3, stack first: a monster card you can play on top of your monster now isn't discarded for rage, because stacking gives the same +1 rage (8.5.1.1, against 8.4.1) and keeps the card's rank and abilities in play. That holds even when the rage stops the opponent's counter. In a deck with GAM EBP01-073, `stackFirstGam` decides. From two Bad Bot! reports (Level 100 Ghidorat discarding King Ghidorah (1991) and Thousand-Year Dragon King Ghidorah).
+
+### `stackFirstGam`
+
+Default 1 · built · from #665
+
+Stack first in a deck with GAM EBP01-073 too, as Paul's rule reads ("stack first; discard for rage only monster cards that can't stack"). Off, a GAM deck keeps discarding stackable monster cards for rage until its discard pile holds GAM's 8 monster cards (the King Ghidorah guide's early rage). Only matters while `stackFirst` is on. From Ian's turn 2 Bad Bot! report (Level 100 Ghidorat discarding a stackable King Ghidorah card).
 
 ### `takeAfterYes`
 

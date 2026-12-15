@@ -226,6 +226,11 @@ function rageOrStack(
   };
 }
 
+/** Stack first's GAM exception applies: a GAM deck with `stackFirstGam` off (R-85 #665). */
+function gamException(options: PlayRuleOptions): boolean {
+  return (options.gam ?? false) && !(options.stackFirstGam ?? false);
+}
+
 /** The play rules' switches and the deck facts they read (rule 1's GAM exception). */
 function playRuleOptions(
   settings: IsmctsSettings,
@@ -235,6 +240,7 @@ function playRuleOptions(
     stackEveryTurn: settings.stackEveryTurn > 0,
     rageHoldLoose: settings.rageHoldLoose > 0,
     stackFirst: settings.stackFirst > 0,
+    stackFirstGam: settings.stackFirstGam > 0,
     gam: own?.mainDeck.some((c) => c.deckCardNumber === GAM) ?? false,
   };
 }
@@ -608,6 +614,19 @@ export function search(input: BotInput, settings: IsmctsSettings) {
         ...dead,
         ...[...unsafe].map((a) => actionKey(first, a)),
       ]);
+      // R-85 (#665): the rage discards play rule 3's stack first removed. Rule 9 doesn't free them
+      // (the same card stacked gives the same rage); rule 7's block still does (#265).
+      const stackFirst =
+        settings.rules > 0 && settings.stackFirst > 0
+          ? stackFirstRage(
+              first,
+              input.legalActions,
+              me,
+              gamException(
+                playRuleOptions(settings, input.knowledge.decks[me]),
+              ),
+            )
+          : new Set<Action>();
       // Rules 7 and 9 (#265, #274): a way to block zone 8, else to make the counter, outranks
       // the play rules' holds too.
       const blocks = rescuedPlays(
@@ -616,19 +635,8 @@ export function search(input: BotInput, settings: IsmctsSettings) {
         me,
         input.knowledge.decks[me],
         options,
+        stackFirst,
       );
-      // R-85 (#665): a rage discard that play rule 3's stack first removed stays removed: the
-      // same card stacked gives the same rage, so the counter is made either way.
-      const stackFirst =
-        settings.rules > 0 && settings.stackFirst > 0
-          ? stackFirstRage(
-              first,
-              input.legalActions,
-              me,
-              playRuleOptions(settings, input.knowledge.decks[me]).gam ?? false,
-            )
-          : new Set<Action>();
-      for (const a of stackFirst) blocks.delete(a);
       for (const a of blocks) keys.delete(actionKey(first, a));
       input.trace?.rule("card rule 9", "freed", blocks);
       if (blocks.size > 0)
