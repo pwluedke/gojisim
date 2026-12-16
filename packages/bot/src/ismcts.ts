@@ -310,6 +310,33 @@ function planDead(
 export const MX_PLAN_BIAS = 0.2;
 
 /**
+ * #680 (`againstPenalty`): how a plan's or rule's "against" moves the root's priors. With
+ * `penalty`, each argued move gets minus a play rule's bonus in `bonus` and nothing else changes;
+ * without, every other move (not conceding) gets the lasting `MX_PLAN_BIAS` head start in
+ * `favored`, the old way.
+ */
+export function applyAgainst(
+  against: ReadonlySet<Action>,
+  legal: readonly Action[],
+  keyOf: (a: Action) => string,
+  favored: Map<string, number>,
+  bonus: Map<string, number>,
+  penalty: boolean,
+): void {
+  if (penalty) {
+    for (const a of against) {
+      if (a.type === "concede") continue;
+      const k = keyOf(a);
+      bonus.set(k, (bonus.get(k) ?? 0) - RULE_BONUS);
+    }
+    return;
+  }
+  for (const a of legal)
+    if (a.type !== "concede" && !against.has(a))
+      favored.set(keyOf(a), Math.max(favored.get(keyOf(a)) ?? 0, MX_PLAN_BIAS));
+}
+
+/**
  * The root actions the Monster X plan favors, by key: the moves it doesn't argue against, while it
  * argues against some and leaves a move that isn't conceding. `version` 2 is v2, 1 is v1.
  */
@@ -668,6 +695,19 @@ export function search(input: BotInput, settings: IsmctsSettings) {
         ]);
       }
     }
+    // #680 (`againstPenalty`, decision 809): a plan's or rule's "against" is a prior penalty on
+    // the moves it argues against, the size of a play rule's bonus; off, the old way, a lasting
+    // head start for every other move (MX_PLAN_BIAS), which outweighed real value gaps and let
+    // passing win where the search valued an invasion higher (misplay study 2, pattern B).
+    const argueAgainst = (first: GameState, against: ReadonlySet<Action>) =>
+      applyAgainst(
+        against,
+        input.legalActions,
+        (a) => actionKey(first, a),
+        favored,
+        bonus,
+        settings.againstPenalty > 0,
+      );
     if (iterations === 1 && settings.rules > 0 && settings.mxPlan > 0)
       favored = mxPlanFavored(
         state,
@@ -683,6 +723,18 @@ export function search(input: BotInput, settings: IsmctsSettings) {
         "favored",
         input.legalActions.filter((a) => favored.has(actionKey(state, a))),
       );
+    if (iterations === 1 && favored.size > 0 && settings.againstPenalty > 0) {
+      const kept = favored;
+      favored = new Map();
+      argueAgainst(
+        state,
+        new Set(
+          input.legalActions.filter(
+            (a) => a.type !== "concede" && !kept.has(actionKey(state, a)),
+          ),
+        ),
+      );
+    }
     // #276: the Wrangler plan, a preference like the Monster X plan, that frees what its line
     // needs from the play rules' holds.
     // Nov 13: v2 (`wranglerPlan=2`, the default) with the card rules (Medium and Hard); v1
@@ -732,13 +784,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
       avoid = new Set(
         [...avoid].filter((i) => !rescued.has(input.legalActions[i] as Action)),
       );
-      if (against.size > 0)
-        for (const a of input.legalActions)
-          if (a.type !== "concede" && !against.has(a))
-            favored.set(
-              actionKey(first, a),
-              Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
-            );
+      if (against.size > 0) argueAgainst(first, against);
     }
     // Card rule 36 (#533): a way to the final counter wins the game, so it outranks the plans'
     // freed moves too: every other move waits (but an invasion that wins now).
@@ -815,12 +861,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
       );
       if (below.length > 0) {
         input.trace?.rule("card rule 35", "against", below);
-        for (const a of input.legalActions)
-          if (a.type !== "concede" && !below.includes(a))
-            favored.set(
-              actionKey(first, a),
-              Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
-            );
+        argueAgainst(first, new Set(below));
       }
       // #501 gap 1 (`removalRank`): at the removal's own pick, the target worth most is favored.
       if (settings.removalRank > 0) {
@@ -856,13 +897,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
           groupOptions(settings, "tangler") as TanglerOptions,
         ),
       );
-      if (against.size > 0)
-        for (const a of input.legalActions)
-          if (a.type !== "concede" && !against.has(a))
-            favored.set(
-              actionKey(first, a),
-              Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
-            );
+      if (against.size > 0) argueAgainst(first, against);
     }
     // The SpaceG plan (#408), a preference like the Wrangler plan.
     if (iterations === 1 && settings.rules > 0 && settings.spacegPlan > 0) {
@@ -876,13 +911,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
           groupOptions(settings, "spaceg") as SpaceGOptions,
         ),
       );
-      if (against.size > 0)
-        for (const a of input.legalActions)
-          if (a.type !== "concede" && !against.has(a))
-            favored.set(
-              actionKey(first, a),
-              Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
-            );
+      if (against.size > 0) argueAgainst(first, against);
     }
     // The Red Fest plan, a preference like the Wrangler plan.
     if (iterations === 1 && settings.rules > 0 && settings.festPlan > 0) {
@@ -899,13 +928,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
           groupOptions(settings, "fest") as FestOptions,
         ),
       );
-      if (against.size > 0)
-        for (const a of input.legalActions)
-          if (a.type !== "concede" && !against.has(a))
-            favored.set(
-              actionKey(first, a),
-              Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
-            );
+      if (against.size > 0) argueAgainst(first, against);
     }
     // #460: the play of a deck with no plan of its own, a preference like the plans.
     if (
@@ -928,13 +951,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
           },
         ),
       );
-      if (against.size > 0)
-        for (const a of input.legalActions)
-          if (a.type !== "concede" && !against.has(a))
-            favored.set(
-              actionKey(first, a),
-              Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
-            );
+      if (against.size > 0) argueAgainst(first, against);
     }
     // #493-#496: the play guides' combo lines (private rules, every deck), a preference like the
     // plans. Nothing is registered there in the web bot.
@@ -952,13 +969,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
           registeredOptions(settings),
         ),
       );
-      if (against.size > 0)
-        for (const a of input.legalActions)
-          if (a.type !== "concede" && !against.has(a))
-            favored.set(
-              actionKey(first, a),
-              Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
-            );
+      if (against.size > 0) argueAgainst(first, against);
     }
     let node = root;
     const path: Node[] = [];
