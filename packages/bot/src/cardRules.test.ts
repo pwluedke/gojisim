@@ -35,6 +35,8 @@ import {
   enterAwakening,
   hasRevenge,
   landingIntoCounter,
+  isPushStrategy,
+  pushesIntoCounter,
   losesWithoutStrategy,
   reachZone,
   recursFromDiscard,
@@ -2558,6 +2560,37 @@ describe("Wrangler group 1: Godzilla Landing EBP01-030 (Nov 19)", () => {
     opp.monsterPosition = 8;
     const stuck = landing(state);
     expect(landingIntoCounter(state, stuck.legal, "P1")).toEqual([]);
+  });
+});
+
+describe("#503a (`pushCounterOnly`): card rule 42, push only when the counter comes the same turn", () => {
+  it("a push strategy is read from card data: Godzilla Landing (an advance, 5.13.1) and The Slithering Disaster (a vertical move); Heat Ray isn't one", () => {
+    expect(isPushStrategy("EBP01-030")).toBe(true);
+    expect(isPushStrategy("EBP04-078")).toBe(true);
+    expect(isPushStrategy("ESD01-016")).toBe(false);
+  });
+
+  it("a push the counter follows goes to `into`, one it doesn't to `idle`; at zone 8 neither (7.4.3)", () => {
+    const { state, p1 } = withGodzilla1995();
+    const opp = state.players[1] as PlayerState;
+    opp.monsterPosition = 6;
+    p1.hand = [add(state, real("EBP01-030"), "P1")];
+    for (const z of [1, 2, 3, 4, 5, 6, 7, 8] as const) p1.zones[z] = [];
+    const legal = () => getLegalActions(state, "P1");
+    const empty = pushesIntoCounter(state, legal(), "P1");
+    expect(empty.into).toEqual([]);
+    expect(empty.idle.length).toBeGreaterThan(0);
+    for (const z of [8, 7, 5, 4] as const)
+      p1.zones[z] = [[add(state, { ...real("ESD01-012"), rank: 1 }, "P1")]];
+    opp.rage = 0;
+    const made = pushesIntoCounter(state, legal(), "P1");
+    expect(made.into.length).toBeGreaterThan(0);
+    expect(made.idle).toEqual([]);
+    opp.monsterPosition = 8;
+    expect(pushesIntoCounter(state, legal(), "P1")).toEqual({
+      into: [],
+      idle: [],
+    });
   });
 });
 

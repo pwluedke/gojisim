@@ -248,6 +248,72 @@ export function landingIntoCounter(
   });
 }
 
+/**
+ * #503a (`pushCounterOnly`): whether a card is a push strategy: placed in a strategy zone, it moves
+ * the opponent's monster (an advance, 5.13.1, as Godzilla Landing EBP01-030, or a vertical move, as
+ * The Slithering Disaster EBP04-078).
+ */
+export function isPushStrategy(deckCardNumber: string): boolean {
+  return getCardAbilities(deckCardNumber).abilities.some((ability) => {
+    const a = ability as unknown as Json;
+    const trigger = a["trigger"] as Json | undefined;
+    return (
+      trigger?.["on"] === "placedInStrategyZone" &&
+      nested(a["effects"]).some(
+        (e) =>
+          (e["effect"] === "advance" ||
+            e["effect"] === "moveMonsterVertically") &&
+          e["player"] === "opponent",
+      )
+    );
+  });
+}
+
+/**
+ * #503a (`pushCounterOnly`, an every-deck rule from the Wrangler, Monster X and Red Fest plans):
+ * the push strategies you can play now, split by whether this turn's counter follows: after the
+ * push (your choices answered the first way), the counter is made, or one way to it is left this
+ * turn (rule 9's look, `counterPlays`). With their monster in zone 8 a push can't move it: none.
+ */
+export function pushesIntoCounter(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+): { into: Action[]; idle: Action[] } {
+  const none = { into: [], idle: [] };
+  if (state.pendingChoice || state.turnPlayer !== me) return none;
+  const player = state.players.find((p) => p.id === me);
+  const opponent = state.players.find((p) => p.id !== me);
+  if (!player || (opponent?.monsterPosition ?? 0) >= 8) return none;
+  const pushes = actions.filter((a) => {
+    if (a.type !== "activateStrategy") return false;
+    const c = player.hand.find((h) => h.instanceId === a.cardInstanceId);
+    return isPushStrategy(state.cards[c?.cardId ?? -1]?.deckCardNumber ?? "");
+  });
+  const into: Action[] = [];
+  const idle: Action[] = [];
+  for (const a of pushes) {
+    let made: boolean;
+    try {
+      let s = advanceToDecision(applyAction(state, a));
+      for (let i = 0; i < 10 && s.pendingChoice?.player === me; i++) {
+        const first = getLegalActions(s, me).find((x) => x.type === "choose");
+        if (!first) break;
+        s = advanceToDecision(applyAction(s, first));
+      }
+      made =
+        counters(s, me) ||
+        (s.turnPlayer === me &&
+          !s.pendingChoice &&
+          counterPlays(s, getLegalActions(s, me), me, true).size > 0);
+    } catch {
+      made = false;
+    }
+    (made ? into : idle).push(a);
+  }
+  return { into, idle };
+}
+
 /** Every object nested anywhere in a value. */
 function nested(value: unknown, out: Json[] = []): Json[] {
   if (Array.isArray(value)) for (const v of value) nested(v, out);

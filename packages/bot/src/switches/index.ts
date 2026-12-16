@@ -46,6 +46,7 @@ import ownBehind from "./ownBehind";
 import ownCover from "./ownCover";
 import ownPath from "./ownPath";
 import placeByJob from "./placeByJob";
+import pushCounterOnly from "./pushCounterOnly";
 import rageHoldLoose from "./rageHoldLoose";
 import rageOrStack from "./rageOrStack";
 import recognizer from "./recognizer";
@@ -164,6 +165,7 @@ export const SWITCHES = [
   ownCover,
   ownPath,
   placeByJob,
+  pushCounterOnly,
   rageHoldLoose,
   rageOrStack,
   recognizer,
