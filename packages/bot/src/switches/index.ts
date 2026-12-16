@@ -22,6 +22,7 @@ import finalCounter from "./finalCounter";
 import heatRayHold from "./heatRayHold";
 import invadeDisrupts from "./invadeDisrupts";
 import keepLowRank from "./keepLowRank";
+import keepPayoff from "./keepPayoff";
 import keepStrategy from "./keepStrategy";
 import kgCounterHold from "./kgCounterHold";
 import landingIntoCounter from "./landingIntoCounter";
@@ -140,6 +141,7 @@ export const SWITCHES = [
   heatRayHold,
   invadeDisrupts,
   keepLowRank,
+  keepPayoff,
   keepStrategy,
   kgCounterHold,
   landingIntoCounter,
