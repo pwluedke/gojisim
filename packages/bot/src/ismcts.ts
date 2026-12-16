@@ -1,4 +1,5 @@
 import { registeredSwitches } from "./registry/switches";
+import { keepPayoffDead } from "./keepPayoff";
 import {
   type Action,
   advanceToDecision,
@@ -271,6 +272,10 @@ function planDead(
       ? spacegKeepGodDead(state, actions, me, own)
       : [];
   report("SpaceG plan 5", "removed", keepGod);
+  // #503b (`keepPayoff`): every deck keeps its payoff cards out of costs.
+  const keepPayoff =
+    settings.keepPayoff > 0 ? keepPayoffDead(state, actions, me, own) : [];
+  report("card rule 43", "removed", keepPayoff);
   // The SpaceG plan's rules 6 and 7 (#497): costs paid with monster cards first.
   const spaceg = groupOptions(settings, "spaceg") as SpaceGOptions;
   const costs =
@@ -288,6 +293,7 @@ function planDead(
     ...cf,
     ...finalWars,
     ...keepGod,
+    ...keepPayoff,
     ...costs.invasions,
     ...costs.crystals,
   ]);
