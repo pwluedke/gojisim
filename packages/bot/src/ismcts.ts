@@ -74,6 +74,7 @@ import {
   type PlayRuleOptions,
   type RageOrStack,
   stackFirstRage,
+  RULE_BONUS,
 } from "./rules";
 import { counterWithin, playOut } from "./counterReach";
 import type { Bot, BotInput, BotSettings, Decklist } from "./types";
@@ -764,7 +765,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
         );
     }
     // #503a (`pushCounterOnly`): every deck pushes only into this turn's counter: a push strategy
-    // the counter follows is favored; one it doesn't is argued against (the other moves favored).
+    // the counter follows is favored; one it doesn't gets a prior penalty.
     if (
       iterations === 1 &&
       settings.rules > 0 &&
@@ -780,14 +781,14 @@ export function search(input: BotInput, settings: IsmctsSettings) {
             Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
           );
       }
+      // A prior penalty on the idle push alone (Monarch, Dec 15): lifting every other move instead
+      // (card rule 35's way) flattened the search's own ranking of them (position check −19).
       if (idle.length > 0) {
         input.trace?.rule("card rule 42", "against", idle);
-        for (const a of input.legalActions)
-          if (a.type !== "concede" && !idle.includes(a) && !into.includes(a))
-            favored.set(
-              actionKey(first, a),
-              Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
-            );
+        for (const a of idle) {
+          const k = actionKey(first, a);
+          bonus.set(k, (bonus.get(k) ?? 0) - RULE_BONUS);
+        }
       }
     }
     // Card rule 35 (#501): a removal card below its price is argued against, a preference.
