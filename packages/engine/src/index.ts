@@ -40,6 +40,7 @@ export {
   advance,
   advanceToDecision,
   cloneState,
+  cloneStateGeneric,
   END_PHASE_HAND_SIZE,
   isAtPlayTiming,
   isWaiting,
