@@ -108,6 +108,13 @@ export interface PlayRuleOptions {
    */
   stackFirstGam?: boolean;
   /**
+   * `stackFirstSameName` (R-87 #670; a tester, Dec 15): stack first's exception for a card whose
+   * [enter] places same-name cards from your discard pile under itself (King Ghidorah (1965)
+   * EBP02-046): while another copy is in your hand, its rage discard stays (it feeds the copy that
+   * enters later).
+   */
+  stackFirstSameName?: boolean;
+  /**
    * `heatRayHold` (R-89 #672; a tester, Dec 15): a strategy that only destroys the opponent's
    * battle cards in your monster's column gets a prior penalty while this turn's invasion can't win.
    */
@@ -529,9 +536,23 @@ export function stackFirstRage(
   actions: readonly Action[],
   player: PlayerId,
   gamException: boolean,
+  /** R-87 (#670, `stackFirstSameName`): leave a same-name feeder's rage discard alone. */
+  sameNameException = false,
 ): Set<Action> {
   const me = state.players.find((p) => p.id === player);
   if (!me) return new Set();
+  // R-87: a same-name feeder with another copy in hand (the discard feeds the later copy).
+  const fedLater = (a: Action) => {
+    if (!sameNameException || a.type !== "gainRage") return false;
+    const card = cardOf(
+      state,
+      me.hand.find((h) => h.instanceId === a.cardInstanceId),
+    );
+    if (!card || !feedsFromDiscard(card)) return false;
+    return (
+      me.hand.filter((h) => cardOf(state, h)?.name === card.name).length >= 2
+    );
+  };
   const fed =
     me.discard.filter((c) => cardOf(state, c)?.type === "Monster").length >=
     GAM_MONSTERS;
@@ -540,12 +561,34 @@ export function stackFirstRage(
     actions.filter(
       (a) =>
         a.type === "gainRage" &&
+        !fedLater(a) &&
         actions.some(
           (b) =>
             b.type === "playMonster" && b.cardInstanceId === a.cardInstanceId,
         ),
     ),
   );
+}
+
+/**
+ * R-87 (#670): whether a card's [enter] places cards with its own name from your discard pile
+ * under itself (King Ghidorah (1965) EBP02-046), read from the card data.
+ */
+export function feedsFromDiscard(card: Card | undefined): boolean {
+  if (!card) return false;
+  return abilitiesOf(card).some((ab) => {
+    const trigger = ab["trigger"] as Json | undefined;
+    if (trigger?.["on"] !== "enter") return false;
+    return ((ab["effects"] as Json[] | undefined) ?? []).some((e) => {
+      const target = e["target"] as Json | undefined;
+      return (
+        e["effect"] === "placeUnder" &&
+        target?.["owner"] === "you" &&
+        target["area"] === "discard" &&
+        target["name"] === card.name
+      );
+    });
+  });
 }
 
 export function applyRules(
@@ -566,6 +609,7 @@ export function applyRules(
     rageHoldLoose = false,
     stackFirst = false,
     stackFirstGam = false,
+    stackFirstSameName = false,
     heatRayHold = false,
     placeByJob = false,
   } = options;
@@ -734,6 +778,7 @@ export function applyRules(
       actions,
       player,
       gam && !stackFirstGam,
+      stackFirstSameName,
     ))
       kill(a, "play rule 3");
   // Rule 4: a counter-only strategy is held while the counter isn't made, even with the others

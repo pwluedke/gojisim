@@ -470,6 +470,12 @@ Default 1 · built · from #665
 
 Stack first in a deck with GAM EBP01-073 too, as Paul's rule reads ("stack first; discard for rage only monster cards that can't stack"). Off, a GAM deck keeps discarding stackable monster cards for rage until its discard pile holds GAM's 8 monster cards (the King Ghidorah guide's early rage). Only matters while `stackFirst` is on. From Ian's turn 2 Bad Bot! report (Level 100 Ghidorat discarding a stackable King Ghidorah card).
 
+### `stackFirstSameName`
+
+Default 0 · built · from #670
+
+An exception to play rule 3's stack first: a monster card whose [enter] places the cards with its own name from your discard pile under itself (King Ghidorah (1965) EBP02-046: +3,000 threat for each one) may still be discarded for rage while another copy is in your hand, so the copy that enters later picks it up. Off by default: it conflicts with Paul's R-85 rule (stack first) and waits for his decision. From a tester's Bad Bot! report (Level 100 Ghidorat, turn 8).
+
 ### `takeAfterYes`
 
 Default 1 · built · from #566

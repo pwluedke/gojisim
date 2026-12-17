@@ -33,6 +33,7 @@ import {
   statBoostZones,
   RULE_BONUS,
   stackFirstRage,
+  feedsFromDiscard,
   columnClearer,
   invasionCanWinNow,
   HEAT_RAY_PENALTY,
@@ -855,5 +856,45 @@ describe("play rule 9, battle cards placed by their job (R-90 #673, `placeByJob`
     const behindIt = play(state, p1, MKG, 3);
     const { key, v } = verdictOf(state, [behindIt], true);
     expect(v.bonus.get(key(behindIt))).toBeGreaterThan(0);
+  });
+});
+
+describe("R-87 (#670, `stackFirstSameName`): stack first's exception for a same-name feeder", () => {
+  // King Ghidorah (1965) EBP02-046: [enter] places the same-name cards from your discard pile
+  // under it (+3,000 threat each). King Ghidorah (1964) EBP02-066 doesn't.
+  const KG65 = "EBP02-046";
+
+  it("King Ghidorah (1965) feeds from the discard pile; King Ghidorah (1964) doesn't", () => {
+    expect(feedsFromDiscard(real(KG65))).toBe(true);
+    expect(feedsFromDiscard(real("EBP02-066"))).toBe(false);
+  });
+
+  it("with another copy in hand, its rage discard stays when the switch is on; off, stack first removes it (8.4.1, 8.5.1.1)", () => {
+    const { state, p1 } = base();
+    const one = add(state, real(KG65), "P1");
+    const two = add(state, real(KG65), "P1");
+    p1.hand = [one, two];
+    const rage = {
+      type: "gainRage",
+      player: "P1",
+      cardInstanceId: one.instanceId,
+    } as Action;
+    const stack = {
+      type: "playMonster",
+      player: "P1",
+      cardInstanceId: one.instanceId,
+    } as Action;
+    const actions = [rage, stack];
+    expect(stackFirstRage(state, actions, "P1", false, true).has(rage)).toBe(
+      false,
+    );
+    expect(stackFirstRage(state, actions, "P1", false, false).has(rage)).toBe(
+      true,
+    );
+    // The last copy in hand: stack first again.
+    p1.hand = [one];
+    expect(stackFirstRage(state, actions, "P1", false, true).has(rage)).toBe(
+      true,
+    );
   });
 });

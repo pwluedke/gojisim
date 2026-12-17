@@ -244,6 +244,7 @@ function playRuleOptions(
     rageHoldLoose: settings.rageHoldLoose > 0,
     stackFirst: settings.stackFirst > 0,
     stackFirstGam: settings.stackFirstGam > 0,
+    stackFirstSameName: settings.stackFirstSameName > 0,
     heatRayHold: settings.heatRayHold > 0,
     placeByJob: settings.placeByJob > 0,
     gam: own?.mainDeck.some((c) => c.deckCardNumber === GAM) ?? false,
@@ -635,6 +636,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
               gamException(
                 playRuleOptions(settings, input.knowledge.decks[me]),
               ),
+              settings.stackFirstSameName > 0,
             )
           : new Set<Action>();
       // Rules 7 and 9 (#265, #274): a way to block zone 8, else to make the counter, outranks
