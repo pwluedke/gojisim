@@ -8,6 +8,8 @@ import {
   type GameState,
   getLegalActions,
   getPlayerView,
+  isFreezeGuardOn,
+  setFreezeGuard,
   type PlayerId,
   type PlayerSetup,
   startGame,
@@ -572,5 +574,50 @@ describe("full information for diagnostics (#192, tools only)", () => {
         guessedDifferently = true;
     }
     expect(guessedDifferently).toBe(true);
+  });
+});
+
+describe("determinize: the search-wide parts are built once per view and can't be written (speed, Dec 17)", () => {
+  it("two determinizations of one view share the catalog's cards and the log entries; under the freeze guard a write to either throws", () => {
+    const before = isFreezeGuardOn();
+    setFreezeGuard(true);
+    try {
+      const decks = decksFor(0);
+      let state = advanceToDecision(startGame({ seed: "det-freeze", decks }));
+      // A few moves in, so the log has entries.
+      for (let n = 0; n < 6 && state.result === null; n++) {
+        const action = weightedBot.chooseAction(
+          botInput(state, decider(state), decklistsOf(decks), seededRng(n)),
+        );
+        state = advanceToDecision(applyAction(state, action));
+      }
+      const input = botInput(
+        state,
+        decider(state),
+        decklistsOf(decks),
+        seededRng(1),
+      );
+      const a = determinize(input.view, input.knowledge, seededRng("a"));
+      const b = determinize(input.view, input.knowledge, seededRng("b"));
+      expect(a.log.length).toBeGreaterThan(0);
+      // Each iteration has its own catalog and log arrays, sharing their entries.
+      expect(a.cards).not.toBe(b.cards);
+      expect(a.log).not.toBe(b.log);
+      expect(a.log[0]).toBe(b.log[0]);
+      const someId = Object.keys(a.cards)[0] as string;
+      expect(a.cards[someId]).toBe(b.cards[someId]);
+      // A stray write fails loudly instead of leaking into the next iteration.
+      expect(() => {
+        (a.cards[someId] as { name: string }).name = "changed";
+      }).toThrow();
+      expect(() => {
+        (a.log[0] as { type: string }).type = "changed";
+      }).toThrow();
+      // A card added to one iteration's catalog (a guessed card) doesn't reach the next.
+      (a.cards as Record<string, unknown>)["999999"] = { id: 999999 };
+      expect(b.cards["999999"]).toBeUndefined();
+    } finally {
+      setFreezeGuard(before);
+    }
   });
 });

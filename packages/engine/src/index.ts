@@ -78,7 +78,7 @@ export {
   type ClassroomTurn,
 } from "./record";
 export { canUndo, type UndoBoundary, undoBoundary, undoLast } from "./undo";
-export { isFreezeGuardOn, setFreezeGuard } from "./freeze";
+export { freezeShared, isFreezeGuardOn, setFreezeGuard } from "./freeze";
 export { normalizeSeed } from "./rng";
 export { reseedHidden } from "./reseed";
 export {

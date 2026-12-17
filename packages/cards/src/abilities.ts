@@ -1482,11 +1482,17 @@ export function registerAbilities(raw: unknown): number {
 
 /** A card's abilities by `deckCardNumber`. A card with no entry is `manual` with no abilities. */
 export function getCardAbilities(deckCardNumber: string): CardAbilities {
-  return (
-    loadAbilities().get(deckCardNumber) ?? {
-      deckCardNumber,
-      status: "manual",
-      abilities: [],
-    }
-  );
+  const map = loadAbilities();
+  const found = map.get(deckCardNumber);
+  if (found) return found;
+  // A card with no ability entry: one empty entry per number (the search asks for it often).
+  let empty = manualEntries.get(deckCardNumber);
+  if (!empty) {
+    empty = { deckCardNumber, status: "manual", abilities: [] };
+    manualEntries.set(deckCardNumber, empty);
+  }
+  return empty;
 }
+
+/** The empty entries `getCardAbilities` hands out for cards with no ability entry, by number. */
+const manualEntries = new Map<string, CardAbilities>();
