@@ -1,3 +1,4 @@
+import { freezeShared } from "./freeze";
 import {
   getTokenCard,
   type Ability,
@@ -1190,9 +1191,8 @@ export function dataTriggers(
 ): Extract<Ability, { kind: "triggered" }>[] {
   const data = abilitiesOf(state, source);
   if (data.status === "manual") return [];
-  return withKeywords(data.abilities).filter(
-    (a): a is Extract<Ability, { kind: "triggered" }> =>
-      a.kind === "triggered" &&
+  return triggeredOf(data.abilities).filter(
+    (a) =>
       // Outside the field only abilities that say so are active (10.3.4, T3).
       (area === "field" || (a.activeIn?.includes(area) ?? false)) &&
       triggerMatches(state, a.trigger, event, source, master) &&
@@ -1296,10 +1296,9 @@ function findAbility(
       getCardAbilities(card.deckCardNumber));
   const found =
     data &&
-    [
-      ...withKeywords(data.abilities),
-      ...delayedAbilitiesOf(data.abilities),
-    ].find((a) => "id" in a && a.id === id);
+    [...keywordsOf(data.abilities), ...delayedAbilitiesOf(data.abilities)].find(
+      (a) => "id" in a && a.id === id,
+    );
   // A replacement that needs a choice runs its `instead` effects as a resolution (E21,
   // EBP04-010): the same stages, with no trigger, cost or "use this ability?" of its own.
   const ability =
@@ -1327,6 +1326,39 @@ function findAbility(
  * whose `evolve` effect searches by this card's rank and trait. Burst is handled by the play
  * action and a timed trigger (12.5).
  */
+/**
+ * `withKeywords` for a card's ability data, built once per data array (the data never changes;
+ * the search asks on every event). Under the freeze guard the result is deep-frozen.
+ */
+const keywordCache = new WeakMap<Ability[], Ability[]>();
+export function keywordsOf(abilities: Ability[]): Ability[] {
+  let found = keywordCache.get(abilities);
+  if (!found) {
+    found = freezeShared(withKeywords(abilities));
+    keywordCache.set(abilities, found);
+  }
+  return found;
+}
+
+/** The triggered abilities of `keywordsOf`, in order, built once per data array. */
+const triggeredCache = new WeakMap<
+  Ability[],
+  Extract<Ability, { kind: "triggered" }>[]
+>();
+function triggeredOf(
+  abilities: Ability[],
+): Extract<Ability, { kind: "triggered" }>[] {
+  let found = triggeredCache.get(abilities);
+  if (!found) {
+    found = keywordsOf(abilities).filter(
+      (a): a is Extract<Ability, { kind: "triggered" }> =>
+        a.kind === "triggered",
+    );
+    triggeredCache.set(abilities, found);
+  }
+  return found;
+}
+
 export function withKeywords(abilities: Ability[]): Ability[] {
   return abilities.flatMap((ability): Ability[] => {
     // Revenge (12.7.2, T2): a trigger checked from the discard pile once the card is there.
@@ -3612,7 +3644,7 @@ function perform(state: GameState, effect: Effect): Outcome {
           abilityId,
         });
         const number = cardOf(state, found.card).deckCardNumber;
-        for (const ability of withKeywords(data.abilities))
+        for (const ability of keywordsOf(data.abilities))
           if (
             ability.kind === "triggered" &&
             ability.trigger.on === "enter" &&
