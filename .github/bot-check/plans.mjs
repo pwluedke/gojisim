@@ -16,6 +16,15 @@ export function writePlans(repo, set, deckRoot, offs, seed, games) {
   mkdirSync(work, { recursive: true });
   const all = units(set, offs, games);
   const files = {};
+  // Dec 17 (live-gain check): `BOT_CHECK_TIMED=yes` plays on the clock (each bot's own time cap)
+  // instead of fixed search counts; `BOT_CHECK_LEVEL` sets both bots' level (e.g. 100, live Level
+  // 100, instead of the Hard preset). Both come from the workflow's inputs, for every job.
+  const timed = /^(yes|true|1)$/i.test(process.env.BOT_CHECK_TIMED ?? "");
+  const level = (process.env.BOT_CHECK_LEVEL ?? "").trim();
+  const withLevel = (settings) =>
+    [level ? `difficulty=${level}` : "", settings ?? ""]
+      .filter(Boolean)
+      .join(",");
   for (const arm of arms(offs)) {
     const plan = {
       name: arm.name,
@@ -26,7 +35,7 @@ export function writePlans(repo, set, deckRoot, offs, seed, games) {
         b: "hard",
         seed,
         workers: 4,
-        deterministic: true,
+        deterministic: !timed,
         // Dec 4: the bots' today for every game (`BOT_CHECK_DATE`, set by the workflow's plan job).
         ...(process.env.BOT_CHECK_DATE
           ? { date: process.env.BOT_CHECK_DATE }
@@ -45,7 +54,10 @@ export function writePlans(repo, set, deckRoot, offs, seed, games) {
               }
             : { aDeck: deck(u.matchup.aDeck), bDeck: deck(u.matchup.bDeck) }),
           games: u.matchup.games,
-          ...(u.settings ? { aSettings: u.settings } : {}),
+          ...(withLevel(u.settings)
+            ? { aSettings: withLevel(u.settings) }
+            : {}),
+          ...(level ? { bSettings: withLevel("") } : {}),
         })),
     };
     const file = join(work, `${arm.name}.json`);

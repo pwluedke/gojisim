@@ -224,6 +224,8 @@ Every variable the code reads (tests left out), by name only, and the files that
 | --- | --- |
 | `ADMIN_DISCORD_IDS` | `apps/server/src/admin.ts` |
 | `BOT_CHECK_DATE` | `.github/bot-check/plans.mjs`, `.github/bot-check/report.mjs` |
+| `BOT_CHECK_LEVEL` | `.github/bot-check/plans.mjs` |
+| `BOT_CHECK_TIMED` | `.github/bot-check/plans.mjs`, `.github/bot-check/report.mjs` |
 | `CARDS_DIR` | `apps/server/src/index.ts` |
 | `CHECK_DRY` | `.github/bot-check/report.mjs` |
 | `DEV` | `apps/web/src/decks/useDeckResults.ts` |
@@ -305,7 +307,7 @@ Every outside host the code names in a URL (tests left out), and where. Webhook 
 
 | Workflow | File | Triggers | Schedule (UTC) | Inputs | Secrets (names) |
 | --- | --- | --- | --- | --- | --- |
-| Bot check | `.github/workflows/bot-check.yml` | `workflow_dispatch` | – | `commit`, `set`, `offs`, `seed`, `id`, `change`, `pr`, `games`, `shadow`, `jobs`, `post`, `resume_run`, `date`, `private_ref` | `CHECK_ARTIFACT_KEY`, `PRIVATE_DEPLOY_KEY`, `RESULTS_UPLOAD_TOKEN`, `SLACK_DEV_WEBHOOK` |
+| Bot check | `.github/workflows/bot-check.yml` | `workflow_dispatch` | – | `commit`, `set`, `offs`, `seed`, `id`, `change`, `pr`, `games`, `shadow`, `jobs`, `post`, `resume_run`, `date`, `private_ref`, `timed`, `level` | `CHECK_ARTIFACT_KEY`, `PRIVATE_DEPLOY_KEY`, `RESULTS_UPLOAD_TOKEN`, `SLACK_DEV_WEBHOOK` |
 | CI | `.github/workflows/ci.yml` | `pull_request`, `push` | – | – | – |
 | Discord digest | `.github/workflows/discord-digest.yml` | `schedule`, `workflow_dispatch` | `5,20,35,50 * * * *` | `hours` | `DISCORD_BOT_TOKEN`, `SLACK_DIGEST_WEBHOOK` |
 | Discord post | `.github/workflows/discord-post.yml` | `workflow_dispatch` | – | `message`, `reply_to`, `mentions`, `edit_id`, `channel_id`, `reactions` | `DISCORD_BOT_TOKEN`, `DISCORD_BUGS_WEBHOOK` |

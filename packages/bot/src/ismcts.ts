@@ -309,6 +309,16 @@ function planDead(
  */
 export const MX_PLAN_BIAS = 0.2;
 
+/** Every search's iterations so far in this process, for the bot tools' logs (a running total). */
+let totalIterations = 0;
+/**
+ * The searches (iterations) run so far in this process; read-only. A caller takes the difference
+ * across a decision, which counts 0 for a decision with no search.
+ */
+export function searchIterationsTotal(): number {
+  return totalIterations;
+}
+
 /**
  * The root actions the Monster X plan favors, by key: the moves it doesn't argue against, while it
  * argues against some and leaves a move that isn't conceding. `version` 2 is v2, 1 is v1.
@@ -1302,6 +1312,7 @@ function decideUntraced(input: BotInput): Decision {
     };
   }
   const result = search(input, settings);
+  totalIterations += result.iterations;
   const { root, rootKeys, avoid } = result;
   // An avoided action has no visits of its own; its key's visits go to a copy that isn't.
   const visits = rootKeys.map((key, i) =>
