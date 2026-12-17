@@ -309,6 +309,61 @@ function planDead(
  */
 export const MX_PLAN_BIAS = 0.2;
 
+/** #682: the after-search override's bar: the argued-against move's value over the pick's. */
+export const OVERRIDE_GAP = 0.1;
+/** #682: the argued-against move's visits the override needs, so its value is a real estimate. */
+export const OVERRIDE_VISITS = 30;
+
+/** #682: the plan lines whose "against" the override may set aside, by switch. */
+function overrideLines(settings: IsmctsSettings): Set<string> {
+  const ids = new Set<string>();
+  if (settings.passOverrideLine1 > 0) ids.add("Wrangler plan Line 1");
+  if (settings.passOverrideHold2001 > 0) ids.add("Wrangler plan hold 2001");
+  if (settings.passOverrideNoPlan > 0) ids.add("No-plan play 2");
+  return ids;
+}
+
+/**
+ * #682 (misplay study 2's pass spots): a plan line argues against a move before the search, by
+ * lifting the others, and can't see the search's values. After the search, if a move one of the
+ * enabled lines (`lines`) argued against beats the pick's value by `OVERRIDE_GAP` or more with
+ * `OVERRIDE_VISITS` visits or more, it's played instead (the best such move). The plans' lift
+ * stays as it is (#681: the Wrangler plan needs it).
+ */
+export function passOverride(
+  pick: Action,
+  legal: readonly Action[],
+  keys: readonly string[],
+  avoid: ReadonlySet<number>,
+  root: { children: Map<string, { visits: number; value: number }> },
+  against: ReadonlyMap<string, ReadonlySet<string>>,
+  lines: ReadonlySet<string>,
+): Action {
+  if (lines.size === 0) return pick;
+  const mean = (key: string) => {
+    const node = root.children.get(key);
+    return node && node.visits > 0 ? node.value / node.visits : null;
+  };
+  const pickKey = keys[legal.indexOf(pick)] ?? "";
+  const base = mean(pickKey);
+  if (base === null) return pick;
+  let best = pick;
+  let bestMean = base + OVERRIDE_GAP;
+  legal.forEach((a, i) => {
+    const key = keys[i] ?? "";
+    if (avoid.has(i) || key === pickKey) return;
+    if (![...(against.get(key) ?? [])].some((id) => lines.has(id))) return;
+    const node = root.children.get(key);
+    const m = mean(key);
+    if (!node || node.visits < OVERRIDE_VISITS || m === null) return;
+    if (m >= bestMean) {
+      best = a;
+      bestMean = m;
+    }
+  });
+  return best;
+}
+
 /**
  * The root actions the Monster X plan favors, by key: the moves it doesn't argue against, while it
  * argues against some and leaves a move that isn't conceding. `version` 2 is v2, 1 is v1.
@@ -534,6 +589,20 @@ export function search(input: BotInput, settings: IsmctsSettings) {
   const root = newNode(null);
   const started = Date.now();
   let rootKeys: string[] = [];
+  // #682: which plan lines argued against which root moves (their ids, by key), for the
+  // after-search override (`passOverride*`). The trace still hears every note.
+  const againstLines = new Map<string, Set<string>>();
+  const captureAgainst = (first: GameState): TraceSink => ({
+    rule(id, effect, actions) {
+      const list = [...actions];
+      input.trace?.rule(id, effect, list);
+      if (effect !== "against") return;
+      for (const a of list) {
+        const k = actionKey(first, a);
+        againstLines.set(k, new Set([...(againstLines.get(k) ?? []), id]));
+      }
+    },
+  });
   // #189: legal actions the rules rule out whose key survives (a held copy): never the pick.
   let avoid = new Set<number>();
   // M13a: root actions whose only effect is moving a card out of the hand (`prune.ts`), judged
@@ -697,7 +766,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
       const theirs =
         input.knowledge.decks[first.players.find((p) => p.id !== me)?.id ?? ""];
       const verdict = wranglerV2
-        ? withTrace(input.trace, () =>
+        ? withTrace(captureAgainst(first), () =>
             wranglerV2Verdict(
               first,
               input.legalActions,
@@ -707,7 +776,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
               groupOptions(settings, "wrangler") as WranglerOptions,
             ),
           )
-        : withTrace(input.trace, () =>
+        : withTrace(captureAgainst(first), () =>
             wranglerVerdict(
               first,
               input.legalActions,
@@ -914,7 +983,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
       (settings.noPlanUse > 0 || settings.noPlanInvade > 0)
     ) {
       const first = state;
-      const against = withTrace(input.trace, () =>
+      const against = withTrace(captureAgainst(first), () =>
         noPlanVerdict(
           first,
           input.legalActions,
@@ -1036,7 +1105,15 @@ export function search(input: BotInput, settings: IsmctsSettings) {
       n.value += n.player === me ? value : -value;
     }
   }
-  return { root, rootKeys, dead, avoid, iterations, ms: Date.now() - started };
+  return {
+    root,
+    rootKeys,
+    dead,
+    avoid,
+    iterations,
+    ms: Date.now() - started,
+    againstLines,
+  };
 }
 
 /** One decision with its search, for the explain tool (M13a): what was picked and why. */
@@ -1315,7 +1392,17 @@ function decideUntraced(input: BotInput): Decision {
       for (const [i, w] of weights.entries())
         if ((roll -= w) < 0)
           return {
-            action: legalActions[i] as Action,
+            // #682: the sampled move goes through the same override (Hard plays with a
+            // temperature, so this is its usual path).
+            action: passOverride(
+              legalActions[i] as Action,
+              legalActions,
+              rootKeys,
+              avoid,
+              root,
+              result.againstLines,
+              overrideLines(settings),
+            ),
             blundered: false,
             search: result,
           };
@@ -1327,8 +1414,17 @@ function decideUntraced(input: BotInput): Decision {
   const ties = (preferred.length > 0 ? preferred : tied).map(
     (i) => legalActions[i] as Action,
   );
+  const pick = ties[Math.floor(rng() * ties.length)] as Action;
   return {
-    action: ties[Math.floor(rng() * ties.length)] as Action,
+    action: passOverride(
+      pick,
+      legalActions,
+      rootKeys,
+      avoid,
+      root,
+      result.againstLines,
+      overrideLines(settings),
+    ),
     blundered: false,
     search: result,
   };

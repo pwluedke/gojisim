@@ -278,6 +278,24 @@ Default 1 · built · from #304
 
 Card rule 21: don't play a battle card into the next two zones your own monster will move into (its advance or invasion would crush the card there) while it can legally be played into an empty zone outside them. [revenge] cards are the exception.
 
+### `passOverrideHold2001`
+
+Default 1 · built · from #682
+
+After the search: if the bot's pick sits on a move the Wrangler plan's hold on Godzilla (2001) (kept out of rage while their GAM can reset rage) argued against, and that move's search value beats the pick's by 0.10 or more with 30 visits or more, the bot plays it instead. The plan's head start for the other moves stays (the Wrangler plan needs it, #681). From the misplay study 2 (g13-vs-g14/game-11 --at 93: pass -0.67 vs the 2001's rage discard -0.51).
+
+### `passOverrideLine1`
+
+Default 1 · built · from #682
+
+After the search: if the bot's pick sits on a move the Wrangler plan's Line 1 (it doesn't race: it argues against an invasion that doesn't win) argued against, and that move's search value beats the pick's by 0.10 or more with 30 visits or more, the bot plays it instead. The plan's head start for the other moves stays (the Wrangler plan needs it, #681). From the misplay study 2 (g08-vs-g09/game-0 --at 116: pass -0.20 vs invade -0.02).
+
+### `passOverrideNoPlan`
+
+Default 1 · built · from #682
+
+After the search: if the bot's pick sits on a move the no-plan play's rule 2 (an invasion that doesn't win waits) argued against, and that move's search value beats the pick's by 0.10 or more with 30 visits or more, the bot plays it instead. The plan's head start for the other moves stays (the Wrangler plan needs it, #681). From the misplay study 2 (4 no-plan spots, e.g. g12-vs-g13/game-8 --at 17: pass -0.23 vs invade -0.03).
+
 ### `placeByJob`
 
 Default 1 · built · from #673
