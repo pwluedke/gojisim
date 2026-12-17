@@ -61,6 +61,14 @@ on:
         description: Branch of gojisim-private with bot-check/
         required: false
         default: bot-check-data
+      timed:
+        description: "yes: play on the clock (each bot's own time cap) instead of fixed search counts; the report adds each seat's searches per move (Dec 17, live-gain check)"
+        required: false
+        default: "no"
+      level:
+        description: "Both bots' level (e.g. 100 for live Level 100); empty: the Hard preset"
+        required: false
+        default: ""
 
 permissions:
   actions: read
@@ -188,6 +196,8 @@ jobs:
       - name: Play this job's games (output kept out of the log)
         env:
           BOT_CHECK_DATE: ${{ needs.plan.outputs.date }}
+          BOT_CHECK_TIMED: ${{ inputs.timed }}
+          BOT_CHECK_LEVEL: ${{ inputs.level }}
         run: node tool/.github/bot-check/job.mjs . "private/bot-check/sets/${{ inputs.set }}.json" private/bot-check/decks "${{ inputs.offs }}" "${{ inputs.jobs }}" "${{ matrix.job }}" "${{ inputs.seed }}" "${{ inputs.games }}"
       - name: Encrypt the reports
         if: always()
@@ -237,6 +247,8 @@ jobs:
       - name: Check every game is in and write the reports
         env:
           BOT_CHECK_DATE: ${{ needs.plan.outputs.date }}
+          BOT_CHECK_TIMED: ${{ inputs.timed }}
+          BOT_CHECK_LEVEL: ${{ inputs.level }}
         run: node tool/.github/bot-check/finish.mjs . "private/bot-check/sets/${{ inputs.set }}.json" private/bot-check/decks "${{ inputs.offs }}" "${{ inputs.seed }}" "${{ inputs.games }}"
       - name: Add up, upload to /results, post
         env:
@@ -245,4 +257,6 @@ jobs:
           SLACK_DEV_WEBHOOK: ${{ secrets.SLACK_DEV_WEBHOOK }}
           CHECK_DRY: ${{ inputs.post == 'no' && '1' || '' }}
           BOT_CHECK_DATE: ${{ needs.plan.outputs.date }}
+          BOT_CHECK_TIMED: ${{ inputs.timed }}
+          BOT_CHECK_LEVEL: ${{ inputs.level }}
         run: node tool/.github/bot-check/report.mjs . "private/bot-check/sets/${{ inputs.set }}.json" "${{ inputs.offs }}" "${{ inputs.id }}" "${{ inputs.change }}" "${{ inputs.commit }}" "${{ inputs.pr }}" "${{ inputs.shadow }}"

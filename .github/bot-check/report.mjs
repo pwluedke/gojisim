@@ -154,6 +154,54 @@ for (const [i, arm] of offArms.entries()) {
   );
 }
 
+// Dec 17 (live-gain check): on the clock, each arm's head to head, seat a vs seat b, with each
+// seat's searches per move, overall and per matchup (a slow runner shows up there).
+if (/^(yes|true|1)$/i.test(process.env.BOT_CHECK_TIMED ?? "")) {
+  for (const arm of arms(offs)) {
+    const rep = arm.name === "on" ? on : load(arm.name);
+    let wa = 0;
+    let wb = 0;
+    let n = 0;
+    const seat = { a: [0, 0], b: [0, 0] };
+    const rows = [];
+    for (const m of set.matchups) {
+      const r = rep[m.id];
+      if (!r) continue;
+      const s = { a: [0, 0], b: [0, 0] };
+      for (const g of r.games)
+        for (const side of ["a", "b"]) {
+          s[side][0] += g.searches?.[side] ?? 0;
+          s[side][1] += g.decisions?.[side] ?? 0;
+        }
+      for (const side of ["a", "b"]) {
+        seat[side][0] += s[side][0];
+        seat[side][1] += s[side][1];
+      }
+      const per = (x) => (x[1] ? Math.round(x[0] / x[1]) : 0);
+      wa += r.summary.wins.a;
+      wb += r.summary.wins.b;
+      n += r.games.length;
+      rows.push(
+        `${m.id} ${r.summary.wins.a}–${r.summary.wins.b} (${per(s.a)}/${per(s.b)})`,
+      );
+    }
+    const per = (x) => (x[1] ? Math.round(x[0] / x[1]) : 0);
+    const ratio = per(seat.a)
+      ? ((per(seat.b) / per(seat.a) - 1) * 100).toFixed(0)
+      : "?";
+    const what =
+      arm.name === "on"
+        ? "the default (control)"
+        : `\`${arm.settings}\` on seat a`;
+    pub.push(
+      `- Head to head, ${what}: **seat a ${wa} vs seat b ${wb} of ${n}**; searches per move: a ${per(seat.a)}, b ${per(seat.b)} (b ${ratio >= 0 ? "+" : ""}${ratio}%).`,
+    );
+    slack.push(
+      `• Head to head, ${what}: *seat a ${wa} vs seat b ${wb} of ${n}*; searches per move a ${per(seat.a)}, b ${per(seat.b)} (b ${ratio >= 0 ? "+" : ""}${ratio}%)\n  ${rows.join(", ")} (per matchup: a–b wins (a/b searches per move))`,
+    );
+  }
+}
+
 // The bot version the tested commit's build records (`apps/web/botVersion.ts`'s formula).
 let version = commit.slice(0, 7);
 try {

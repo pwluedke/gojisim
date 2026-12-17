@@ -4,6 +4,7 @@ import {
   botInput,
   decklistsOf,
   seededRng,
+  searchIterationsTotal,
 } from "@gojisim/bot";
 import type { NamedDeck } from "@gojisim/cards/deck-lists";
 import { buildTestDeck } from "@gojisim/cards/test-decks";
@@ -70,6 +71,8 @@ export interface GameResult {
   ms: { a: number; b: number };
   /** M13a: each decision's milliseconds, for the median and p95 (rounded to 0.1 ms). */
   times?: { a: number[]; b: number[] };
+  /** Dec 17: each bot's searches (iterations) summed over its decisions, for timed checks. */
+  searches?: { a: number; b: number };
   /** Combos each bot completed (M5g), by combo id. */
   combos: { a: Record<string, number>; b: Record<string, number> };
   /**
@@ -224,6 +227,7 @@ export function playMatchGame(
     decisions: { a: 0, b: 0 },
     ms: { a: 0, b: 0 },
     times: { a: [], b: [] },
+    searches: { a: 0, b: 0 },
     combos: { a: {}, b: {} },
   };
   let state: GameState = at ?? advanceToDecision(startGame({ seed, decks }));
@@ -248,6 +252,7 @@ export function playMatchGame(
       options.asOf,
     );
     const start = performance.now();
+    const searchesBefore = searchIterationsTotal();
     let action;
     try {
       action = seat.bot.chooseAction(input);
@@ -270,6 +275,8 @@ export function playMatchGame(
     }
     const took = performance.now() - start;
     result.ms[seat.side] += took;
+    if (result.searches)
+      result.searches[seat.side] += searchIterationsTotal() - searchesBefore;
     result.times?.[seat.side].push(Math.round(took * 10) / 10);
     result.decisions[seat.side]++;
     const legal = getLegalActions(state, decider).some(
