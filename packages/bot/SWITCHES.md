@@ -18,7 +18,7 @@ Card rule 26: when the [invading] ability of your top monster card is active (en
 
 Default 1 · built · from #680
 
-How a plan or rule argues against moves: 1 gives the moves it argues against a prior penalty (minus a play rule's bonus) and leaves every other move alone; 0 is the old way, a lasting head start (0.2, in the root's UCB score too) for every move it doesn't argue against, which outweighed real value gaps: in the misplay study 2, passing won at 8 spots where the search valued an invasion higher. Covers the Monster X, Wrangler, Tangler, SpaceG and Red Fest plans, the no-plan play, the combo lines and card rule 35. The plans' favored moves keep their head start.
+How the no-plan play (#460: a deck with no plan of its own) argues against moves: 1 gives the moves it argues against (an invasion that doesn't win, an unneeded strategy) a prior penalty, minus a play rule's bonus, and leaves every other move alone; 0 is the old way, a lasting head start (0.2, in the root's UCB score too) for every move it doesn't argue against, which outweighed real value gaps: in the misplay study 2, passing won at 4 no-plan spots where the search valued an invasion higher. The plans (Monster X, Wrangler, Tangler, SpaceG, Red Fest), the combo lines and card rule 35 keep the old way: applied to all of them, the Wrangler set read 128 vs 142 of 228 (−14).
 
 ### `blockerThreat`
 

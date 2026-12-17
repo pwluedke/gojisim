@@ -699,14 +699,21 @@ export function search(input: BotInput, settings: IsmctsSettings) {
     // the moves it argues against, the size of a play rule's bonus; off, the old way, a lasting
     // head start for every other move (MX_PLAN_BIAS), which outweighed real value gaps and let
     // passing win where the search valued an invasion higher (misplay study 2, pattern B).
-    const argueAgainst = (first: GameState, against: ReadonlySet<Action>) =>
+    // #680: the narrow version (Monarch, Dec 16): only the no-plan play's "against" is a
+    // penalty; the plans keep the old head start for every other move, which the Wrangler plan
+    // depends on (the broad version read −14 of 228 on the Wrangler set).
+    const argueAgainst = (
+      first: GameState,
+      against: ReadonlySet<Action>,
+      penalty = false,
+    ) =>
       applyAgainst(
         against,
         input.legalActions,
         (a) => actionKey(first, a),
         favored,
         bonus,
-        settings.againstPenalty > 0,
+        penalty,
       );
     if (iterations === 1 && settings.rules > 0 && settings.mxPlan > 0)
       favored = mxPlanFavored(
@@ -723,18 +730,6 @@ export function search(input: BotInput, settings: IsmctsSettings) {
         "favored",
         input.legalActions.filter((a) => favored.has(actionKey(state, a))),
       );
-    if (iterations === 1 && favored.size > 0 && settings.againstPenalty > 0) {
-      const kept = favored;
-      favored = new Map();
-      argueAgainst(
-        state,
-        new Set(
-          input.legalActions.filter(
-            (a) => a.type !== "concede" && !kept.has(actionKey(state, a)),
-          ),
-        ),
-      );
-    }
     // #276: the Wrangler plan, a preference like the Monster X plan, that frees what its line
     // needs from the play rules' holds.
     // Nov 13: v2 (`wranglerPlan=2`, the default) with the card rules (Medium and Hard); v1
@@ -951,7 +946,8 @@ export function search(input: BotInput, settings: IsmctsSettings) {
           },
         ),
       );
-      if (against.size > 0) argueAgainst(first, against);
+      if (against.size > 0)
+        argueAgainst(first, against, settings.againstPenalty > 0);
     }
     // #493-#496: the play guides' combo lines (private rules, every deck), a preference like the
     // plans. Nothing is registered there in the web bot.
