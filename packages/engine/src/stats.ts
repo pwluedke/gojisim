@@ -621,6 +621,12 @@ function FLAG_CHANGES(flag: FlagModifier): Omit<CardChange, "kind"> {
         label: `Rage ${flag.value}+`,
         detail: `Its rage cannot be reduced below ${flag.value} (1.3.3)`,
       };
+    case "hostsOnTopPlay":
+      return {
+        label: "Hosts plays",
+        detail:
+          "Some hand cards can be played on top of it, ignoring their rank (3.2.5)",
+      };
     case "cannotBeAdvancedByOpponent":
       return {
         label: "Can't be advanced",

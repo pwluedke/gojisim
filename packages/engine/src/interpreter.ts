@@ -55,6 +55,7 @@ import {
   cannotDraw,
   flagsOn,
   discardStays,
+  flagSourcesOn,
   hasFlag,
   playAllowed,
   playRankReduction,
@@ -1495,7 +1496,6 @@ export function onTopPlays(
   master: PlayerId,
 ): { zone: ZoneNumber; reduction: number }[] {
   const data = abilitiesOf(state, card);
-  if (data.status === "manual") return [];
   const ctx: Context = {
     state,
     master,
@@ -1503,7 +1503,8 @@ export function onTopPlays(
     bindings: {},
   };
   const plays: { zone: ZoneNumber; reduction: number }[] = [];
-  for (const ability of data.abilities) {
+  // The card's own play rules (a manual card has none); a host's grant below needs no data.
+  for (const ability of data.status === "manual" ? [] : data.abilities) {
     if (ability.kind !== "playRule" || !ability.onTopOf) continue;
     if (!gatesOpen(state, master, ability.gates)) continue;
     if (ability.condition && !conditionHolds(ctx, ability.condition)) continue;
@@ -1515,6 +1516,29 @@ export function onTopPlays(
       if (host.zone !== undefined && host.player.id === master)
         plays.push({ zone: host.zone, reduction });
   }
+  // #693 (EBP05-031): a battle card of the master's that grants the play (`hostsOnTopPlay`) to
+  // hand cards its `what` picks, ignoring their rank.
+  const player = getPlayer(state, master);
+  for (const zone of ZONE_NUMBERS)
+    for (const stack of player.zones[zone]) {
+      const host = topOf(stack);
+      if (!host) continue;
+      for (const { modifier, sourceInstanceId } of flagSourcesOn(state, host)) {
+        if (modifier.flag !== "hostsOnTopPlay" || !sourceInstanceId) continue;
+        const grant: Context = {
+          state,
+          master,
+          sourceInstanceId,
+          bindings: {},
+        };
+        if (
+          select(grant, { ...modifier.what, area: "hand" }).some(
+            (l) => l.card.instanceId === card.instanceId,
+          )
+        )
+          plays.push({ zone, reduction: Number.POSITIVE_INFINITY });
+      }
+    }
   return plays;
 }
 

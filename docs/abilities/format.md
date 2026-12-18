@@ -995,6 +995,13 @@ type Modifier = /* … */
 - **EBP05-040 Destoroyah Perfect Form**: Awakening 6, not destroyed by the opponent's *monster* cards' effects; Awakening 8, by none of their effects.
 - **EBP05-020 King Ghidorah (1965)**: "Your discard pile cannot be returned to your deck by your opponent's battle card effects": `returnDiscardToDeck` by such an effect only shuffles (the card's reminder).
 - EBP05-046 ("whenever your opponent draws cards by a battle card's effect", +1 rage per card) needs a per-card draw trigger as well and stays in #693.
+### #693 gaps: a play granted by the host (Dec 18, 2026)
+
+```ts
+type Modifier = /* … */ | { flag: "hostsOnTopPlay"; target: Selector; what: Selector };  // EBP05-031
+```
+
+- **EBP05-031 Baby Godzilla**: "You can play [little-godzilla] battle cards from your hand by ignoring their rank and placing them on top of this card." The host carries the flag; `onTopPlays` offers each hand card its `what` picks a play on top of the host (3.2.5), with the rank ignored. The card being played needs no data of its own.
 ### #693 gaps: not advanced by the opponent (Dec 18, 2026)
 
 ```ts
