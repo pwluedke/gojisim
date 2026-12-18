@@ -958,6 +958,13 @@ type TriggeredAbility = { /* … */ oncePerTurn?: true };  // EBP05-013
 ```
 
 - **EBP05-013 Ghidorah**: "This ability activates only once per turn". A once-per-turn ability doesn't trigger again once it has resolved this turn (a `resolveAbility` entry for it since the turn's `beginTurn`), or while it waits in standby. One rage change of 2 is one event, so it still mills 2, as the card's reminder says.
+### #693 gaps: any trait (Dec 18, 2026)
+
+```ts
+type Selector = { /* … */ hasTrait?: true };  // the card has at least one trait, after errata (EBP05-022)
+```
+
+- **EBP05-022 RESTRICTED ZONE GINZA, TOKYO**: "If you have a strategy card with a trait in play" counts your strategy cards with `hasTrait`.
 ### #693 gaps: half the rage (Dec 18, 2026)
 
 ```ts

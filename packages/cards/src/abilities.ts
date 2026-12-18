@@ -156,6 +156,8 @@ export const SelectorSchema = z.strictObject({
   nameIncludes: z.string().min(1).optional(),
   /** At least one listed trait must be present ("[gigan] or [megalon]"). */
   anyTraits: z.array(z.string().min(1)).min(1).optional(),
+  /** #693: the card has at least one trait, whatever it is ("a strategy card with a trait"). */
+  hasTrait: z.literal(true).optional(),
   /** The number on the card's invasion icon ("a card with [invade-2]"). */
   invadeIcon: z.number().int().nonnegative().optional(),
   /** With `area: "under"`: only cards in the stack of this card ("under this card", E4). */
