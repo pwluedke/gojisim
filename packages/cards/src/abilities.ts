@@ -1190,6 +1190,15 @@ export const ModifierSchema = z.union([
     player: PlayerRefSchema,
     phase: PhaseSchema,
   }),
+  /**
+   * #693: hand cards `what` picks may be played on top of the target battle card (3.2.5),
+   * ignoring their rank, from the main phase play (8.2): the host grants the play (EBP05-031).
+   */
+  z.strictObject({
+    flag: z.literal("hostsOnTopPlay"),
+    target: SelectorSchema,
+    what: SelectorSchema,
+  }),
   /** M1: the target monster can't be moved by its opponent's effects; a counter still moves it. */
   z.strictObject({
     flag: z.literal("cannotBeMovedByOpponent"),

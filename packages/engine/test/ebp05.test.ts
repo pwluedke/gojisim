@@ -1143,3 +1143,38 @@ describe("EBP05 batch 6: [overlord] (official glossary, Dec 17, 2026)", () => {
     expect(getCounterPower(after, stack!.at(-1)!)).toBe(14000);
   });
 });
+
+describe("#693 gaps: a play granted by the host", () => {
+  it("EBP05-031 3.2.5, 8.2: your Little Godzilla battle cards in hand can be played on top of it, ignoring their rank; other cards can't", () => {
+    const { state, me, opp } = setup(3);
+    // Their monster in zone 1: only rank 1 battle cards fit the normal play (8.2.1).
+    opp.monsterPosition = 1;
+    place(state, me, real("EBP05-031"), 2);
+    const little = inHand(
+      state,
+      me,
+      battleCard({ id: 975311, rank: 4, traits: ["Little Godzilla"] }),
+    );
+    const other = inHand(
+      state,
+      me,
+      battleCard({ id: 975312, rank: 4, traits: ["Godzilla"] }),
+    );
+    const onTop = (c: CardInstance) =>
+      getLegalActions(state, me.id).filter(
+        (a) =>
+          a.type === "playBattle" &&
+          a.cardInstanceId === c.instanceId &&
+          a.onTop,
+      );
+    expect(onTop(little).map((a) => a.type === "playBattle" && a.zone)).toEqual(
+      [2],
+    );
+    expect(onTop(other)).toEqual([]);
+    const after = settle(applyAction(state, onTop(little)[0]!));
+    expect(self(after, me).zones[2][0]?.map((c) => c.cardId)).toEqual([
+      real("EBP05-031").id,
+      975311,
+    ]);
+  });
+});

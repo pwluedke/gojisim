@@ -950,3 +950,11 @@ type KeywordAbility = /* … */ | { name: "overlord" };  // official glossary: n
 - **[overlord]** (EBP05-005, -019), from the official glossary until the Comprehensive Rules add it. While an [overlord] card is the invading monster, no monster card is played onto it: neither the 8.5 hand plays (rank, Burst or a card's own rule) nor an effect's `playMonster`. A deck with an [overlord] card in its main deck fails "Overlord" ("can only be put in your monster deck"). The printed icon counts for a card without data yet. Its missing invasion icon only means that, in a hand, it pays for an invasion that advances 0 zones (1.3.2.2).
 - A counter needs no Overlord rule: the next monster is one rank higher (5.15.1.2), and Overlord cards are rank IV.
 - The bot's deck guess draws [overlord] cards only for the monster deck.
+
+### #693 gaps: a play granted by the host (Dec 18, 2026)
+
+```ts
+type Modifier = /* … */ | { flag: "hostsOnTopPlay"; target: Selector; what: Selector };  // EBP05-031
+```
+
+- **EBP05-031 Baby Godzilla**: "You can play [little-godzilla] battle cards from your hand by ignoring their rank and placing them on top of this card." The host carries the flag; `onTopPlays` offers each hand card its `what` picks a play on top of the host (3.2.5), with the rank ignored. The card being played needs no data of its own.

@@ -582,6 +582,12 @@ function FLAG_CHANGES(flag: FlagModifier): Omit<CardChange, "kind"> {
         detail:
           "Cannot be moved by the opponent's effects; a counter still moves it (5.13, 5.15.1.1)",
       };
+    case "hostsOnTopPlay":
+      return {
+        label: "Hosts plays",
+        detail:
+          "Some hand cards can be played on top of it, ignoring their rank (3.2.5)",
+      };
     case "staysInStrategyZone":
       return {
         label: "Stays",
