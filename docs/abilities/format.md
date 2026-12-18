@@ -963,6 +963,13 @@ type Modifier = /* … */
 - **EBP05-040 Destoroyah Perfect Form**: Awakening 6, not destroyed by the opponent's *monster* cards' effects; Awakening 8, by none of their effects.
 - **EBP05-020 King Ghidorah (1965)**: "Your discard pile cannot be returned to your deck by your opponent's battle card effects": `returnDiscardToDeck` by such an effect only shuffles (the card's reminder).
 - EBP05-046 ("whenever your opponent draws cards by a battle card's effect", +1 rage per card) needs a per-card draw trigger as well and stays in #693.
+### #693 gaps: not advanced by the opponent (Dec 18, 2026)
+
+```ts
+type Modifier = /* … */ | { flag: "cannotBeAdvancedByOpponent"; target: Selector };  // EBP05-012
+```
+
+- **EBP05-012 Destoroyah Perfect Form**: "does not advance by your opponent's effects". It's like `cannotBeMovedByOpponent`, but only an advance effect is stopped (1.3.3): it can still retreat or be moved behind, and its own invasions and end phase advance are as usual.
 ### #693 gaps: any trait (Dec 18, 2026)
 
 ```ts

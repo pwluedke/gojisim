@@ -77,7 +77,7 @@ describe("ability data (format.md)", () => {
     expect(notDone.filter((n) => !ABILITIES_PENDING.has(n))).toEqual([]);
     expect(notDone.sort()).toEqual([...ABILITIES_PENDING].sort());
     // Dec 18: Set 5 batches 1 to 6 (53 EBP05 cards) and #693 gaps (EBP05-020, 040).
-    expect(withText.size - ABILITIES_PENDING.size).toBe(394 + 18 + 57);
+    expect(withText.size - ABILITIES_PENDING.size).toBe(394 + 18 + 58);
     expect(
       getAllCards().every((c) => c.type !== "Rage" || c.text.trim() === ""),
     ).toBe(true);
