@@ -475,7 +475,7 @@ export type Effect =
   | {
       effect: "setRage";
       player: EffectPlayer;
-      value: number;
+      value: number | { half: "up" };
       as?: string | undefined;
     }
   | {
@@ -760,7 +760,14 @@ export const EffectSchema: z.ZodType<Effect> = z.lazy(() =>
     z.strictObject({
       effect: z.literal("setRage"),
       player: EffectPlayerSchema,
-      value: z.number().int().nonnegative(),
+      /**
+       * A number, or `{ half: "up" }`: half that player's current rage, rounded up ("becomes half
+       * its current value, rounded up", EBP05-062).
+       */
+      value: z.union([
+        z.number().int().nonnegative(),
+        z.strictObject({ half: z.literal("up") }),
+      ]),
       ...asField,
     }),
     z.strictObject({
