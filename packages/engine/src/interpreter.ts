@@ -510,11 +510,15 @@ export function selectAmong(
     // C4: "non-red" (EBP04-039).
     if (selector.notColors?.some((c) => data.colors.includes(c))) return false;
     if (selector.rank) {
-      const rank = getRank(state, card);
+      // EBP05-045: "original rank" is the printed one (10.8.1's first layer).
+      const rank = selector.rank.printed ? data.rank : getRank(state, card);
+      const v = selector.rank.value;
       const value =
-        typeof selector.rank.value === "number"
-          ? selector.rank.value
-          : boundValue(ctx, selector.rank.value);
+        typeof v === "number"
+          ? v
+          : "zoneOf" in v
+            ? amountOf(ctx, v)
+            : boundValue(ctx, v);
       if (rank === null || !compare(rank, selector.rank.op, value))
         return false;
     }
@@ -683,7 +687,10 @@ export function amountOf(ctx: Context, amount: Amount): number {
           isPlayer(amount.invasionAdvancesThisTurn, e.player, ctx.master),
       )
       .reduce((total, e) => total + Number(e.payload["advances"] ?? 0), 0);
-  if ("zoneOf" in amount) return zoneOfSource(ctx) ?? 0;
+  if ("zoneOf" in amount)
+    return amount.zoneOf === "yourMonster"
+      ? (getPlayer(ctx.state, ctx.master).monsterPosition ?? 0)
+      : (zoneOfSource(ctx) ?? 0);
   if ("unoccupiedZonesOf" in amount)
     return (
       sum(

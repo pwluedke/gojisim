@@ -159,3 +159,5 @@ Decisions 668–892 were added together after the fact (Nov 11, 2026), for the r
 | 894–895 | Discord mentions review (PR #253)                                                                                              | [server-and-feedback.md](server-and-feedback.md) |
 | 896–897 | Shadow mode for group-proposed bot rules (PR #607)                                                                             | [bot.md](bot.md)                                 |
 | 898     | Kaizer Ghidorah: no hand play (PR for #617)                                                                                    | [engine.md](engine.md)                           |
+| 899–903 | Set 5 (EBP05) card data (PR #690)                                                                                              | [cards-and-decks.md](cards-and-decks.md)         |
+| 904     | Public card images (Slack, Dec 17)                                                                                             | [server-and-feedback.md](server-and-feedback.md) |

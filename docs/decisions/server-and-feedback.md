@@ -181,3 +181,7 @@ Accepted by Monarch in the Discord mentions review (PR #253).
 
 894. The Discord post workflow fails when a `mentions` id isn't tagged as `<@id>` in the message. A listed id the text doesn't tag is a typo, and nobody would be pinged.
 895. The reporter's Discord id goes in the Slack #gojisim-reports post only. The staff Discord #reports post and the community #bugs and #bot-feedback posts stay as they were.
+
+Accepted by Monarch in Slack (Dec 17, 2026), after the Set 5 image check.
+
+904. Card images under `/cards/` load without a session since #601 (the Discord Activity, `activityOpenPath`) and #624 (the signed-out tutorial, `tutorialOpenPath`); this amends decision 486 for card images. Private-set pictures stay gated: they are served only at `/api/private-set/image/<number>`, which both open paths exclude (`/api/`) and which checks the set's owners.

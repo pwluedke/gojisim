@@ -26,11 +26,16 @@ describe("cards whose abilities aren't in the game yet (Set 5, Dec 17, 2026)", (
     expect([...ABILITIES_PENDING].sort()).toEqual([...missing].sort());
   });
 
-  it("every Set 5 deck card is pending until its entry lands; older cards aren't", () => {
+  it("a Set 5 deck card is pending exactly until its entry lands; older cards aren't", () => {
     const set5 = cards.filter((c) => c.set === "EBP05" && !c.isParallel);
     expect(set5.length).toBeGreaterThan(0);
     for (const c of set5)
-      expect(isAbilitiesPending(c.deckCardNumber)).toBe(true);
+      expect(isAbilitiesPending(c.deckCardNumber)).toBe(
+        getCardAbilities(c.deckCardNumber).status !== "implemented",
+      );
+    // Batch 1 (Dec 18) left the list; the rest of the set is still pending.
+    expect(isAbilitiesPending("EBP05-049")).toBe(false);
+    expect(isAbilitiesPending("EBP05-001")).toBe(true);
     expect(isAbilitiesPending("ESD01-001")).toBe(false);
     expect(isAbilitiesPending("EBP04-001")).toBe(false);
   });
