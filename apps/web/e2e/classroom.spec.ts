@@ -78,6 +78,9 @@ test("one Classroom bot turn: played in the sandbox, submitted, compared and rat
   page,
 }) => {
   test.setTimeout(180_000);
+  // The game's date sets the cards the bot's deck guess draws from (decision 807). Before Set 5's
+  // release (Dec 18, 2026), so its cards gaining abilities don't change this seed's bot turn.
+  await page.clock.setFixedTime(new Date("2026-12-17T12:00:00Z"));
   await page.goto("/play?mode=bot");
   await page.getByTestId("seed-input").fill("365");
   await page.getByTestId("preset-P2-easy").click();
