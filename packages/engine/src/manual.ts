@@ -4,7 +4,14 @@ import { abilitiesOf, type Located, locate } from "./interpreter";
 import { advanceMonster, retreatMonster } from "./movement";
 import { shuffleInPlace } from "./rng";
 import { cardOf, topOf } from "./rules";
-import { appendLog, drawCards, getPlayer, moved, setRage } from "./state";
+import {
+  appendLog,
+  drawCards,
+  getPlayer,
+  moved,
+  releaseUnder,
+  setRage,
+} from "./state";
 import type {
   CardInstance,
   GameState,
@@ -127,7 +134,7 @@ const PUBLIC_AREAS = new Set([
 ]);
 
 /** Takes a located card out of its area (only that card: a stack keeps the rest). */
-function take(found: Located): CardInstance {
+function take(found: Located, state: GameState): CardInstance {
   const { player, card, area, zone } = found;
   if ((area === "zones" || area === "under") && zone !== undefined) {
     const stack = player.zones[zone].find((s) =>
@@ -150,10 +157,14 @@ function take(found: Located): CardInstance {
     }
   }
   if (area === "strategy") {
-    for (const [i, placements] of player.strategyZones.entries())
-      player.strategyZones[i] = placements.filter(
-        (p) => p.card.instanceId !== card.instanceId,
+    for (const [i, placements] of player.strategyZones.entries()) {
+      const leaving = placements.find(
+        (p) => p.card.instanceId === card.instanceId,
       );
+      player.strategyZones[i] = placements.filter((p) => p !== leaving);
+      // #693 (EBP05-058): the stacks under it leave with it.
+      if (leaving) releaseUnder(state, player, leaving);
+    }
     return card;
   }
   const list =
@@ -233,7 +244,7 @@ export function performManual(
     case "move": {
       const found = locate(state, op.instanceId) as Located;
       const owner = getPlayer(state, found.card.owner);
-      const card = take(found);
+      const card = take(found, state);
       const toZone = op.to.area === "zone";
       // Zone to zone keeps the card's identity (4.1.4); any other move makes a new object.
       const arrived =

@@ -1040,3 +1040,25 @@ type Binding = /* … */ | { kind: "count"; n: number };  // read by the `boundC
 ```
 
 - **EBP05-046 King Ghidorah (2026)**: "If this card is in zone 8, whenever your opponent draws cards by a battle card's effect, increase your monster card's [rage] by 1" per card drawn. The trigger matches a `draw` log entry of that player made by an effect whose ability id names a card of `bySourceType`; `countAs` binds how many were drawn, and the `rage` effect's `boundCount` reads it. A draw with no ability (the draw phase) never matches.
+
+### #693 gaps: stacks under a strategy card (Dec 18, 2026)
+
+```ts
+type Trigger = /* … */ | { on: "leftStrategyZone" };                     // EBP05-058
+type Effect = /* … */
+  | { effect: "placeStacksUnder"; target: Selector }                     // EBP05-058
+  | { effect: "playStacksFromUnder" };                                    // EBP05-058
+```
+
+- **EBP05-058 Crystal Prison**. Monarch's rulings from CR v1.2, Dec 18:
+  - `placeStacksUnder` moves each target battle card's whole stack under this strategy card (`StrategyPlacement.under`), keeping its order (3.2.2, 3.2.4).
+  - They become new cards (4.1.4), so nothing from the field comes along, such as an Evolution's play.
+  - A battle token disappears (9.1.4.2).
+- **Leaving.** The stacks leave with the card by every way out of a strategy zone: the 7.2.3 discard, a destroy, check timing (11.4.1, 11.5.1), an effect moving it, and the manual override.
+  - They wait on the owner (`PlayerState.waitingStacks`) and the event `leftStrategyZone` is logged.
+  - Its "when this card leaves" ability then triggers from its last known information.
+  - With nothing under it, nothing is logged, so other strategy cards' games don't change.
+- **`playStacksFromUnder`** plays each waiting stack as it is, in a zone its owner picks (5.11.1, not the monster's zone). The top card is a fresh play, so [enter] can trigger.
+  - An occupied zone overloads at check timing (11.5.1).
+  - A stack with no zone it can be played in goes to the discard pile.
+- **Public.** The stacks are public. The player view, the bot's determinize and the card-count invariant read them through `strategyAreaCards`.

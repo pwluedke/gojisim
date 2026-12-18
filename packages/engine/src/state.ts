@@ -7,6 +7,8 @@ import type {
   LogEntry,
   PlayerId,
   PlayerState,
+  StrategyPlacement,
+  WaitingStacks,
 } from "./types";
 
 export function getPlayer(state: GameState, id: PlayerId): PlayerState {
@@ -174,4 +176,51 @@ export function setRage(
     to,
     ...extra,
   });
+}
+
+/**
+ * #693 (EBP05-058): a strategy card that has just left its strategy zone takes the stacks under it
+ * out with it (3.2.4). They wait on its owner until its "when this card leaves" ability plays them,
+ * and that event is logged. Call after the card is out of its zone. Nothing under it: nothing
+ * happens and nothing is logged.
+ */
+export function releaseUnder(
+  state: GameState,
+  player: PlayerState,
+  placement: StrategyPlacement,
+): void {
+  const under = placement.under;
+  if (!under || under.length === 0) return;
+  delete placement.under;
+  (player.waitingStacks ??= []).push({
+    source: placement.card.instanceId,
+    stacks: under,
+  });
+  appendLog(state, "leftStrategyZone", player.id, {
+    rule: "3.2.4",
+    cardId: placement.card.cardId,
+    instanceId: placement.card.instanceId,
+    stacks: under.length,
+  });
+}
+
+/**
+ * Every card in a player's strategy area: the strategy cards, the stacks under them and the stacks
+ * waiting for a strategy card's "when this card leaves" ability (#693, EBP05-058). All are public.
+ */
+export function strategyAreaCards(player: {
+  strategyZones: readonly (readonly StrategyPlacement[])[];
+  waitingStacks?: readonly WaitingStacks[];
+}): CardInstance[] {
+  const cards: CardInstance[] = [];
+  for (const zone of player.strategyZones)
+    for (const placement of zone) {
+      cards.push(placement.card);
+      if (placement.under)
+        for (const stack of placement.under) cards.push(...stack);
+    }
+  if (player.waitingStacks)
+    for (const waiting of player.waitingStacks)
+      for (const stack of waiting.stacks) cards.push(...stack);
+  return cards;
 }

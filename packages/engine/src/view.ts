@@ -8,6 +8,7 @@ import type {
   PlayerId,
   PlayerState,
   StrategyPlacement,
+  WaitingStacks,
   ZoneNumber,
 } from "./types";
 import { ZONE_NUMBERS } from "./types";
@@ -47,6 +48,8 @@ export interface PlayerAreasView {
     AreaView<StrategyPlacement>,
     ...AreaView<StrategyPlacement>[],
   ];
+  /** #693 (EBP05-058): stacks waiting for a strategy card's "when this card leaves" ability. */
+  waitingStacks?: WaitingStacks[];
   monsterDeck: AreaView<CardInstance>;
   invadingMonsterZone: AreaView<CardInstance>;
   monsterPosition: ZoneNumber | null;
@@ -129,6 +132,10 @@ function playerView(player: PlayerState, viewer: Viewer): PlayerAreasView {
     // A player sees only their own hand (4.9.2).
     hand: isOwner ? shown(player.hand) : hidden(player.hand.length),
     discard: shown(player.discard),
+    // #693 (EBP05-058): public, like the cards under a strategy card.
+    ...(player.waitingStacks
+      ? { waitingStacks: cloneJson(player.waitingStacks) }
+      : {}),
   };
 }
 
@@ -156,7 +163,12 @@ function visibleCardIds(view: Omit<PlayerView, "cards">): Set<number> {
       player.zones[zone].cards?.forEach((stack) => add(stack));
     for (const strategyZone of player.strategyZones) {
       add(strategyZone.cards?.map((placement) => placement.card) ?? null);
+      // #693 (EBP05-058): stacks under a strategy card.
+      for (const placement of strategyZone.cards ?? [])
+        for (const stack of placement.under ?? []) add(stack);
     }
+    for (const waiting of player.waitingStacks ?? [])
+      for (const stack of waiting.stacks) add(stack);
     add(player.monsterDeck.cards);
     add(player.invadingMonsterZone.cards);
     add(player.hand.cards);

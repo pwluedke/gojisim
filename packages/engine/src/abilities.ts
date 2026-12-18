@@ -255,6 +255,19 @@ export function fireTriggers(
           enter(gone, event.player, dataAbilityId(number, ability.id));
     }
   }
+  // #693 (EBP05-058): a strategy card that left its strategy zone with cards under it: its "when
+  // this card leaves the strategy zone" ability triggers from its last known information (10.6.4).
+  if (event.type === "leftStrategyZone" && event.player !== null) {
+    const cardId = Number(event.payload["cardId"]);
+    const instanceId = event.payload["instanceId"];
+    if (typeof instanceId === "string" && state.cards[cardId]) {
+      const gone = { instanceId, cardId, owner: event.player };
+      const number = state.cards[cardId]?.deckCardNumber ?? "";
+      for (const ability of dataTriggers(state, event, gone, event.player))
+        if (ability.trigger.on === "leftStrategyZone")
+          enter(gone, event.player, dataAbilityId(number, ability.id));
+    }
+  }
   // Abilities active in a hand or discard pile ("when this card is discarded from your hand", T3).
   for (const player of state.players)
     for (const area of ["hand", "discard"] as const)
