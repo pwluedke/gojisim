@@ -15,7 +15,7 @@ import {
   type UndoEntry,
   undoLast,
 } from "@gojisim/engine";
-import { type SeatConfig, seatFromRecord, seatRecord } from "./bots";
+import { gameDate, type SeatConfig, seatFromRecord, seatRecord } from "./bots";
 import { actionLabel } from "./labels";
 import type { DeckOption } from "./decks";
 
@@ -192,7 +192,7 @@ export function newSession(
     actions: [],
     gameId: crypto.randomUUID(),
     // Illegal decks are allowed, with a warning (Paul's ruling, Oct 21, 2026).
-    deckLegality: deckLegalityFor(decks, new Date()),
+    deckLegality: deckLegalityFor(decks, gameDate()),
     seats: { P1: seatRecord(seats.P1), P2: seatRecord(seats.P2) },
     botSeed: `${seed}-bots`,
     ...(confirmTargets && humans.length > 0
@@ -255,7 +255,7 @@ export function sessionFromRecord(text: string): Session {
       actions: record.actions,
       // Records made before deck legality existed get it computed now.
       deckLegality:
-        record.deckLegality ?? deckLegalityFor(record.decks, new Date()),
+        record.deckLegality ?? deckLegalityFor(record.decks, gameDate()),
       seats: { P1: seatRecord(seats.P1), P2: seatRecord(seats.P2) },
       botSeed,
       // Replay asks the same choices only with the same option.
