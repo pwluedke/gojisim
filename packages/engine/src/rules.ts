@@ -11,7 +11,7 @@ import { openManualWindow } from "./manual";
 import { requireChoice } from "./choices";
 import { resolveLosses } from "./losses";
 import { appendLog, getPlayer, isToken, toDiscard } from "./state";
-import { flagsOn, getRank, hasFlag } from "./stats";
+import { flagsOn, getRank, hasFlag, sourceTypeOf } from "./stats";
 import type {
   CardInstance,
   CardStack,
@@ -114,6 +114,24 @@ function destroyStack(
  * stack with it (3.2.4); a strategy card leaves its strategy zone. Returns the chosen cards that
  * were destroyed: not those a replacement (10.9) or protection (1.3.3) kept.
  */
+/**
+ * M1: whether `card` can't be destroyed by its opponent's effect `cause` (an ability id). #693: a
+ * flag with `bySourceType` protects only from the effects of that type of card (EBP05-040).
+ */
+function destroyProtected(
+  state: GameState,
+  card: CardInstance,
+  cause: string,
+): boolean {
+  if (!hasFlag(state, card, "cannotBeDestroyedByOpponent")) return false;
+  const type = sourceTypeOf(state, cause);
+  return flagsOn(state, card).some(
+    (f) =>
+      f.flag === "cannotBeDestroyedByOpponent" &&
+      (!f.bySourceType || f.bySourceType === type),
+  );
+}
+
 export function destroyCards(
   state: GameState,
   targets: { card: CardInstance; player: PlayerState; zone?: ZoneNumber }[],
@@ -150,7 +168,7 @@ export function destroyCards(
           !replaced.has(card.instanceId) &&
           by !== null &&
           by !== player.id &&
-          hasFlag(state, card, "cannotBeDestroyedByOpponent"),
+          destroyProtected(state, card, cause),
       )
       .map(({ card }) => card.instanceId),
   );

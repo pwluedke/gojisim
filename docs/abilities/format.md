@@ -983,6 +983,18 @@ type Modifier = /* … */ | { flag: "rageFloor"; target: Selector; value: number
 ```
 
 - **EBP05-053 Pulse of Destruction**: "Reveal the rank IV card in your monster deck. If it has [invade-2] or [overlord], draw 1 card." The revealed card goes in `state.revealed` until the effect ends (5.10.1.1); an `if` on the bound card's `invadeIcon` or `keyword` decides the draw. Its second text is a counter phase trigger on the opponent's turn (Q9, Q10), from existing conditions.
+### #693 gaps: by the source card's type (Dec 18, 2026)
+
+```ts
+type Modifier = /* … */
+  | { flag: "cannotBeDestroyedByOpponent"; target: Selector; bySourceType?: "Monster" | "Battle" | "Strategy" }
+  | { flag: "discardStays"; player: PlayerRef; bySourceType?: "Monster" | "Battle" | "Strategy" };
+```
+
+- An effect's source card type is read from its ability id (`EBP05-063#destroy-lowest` → that card's type) in the game's card catalog; a rule action (crush, overload) has none.
+- **EBP05-040 Destoroyah Perfect Form**: Awakening 6, not destroyed by the opponent's *monster* cards' effects; Awakening 8, by none of their effects.
+- **EBP05-020 King Ghidorah (1965)**: "Your discard pile cannot be returned to your deck by your opponent's battle card effects": `returnDiscardToDeck` by such an effect only shuffles (the card's reminder).
+- EBP05-046 ("whenever your opponent draws cards by a battle card's effect", +1 rage per card) needs a per-card draw trigger as well and stays in #693.
 ### #693 gaps: not advanced by the opponent (Dec 18, 2026)
 
 ```ts

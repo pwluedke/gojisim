@@ -35,7 +35,7 @@ describe("cards whose abilities aren't in the game yet (Set 5, Dec 17, 2026)", (
       );
     // Batch 1 (Dec 18) left the list; the rest of the set is still pending.
     expect(isAbilitiesPending("EBP05-049")).toBe(false);
-    expect(isAbilitiesPending("EBP05-020")).toBe(true);
+    expect(isAbilitiesPending("EBP05-058")).toBe(true);
     expect(isAbilitiesPending("ESD01-001")).toBe(false);
     expect(isAbilitiesPending("EBP04-001")).toBe(false);
   });

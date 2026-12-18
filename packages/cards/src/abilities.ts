@@ -1214,10 +1214,23 @@ export const ModifierSchema = z.union([
   }),
   /** M1: the target's counter power is not added in the counter phase (5.16.1). */
   z.strictObject({ flag: z.literal("cannotEngage"), target: SelectorSchema }),
-  /** M1: the target cannot be destroyed by the opponent's effects (5.12). */
+  /**
+   * M1: the target cannot be destroyed by the opponent's effects (5.12). #693: with `bySourceType`,
+   * only by the effects of the opponent's cards of that type ("monster card's effects", EBP05-040).
+   */
   z.strictObject({
     flag: z.literal("cannotBeDestroyedByOpponent"),
     target: SelectorSchema,
+    bySourceType: z.enum(["Monster", "Battle", "Strategy"]).optional(),
+  }),
+  /**
+   * #693: `player`'s discard pile can't be returned to their deck by their opponent's effects
+   * (of cards of `bySourceType`): such an effect only shuffles (EBP05-020).
+   */
+  z.strictObject({
+    flag: z.literal("discardStays"),
+    player: PlayerRefSchema,
+    bySourceType: z.enum(["Monster", "Battle", "Strategy"]).optional(),
   }),
   /**
    * E13: a monster that cannot be countered by `atOrBelow` or lower counter power (7.4.3); with

@@ -1312,6 +1312,93 @@ describe("#693 gaps: reveal from the monster deck", () => {
   });
 });
 
+describe("#693 gaps: by the source card's type", () => {
+  /** A made-up card of `type` whose effect, on placement or entry, runs `effects`. */
+  const madeUp = (
+    type: "Monster" | "Battle" | "Strategy",
+    effects: unknown[],
+  ) => {
+    const card =
+      type === "Strategy"
+        ? strategyCard({ rank: 1 })
+        : type === "Battle"
+          ? battleCard({ rank: 1 })
+          : monsterCard(1);
+    setTestAbilities(card.deckCardNumber, {
+      deckCardNumber: card.deckCardNumber,
+      status: "implemented",
+      abilities: [
+        {
+          kind: "triggered",
+          id: "effect",
+          trigger:
+            type === "Strategy"
+              ? { on: "placedInStrategyZone" }
+              : { on: "enter" },
+          effects,
+        },
+      ] as never,
+    });
+    onTestFinished(() => setTestAbilities(card.deckCardNumber, null));
+    return card;
+  };
+  const destroyAll = [
+    {
+      effect: "destroy",
+      target: {
+        select: { owner: "opponent", area: "zones", type: "Battle" },
+        count: "all",
+        chooser: "you",
+      },
+    },
+  ];
+
+  it("EBP05-040 5.12, 1.3.3: with Awakening 6 the opponent's monster cards' effects can't destroy it, their strategy cards' can; with Awakening 8, none of their effects can", () => {
+    const survives = (mine: 6 | 8, type: "Monster" | "Strategy") => {
+      const { state, me, opp } = opponentsTurn();
+      me.monsterPosition = mine;
+      place(state, me, real("EBP05-040"), 1);
+      // A plain battle card beside it, which the effect always destroys (so it did run).
+      place(state, me, battleCard({ id: 975401 }), 2);
+      const source = madeUp(type, destroyAll);
+      let after: GameState;
+      if (type === "Strategy")
+        after = settle(activate(state, opp, inHand(state, opp, source)));
+      else {
+        // Their rank I monster card, played onto their rank I monster (8.5.1).
+        monster(state, opp, monsterCard(1, { traits: source.traits }), 5);
+        after = settle(playMonster(state, opp, inHand(state, opp, source)));
+      }
+      const left = Object.values(self(after, me).zones)
+        .flat()
+        .map((st) => after.cards[st.at(-1)?.cardId ?? -1]?.deckCardNumber);
+      expect(left).not.toContain(after.cards[975401]?.deckCardNumber);
+      return left.includes("EBP05-040");
+    };
+    expect(survives(6, "Monster")).toBe(true);
+    expect(survives(6, "Strategy")).toBe(false);
+    expect(survives(8, "Strategy")).toBe(true);
+  });
+
+  it("EBP05-020 5.3: the opponent's battle cards' effects can't return your discard pile to your deck (only the shuffle happens); other effects still can", () => {
+    const run = (type: "Battle" | "Strategy") => {
+      const { state, me, opp } = opponentsTurn();
+      monster(state, me, real("EBP05-020"), 3);
+      for (let i = 0; i < 3; i++) inDiscard(state, me, battleCard());
+      const source = madeUp(type, [
+        { effect: "returnDiscardToDeck", player: "opponent" },
+      ]);
+      const after =
+        type === "Strategy"
+          ? settle(activate(state, opp, inHand(state, opp, source)))
+          : settle(play(state, opp, inHand(state, opp, source), 2));
+      return self(after, me).discard.length;
+    };
+    expect(run("Battle")).toBe(3);
+    expect(run("Strategy")).toBe(0);
+  });
+});
+
 describe("#693 gaps: not advanced by the opponent", () => {
   it("EBP05-012 5.13.1, 1.3.3: the opponent's effects can't advance it; +5,000 threat per strategy card you have in play", () => {
     const run = (card: Card) => {
