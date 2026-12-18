@@ -12,8 +12,8 @@ export const FULL_ITERATIONS = 1000;
 export const HARD_PRIOR_VISITS = 20;
 
 /**
- * #658 (Paul, Dec 14, option a; switch `hardSearch`): from Hard up, this many times the searches,
- * and `HARD_MAX_MS` per decision. 3,000 searches beat 1,000 by 100 to 85 of 168 (fixed counts).
+ * #658 (Paul, Dec 14, option a; switch `hardSearch`): Hard (Level 90) only, this many times the
+ * searches and `HARD_MAX_MS` per decision; Level 100 keeps its time-limited search (Monarch, Dec 18). 3,000 searches beat 1,000 by 100 to 85 of 168 (fixed counts).
  */
 export const HARD_SEARCH_FACTOR = 3;
 /** #658: Hard's time cap per decision, in ms (the others keep 1 s). */
@@ -51,7 +51,7 @@ export function difficultySettings(
   const t = Math.max(0, Math.min(100, difficulty)) / 100;
   const round = (x: number) => Math.round(x * 1000) / 1000;
   const hard =
-    difficulty >= PRESETS.hard &&
+    difficulty === PRESETS.hard &&
     Number(switches["hardSearch"] ?? SWITCH_DEFAULTS.hardSearch) > 0;
   const iterations = Math.round(4 + (FULL_ITERATIONS - 4) * t * t);
   return {

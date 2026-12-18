@@ -312,7 +312,9 @@ describe("ismcts (M6c)", { timeout: 60_000 }, () => {
       temperature: 0,
       blunder: 0,
     });
-    const levels = [0, 20, 55, 90, 100].map((l) => difficultySettings(l));
+    const levels = [0, 20, 55, 90, 100].map((l) =>
+      difficultySettings(l, { hardSearch: 0 }),
+    );
     for (let i = 1; i < levels.length; i++) {
       expect(levels[i]?.iterations).toBeGreaterThan(
         levels[i - 1]?.iterations ?? 0,
@@ -353,14 +355,16 @@ describe("ismcts (M6c)", { timeout: 60_000 }, () => {
 });
 
 describe("#658 (Paul, Dec 14, option a): Hard's search count and time cap (`hardSearch`)", () => {
-  it("from Hard up, three times the searches and a 3 s cap; Easy and Medium keep theirs and 1 s", () => {
+  it("Hard (Level 90) only: three times the searches and a 3 s cap; Easy, Medium and Level 100 keep theirs and 1 s", () => {
     expect(HARD_SEARCH_FACTOR).toBe(3);
     expect(HARD_MAX_MS).toBe(3000);
-    expect(difficultySettings(100)).toMatchObject({
-      iterations: 3000,
-      maxMs: 3000,
-    });
     const off = (l: number) => difficultySettings(l, { hardSearch: 0 });
+    // Monarch (Dec 18): Level 100 is untouched.
+    expect(difficultySettings(100)).toEqual(off(100));
+    expect(difficultySettings(100)).toMatchObject({
+      iterations: 1000,
+      maxMs: 1000,
+    });
     expect(difficultySettings(PRESETS.hard).iterations).toBe(
       off(PRESETS.hard).iterations * 3,
     );
@@ -370,7 +374,7 @@ describe("#658 (Paul, Dec 14, option a): Hard's search count and time cap (`hard
   });
 
   it("the switch reaches the bot: a `hardSearch=0` setting keeps the old search", () => {
-    expect(difficultySettings(100, { hardSearch: "0" }).iterations).toBe(1000);
-    expect(difficultySettings(100, { hardSearch: 1 }).iterations).toBe(3000);
+    expect(difficultySettings(90, { hardSearch: "0" }).iterations).toBe(811);
+    expect(difficultySettings(90, { hardSearch: 1 }).iterations).toBe(2433);
   });
 });
