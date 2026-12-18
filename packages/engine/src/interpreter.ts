@@ -53,6 +53,7 @@ import {
   getRank,
   getThreat,
   cannotDraw,
+  flagsOn,
   hasFlag,
   playAllowed,
   playRankReduction,
@@ -477,6 +478,11 @@ export function selectAmong(
       const traits = getCardTraits(data);
       if (!selector.anyTraits.some((t) => traits.includes(t))) return false;
     }
+    // #693: "that do not have [godzilla]" (EBP05-005).
+    if (selector.notTraits) {
+      const traits = getCardTraits(data);
+      if (selector.notTraits.some((t) => traits.includes(t))) return false;
+    }
     if (
       selector.invadeIcon !== undefined &&
       (data.invadeZones ?? 0) !== selector.invadeIcon
@@ -567,6 +573,18 @@ function thisTurnLog(state: GameState): LogEntry[] {
  * cannot be reduced by your opponent's effects" protects its master's rage), logged as no change
  * (1.3.3).
  */
+/**
+ * #693: the lowest `player`'s rage can go now (`rageFloor` on their monster, EBP05-005), or 0.
+ */
+function rageFloor(state: GameState, player: PlayerState): number {
+  const top = topOf(player.invadingMonsterZone);
+  if (!top) return 0;
+  let floor = 0;
+  for (const flag of flagsOn(state, top))
+    if (flag.flag === "rageFloor") floor = Math.max(floor, flag.value);
+  return floor;
+}
+
 function rageProtected(
   state: GameState,
   player: PlayerState,
@@ -2729,8 +2747,21 @@ function perform(state: GameState, effect: Effect): Outcome {
       const changes = step === 0 ? 0 : Math.max(0, Math.round(delta / step));
       for (const player of players(ctx, effect.player)) {
         if (step < 0 && rageProtected(state, player, ctx.master)) continue;
-        for (let i = 0; i < changes; i++)
+        for (let i = 0; i < changes; i++) {
+          // #693: not below a rage floor (EBP05-005); a change that would cross it stops there.
+          const floor = step < 0 ? rageFloor(state, player) : 0;
+          if (step < 0 && floor > 0 && player.rage + step < floor) {
+            if (player.rage > floor)
+              setRage(state, player, floor, "3.4.1", { abilityId });
+            appendLog(state, "rageProtected", player.id, {
+              rule: "1.3.3",
+              by: ctx.master,
+              floor,
+            });
+            break;
+          }
           setRage(state, player, player.rage + step, "3.4.1", { abilityId });
+        }
       }
       return "done";
     }
@@ -3535,7 +3566,19 @@ function perform(state: GameState, effect: Effect): Outcome {
           rageProtected(state, player, ctx.master)
         )
           continue;
-        setRage(state, player, effect.value, "3.4", { abilityId });
+        // #693: not below a rage floor (EBP05-005).
+        setRage(
+          state,
+          player,
+          effect.value < player.rage
+            ? Math.max(
+                effect.value,
+                Math.min(player.rage, rageFloor(state, player)),
+              )
+            : effect.value,
+          "3.4",
+          { abilityId },
+        );
       }
       return "done";
     }

@@ -1,5 +1,5 @@
 import { type Card, getCardAbilities } from "@gojisim/cards";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import {
   advanceToDecision,
   applyAction,
@@ -37,6 +37,7 @@ import {
   setup,
 } from "./fixtures/play";
 import { battleCard, monsterCard, strategyCard } from "./fixtures/state";
+import { setTestAbilities } from "../src/testing";
 
 // Dec 18, 2026: Set 5 (EBP05 "Overlord Zero"), batch 1: the cards that fit the archetypes testers
 // play (KG 23dorah, Red Rage / Red Counter, Gigan). One test or more per card, named with its rules.
@@ -1065,9 +1066,22 @@ describe("EBP05 batch 6: [overlord] (official glossary, Dec 17, 2026)", () => {
     ).toBe(true);
   });
 
-  it("glossary [overlord]: the printed icon counts for a card without data yet (EBP05-005)", () => {
+  it("glossary [overlord]: the printed icon counts for a card without data yet", () => {
     const { state, me } = setup(4);
-    monster(state, me, real("EBP05-005"), 4);
+    // A made-up rank IV monster with the printed icon and no ability data.
+    monster(
+      state,
+      me,
+      monsterCard(4, {
+        id: 975990,
+        deckCardNumber: "ZZZ-OVERLORD",
+        cardNumber: "ZZZ-OVERLORD",
+        baseCardNumber: "ZZZ-OVERLORD",
+        traits: ["Godzilla"],
+        text: "[overlord] (Can only be put in your monster deck.)",
+      }),
+      4,
+    );
     const same = inHand(state, me, monsterCard(4, { traits: ["Godzilla"] }));
     expect(
       getLegalActions(state, me.id).some(
@@ -1141,5 +1155,63 @@ describe("EBP05 batch 6: [overlord] (official glossary, Dec 17, 2026)", () => {
     const stack = self(after, me).zones[2][0];
     expect(stack?.map((c) => c.cardId)).toEqual([975902, real("EBP05-048").id]);
     expect(getCounterPower(after, stack!.at(-1)!)).toBe(14000);
+  });
+});
+
+describe("#693 gaps: EBP05-005 (notTraits, rageFloor)", () => {
+  it("EBP05-005 5.12, 3.4: at the beginning of your counter phase with an empty hand, every battle card without [godzilla] is destroyed and it gains 3 rage", () => {
+    const run = (emptyHand: boolean) => {
+      const { state, me, opp } = setup(4);
+      opp.monsterPosition = 8;
+      monster(state, me, real("EBP05-005"), 4);
+      place(state, me, battleCard({ id: 975951, traits: ["Godzilla"] }), 1);
+      place(state, me, battleCard({ id: 975952, traits: ["Rodan"] }), 2);
+      place(state, opp, battleCard({ id: 975953, traits: ["Mothra"] }), 3);
+      place(state, opp, battleCard({ id: 975954, traits: ["Godzilla"] }), 5);
+      if (emptyHand) me.hand = [];
+      const before = self(state, me).rage;
+      const after = settleUntil(state, "7.4.3");
+      const ids = [self(after, me), opponentOf(after, me)].flatMap((p) =>
+        Object.values(p.zones)
+          .flat()
+          .map((st) => st.at(-1)?.cardId),
+      );
+      return { ids: ids.sort(), rage: self(after, me).rage - before };
+    };
+    expect(run(true)).toEqual({ ids: [975951, 975954], rage: 3 });
+    expect(run(false)).toEqual({
+      ids: [975951, 975952, 975953, 975954],
+      rage: 0,
+    });
+  });
+
+  it("EBP05-005 1.3.3, Dominate: on the opponent's turn its rage can't be reduced below 3", () => {
+    const run = (mine: 5 | 6) => {
+      const { state, me, opp } = opponentsTurn();
+      // A made-up strategy card of theirs: on placement, reduce their opponent's rage by 3.
+      const source = strategyCard({ rank: 1 });
+      setTestAbilities(source.deckCardNumber, {
+        deckCardNumber: source.deckCardNumber,
+        status: "implemented",
+        abilities: [
+          {
+            kind: "triggered",
+            id: "rage-down",
+            trigger: { on: "placedInStrategyZone" },
+            effects: [{ effect: "rage", player: "opponent", delta: -3 }],
+          },
+        ],
+      });
+      onTestFinished(() => setTestAbilities(source.deckCardNumber, null));
+      monster(state, me, real("EBP05-005"), mine);
+      opp.monsterPosition = 6;
+      me.rage = 4;
+      const after = settle(activate(state, opp, inHand(state, opp, source)));
+      return self(after, me).rage;
+    };
+    // Zone 6, theirs in 6: Dominate, so 4 goes down only to 3.
+    expect(run(6)).toBe(3);
+    // Zone 5: no Dominate, so 4 goes to 1.
+    expect(run(5)).toBe(1);
   });
 });

@@ -950,3 +950,14 @@ type KeywordAbility = /* … */ | { name: "overlord" };  // official glossary: n
 - **[overlord]** (EBP05-005, -019), from the official glossary until the Comprehensive Rules add it. While an [overlord] card is the invading monster, no monster card is played onto it: neither the 8.5 hand plays (rank, Burst or a card's own rule) nor an effect's `playMonster`. A deck with an [overlord] card in its main deck fails "Overlord" ("can only be put in your monster deck"). The printed icon counts for a card without data yet. Its missing invasion icon only means that, in a hand, it pays for an invasion that advances 0 zones (1.3.2.2).
 - A counter needs no Overlord rule: the next monster is one rank higher (5.15.1.2), and Overlord cards are rank IV.
 - The bot's deck guess draws [overlord] cards only for the monster deck.
+
+### #693 gaps: without a trait, a rage floor (Dec 18, 2026)
+
+```ts
+type Selector = { /* … */ notTraits?: string[] };                              // none of these traits (EBP05-005)
+type Modifier = /* … */ | { flag: "rageFloor"; target: Selector; value: number };  // its rage can't go below value
+```
+
+- **EBP05-005 Godzilla (2026)** (the [overlord] rank IV):
+  - "[destroy] all battle cards that do not have [godzilla] in each player's zones" is a destroy of both players' battle cards with `notTraits: ["Godzilla"]`.
+  - "This card's [rage] cannot be reduced below 3" is `rageFloor` 3 on its monster. A `rage` or `setRage` effect that would lower that rage further leaves it at 3, logged `rageProtected` (1.3.3). The gates are your opponent's turn and Dominate.
