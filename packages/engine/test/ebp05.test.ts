@@ -1144,6 +1144,22 @@ describe("EBP05 batch 6: [overlord] (official glossary, Dec 17, 2026)", () => {
   });
 });
 
+describe("#693 gaps: once per turn", () => {
+  it("EBP05-013 3.4, 5.7.3: when its rage is increased it mills 2, only once per turn", () => {
+    const { state, me } = setup(1);
+    monster(state, me, real("EBP05-013"), 1);
+    const deck = self(state, me).deck.length;
+    // Both in hand first: legal actions are worked out once per state.
+    const first = inHand(state, me, monsterCard(2));
+    const second = inHand(state, me, monsterCard(2));
+    let s = settle(gainRage(state, me, first));
+    expect(self(s, me).deck.length).toBe(deck - 2);
+    // A second increase the same turn: no more.
+    s = settle(gainRage(s, me, second));
+    expect(self(s, me).deck.length).toBe(deck - 2);
+  });
+});
+
 describe("#693 gaps: not advanced by the opponent", () => {
   it("EBP05-012 5.13.1, 1.3.3: the opponent's effects can't advance it; +5,000 threat per strategy card you have in play", () => {
     const run = (card: Card) => {
