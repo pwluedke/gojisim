@@ -82,6 +82,8 @@ export {
 } from "./record";
 export { canUndo, type UndoBoundary, undoBoundary, undoLast } from "./undo";
 export { freezeShared, isFreezeGuardOn, setFreezeGuard } from "./freeze";
+// The view-leak check (Dec 18): tests and stress turn it on; production never does.
+export { isLeakCheckOn, setLeakCheck } from "./choices";
 export { normalizeSeed } from "./rng";
 export { reseedHidden } from "./reseed";
 export {

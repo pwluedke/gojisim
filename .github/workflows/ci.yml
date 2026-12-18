@@ -66,7 +66,8 @@ jobs:
       # can be reproduced with `pnpm stress --games <n> --seed <sha>`. 200 games on a pull request,
       # 1,000 on a push to main; the nightly run plays 10,000 uniform and 4,500 weighted.
       - name: Stress test
-        run: pnpm stress --games ${{ github.event_name == 'push' && 1000 || 200 }} --seed ${{ github.sha }}
+        # `--sets all` (Dec 18): random decks of every set, and decks drawn from all of them.
+        run: pnpm stress --games ${{ github.event_name == 'push' && 1000 || 200 }} --seed ${{ github.sha }} --sets all
 
       - uses: actions/upload-artifact@v7
         if: failure()
