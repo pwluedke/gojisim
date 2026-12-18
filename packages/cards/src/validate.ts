@@ -269,11 +269,17 @@ export function validateDeck(deck: Deck, asOf: Date): DeckValidation {
   }
 
   // [overlord] (official glossary, Dec 17, 2026): "can only be put in your monster deck". The
-  // keyword in its data, or the printed icon for a card without data yet.
-  const overlord = (card: Card) =>
-    getCardAbilities(card.deckCardNumber).abilities.some(
-      (a) => a.kind === "keyword" && a.keyword.name === "overlord",
-    ) || card.text.toLowerCase().includes("[overlord]");
+  // keyword in its data; a card without data yet, by its keyword line: the text starts with the
+  // icon. Text that only names it (EBP05-053 Pulse of Destruction: "If it has [invade-2] or
+  // [overlord]") doesn't make a card [overlord].
+  const overlord = (card: Card) => {
+    const data = getCardAbilities(card.deckCardNumber);
+    if (data.status !== "manual")
+      return data.abilities.some(
+        (a) => a.kind === "keyword" && a.keyword.name === "overlord",
+      );
+    return card.text.trimStart().toLowerCase().startsWith("[overlord]");
+  };
   const misplaced = mainDeck.filter(overlord);
   if (misplaced.length > 0)
     fail(
