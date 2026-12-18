@@ -42,7 +42,12 @@ import {
   monsterCard,
   strategyCard,
 } from "./fixtures/state";
-import { setTestAbilities } from "../src/testing";
+import {
+  abilitiesOf,
+  abilitiesRemoved,
+  clearRemovalCache,
+  setTestAbilities,
+} from "../src/testing";
 
 // Dec 18, 2026: Set 5 (EBP05 "Overlord Zero"), batch 1: the cards that fit the archetypes testers
 // play (KG 23dorah, Red Rage / Red Counter, Gigan). One test or more per card, named with its rules.
@@ -1594,5 +1599,122 @@ describe("#693 gaps: draws by a battle card's effect", () => {
     expect(run("Battle", 8)).toBe(2);
     expect(run("Strategy", 8)).toBe(0);
     expect(run("Battle", 7)).toBe(0);
+  });
+});
+
+describe("#693 gaps: Bonds of Kinship (losing abilities)", () => {
+  const inStrategy = (state: GameState, player: PlayerState, card: Card) => {
+    player.strategyZones[0].push({
+      card: inHand(state, player, card),
+      placedOnTurn: state.turn,
+    });
+    player.hand.pop();
+  };
+
+  it("EBP05-060 10.8, Q9: on your opponent's turn your Godzilla monster card loses its abilities; on your turn it has them", () => {
+    // ESD01-003 Godzilla (2023): with 2 or more rage, +5,000 threat.
+    const threat = (theirTurn: boolean, bonds: boolean) => {
+      const { state, me } = theirTurn ? opponentsTurn() : setup(4);
+      monster(state, me, real("ESD01-003"), 4);
+      me.rage = 2;
+      if (bonds) inStrategy(state, me, real("EBP05-060"));
+      return getThreat(state, me.id);
+    };
+    expect(threat(true, false) - threat(true, true)).toBe(5000);
+    expect(threat(false, true)).toBe(threat(false, false));
+  });
+
+  it("EBP05-060 glossary [overlord]: an [overlord] Godzilla monster loses [overlord] too (no ability or keyword left)", () => {
+    const { state, me } = opponentsTurn();
+    const overlord = monster(state, me, real("EBP05-005"), 4);
+    expect(abilitiesRemoved(state, overlord)).toBe(false);
+    inStrategy(state, me, real("EBP05-060"));
+    expect(abilitiesRemoved(state, overlord)).toBe(true);
+    expect(abilitiesOf(state, overlord).abilities).toEqual([]);
+  });
+
+  it("EBP05-060 (no loop): a removal whose targets are picked by reading abilities settles", () => {
+    const { state, me } = opponentsTurn();
+    // A made-up strategy card of mine that removes the abilities of my monsters with [overlord]:
+    // picking them reads keywords, which reads abilities while the removal is being worked out.
+    const source = strategyCard({ rank: 1 });
+    setTestAbilities(source.deckCardNumber, {
+      deckCardNumber: source.deckCardNumber,
+      status: "implemented",
+      abilities: [
+        {
+          kind: "continuous",
+          id: "lose",
+          modifiers: [
+            {
+              flag: "losesAbilities",
+              target: { owner: "you", area: "monster", keyword: "overlord" },
+            },
+          ],
+        },
+      ],
+    });
+    onTestFinished(() => setTestAbilities(source.deckCardNumber, null));
+    const overlord = monster(state, me, real("EBP05-005"), 4);
+    inStrategy(state, me, source);
+    expect(abilitiesRemoved(state, overlord)).toBe(true);
+  });
+
+  it("EBP05-060 8.2.1, 10.8: played ignoring its rank with a rank IV Godzilla monster; +10,000 total with a Baby Godzilla, Little Godzilla or Godzilla Jr. battle card", () => {
+    const playable = (rank: 3 | 4) => {
+      const { state, me, opp } = setup(4);
+      opp.monsterPosition = 1;
+      monster(state, me, godzilla(rank), 4);
+      return canActivate(state, me, inHand(state, me, real("EBP05-060")));
+    };
+    expect(playable(4)).toBe(true);
+    expect(playable(3)).toBe(false);
+    const total = (kid: boolean) => {
+      const { state, me } = setup(4);
+      inStrategy(state, me, real("EBP05-060"));
+      if (kid)
+        place(
+          state,
+          me,
+          battleCard({ traits: ["Godzilla Jr."], counterOrThreat: 0 }),
+          2,
+        );
+      return counterPowerOf(state, self(state, me));
+    };
+    expect(total(true) - total(false)).toBe(10000);
+  });
+
+  it("EBP05-060 (cache): the cached removal answer matches a fresh one across seeded games", () => {
+    let checked = 0;
+    for (let g = 0; g < 3; g++) {
+      let seed = 271 + g * 17;
+      const rand = () => {
+        seed = (seed * 1103515245 + 12345) % 2147483648;
+        return seed / 2147483648;
+      };
+      const { state: start, me } = setup(4);
+      monster(start, me, godzilla(4), 4);
+      inStrategy(start, me, real("EBP05-060"));
+      let state = start;
+      for (let n = 0; n < 60 && state.result === null; n++) {
+        const tops = state.players.flatMap((p) =>
+          p.invadingMonsterZone.slice(-1),
+        );
+        const cached = tops.map((c) => abilitiesRemoved(state, c));
+        clearRemovalCache();
+        const fresh = tops.map((c) => abilitiesRemoved(state, c));
+        expect(cached).toEqual(fresh);
+        checked += tops.length;
+        const who = state.pendingChoice?.player ?? state.turnPlayer;
+        const legal = getLegalActions(state, who).filter(
+          (a) => a.type !== "concede",
+        );
+        if (legal.length === 0) break;
+        state = advanceToDecision(
+          applyAction(state, legal[Math.floor(rand() * legal.length)]!),
+        );
+      }
+    }
+    expect(checked).toBeGreaterThan(50);
   });
 });
