@@ -27,6 +27,10 @@ const storage = (settings: Record<string, unknown>) => ({
 
 /** Starts seed 2 against the bot, which goes first. */
 async function botFirst(page: Page) {
+  // The game's date sets the cards the bot's deck guess draws from (decision 807). Dec 17, 2026,
+  // before Set 5's release, so Set 5 cards gaining abilities don't change seed 2's game; the
+  // clock still runs, for the waits this spec measures.
+  await page.clock.install({ time: new Date("2026-12-17T12:00:00Z") });
   await page.goto("/play?mode=bot");
   await page.getByTestId("seed-input").fill("2");
   await startGame(page);
