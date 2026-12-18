@@ -120,7 +120,7 @@ test("#518: the Trait filter takes several traits, comma separated, and shows on
   await expect.poll(() => count(page)).toBe(both);
 });
 
-test("#447: the Invasion filter (1-step, 2-step) splits the grid and lives in the URL; #450: every card has an icon", async ({
+test("#447: the Invasion filter (1-step, 2-step) splits the grid and lives in the URL; #450: every card but the [overlord] monsters has an icon", async ({
   page,
 }) => {
   await page.goto("/decks");
@@ -139,7 +139,9 @@ test("#447: the Invasion filter (1-step, 2-step) splits the grid and lives in th
   await expect(page.getByTestId("db-invasion")).toHaveValue("2");
   await expect.poll(() => count(page)).toBe(two);
   const one = await of("1");
-  expect(one + two).toBe(all);
+  // Every card but the 2 [overlord] monsters (EBP05-005, EBP05-019), printed without an
+  // invasion icon; Set 5 is listed by default since Dec 18.
+  expect(one + two).toBe(all - 2);
   await expect(
     page.getByTestId("db-invasion").locator("option[value=none]"),
   ).toHaveCount(0);
@@ -248,7 +250,7 @@ test("#404: the hover preview opens on the side away from the card, so its + but
   await expect(right.getByTestId("db-card-copies")).toHaveText(/^1 \/ /);
 });
 
-test("Set 5 (EBP05) is hidden until its set is ticked; the URL shares a view with it on", async ({
+test("Set 5 (EBP05) is listed by default (Paul, Dec 18); the URL shares a view with it on", async ({
   page,
 }) => {
   const numbers = () =>
@@ -257,8 +259,13 @@ test("Set 5 (EBP05) is hidden until its set is ticked; the URL shares a view wit
       .evaluateAll((els) => els.map((e) => e.getAttribute("data-card-number")));
   await page.goto("/decks");
   await expect(page.getByTestId("db-card").first()).toBeVisible();
-  expect((await numbers()).some((n) => n?.startsWith("EBP05-"))).toBe(false);
   await expect(page.getByTestId("db-set-EBP05")).not.toBeChecked();
+  // With no set ticked, a search finds a Set 5 card.
+  await page.getByTestId("db-search").fill("crystal prison");
+  await expect
+    .poll(async () => (await numbers()).some((n) => n?.startsWith("EBP05-")))
+    .toBe(true);
+  await page.getByTestId("db-search").fill("");
 
   await page.getByTestId("db-set-EBP05").check();
   await expect(page).toHaveURL(/set=EBP05/);

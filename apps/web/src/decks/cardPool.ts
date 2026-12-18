@@ -140,9 +140,11 @@ export const setOf = (entry: PoolEntry) =>
 
 /**
  * Sets hidden until someone ticks them in the Set filter (spoilers): with no set ticked, their
- * cards aren't listed. Ticking one shows it, and `?set=EBP05` shares that view.
+ * cards aren't listed. Ticking one shows it, and `?set=<set>` shares that view. None now: Set 5
+ * (EBP05) is shown by default since Dec 18 (Paul), all its cards playable; the next new set can
+ * go here.
  */
-export const SPOILER_SETS: readonly string[] = ["EBP05"];
+export const SPOILER_SETS: readonly string[] = [];
 
 /**
  * The entries every filter accepts (they combine; an empty filter accepts everything except the
