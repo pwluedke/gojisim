@@ -2789,6 +2789,43 @@ function perform(state: GameState, effect: Effect): Outcome {
       }
       return "done";
     }
+    case "returnHandToDeck": {
+      // #693 (EBP05-054): the hand into the deck, then a shuffle (5.3). Only the count is logged,
+      // so the hand's cards stay hidden.
+      for (const player of players(ctx, effect.player)) {
+        const hand = player.hand.splice(0);
+        for (const card of hand) player.deck.push(moved(state, card));
+        appendLog(state, "handToDeck", player.id, {
+          rule: "5.2.1",
+          count: hand.length,
+          abilityId,
+        });
+        shuffleInPlace(state, player.deck);
+        appendLog(state, "shuffleDeck", player.id, {
+          rule: "5.3.1",
+          abilityId,
+        });
+      }
+      return "done";
+    }
+    case "drawUpTo": {
+      // #693 (EBP05-054): "until they have N cards in their hand" (5.4.2).
+      for (const player of players(ctx, effect.player)) {
+        const count = Math.max(0, effect.size - player.hand.length);
+        if (count === 0) continue;
+        if (cannotDraw(state, player)) {
+          appendLog(state, "noDraw", player.id, { rule: "1.3.3", abilityId });
+          continue;
+        }
+        const drawn = drawCards(state, player, count);
+        appendLog(state, "draw", player.id, {
+          rule: "5.4.2",
+          count: drawn,
+          abilityId,
+        });
+      }
+      return "done";
+    }
     case "chooseZone": {
       const [choice] = r.zonePicks;
       if (choice === undefined) {

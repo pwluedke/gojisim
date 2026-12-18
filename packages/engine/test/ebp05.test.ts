@@ -1232,6 +1232,30 @@ describe("#693 gaps: EBP05-005 (notTraits, rageFloor)", () => {
   });
 });
 
+describe("#693 gaps: hands to decks, draw up to", () => {
+  it("EBP05-054 5.3, 5.4.2: both hands go into their decks, shuffled, then the opponent draws up to 3; the returned cards stay hidden in the log", () => {
+    const { state, me, opp } = setup(5);
+    const myHand = me.hand.length + 0;
+    const oppDeck = opp.deck.length;
+    const oppHand = opp.hand.length;
+    const card = inHand(state, me, real("EBP05-054"));
+    const handIds = new Set(opp.hand.map((c) => c.cardId));
+    const before = state.log.length;
+    const after = settle(activate(state, me, card));
+    const mine = self(after, me);
+    const theirs = opponentOf(after, me);
+    expect(mine.hand).toHaveLength(0);
+    expect(theirs.hand).toHaveLength(3);
+    expect(theirs.deck.length).toBe(oppDeck + oppHand - 3);
+    expect(mine.deck.length).toBeGreaterThanOrEqual(myHand);
+    const logs = after.log.slice(before);
+    expect(logs.filter((e) => e.type === "handToDeck")).toHaveLength(2);
+    // No entry of the move names a card from their hand.
+    for (const e of logs.filter((x) => x.type === "handToDeck"))
+      expect(handIds.has(Number(e.payload["cardId"]))).toBe(false);
+  });
+});
+
 describe("#693 gaps: not advanced by the opponent", () => {
   it("EBP05-012 5.13.1, 1.3.3: the opponent's effects can't advance it; +5,000 threat per strategy card you have in play", () => {
     const run = (card: Card) => {

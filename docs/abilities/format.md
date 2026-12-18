@@ -968,6 +968,14 @@ type Modifier = /* … */ | { flag: "rageFloor"; target: Selector; value: number
 - **EBP05-005 Godzilla (2026)** (the [overlord] rank IV):
   - "[destroy] all battle cards that do not have [godzilla] in each player's zones" is a destroy of both players' battle cards with `notTraits: ["Godzilla"]`.
   - "This card's [rage] cannot be reduced below 3" is `rageFloor` 3 on its monster. A `rage` or `setRage` effect that would lower that rage further leaves it at 3, logged `rageProtected` (1.3.3). The gates are your opponent's turn and Dominate.
+### #693 gaps: hands to decks, draw up to (Dec 18, 2026)
+
+```ts
+{ effect: "returnHandToDeck"; player: EffectPlayer }        // the whole hand into the deck, then a shuffle (5.3); only the count is logged
+{ effect: "drawUpTo"; player: EffectPlayer; size: number }  // draw until the hand has `size` cards (5.4.2)
+```
+
+- **EBP05-054 Gaze of Godzilla**: "Each player returns all the cards in their hand to their deck and shuffles. Then, your opponent draws cards until they have 3 cards in their hand." The log entry (`handToDeck`) carries only how many cards moved, so a hand's cards stay hidden; the battle log reads "returns N cards from their hand to their deck".
 ### #693 gaps: not advanced by the opponent (Dec 18, 2026)
 
 ```ts

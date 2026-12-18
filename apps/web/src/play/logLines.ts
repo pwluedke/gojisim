@@ -181,6 +181,13 @@ function eventParts(
       if (count === 0) return null;
       return [`${who} draw${who === "You" ? "" : "s"} ${count}`];
     }
+    case "handToDeck": {
+      // #693 (EBP05-054): only the count; the cards stay hidden.
+      const count = Number(p["count"] ?? 0);
+      return [
+        `${who} return${who === "You" ? "" : "s"} ${count} card${count === 1 ? "" : "s"} from ${who === "You" ? "your" : "their"} hand to ${who === "You" ? "your" : "their"} deck`,
+      ];
+    }
     case "advance":
     case "retreat":
       return [`${whose} monster ${entry.type}s to zone ${String(p["to"])}`];
