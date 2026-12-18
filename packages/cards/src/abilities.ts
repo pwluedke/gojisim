@@ -1315,6 +1315,11 @@ export const ModifierSchema = z.union([
    * where it is; it can still be destroyed (EBP05-044).
    */
   z.strictObject({ flag: z.literal("cannotMove"), target: SelectorSchema }),
+  /**
+   * #693: the target cards lose their abilities while this is in force (EBP05-060: "[opponent-turn]
+   * Your [godzilla] monster cards lose their abilities"), keywords included.
+   */
+  z.strictObject({ flag: z.literal("losesAbilities"), target: SelectorSchema }),
   /** M1: the target monster can't be moved by its opponent's effects; a counter still moves it. */
   z.strictObject({
     flag: z.literal("cannotBeMovedByOpponent"),

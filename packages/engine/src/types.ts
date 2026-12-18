@@ -44,11 +44,15 @@ export interface StrategyPlacement {
   under?: CardStack[];
 }
 
-/** #693 (EBP05-058): stacks that were under a strategy card when it left, until its ability plays them. */
+/**
+ * #693 (EBP05-058): the stacks that were under a strategy card when it left. The cards are in their
+ * owner's discard pile (3.2.4: they moved with it; Monarch, Dec 18), and this names them, by
+ * instance id, oldest stack and bottom card first, until its ability plays them.
+ */
 export interface WaitingStacks {
   /** The instance id the strategy card had in its strategy zone. */
   source: string;
-  stacks: CardStack[];
+  stacks: string[][];
 }
 
 export interface PlayerState {

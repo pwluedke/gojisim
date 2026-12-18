@@ -62,7 +62,7 @@ describe("cloneState's fast copy (speed, Dec 17) matches the generic copy", () =
     const stacked = me.hand[1]!;
     const waiting = me.hand[2]!;
     me.strategyZones[0].push({ card, placedOnTurn: 1, under: [[stacked]] });
-    me.waitingStacks = [{ source: "x1", stacks: [[waiting]] }];
+    me.waitingStacks = [{ source: "x1", stacks: [[waiting.instanceId]] }];
     const fast = cloneState(state);
     expect(JSON.stringify(fast)).toBe(JSON.stringify(cloneStateGeneric(state)));
     const copied = fast.players[0];
@@ -71,7 +71,9 @@ describe("cloneState's fast copy (speed, Dec 17) matches the generic copy", () =
     );
     expect(copied.strategyZones[0][0]!.under![0]![0]).not.toBe(stacked);
     expect(copied.waitingStacks).not.toBe(me.waitingStacks);
-    expect(copied.waitingStacks![0]!.stacks[0]![0]).not.toBe(waiting);
+    expect(copied.waitingStacks![0]!.stacks[0]).not.toBe(
+      me.waitingStacks[0]!.stacks[0],
+    );
   });
 
   it("a key the fast copy doesn't know throws under the freeze guard, and is copied the generic way without it", () => {

@@ -44,7 +44,12 @@ import {
   runTo,
   strategyCard,
 } from "./fixtures/state";
-import { setTestAbilities } from "../src/testing";
+import {
+  abilitiesOf,
+  abilitiesRemoved,
+  clearRemovalCache,
+  setTestAbilities,
+} from "../src/testing";
 
 // Dec 18, 2026: Set 5 (EBP05 "Overlord Zero"), batch 1: the cards that fit the archetypes testers
 // play (KG 23dorah, Red Rage / Red Counter, Gigan). One test or more per card, named with its rules.
@@ -1599,6 +1604,123 @@ describe("#693 gaps: draws by a battle card's effect", () => {
   });
 });
 
+describe("#693 gaps: Bonds of Kinship (losing abilities)", () => {
+  const inStrategy = (state: GameState, player: PlayerState, card: Card) => {
+    player.strategyZones[0].push({
+      card: inHand(state, player, card),
+      placedOnTurn: state.turn,
+    });
+    player.hand.pop();
+  };
+
+  it("EBP05-060 10.8, Q9: on your opponent's turn your Godzilla monster card loses its abilities; on your turn it has them", () => {
+    // ESD01-003 Godzilla (2023): with 2 or more rage, +5,000 threat.
+    const threat = (theirTurn: boolean, bonds: boolean) => {
+      const { state, me } = theirTurn ? opponentsTurn() : setup(4);
+      monster(state, me, real("ESD01-003"), 4);
+      me.rage = 2;
+      if (bonds) inStrategy(state, me, real("EBP05-060"));
+      return getThreat(state, me.id);
+    };
+    expect(threat(true, false) - threat(true, true)).toBe(5000);
+    expect(threat(false, true)).toBe(threat(false, false));
+  });
+
+  it("EBP05-060 glossary [overlord]: an [overlord] Godzilla monster loses [overlord] too (no ability or keyword left)", () => {
+    const { state, me } = opponentsTurn();
+    const overlord = monster(state, me, real("EBP05-005"), 4);
+    expect(abilitiesRemoved(state, overlord)).toBe(false);
+    inStrategy(state, me, real("EBP05-060"));
+    expect(abilitiesRemoved(state, overlord)).toBe(true);
+    expect(abilitiesOf(state, overlord).abilities).toEqual([]);
+  });
+
+  it("EBP05-060 (no loop): a removal whose targets are picked by reading abilities settles", () => {
+    const { state, me } = opponentsTurn();
+    // A made-up strategy card of mine that removes the abilities of my monsters with [overlord]:
+    // picking them reads keywords, which reads abilities while the removal is being worked out.
+    const source = strategyCard({ rank: 1 });
+    setTestAbilities(source.deckCardNumber, {
+      deckCardNumber: source.deckCardNumber,
+      status: "implemented",
+      abilities: [
+        {
+          kind: "continuous",
+          id: "lose",
+          modifiers: [
+            {
+              flag: "losesAbilities",
+              target: { owner: "you", area: "monster", keyword: "overlord" },
+            },
+          ],
+        },
+      ],
+    });
+    onTestFinished(() => setTestAbilities(source.deckCardNumber, null));
+    const overlord = monster(state, me, real("EBP05-005"), 4);
+    inStrategy(state, me, source);
+    expect(abilitiesRemoved(state, overlord)).toBe(true);
+  });
+
+  it("EBP05-060 8.2.1, 10.8: played ignoring its rank with a rank IV Godzilla monster; +10,000 total with a Baby Godzilla, Little Godzilla or Godzilla Jr. battle card", () => {
+    const playable = (rank: 3 | 4) => {
+      const { state, me, opp } = setup(4);
+      opp.monsterPosition = 1;
+      monster(state, me, godzilla(rank), 4);
+      return canActivate(state, me, inHand(state, me, real("EBP05-060")));
+    };
+    expect(playable(4)).toBe(true);
+    expect(playable(3)).toBe(false);
+    const total = (kid: boolean) => {
+      const { state, me } = setup(4);
+      inStrategy(state, me, real("EBP05-060"));
+      if (kid)
+        place(
+          state,
+          me,
+          battleCard({ traits: ["Godzilla Jr."], counterOrThreat: 0 }),
+          2,
+        );
+      return counterPowerOf(state, self(state, me));
+    };
+    expect(total(true) - total(false)).toBe(10000);
+  });
+
+  it("EBP05-060 (cache): the cached removal answer matches a fresh one across seeded games", () => {
+    let checked = 0;
+    for (let g = 0; g < 3; g++) {
+      let seed = 271 + g * 17;
+      const rand = () => {
+        seed = (seed * 1103515245 + 12345) % 2147483648;
+        return seed / 2147483648;
+      };
+      const { state: start, me } = setup(4);
+      monster(start, me, godzilla(4), 4);
+      inStrategy(start, me, real("EBP05-060"));
+      let state = start;
+      for (let n = 0; n < 60 && state.result === null; n++) {
+        const tops = state.players.flatMap((p) =>
+          p.invadingMonsterZone.slice(-1),
+        );
+        const cached = tops.map((c) => abilitiesRemoved(state, c));
+        clearRemovalCache();
+        const fresh = tops.map((c) => abilitiesRemoved(state, c));
+        expect(cached).toEqual(fresh);
+        checked += tops.length;
+        const who = state.pendingChoice?.player ?? state.turnPlayer;
+        const legal = getLegalActions(state, who).filter(
+          (a) => a.type !== "concede",
+        );
+        if (legal.length === 0) break;
+        state = advanceToDecision(
+          applyAction(state, legal[Math.floor(rand() * legal.length)]!),
+        );
+      }
+    }
+    expect(checked).toBeGreaterThan(50);
+  });
+});
+
 describe("#693: Crystal Prison (stacks under a strategy card)", () => {
   /** My Crystal Prison in strategy zone 1, placed this turn; battle cards in zones 1 to 4. */
   const prison = () => {
@@ -1630,7 +1752,6 @@ describe("#693: Crystal Prison (stacks under a strategy card)", () => {
         ...p.strategyZones
           .flat()
           .flatMap((s) => [s.card, ...(s.under ?? []).flat()]),
-        ...(p.waitingStacks ?? []).flatMap((w) => w.stacks.flat()),
       ])
       .map((c) => c.instanceId);
 
@@ -1653,7 +1774,7 @@ describe("#693: Crystal Prison (stacks under a strategy card)", () => {
     expect(new Set(allIds(ended)).size).toBe(allIds(ended).length);
   });
 
-  it("EBP05-058 5.11.1, 3.2.4, 11.5.1: when it leaves (destroyed), each stack is played as it is in a zone its owner picks (a play, so [enter] can trigger); an occupied zone overloads", () => {
+  it("EBP05-058 5.11.1, 3.2.4, 11.5.1: when it leaves (destroyed), the stacks are in the discard pile until its ability resolves; each stack is played as it is in a zone its owner picks (a play, so [enter] can trigger); an occupied zone overloads", () => {
     const { state, me, opp } = prison();
     const ended = runTo(state, "7.5.3");
     // A destroy effect of the opponent's (5.12) on the Prison, on the next turn.
@@ -1684,6 +1805,23 @@ describe("#693: Crystal Prison (stacks under a strategy card)", () => {
     onTestFinished(() => setTestAbilities(source.deckCardNumber, null));
     const smash = inHand(theirs, self(theirs, opp), source);
     let s = activate(theirs, opp, smash);
+    // 3.2.4 (Monarch, Dec 18): until its ability resolves, the stacks are in my discard pile with
+    // it, where anything reading the pile sees them (a count, a Revenge).
+    for (let i = 0; i < 40 && s.pendingChoice?.kind !== "zone"; i++)
+      s = advanceToDecision(choose(s, (id) => id === "yes" || id !== "done"));
+    expect(s.pendingChoice?.player).toBe(me.id);
+    const waitingIds = self(s, me).waitingStacks?.flatMap((w) =>
+      w.stacks.flat(),
+    );
+    const discardRanks = self(s, me)
+      .discard.filter((c) => waitingIds?.includes(c.instanceId))
+      .map((c) => s.cards[c.cardId]?.rank);
+    expect(discardRanks).toEqual([2, 3, 4]);
+    expect(
+      self(s, me).discard.some(
+        (c) => s.cards[c.cardId]?.deckCardNumber === "EBP05-058",
+      ),
+    ).toBe(true);
     // My picks: the first stack to zone 3 (holding the rank 5: overload), the second to zone 1.
     const picks = [3, 1];
     for (let i = 0; i < 40 && s.pendingChoice; i++) {
@@ -1705,7 +1843,8 @@ describe("#693: Crystal Prison (stacks under a strategy card)", () => {
     expect(ranksIn(1)).toEqual([[4]]);
     expect(ranksIn(3)).toEqual([[2, 3]]);
     const played = s.log.filter(
-      (e) => e.type === "place" && e.payload["from"] === "underStrategy",
+      (e) =>
+        e.type === "place" && e.payload["abilityId"] === "EBP05-058#release",
     );
     expect(played.map((e) => e.payload["to"])).toEqual(["zone 3", "zone 1"]);
     expect(played.every((e) => e.payload["played"] === true)).toBe(true);
@@ -1738,7 +1877,8 @@ describe("#693: Crystal Prison (stacks under a strategy card)", () => {
     expect(s.log.some((e) => e.type === "leftStrategyZone")).toBe(true);
     expect(self(s, me).waitingStacks).toBeUndefined();
     const replayed = s.log.filter(
-      (e) => e.type === "place" && e.payload["from"] === "underStrategy",
+      (e) =>
+        e.type === "place" && e.payload["abilityId"] === "EBP05-058#release",
     );
     expect(replayed).toHaveLength(2);
     // An empty Prison logs nothing when it leaves.

@@ -638,6 +638,11 @@ function FLAG_CHANGES(flag: FlagModifier): Omit<CardChange, "kind"> {
         detail:
           "Does not advance by the opponent's effects; it can still retreat, and its own invasions and end phase advance are as usual (5.13.1)",
       };
+    case "losesAbilities":
+      return {
+        label: "No abilities",
+        detail: "It has lost its abilities",
+      };
     case "staysInStrategyZone":
       return {
         label: "Stays",

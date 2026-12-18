@@ -8,7 +8,6 @@ import type {
   PlayerId,
   PlayerState,
   StrategyPlacement,
-  WaitingStacks,
 } from "./types";
 
 export function getPlayer(state: GameState, id: PlayerId): PlayerState {
@@ -180,9 +179,10 @@ export function setRage(
 
 /**
  * #693 (EBP05-058): a strategy card that has just left its strategy zone takes the stacks under it
- * out with it (3.2.4). They wait on its owner until its "when this card leaves" ability plays them,
- * and that event is logged. Call after the card is out of its zone. Nothing under it: nothing
- * happens and nothing is logged.
+ * out with it (3.2.4): they go to their owner's discard pile, in order, as discard pile cards that
+ * anything reading the pile sees (Monarch, Dec 18). `waitingStacks` names them until its "when
+ * this card leaves" ability plays them, and the event is logged. Call after the card is out of its
+ * zone. Nothing under it: nothing happens and nothing is logged.
  */
 export function releaseUnder(
   state: GameState,
@@ -192,9 +192,12 @@ export function releaseUnder(
   const under = placement.under;
   if (!under || under.length === 0) return;
   delete placement.under;
+  const stacks = under.map((stack) =>
+    stack.map((card) => toDiscard(state, card).instanceId),
+  );
   (player.waitingStacks ??= []).push({
     source: placement.card.instanceId,
-    stacks: under,
+    stacks,
   });
   appendLog(state, "leftStrategyZone", player.id, {
     rule: "3.2.4",
@@ -205,12 +208,11 @@ export function releaseUnder(
 }
 
 /**
- * Every card in a player's strategy area: the strategy cards, the stacks under them and the stacks
- * waiting for a strategy card's "when this card leaves" ability (#693, EBP05-058). All are public.
+ * Every card in a player's strategy zones: the strategy cards and the stacks under them (#693,
+ * EBP05-058). All are public.
  */
 export function strategyAreaCards(player: {
   strategyZones: readonly (readonly StrategyPlacement[])[];
-  waitingStacks?: readonly WaitingStacks[];
 }): CardInstance[] {
   const cards: CardInstance[] = [];
   for (const zone of player.strategyZones)
@@ -219,8 +221,5 @@ export function strategyAreaCards(player: {
       if (placement.under)
         for (const stack of placement.under) cards.push(...stack);
     }
-  if (player.waitingStacks)
-    for (const waiting of player.waitingStacks)
-      for (const stack of waiting.stacks) cards.push(...stack);
   return cards;
 }

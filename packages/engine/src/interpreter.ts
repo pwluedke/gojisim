@@ -92,6 +92,149 @@ export function setTestAbilities(
 ): void {
   if (data === null) testAbilities.delete(deckCardNumber);
   else testAbilities.set(deckCardNumber, data);
+  // Test data can make a card a `losesAbilities` card: check every catalog again.
+  catalogRemovers = new WeakMap();
+  lastCatalog = null;
+}
+
+/** A card's ability data as printed: no `losesAbilities` applied. */
+function rawAbilitiesOf(state: GameState, card: CardInstance): CardAbilities {
+  const number = cardOf(state, card).deckCardNumber;
+  return testAbilities.get(number) ?? getCardAbilities(number);
+}
+
+/** Whether a card's data has a `losesAbilities` modifier (#693, EBP05-060), per data object. */
+const removerData = new WeakMap<CardAbilities, boolean>();
+function removesAbilities(data: CardAbilities): boolean {
+  let known = removerData.get(data);
+  if (known === undefined) {
+    known = data.abilities.some(
+      (a) =>
+        a.kind === "continuous" &&
+        a.modifiers.some((m) => "flag" in m && m.flag === "losesAbilities"),
+    );
+    removerData.set(data, known);
+  }
+  return known;
+}
+
+/**
+ * Whether a game's card catalog holds a card with `losesAbilities` (#693, EBP05-060), per catalog
+ * object. The catalog is never written into, only replaced (decision 168), so the answer holds
+ * for that object; most games have none, and `abilitiesOf` then costs one lookup more.
+ */
+let catalogRemovers = new WeakMap<object, boolean>();
+/** The last catalog asked about and its answer: most calls in a row share one catalog. */
+let lastCatalog: object | null = null;
+let lastCatalogHasRemover = false;
+function catalogHasRemover(state: GameState): boolean {
+  if (state.cards === lastCatalog) return lastCatalogHasRemover;
+  let known = catalogRemovers.get(state.cards);
+  if (known === undefined) {
+    known = Object.values(state.cards).some(
+      (data) =>
+        data !== undefined &&
+        removesAbilities(
+          testAbilities.get(data.deckCardNumber) ??
+            getCardAbilities(data.deckCardNumber),
+        ),
+    );
+    catalogRemovers.set(state.cards, known);
+  }
+  lastCatalog = state.cards;
+  lastCatalogHasRemover = known;
+  return known;
+}
+
+/** Removal sets by state, rebuilt when the state's log has grown (#693, EBP05-060). */
+let removalCache = new WeakMap<
+  GameState,
+  { at: number; ids: Set<string> | null }
+>();
+/** Set while a removal set is being worked out: abilities read then are the printed ones. */
+let computingRemoval = false;
+
+/**
+ * #693 (EBP05-060): the instance ids of the cards whose abilities are removed now. A card with a
+ * `losesAbilities` modifier must be in play for it to apply; such cards are looked for in the
+ * strategy zones first (a few entries) and, only if the card data has one elsewhere, on the
+ * field, so a game without one pays almost nothing. Gates, conditions and targets are read with
+ * the printed abilities (no loop), and the set is kept per state until its log grows.
+ */
+function removedAbilities(state: GameState): ReadonlySet<string> | null {
+  const cached = removalCache.get(state);
+  if (cached && cached.at === state.log.length) return cached.ids;
+  let found = false;
+  for (const player of state.players)
+    for (const zone of player.strategyZones)
+      for (const { card } of zone)
+        if (removesAbilities(rawAbilitiesOf(state, card))) found = true;
+  if (!found && !removersOnField(state)) {
+    removalCache.set(state, { at: state.log.length, ids: null });
+    return null;
+  }
+  const ids = new Set<string>();
+  computingRemoval = true;
+  try {
+    for (const { card, master } of activeCards(state)) {
+      const data = rawAbilitiesOf(state, card);
+      for (const ability of data.abilities) {
+        if (ability.kind !== "continuous") continue;
+        const flags = ability.modifiers.filter(
+          (m) => "flag" in m && m.flag === "losesAbilities",
+        );
+        if (flags.length === 0) continue;
+        if (!gatesOpen(state, master, ability.gates)) continue;
+        const ctx: Context = {
+          state,
+          master,
+          sourceInstanceId: card.instanceId,
+          bindings: {},
+        };
+        if (ability.condition && !conditionHolds(ctx, ability.condition))
+          continue;
+        for (const flag of flags)
+          if ("target" in flag)
+            for (const l of select(ctx, flag.target))
+              ids.add(l.card.instanceId);
+      }
+    }
+  } finally {
+    computingRemoval = false;
+  }
+  removalCache.set(state, { at: state.log.length, ids });
+  return ids;
+}
+
+/** Whether some card data puts `losesAbilities` on a non-strategy card in play (none today). */
+function removersOnField(state: GameState): boolean {
+  if (!fieldRemoverExists()) return false;
+  return activeCards(state).some(({ card }) =>
+    removesAbilities(rawAbilitiesOf(state, card)),
+  );
+}
+
+/** Whether any non-strategy card's data (or test data) has `losesAbilities`; checked once. */
+let fieldRemover: boolean | null = null;
+function fieldRemoverExists(): boolean {
+  if (testAbilities.size > 0)
+    return [...testAbilities.values()].some(removesAbilities);
+  fieldRemover ??= false;
+  return fieldRemover;
+}
+
+/** #693 (EBP05-060): whether `card` has lost its abilities now. */
+export function abilitiesRemoved(
+  state: GameState,
+  card: CardInstance,
+): boolean {
+  if (computingRemoval || !catalogHasRemover(state)) return false;
+  return removedAbilities(state)?.has(card.instanceId) ?? false;
+}
+
+/** Test only: forget every cached removal set, so the next read works it out afresh. */
+export function clearRemovalCache(): void {
+  removalCache = new WeakMap();
 }
 
 /** A card's ability data; a card with no entry is `manual` (no abilities run). */
@@ -100,7 +243,16 @@ export function abilitiesOf(
   card: CardInstance,
 ): CardAbilities {
   const number = cardOf(state, card).deckCardNumber;
-  return testAbilities.get(number) ?? getCardAbilities(number);
+  const data = testAbilities.get(number) ?? getCardAbilities(number);
+  // The common case first, inline: no catalog card can remove abilities.
+  if (state.cards === lastCatalog && !lastCatalogHasRemover) return data;
+  if (!abilitiesRemoved(state, card)) return data;
+  // #693 (EBP05-060): its abilities are lost, keywords included.
+  return {
+    deckCardNumber: data.deckCardNumber,
+    status: "implemented",
+    abilities: [],
+  };
 }
 
 /** Whether the card has ability data (not `manual`), so the engine runs it. */
@@ -404,6 +556,8 @@ export function hasKeyword(
     )
   )
     return true;
+  // #693 (EBP05-060): a card that lost its abilities has none of its printed keywords either.
+  if (abilitiesRemoved(state, card)) return false;
   // Cards without data yet: the printed keyword icon.
   return cardOf(state, card)
     .text.toLowerCase()
@@ -2923,16 +3077,25 @@ function perform(state: GameState, effect: Effect): Outcome {
       return "done";
     }
     case "playStacksFromUnder": {
-      // #693 (EBP05-058): each stack that was under this card is played as it is (3.2.4), in a
-      // zone its owner picks (5.11.1); an occupied zone overloads at check timing (11.5.1). The
-      // top card is played fresh (4.1.4), so its [enter] triggers.
+      // #693 (EBP05-058): each stack that was under this card, now in the discard pile (3.2.4), is
+      // played as it is (5.11.1), in a zone its owner picks; an occupied zone overloads at check
+      // timing (11.5.1). A card no longer in the discard pile isn't played; a stack with no zone
+      // it can be played in stays there (1.3.2: nothing happens). The top card is played fresh
+      // (4.1.4), so its [enter] can trigger.
       const me = getPlayer(state, ctx.master);
       const waiting = me.waitingStacks?.find(
         (w) => w.source === ctx.sourceInstanceId,
       );
       if (!waiting) return "done";
+      const found = waiting.stacks
+        .map((ids) =>
+          ids
+            .map((id) => me.discard.find((c) => c.instanceId === id))
+            .filter((c): c is CardInstance => c !== undefined),
+        )
+        .filter((stack) => stack.length > 0);
       const zones: (ZoneNumber | null)[] = [];
-      for (const [i, stack] of waiting.stacks.entries()) {
+      for (const [i, stack] of found.entries()) {
         const picked = r.zonePicks[i];
         if (picked !== undefined) {
           zones.push(
@@ -2973,29 +3136,19 @@ function perform(state: GameState, effect: Effect): Outcome {
       }
       me.waitingStacks = (me.waitingStacks ?? []).filter((w) => w !== waiting);
       if (me.waitingStacks.length === 0) delete me.waitingStacks;
-      waiting.stacks.forEach((stack, i) => {
+      found.forEach((stack, i) => {
         const zone = zones[i];
+        if (zone === null || zone === undefined) return;
+        me.discard = me.discard.filter((c) => !stack.includes(c));
         const fresh = stack.map((c) => moved(state, c));
         const top = topOf(fresh) as CardInstance;
-        if (zone === null || zone === undefined) {
-          // No zone it can be played in: the cards go to the discard pile.
-          for (const card of fresh) {
-            const gone = toDiscard(state, card);
-            appendLog(state, "discard", me.id, {
-              rule: "4.1.4",
-              cardId: gone.cardId,
-              abilityId,
-            });
-          }
-          return;
-        }
         top.playedVia = "effect";
         me.zones[zone].push(fresh);
         appendLog(state, "place", me.id, {
           rule: "5.11.1",
           cardId: top.cardId,
           instanceId: top.instanceId,
-          from: "underStrategy",
+          from: "discard",
           to: `zone ${zone}`,
           played: true,
           stacked: fresh.length - 1,

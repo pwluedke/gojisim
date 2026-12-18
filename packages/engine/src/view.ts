@@ -167,8 +167,6 @@ function visibleCardIds(view: Omit<PlayerView, "cards">): Set<number> {
       for (const placement of strategyZone.cards ?? [])
         for (const stack of placement.under ?? []) add(stack);
     }
-    for (const waiting of player.waitingStacks ?? [])
-      for (const stack of waiting.stacks) add(stack);
     add(player.monsterDeck.cards);
     add(player.invadingMonsterZone.cards);
     add(player.hand.cards);

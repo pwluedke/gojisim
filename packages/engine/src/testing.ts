@@ -10,6 +10,9 @@ export {
   unregisterAbility,
 } from "./abilities";
 export {
+  abilitiesOf,
+  abilitiesRemoved,
+  clearRemovalCache,
   type Context,
   registerCustomEffect,
   setTestAbilities,

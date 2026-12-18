@@ -1041,6 +1041,16 @@ type Binding = /* … */ | { kind: "count"; n: number };  // read by the `boundC
 
 - **EBP05-046 King Ghidorah (2026)**: "If this card is in zone 8, whenever your opponent draws cards by a battle card's effect, increase your monster card's [rage] by 1" per card drawn. The trigger matches a `draw` log entry of that player made by an effect whose ability id names a card of `bySourceType`; `countAs` binds how many were drawn, and the `rage` effect's `boundCount` reads it. A draw with no ability (the draw phase) never matches.
 
+### #693 gaps: losing abilities (Dec 18, 2026)
+
+```ts
+type Modifier = /* … */ | { flag: "losesAbilities"; target: Selector };  // EBP05-060
+```
+
+- **EBP05-060 Bonds of Kinship**: "[opponent-turn] Your [godzilla] monster cards lose their abilities". `abilitiesOf` gives a target card no abilities while the flag is in force: keywords included, and `hasKeyword` no longer falls back to its printed icons.
+- **The hot path stays cheap:** whether the game's card catalog holds a `losesAbilities` card is worked out once per catalog object (the catalog is only ever replaced, decision 168), and the last catalog's answer is kept, so most calls cost one comparison. Only when it does is the removal set worked out: once per state until its log grows, from the cards in play, with gates, conditions and targets read with the printed abilities (a reentrancy guard, so no loop). Nothing is kept on the state.
+- Its other texts are a play rule ("ignoring its rank" with a rank IV [godzilla] monster) and +10,000 total counter power with a Baby Godzilla, Little Godzilla or Godzilla Jr. battle card.
+
 ### #693 gaps: stacks under a strategy card (Dec 18, 2026)
 
 ```ts
@@ -1050,15 +1060,16 @@ type Effect = /* … */
   | { effect: "playStacksFromUnder" };                                    // EBP05-058
 ```
 
-- **EBP05-058 Crystal Prison**. Monarch's rulings from CR v1.2, Dec 18:
+- **EBP05-058 Crystal Prison**, with Monarch's rulings from CR v1.2 (Dec 18):
   - `placeStacksUnder` moves each target battle card's whole stack under this strategy card (`StrategyPlacement.under`), keeping its order (3.2.2, 3.2.4).
   - They become new cards (4.1.4), so nothing from the field comes along, such as an Evolution's play.
   - A battle token disappears (9.1.4.2).
 - **Leaving.** The stacks leave with the card by every way out of a strategy zone: the 7.2.3 discard, a destroy, check timing (11.4.1, 11.5.1), an effect moving it, and the manual override.
-  - They wait on the owner (`PlayerState.waitingStacks`) and the event `leftStrategyZone` is logged.
-  - Its "when this card leaves" ability then triggers from its last known information.
+  - Stacked cards move with it (3.2.4), so they go to their owner's discard pile, in order. Anything that reads or counts the pile sees them there.
+  - `PlayerState.waitingStacks` names them by instance id, and `leftStrategyZone` is logged. Its "when this card leaves" ability then triggers from its last known information.
   - With nothing under it, nothing is logged, so other strategy cards' games don't change.
-- **`playStacksFromUnder`** plays each waiting stack as it is, in a zone its owner picks (5.11.1, not the monster's zone). The top card is a fresh play, so [enter] can trigger.
+- **`playStacksFromUnder`** plays each named stack still in the discard pile as it is, in a zone its owner picks (5.11.1, not the monster's zone). The top card is a fresh play, so [enter] can trigger.
   - An occupied zone overloads at check timing (11.5.1).
-  - A stack with no zone it can be played in goes to the discard pile.
-- **Public.** The stacks are public. The player view, the bot's determinize and the card-count invariant read them through `strategyAreaCards`.
+  - A card that left the pile meanwhile isn't played.
+  - A stack with no zone it can be played in stays in the pile (1.3.2: nothing happens).
+- **Public.** The cards under a strategy card are public. The player view, the bot's determinize and the card-count invariant read them through `strategyAreaCards`.
