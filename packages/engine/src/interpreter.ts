@@ -55,6 +55,7 @@ import {
   cannotDraw,
   flagsOn,
   discardStays,
+  sourceTypeOf,
   flagSourcesOn,
   hasFlag,
   playAllowed,
@@ -1139,12 +1140,10 @@ function triggerMatches(
       if (Number(event.payload["count"] ?? 0) <= 0) return false;
       if (!isPlayer(trigger.whose, event.player, master)) return false;
       if (!trigger.bySourceType) return true;
-      const abilityId = String(event.payload["abilityId"] ?? "");
-      const number = abilityId.includes("#") ? abilityId.split("#")[0] : null;
-      const source =
-        number &&
-        Object.values(state.cards).find((c) => c?.deckCardNumber === number);
-      return !!source && source.type === trigger.bySourceType;
+      return (
+        sourceTypeOf(state, String(event.payload["abilityId"] ?? "")) ===
+        trigger.bySourceType
+      );
     }
     case "returnedToHand":
       // A card that player owns went from their discard pile to their hand (EBP04-073).
