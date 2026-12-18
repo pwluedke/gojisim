@@ -180,41 +180,41 @@ The generated half of the system knowledge base (#219): what the code itself say
 
 ## Dependencies
 
-Outside packages only (workspace packages are under Packages).
+Outside packages only (workspace packages are under Packages). Versions live in each `package.json` and `pnpm-lock.yaml`, not here, so a version bump (Dependabot) doesn't change this file.
 
-| Dependency | Version | Runtime in | Dev in |
-| --- | --- | --- | --- |
-| `@axe-core/playwright` | `4.14.1` | – | `@gojisim/web` |
-| `@discord/embedded-app-sdk` | `2.5.0` | `@gojisim/web` | `@gojisim/server` |
-| `@dnd-kit/core` | `^6.3.1` | `@gojisim/web` | – |
-| `@eslint/js` | `^10.0.1` | – | `root` |
-| `@fontsource/anton` | `5.3.0` | `@gojisim/web` | – |
-| `@fontsource/bungee` | `5.3.0` | `@gojisim/web` | – |
-| `@fontsource/dela-gothic-one` | `5.3.0` | `@gojisim/web` | – |
-| `@fontsource/zen-kaku-gothic-new` | `5.3.1` | `@gojisim/web` | – |
-| `@playwright/test` | `^1.65.2` | – | `@gojisim/web` |
-| `@types/node` | `^26.6.11` | – | `root` |
-| `@types/react` | `^19.3.3` | – | `@gojisim/web` |
-| `@types/react-dom` | `^19.3.0` | – | `@gojisim/web` |
-| `@vitejs/plugin-react` | `^6.3.1` | – | `@gojisim/web` |
-| `esbuild` | `0.28.2` | – | `@gojisim/server` |
-| `eslint` | `^10.16.0` | – | `root` |
-| `eslint-config-prettier` | `^10.1.9` | – | `root` |
-| `fake-indexeddb` | `6.2.8` | – | `@gojisim/web` |
-| `globals` | `^17.15.0` | – | `root` |
-| `prettier` | `^3.10.2` | – | `root` |
-| `railway` | `3.20.3` | – | `root` |
-| `react` | `^19.3.1` | `@gojisim/web` | – |
-| `react-dom` | `^19.3.1` | `@gojisim/web` | – |
-| `sharp` | `^0.35.6` | `@gojisim/scraper` | – |
-| `socket.io` | `4.8.4` | `@gojisim/server` | – |
-| `socket.io-client` | `4.8.4` | `@gojisim/web` | `@gojisim/server` |
-| `tsx` | `^4.23.15` | – | `@gojisim/ability-survey`, `@gojisim/bots`, `@gojisim/discord-notes`, `@gojisim/release-notes`, `@gojisim/scraper`, `@gojisim/slack-watch`, `@gojisim/stress`, `@gojisim/web` |
-| `typescript` | `~6.0.3` | – | `root` |
-| `typescript-eslint` | `^8.74.0` | – | `root` |
-| `vite` | `^8.4.1` | – | `@gojisim/web` |
-| `vitest` | `^5.1.2` | – | `root` |
-| `zod` | `^4.6.7` | `@gojisim/cards`, `@gojisim/scraper`, `@gojisim/server` | – |
+| Dependency | Runtime in | Dev in |
+| --- | --- | --- |
+| `@axe-core/playwright` | – | `@gojisim/web` |
+| `@discord/embedded-app-sdk` | `@gojisim/web` | `@gojisim/server` |
+| `@dnd-kit/core` | `@gojisim/web` | – |
+| `@eslint/js` | – | `root` |
+| `@fontsource/anton` | `@gojisim/web` | – |
+| `@fontsource/bungee` | `@gojisim/web` | – |
+| `@fontsource/dela-gothic-one` | `@gojisim/web` | – |
+| `@fontsource/zen-kaku-gothic-new` | `@gojisim/web` | – |
+| `@playwright/test` | – | `@gojisim/web` |
+| `@types/node` | – | `root` |
+| `@types/react` | – | `@gojisim/web` |
+| `@types/react-dom` | – | `@gojisim/web` |
+| `@vitejs/plugin-react` | – | `@gojisim/web` |
+| `esbuild` | – | `@gojisim/server` |
+| `eslint` | – | `root` |
+| `eslint-config-prettier` | – | `root` |
+| `fake-indexeddb` | – | `@gojisim/web` |
+| `globals` | – | `root` |
+| `prettier` | – | `root` |
+| `railway` | – | `root` |
+| `react` | `@gojisim/web` | – |
+| `react-dom` | `@gojisim/web` | – |
+| `sharp` | `@gojisim/scraper` | – |
+| `socket.io` | `@gojisim/server` | – |
+| `socket.io-client` | `@gojisim/web` | `@gojisim/server` |
+| `tsx` | – | `@gojisim/ability-survey`, `@gojisim/bots`, `@gojisim/discord-notes`, `@gojisim/release-notes`, `@gojisim/scraper`, `@gojisim/slack-watch`, `@gojisim/stress`, `@gojisim/web` |
+| `typescript` | – | `root` |
+| `typescript-eslint` | – | `root` |
+| `vite` | – | `@gojisim/web` |
+| `vitest` | – | `root` |
+| `zod` | `@gojisim/cards`, `@gojisim/scraper`, `@gojisim/server` | – |
 
 ## Environment variables
 
@@ -224,6 +224,8 @@ Every variable the code reads (tests left out), by name only, and the files that
 | --- | --- |
 | `ADMIN_DISCORD_IDS` | `apps/server/src/admin.ts` |
 | `BOT_CHECK_DATE` | `.github/bot-check/plans.mjs`, `.github/bot-check/report.mjs` |
+| `BOT_CHECK_LEVEL` | `.github/bot-check/plans.mjs` |
+| `BOT_CHECK_TIMED` | `.github/bot-check/plans.mjs`, `.github/bot-check/report.mjs` |
 | `CARDS_DIR` | `apps/server/src/index.ts` |
 | `CHECK_DRY` | `.github/bot-check/report.mjs` |
 | `DEV` | `apps/web/src/decks/useDeckResults.ts` |
@@ -305,7 +307,7 @@ Every outside host the code names in a URL (tests left out), and where. Webhook 
 
 | Workflow | File | Triggers | Schedule (UTC) | Inputs | Secrets (names) |
 | --- | --- | --- | --- | --- | --- |
-| Bot check | `.github/workflows/bot-check.yml` | `workflow_dispatch` | – | `commit`, `set`, `offs`, `seed`, `id`, `change`, `pr`, `games`, `shadow`, `jobs`, `post`, `resume_run`, `date`, `private_ref` | `CHECK_ARTIFACT_KEY`, `PRIVATE_DEPLOY_KEY`, `RESULTS_UPLOAD_TOKEN`, `SLACK_DEV_WEBHOOK` |
+| Bot check | `.github/workflows/bot-check.yml` | `workflow_dispatch` | – | `commit`, `set`, `offs`, `seed`, `id`, `change`, `pr`, `games`, `shadow`, `jobs`, `post`, `resume_run`, `date`, `private_ref`, `timed`, `level` | `CHECK_ARTIFACT_KEY`, `PRIVATE_DEPLOY_KEY`, `RESULTS_UPLOAD_TOKEN`, `SLACK_DEV_WEBHOOK` |
 | CI | `.github/workflows/ci.yml` | `pull_request`, `push` | – | – | – |
 | Discord digest | `.github/workflows/discord-digest.yml` | `schedule`, `workflow_dispatch` | `5,20,35,50 * * * *` | `hours` | `DISCORD_BOT_TOKEN`, `SLACK_DIGEST_WEBHOOK` |
 | Discord post | `.github/workflows/discord-post.yml` | `workflow_dispatch` | – | `message`, `reply_to`, `mentions`, `edit_id`, `channel_id`, `reactions` | `DISCORD_BOT_TOKEN`, `DISCORD_BUGS_WEBHOOK` |

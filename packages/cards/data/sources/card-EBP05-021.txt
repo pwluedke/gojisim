@@ -1,0 +1,73 @@
+Card: EBP05-021 King Ghidorah (1972), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-021 (C): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1057
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1057
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-021ol.png
+  EBP05-021+ (P): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1058
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1058
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-021_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-021 official English text (verbatim, icons as on the card list):
+Whenever this card's ⁅怒り＠⁆ is increased, you may place 1 ⁅《キングギドラ》＠⁆ monster card from your discard pile under this card.
+As entered (icons mapped to our tokens):
+Whenever this card's [rage] is increased, you may place 1 [king-ghidorah] monster card from your discard pile under this card.
+
+EBP05-021+ official English text (verbatim, icons as on the card list):
+Whenever this card's ⁅怒り＠⁆ is increased, you may place 1 ⁅《キングギドラ》＠⁆ monster card from your discard pile under this card.
+As entered (icons mapped to our tokens):
+Whenever this card's [rage] is increased, you may place 1 [king-ghidorah] monster card from your discard pile under this card.
+
+Official card data (fields as served):
+{
+  "id": 1057,
+  "card_number": "EBP05-021",
+  "card_name": "King Ghidorah(1972)",
+  "card_kind": "Monster",
+  "rare": "C",
+  "color": "Green",
+  "grade": "Ⅲ",
+  "treat_1": "25000",
+  "treat_2": "",
+  "quality_1": "《King Ghidorah》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "Whenever this card's ⁅怒り＠⁆ is increased, you may place 1 ⁅《キングギドラ》＠⁆ monster card from your discard pile under this card.",
+  "step_icon": "2",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-021ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Gigan(1972)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1058,
+  "card_number": "EBP05-021+",
+  "card_name": "King Ghidorah(1972)",
+  "card_kind": "Monster",
+  "rare": "P",
+  "color": "Green",
+  "grade": "Ⅲ",
+  "treat_1": "25000",
+  "treat_2": "",
+  "quality_1": "《King Ghidorah》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "Whenever this card's ⁅怒り＠⁆ is increased, you may place 1 ⁅《キングギドラ》＠⁆ monster card from your discard pile under this card.",
+  "step_icon": "2",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-021_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Gigan(1972)",
+  "card_relation": "",
+  "note": ""
+}

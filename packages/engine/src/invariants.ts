@@ -1,7 +1,7 @@
 import { getLegalActions } from "./actions";
 import { destroyReplacements } from "./interpreter";
 import type { GameRecord } from "./record";
-import { isToken } from "./state";
+import { isToken, strategyAreaCards } from "./state";
 import type { CardInstance, GameState, PlayerState } from "./types";
 import { ZONE_NUMBERS } from "./types";
 import { getPlayerView } from "./view";
@@ -14,7 +14,7 @@ function cardsOf(player: PlayerState): CardInstance[] {
     ...player.hand,
     ...player.discard,
     ...ZONE_NUMBERS.flatMap((z) => player.zones[z].flat()),
-    ...player.strategyZones.flat().map((p) => p.card),
+    ...strategyAreaCards(player),
   ];
 }
 

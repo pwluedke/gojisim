@@ -1,0 +1,77 @@
+Card: EBP05-050 Godzilla (2026), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-050 (SR): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1115
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1115
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-050ol.png
+  EBP05-050+ (SSP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1116
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1116
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-050_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-050 official English text (verbatim, icons as on the card list):
+For each card named “Heat Ray” you have in play, this card gains +5000 counter power.
+⁅圧倒＠⁆ If you have 5 or more cards with ⁅《－0.0》＠⁆ in your discard pile, you can play this card from your hand with its rank reduced by 2. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card. After being played, this card is rank 8.)
+As entered (icons mapped to our tokens):
+For each card named “Heat Ray” you have in play, this card gains +5000 counter power.
+[dominate] If you have 5 or more cards with [minus-zero] in your discard pile, you can play this card from your hand with its rank reduced by 2. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card. After being played, this card is rank 8.)
+
+EBP05-050+ official English text (verbatim, icons as on the card list):
+For each card named “Heat Ray” you have in play, this card gains +5000 counter power.
+⁅圧倒＠⁆ If you have 5 or more cards with ⁅《－0.0》＠⁆ in your discard pile, you can play this card from your hand with its rank reduced by 2.
+As entered (icons mapped to our tokens):
+For each card named “Heat Ray” you have in play, this card gains +5000 counter power.
+[dominate] If you have 5 or more cards with [minus-zero] in your discard pile, you can play this card from your hand with its rank reduced by 2.
+
+Official card data (fields as served):
+{
+  "id": 1115,
+  "card_number": "EBP05-050",
+  "card_name": "Godzilla(2026)",
+  "card_kind": "Battle",
+  "rare": "SR",
+  "color": "White",
+  "grade": "⑧",
+  "treat_1": "10000",
+  "treat_2": "+",
+  "quality_1": "《Godzilla》",
+  "quality_2": "《MINUS ZERO》",
+  "quality_3": "",
+  "text": "For each card named “Heat Ray” you have in play, this card gains +5000 counter power.\n⁅圧倒＠⁆ If you have 5 or more cards with ⁅《－0.0》＠⁆ in your discard pile, you can play this card from your hand with its rank reduced by 2. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card. After being played, this card is rank 8.)",
+  "step_icon": "2",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-050ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1116,
+  "card_number": "EBP05-050+",
+  "card_name": "Godzilla(2026)",
+  "card_kind": "Battle",
+  "rare": "SSP",
+  "color": "White",
+  "grade": "⑧",
+  "treat_1": "10000",
+  "treat_2": "+",
+  "quality_1": "《Godzilla》",
+  "quality_2": "《MINUS ZERO》",
+  "quality_3": "",
+  "text": "For each card named “Heat Ray” you have in play, this card gains +5000 counter power.\n⁅圧倒＠⁆ If you have 5 or more cards with ⁅《－0.0》＠⁆ in your discard pile, you can play this card from your hand with its rank reduced by 2.",
+  "step_icon": "2",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-050_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}

@@ -112,6 +112,8 @@ const RULE_SWITCH: Record<string, string> = {
   "card rule 23b": "coverToken",
   "card rule 33": "landingZone8",
   "card rule 34": "landingIntoCounter",
+  "card rule 42": "pushCounterOnly",
+  "card rule 43": "keepPayoff",
   "card rule 36": "finalCounter",
   "card rule 35": "removalPrice",
   "card rule 24": "recurDiscard",
@@ -192,13 +194,17 @@ const RULE_TEXT: Record<string, string> = {
   "play rule 2":
     "Keep in your hand one monster card of each rank that can still be played on top of your monster for its ability: don't discard it for rage, pay for an invasion with it, or pay a discard cost with it while another card can pay.",
   "play rule 3":
-    "Discard for rage every monster card that play rule 2 doesn't keep, and don't end the turn while a monster card in your hand can still be discarded for rage.",
+    "Discard for rage every monster card that play rule 2 doesn't keep, and don't end the turn while a monster card in your hand can still be discarded for rage. A monster card you can play on top of your monster now is stacked instead: stacking gives the same rage.",
   "play rule 4":
     "Hold a strategy card that only adds counter power until it gives you enough counter power to counter the opponent's monster, then prefer playing it. While this turn's invasion can still be made, wait for the invasion first.",
   "play rule 5":
     "Play a battle card that works in the same column as the opponent's monster into that monster's column.",
   "play rule 6":
     "Play a battle card that gets a boost in a certain zone into that zone, but never away from an empty zone 8 of yours that the opponent's monster can reach next turn.",
+  "play rule 8":
+    "Don't spend a strategy card that only clears the opponent's battle cards from your monster's column (Heat Ray) while this turn's invasion can't win: one battle card in their zone 8 blocks the path again next turn.",
+  "play rule 9":
+    "Place battle cards by their job: a card with [revenge] where your own monster will crush it, other cards out of those zones, a second column card in the other zone of the opponent's monster's column when their invasion can win, and no card on top of one of yours that won't come back from the discard pile.",
   "play rule #195":
     "When the opponent's card offers to counter its own monster in exchange for a discard, pay with your cheapest card (one you can't play now) instead of declining.",
   "card rule 1":

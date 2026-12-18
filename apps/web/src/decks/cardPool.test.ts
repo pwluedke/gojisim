@@ -9,10 +9,13 @@ import {
   movieOf,
   NO_FILTER,
   NO_MOVIE,
+  SPOILER_SETS,
   setOf,
 } from "./cardPool";
 
 const pool = buildPool(getAllCards());
+/** What the empty filter lists: everything but the spoiler sets (Set 5 until it's ticked). */
+const unspoiled = pool.filter((e) => !SPOILER_SETS.includes(setOf(e)));
 const byNumber = (n: string) => pool.find((e) => e.deckCardNumber === n);
 
 describe("the Deckbuilder's card pool (#157)", () => {
@@ -38,7 +41,7 @@ describe("the Deckbuilder's card pool (#157)", () => {
   });
 
   it("no filter shows everything; search reads name, text and traits; words combine", () => {
-    expect(applyFilter(pool, NO_FILTER)).toHaveLength(pool.length);
+    expect(applyFilter(pool, NO_FILTER)).toHaveLength(unspoiled.length);
     const destoroyah = applyFilter(pool, { ...NO_FILTER, q: "destoroyah" });
     expect(destoroyah.length).toBeGreaterThan(0);
     expect(destoroyah.every((e) => e.search.includes("destoroyah"))).toBe(true);
@@ -94,7 +97,7 @@ describe("the Deckbuilder's card pool (#157)", () => {
     const oneStep = applyFilter(pool, { ...NO_FILTER, invasion: "1" });
     expect(oneStep.length).toBeGreaterThan(0);
     expect(oneStep.every((e) => e.card.invadeZones === 1)).toBe(true);
-    expect(oneStep.length + twoStep.length).toBe(pool.length);
+    expect(oneStep.length + twoStep.length).toBe(unspoiled.length);
     const burst = applyFilter(pool, { ...NO_FILTER, keyword: "burst" });
     expect(burst.length).toBeGreaterThan(0);
     expect(burst.every((e) => e.keywords.includes("burst"))).toBe(true);
@@ -173,7 +176,7 @@ describe("the Deckbuilder's card pool (#157)", () => {
 
   it("#452: sort by rank, ties by card number; the default keeps card number order", () => {
     const byRank = applyFilter(pool, { ...NO_FILTER, sort: "rank" });
-    expect(byRank).toHaveLength(pool.length);
+    expect(byRank).toHaveLength(unspoiled.length);
     for (let i = 1; i < byRank.length; i++) {
       const [a, b] = [byRank[i - 1]!, byRank[i]!];
       const ra = a.card.rank ?? Number.POSITIVE_INFINITY;
@@ -181,7 +184,7 @@ describe("the Deckbuilder's card pool (#157)", () => {
       expect(ra).toBeLessThanOrEqual(rb);
       if (ra === rb) expect(pool.indexOf(a)).toBeLessThan(pool.indexOf(b));
     }
-    expect(applyFilter(pool, NO_FILTER)).toEqual(pool);
+    expect(applyFilter(pool, NO_FILTER)).toEqual(unspoiled);
     // It sorts what the other filters leave.
     const red = applyFilter(pool, {
       ...NO_FILTER,
@@ -207,5 +210,36 @@ describe("the Deckbuilder's card pool (#157)", () => {
 
   it("finds a known card by number", () => {
     expect(byNumber("ESD01-001")?.card.name).toBeTruthy();
+  });
+
+  it("Set 5 (EBP05) is hidden until its set is ticked, and the URL shares a view with it on", () => {
+    const set5 = pool.filter((e) => setOf(e) === "EBP05");
+    expect(set5.length).toBeGreaterThan(0);
+    // Not listed by default, nor by a search or another filter alone.
+    expect(applyFilter(pool, NO_FILTER).some((e) => setOf(e) === "EBP05")).toBe(
+      false,
+    );
+    expect(
+      applyFilter(pool, { ...NO_FILTER, colors: ["Red"] }).some(
+        (e) => setOf(e) === "EBP05",
+      ),
+    ).toBe(false);
+    // Ticking it lists its cards.
+    const on = { ...NO_FILTER, sets: ["EBP05"] };
+    expect(applyFilter(pool, on)).toEqual(set5);
+    // The shared URL keeps it on, alongside other sets too.
+    expect(filterToQuery(on)).toBe("set=EBP05");
+    expect(filterFromQuery("?set=EBP05")).toEqual(on);
+    const both = filterFromQuery(
+      filterToQuery({ ...NO_FILTER, sets: ["EBP04", "EBP05"] }),
+    );
+    expect(applyFilter(pool, both).map(setOf).sort()).toEqual(
+      pool
+        .filter((e) => ["EBP04", "EBP05"].includes(setOf(e)))
+        .map(setOf)
+        .sort(),
+    );
+    // The Set filter still offers it.
+    expect(facets(pool).sets).toContain("EBP05");
   });
 });

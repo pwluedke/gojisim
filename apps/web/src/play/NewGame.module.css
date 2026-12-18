@@ -87,6 +87,13 @@ form.screen input[type="file"] {
 /* Seat: Human / Bot, at the head's right end. */
 .seatKind {
   margin-left: auto;
+  /* #664: P2's picker has a long option (Goldfish); it shrinks to fit a phone. */
+  min-width: 0;
+  max-width: 100%;
+}
+
+.seatKind select {
+  max-width: 100%;
 }
 
 /* One line of controls; it wraps rather than overflow. */

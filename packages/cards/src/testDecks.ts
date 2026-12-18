@@ -57,16 +57,20 @@ const colorLegal = (card: Card, rankOne: Card) =>
   card.colors.includes("White") ||
   card.colors.some((c) => rankOne.colors.includes(c));
 
+/** `buildTestDeck`'s "set" for a deck drawn from every set's cards (Dec 18, stress `--sets all`). */
+export const ALL_SETS = "ALL";
+
 /**
  * Builds a legal 54-card test deck from one set (6.1.1.1 to 6.1.1.5), choosing at random with
  * `seed`. Only base, English prints of that set are used; White cards of the set are allowed.
- * Throws with the reason if the set can't produce a legal deck.
+ * `ALL_SETS` draws from every set's cards. Throws with the reason if the set can't produce a
+ * legal deck.
  */
 export function buildTestDeck(set: string, seed: number | string): TestDeck {
   const random = rng(seed);
   const pool = getAllCards().filter(
     (c) =>
-      c.set === set &&
+      (set === ALL_SETS || c.set === set) &&
       c.parentId === null &&
       c.unknownFields["Language"] === undefined &&
       (c.type === "Monster" || c.type === "Battle" || c.type === "Strategy") &&

@@ -1,6 +1,10 @@
 import { readFileSync } from "node:fs";
 import { type NamedDeck, parseDeckList } from "@gojisim/cards/deck-lists";
-import { buildTestDeck } from "@gojisim/cards/test-decks";
+import {
+  ALL_SETS,
+  buildTestDeck,
+  getAllCards,
+} from "@gojisim/cards/test-decks";
 import { weightedChoice } from "@gojisim/bot";
 import {
   type Action,
@@ -34,6 +38,26 @@ export const PAIRINGS: readonly (readonly [string, string])[] = [
  * a deck list `file` (`--deck-file`, M12: Paul's local decks).
  */
 export type DeckSource = "random" | "official" | "file";
+
+/**
+ * Every set a random test deck can be built from (a rank I-IV monster chain, 50 legal cards), in
+ * set order: `--sets all` (Dec 18: the view-leak check across all cards, after ESD04-001's leak
+ * was found outside the starter sets CI played).
+ */
+export function allTestDeckSets(): string[] {
+  const sets = [...new Set(getAllCards().map((c) => c.set))].sort();
+  const built = sets.filter((set) => {
+    try {
+      buildTestDeck(set, "probe");
+      return true;
+    } catch {
+      return false;
+    }
+  });
+  // Decks drawn from every set too, so cards of sets too small for a deck of their own (ESD04's
+  // Destoroyah) are played.
+  return [...built, ALL_SETS];
+}
 
 /** Pairings that play every listed set against itself and the others, in turn (`--sets`). */
 export function pairingsFor(sets: readonly string[]): [string, string][] {

@@ -1,0 +1,73 @@
+Card: EBP05-033 Little Godzilla, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-033 (R): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1081
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1081
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-033ol.png
+  EBP05-033+ (SP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1082
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1082
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-033_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-033 official English text (verbatim, icons as on the card list):
+⁅進化７＠⁆ ⁅《ゴジラジュニア》＠⁆ (At the beginning of your main phase, you may play a rank 7 or lower ⁅《ゴジラジュニア》＠⁆ battle card from your deck by placing it on top of this card.)
+As entered (icons mapped to our tokens):
+[evolution-7] [godzilla-junior] (At the beginning of your main phase, you may play a rank 7 or lower [godzilla-junior] battle card from your deck by placing it on top of this card.)
+
+EBP05-033+ official English text (verbatim, icons as on the card list):
+⁅進化７＠⁆ ⁅《ゴジラジュニア》＠⁆
+As entered (icons mapped to our tokens):
+[evolution-7] [godzilla-junior]
+
+Official card data (fields as served):
+{
+  "id": 1081,
+  "card_number": "EBP05-033",
+  "card_name": "Little Godzilla",
+  "card_kind": "Battle",
+  "rare": "R",
+  "color": "Blue",
+  "grade": "④",
+  "treat_1": "3000",
+  "treat_2": "",
+  "quality_1": "《Little Godzilla》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "⁅進化７＠⁆ ⁅《ゴジラジュニア》＠⁆ (At the beginning of your main phase, you may play a rank 7 or lower ⁅《ゴジラジュニア》＠⁆ battle card from your deck by placing it on top of this card.)",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-033ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. SpaceGodzilla(1994)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1082,
+  "card_number": "EBP05-033+",
+  "card_name": "Little Godzilla",
+  "card_kind": "Battle",
+  "rare": "SP",
+  "color": "Blue",
+  "grade": "④",
+  "treat_1": "3000",
+  "treat_2": "",
+  "quality_1": "《Little Godzilla》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "⁅進化７＠⁆ ⁅《ゴジラジュニア》＠⁆",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-033_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. SpaceGodzilla(1994)",
+  "card_relation": "",
+  "note": ""
+}

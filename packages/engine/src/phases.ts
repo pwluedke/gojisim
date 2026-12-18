@@ -1,3 +1,4 @@
+import { isFreezeGuardOn } from "./freeze";
 import { getCardTraits, getTokenCard } from "@gojisim/cards";
 import {
   counterMonster,
@@ -25,10 +26,12 @@ import {
   getOpponent,
   getPlayer,
   newInstance,
+  releaseUnder,
   setRage,
   toDiscard,
 } from "./state";
 import type {
+  CardInstance,
   GameState,
   Phase,
   PlayerState,
@@ -64,7 +67,134 @@ function cloneValue<T>(value: T): T {
  */
 export function cloneState(state: GameState): GameState {
   const { cards, log, ...rest } = state;
+  return { ...fastCloneRest(rest), cards, log: log.slice() } as GameState;
+}
+
+/** The generic copy `cloneState` used before the fast one (kept for the fast copy's test). */
+export function cloneStateGeneric(state: GameState): GameState {
+  const { cards, log, ...rest } = state;
   return { ...cloneValue(rest), cards, log: log.slice() } as GameState;
+}
+
+/**
+ * Speed (Dec 17): the state's known shape copied by hand, the same result as `cloneValue` (keys in
+ * the same order, undefined values dropped). Players and their card lists, the bulk of a state,
+ * skip the generic walk; every other key goes through `cloneValue`. A key the fast copy doesn't
+ * know is copied the generic way, or throws under the freeze guard (`GOJISIM_FREEZE=1`, tests and
+ * the bot tools) so a new field gets its fast path or its test.
+ */
+const PLAYER_KEYS = new Set([
+  "id",
+  "zones",
+  "strategyZones",
+  "monsterDeck",
+  "invadingMonsterZone",
+  "monsterPosition",
+  "deck",
+  "hand",
+  "discard",
+  "rage",
+  "waitingStacks",
+]);
+const CARD_KEYS = new Set([
+  "instanceId",
+  "cardId",
+  "owner",
+  "statuses",
+  "playedVia",
+]);
+const CARD_LISTS = new Set([
+  "monsterDeck",
+  "invadingMonsterZone",
+  "deck",
+  "hand",
+  "discard",
+]);
+
+function unknownKey(where: string, key: string): void {
+  if (isFreezeGuardOn())
+    throw new Error(
+      `cloneState: ${where} has a key the fast copy doesn't know: ${key}`,
+    );
+}
+
+function copyCard(card: CardInstance): CardInstance {
+  // The common shape: exactly these three keys, in this order (the same object `cloneValue` makes).
+  let n = 0;
+  let plain = true;
+  for (const key in card) {
+    const expected =
+      n === 0 ? "instanceId" : n === 1 ? "cardId" : n === 2 ? "owner" : "";
+    if (key !== expected) {
+      plain = false;
+      break;
+    }
+    n++;
+  }
+  if (plain && n === 3)
+    return {
+      instanceId: card.instanceId,
+      cardId: card.cardId,
+      owner: card.owner,
+    };
+  const out: Record<string, unknown> = {};
+  for (const key in card) {
+    const v = (card as unknown as Record<string, unknown>)[key];
+    if (v === undefined) continue;
+    if (!CARD_KEYS.has(key)) unknownKey("a card", key);
+    out[key] = typeof v === "object" && v !== null ? cloneValue(v) : v;
+  }
+  return out as unknown as CardInstance;
+}
+
+function copyCards(cards: CardInstance[]): CardInstance[] {
+  const out = new Array<CardInstance>(cards.length);
+  for (let i = 0; i < cards.length; i++)
+    out[i] = copyCard(cards[i] as CardInstance);
+  return out;
+}
+
+function copyPlayer(player: PlayerState): PlayerState {
+  const out: Record<string, unknown> = {};
+  for (const key in player) {
+    const v = (player as unknown as Record<string, unknown>)[key];
+    if (v === undefined) continue;
+    if (!PLAYER_KEYS.has(key)) {
+      unknownKey("a player", key);
+      out[key] = cloneValue(v);
+    } else if (CARD_LISTS.has(key)) out[key] = copyCards(v as CardInstance[]);
+    else if (key === "zones") {
+      const zones: Record<string, CardInstance[][]> = {};
+      for (const zone in v as Record<string, CardInstance[][]>) {
+        const stacks = (v as Record<string, CardInstance[][] | undefined>)[
+          zone
+        ];
+        if (stacks === undefined) continue;
+        const copied = new Array<CardInstance[]>(stacks.length);
+        for (let i = 0; i < stacks.length; i++)
+          copied[i] = copyCards(stacks[i] as CardInstance[]);
+        zones[zone] = copied;
+      }
+      out[key] = zones;
+    } else out[key] = typeof v === "object" && v !== null ? cloneValue(v) : v;
+  }
+  return out as unknown as PlayerState;
+}
+
+function fastCloneRest<T extends object>(rest: T): T {
+  const out: Record<string, unknown> = {};
+  for (const key in rest) {
+    const v = (rest as Record<string, unknown>)[key];
+    if (v === undefined) continue;
+    if (key === "players") {
+      const players = v as PlayerState[];
+      const copied = new Array<PlayerState>(players.length);
+      for (let i = 0; i < players.length; i++)
+        copied[i] = copyPlayer(players[i] as PlayerState);
+      out[key] = copied;
+    } else out[key] = typeof v === "object" && v !== null ? cloneValue(v) : v;
+  }
+  return out as T;
 }
 
 function turnPlayer(state: GameState): PlayerState {
@@ -284,6 +414,7 @@ const STEP_RUNNERS: Record<Step, (state: GameState) => void> = {
           placedOnTurn: placement.placedOnTurn,
           instanceId: discarded.instanceId,
         });
+        releaseUnder(state, player, placement);
       }
       return placements.filter(stays);
     }) as PlayerState["strategyZones"];

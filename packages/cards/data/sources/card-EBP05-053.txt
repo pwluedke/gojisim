@@ -1,0 +1,113 @@
+Card: EBP05-053 Pulse of Destruction, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-053 (R): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1121
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1121
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-053ol.png
+  EBP05-053+ (SP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1122
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1122
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-053_2.png
+  EBP05-053++ (ACSSP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1123
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1123
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-053_3.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-053 official English text (verbatim, icons as on the card list):
+Reveal the rank Ⅳ card in your monster deck. If it has ⁅足２＠⁆ or ⁅君臨＠⁆, draw 1 card.
+⁅相手のターン中＠⁆ At the beginning of the counter phase, if your monster card is rank III or higher, has ⁅《－0.0》＠⁆, and has 3 or more ⁅怒り＠⁆, ⁅破壊＠⁆ 1 of your opponent's battle cards.
+As entered (icons mapped to our tokens):
+Reveal the rank Ⅳ card in your monster deck. If it has [invade-2] or [overlord], draw 1 card.
+[opponent-turn] At the beginning of the counter phase, if your monster card is rank III or higher, has [minus-zero], and has 3 or more [rage], [destroy] 1 of your opponent's battle cards.
+
+EBP05-053+ official English text (verbatim, icons as on the card list):
+Reveal the rank Ⅳ card in your monster deck. If it has ⁅足２＠⁆ or ⁅君臨＠⁆, draw 1 card.
+⁅相手のターン中＠⁆ At the beginning of the counter phase, if your monster card is rank III or higher, has ⁅《－0.0》＠⁆, and has 3 or more ⁅怒り＠⁆, ⁅破壊＠⁆ 1 of your opponent's battle cards.
+As entered (icons mapped to our tokens):
+Reveal the rank Ⅳ card in your monster deck. If it has [invade-2] or [overlord], draw 1 card.
+[opponent-turn] At the beginning of the counter phase, if your monster card is rank III or higher, has [minus-zero], and has 3 or more [rage], [destroy] 1 of your opponent's battle cards.
+
+EBP05-053++ official English text (verbatim, icons as on the card list):
+Reveal the rank Ⅳ card in your monster deck. If it has ⁅足２＠⁆ or ⁅君臨＠⁆, draw 1 card.
+⁅相手のターン中＠⁆ At the beginning of the counter phase, if your monster card is rank III or higher, has ⁅《－0.0》＠⁆, and has 3 or more ⁅怒り＠⁆, ⁅破壊＠⁆ 1 of your opponent's battle cards.
+As entered (icons mapped to our tokens):
+Reveal the rank Ⅳ card in your monster deck. If it has [invade-2] or [overlord], draw 1 card.
+[opponent-turn] At the beginning of the counter phase, if your monster card is rank III or higher, has [minus-zero], and has 3 or more [rage], [destroy] 1 of your opponent's battle cards.
+
+Official card data (fields as served):
+{
+  "id": 1121,
+  "card_number": "EBP05-053",
+  "card_name": "Pulse of Destruction",
+  "card_kind": "Strategy",
+  "rare": "R",
+  "color": "Red",
+  "grade": "5",
+  "treat_1": "",
+  "treat_2": "",
+  "quality_1": "《MINUS ZERO》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "Reveal the rank Ⅳ card in your monster deck. If it has ⁅足２＠⁆ or ⁅君臨＠⁆, draw 1 card.\n⁅相手のターン中＠⁆ At the beginning of the counter phase, if your monster card is rank III or higher, has ⁅《－0.0》＠⁆, and has 3 or more ⁅怒り＠⁆, ⁅破壊＠⁆ 1 of your opponent's battle cards.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-053ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1122,
+  "card_number": "EBP05-053+",
+  "card_name": "Pulse of Destruction",
+  "card_kind": "Strategy",
+  "rare": "SP",
+  "color": "Red",
+  "grade": "5",
+  "treat_1": "",
+  "treat_2": "",
+  "quality_1": "《MINUS ZERO》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "Reveal the rank Ⅳ card in your monster deck. If it has ⁅足２＠⁆ or ⁅君臨＠⁆, draw 1 card.\n⁅相手のターン中＠⁆ At the beginning of the counter phase, if your monster card is rank III or higher, has ⁅《－0.0》＠⁆, and has 3 or more ⁅怒り＠⁆, ⁅破壊＠⁆ 1 of your opponent's battle cards.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-053_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1123,
+  "card_number": "EBP05-053++",
+  "card_name": "Koichi Shikishima",
+  "card_kind": "Strategy",
+  "rare": "ACSSP",
+  "color": "Red",
+  "grade": "5",
+  "treat_1": "",
+  "treat_2": "",
+  "quality_1": "《MINUS ZERO》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "Reveal the rank Ⅳ card in your monster deck. If it has ⁅足２＠⁆ or ⁅君臨＠⁆, draw 1 card.\n⁅相手のターン中＠⁆ At the beginning of the counter phase, if your monster card is rank III or higher, has ⁅《－0.0》＠⁆, and has 3 or more ⁅怒り＠⁆, ⁅破壊＠⁆ 1 of your opponent's battle cards.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-053_3.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}

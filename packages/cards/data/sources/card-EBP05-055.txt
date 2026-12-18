@@ -1,0 +1,77 @@
+Card: EBP05-055 Final Battle, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-055 (SR): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1126
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1126
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-055ol.png
+  EBP05-055+ (SP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1127
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1127
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-055_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-055 official English text (verbatim, icons as on the card list):
+⁅破壊＠⁆ all of your opponent's battle cards in zones with numbers equal to or lower than the zone your monster card occupies.
+⁅圧倒＠⁆ You can play this card from your hand with its rank reduced by 2. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card.)
+As entered (icons mapped to our tokens):
+[destroy] all of your opponent's battle cards in zones with numbers equal to or lower than the zone your monster card occupies.
+[dominate] You can play this card from your hand with its rank reduced by 2. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card.)
+
+EBP05-055+ official English text (verbatim, icons as on the card list):
+⁅破壊＠⁆ all of your opponent's battle cards in zones with numbers equal to or lower than the zone your monster card occupies.
+⁅圧倒＠⁆ You can play this card from your hand with its rank reduced by 2.
+As entered (icons mapped to our tokens):
+[destroy] all of your opponent's battle cards in zones with numbers equal to or lower than the zone your monster card occupies.
+[dominate] You can play this card from your hand with its rank reduced by 2.
+
+Official card data (fields as served):
+{
+  "id": 1126,
+  "card_number": "EBP05-055",
+  "card_name": "Final Battle",
+  "card_kind": "Strategy",
+  "rare": "SR",
+  "color": "Red",
+  "grade": "8",
+  "treat_1": "",
+  "treat_2": "",
+  "quality_1": "《MINUS ZERO》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "⁅破壊＠⁆ all of your opponent's battle cards in zones with numbers equal to or lower than the zone your monster card occupies.\n⁅圧倒＠⁆ You can play this card from your hand with its rank reduced by 2. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card.)",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-055ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1127,
+  "card_number": "EBP05-055+",
+  "card_name": "Final Battle",
+  "card_kind": "Strategy",
+  "rare": "SP",
+  "color": "Red",
+  "grade": "8",
+  "treat_1": "",
+  "treat_2": "",
+  "quality_1": "《MINUS ZERO》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "⁅破壊＠⁆ all of your opponent's battle cards in zones with numbers equal to or lower than the zone your monster card occupies.\n⁅圧倒＠⁆ You can play this card from your hand with its rank reduced by 2.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-055_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}

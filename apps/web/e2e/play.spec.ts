@@ -37,8 +37,8 @@ test("the / menu reaches Play vs bot and Debug (no hotseat, M5h)", async ({
     page.getByRole("heading", { name: "Play vs bot" }),
   ).toBeVisible();
   await expect(page.getByTestId("seat-P1")).toHaveValue("human");
-  // P2 is always a bot: no Human option (M5h).
-  await expect(page.getByTestId("seat-P2")).toHaveAttribute("data-seat", "bot");
+  // P2 is a bot by default (#664: Human is the Goldfish choice).
+  await expect(page.getByTestId("seat-P2")).toHaveValue("bot");
   await expect(page.getByTestId("difficulty-value-P2")).toHaveText(
     "55 (Medium)",
   );

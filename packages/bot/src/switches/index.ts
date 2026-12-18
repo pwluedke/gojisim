@@ -20,9 +20,12 @@ import festRankTwoPush from "./festRankTwoPush";
 import festWall from "./festWall";
 import finalCounter from "./finalCounter";
 import hardSearch from "./hardSearch";
+import heatRayHold from "./heatRayHold";
 import invadeDisrupts from "./invadeDisrupts";
 import keepLowRank from "./keepLowRank";
+import keepPayoff from "./keepPayoff";
 import keepStrategy from "./keepStrategy";
+import kgCounterHold from "./kgCounterHold";
 import landingIntoCounter from "./landingIntoCounter";
 import landingZone8 from "./landingZone8";
 import modeBest from "./modeBest";
@@ -43,6 +46,11 @@ import noStackFresh from "./noStackFresh";
 import ownBehind from "./ownBehind";
 import ownCover from "./ownCover";
 import ownPath from "./ownPath";
+import passOverrideHold2001 from "./passOverrideHold2001";
+import passOverrideLine1 from "./passOverrideLine1";
+import passOverrideNoPlan from "./passOverrideNoPlan";
+import placeByJob from "./placeByJob";
+import pushCounterOnly from "./pushCounterOnly";
 import rageHoldLoose from "./rageHoldLoose";
 import rageOrStack from "./rageOrStack";
 import recognizer from "./recognizer";
@@ -71,6 +79,8 @@ import spacegPlan from "./spacegPlan";
 import spacegRage from "./spacegRage";
 import spacegZone from "./spacegZone";
 import stackEveryTurn from "./stackEveryTurn";
+import stackFirst from "./stackFirst";
+import stackFirstGam from "./stackFirstGam";
 import takeAfterYes from "./takeAfterYes";
 import tanglerBuild from "./tanglerBuild";
 import tanglerDiscard from "./tanglerDiscard";
@@ -111,6 +121,7 @@ import wranglerTagOut from "./wranglerTagOut";
 import wranglerV21 from "./wranglerV21";
 import wranglerV22 from "./wranglerV22";
 import wranglerV23 from "./wranglerV23";
+import zeroInvade from "./zeroInvade";
 
 export const SWITCHES = [
   activeInvading,
@@ -133,9 +144,12 @@ export const SWITCHES = [
   festWall,
   finalCounter,
   hardSearch,
+  heatRayHold,
   invadeDisrupts,
   keepLowRank,
+  keepPayoff,
   keepStrategy,
+  kgCounterHold,
   landingIntoCounter,
   landingZone8,
   modeBest,
@@ -156,6 +170,11 @@ export const SWITCHES = [
   ownBehind,
   ownCover,
   ownPath,
+  passOverrideHold2001,
+  passOverrideLine1,
+  passOverrideNoPlan,
+  placeByJob,
+  pushCounterOnly,
   rageHoldLoose,
   rageOrStack,
   recognizer,
@@ -184,6 +203,8 @@ export const SWITCHES = [
   spacegRage,
   spacegZone,
   stackEveryTurn,
+  stackFirst,
+  stackFirstGam,
   takeAfterYes,
   tanglerBuild,
   tanglerDiscard,
@@ -224,4 +245,5 @@ export const SWITCHES = [
   wranglerV21,
   wranglerV22,
   wranglerV23,
+  zeroInvade,
 ] as const;

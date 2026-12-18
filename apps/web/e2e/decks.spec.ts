@@ -247,3 +247,31 @@ test("#404: the hover preview opens on the side away from the card, so its + but
   await right.getByTestId("db-card-plus").click();
   await expect(right.getByTestId("db-card-copies")).toHaveText(/^1 \/ /);
 });
+
+test("Set 5 (EBP05) is hidden until its set is ticked; the URL shares a view with it on", async ({
+  page,
+}) => {
+  const numbers = () =>
+    page
+      .getByTestId("db-card")
+      .evaluateAll((els) => els.map((e) => e.getAttribute("data-card-number")));
+  await page.goto("/decks");
+  await expect(page.getByTestId("db-card").first()).toBeVisible();
+  expect((await numbers()).some((n) => n?.startsWith("EBP05-"))).toBe(false);
+  await expect(page.getByTestId("db-set-EBP05")).not.toBeChecked();
+
+  await page.getByTestId("db-set-EBP05").check();
+  await expect(page).toHaveURL(/set=EBP05/);
+  await expect
+    .poll(async () => (await numbers()).every((n) => n?.startsWith("EBP05-")))
+    .toBe(true);
+  expect((await numbers()).length).toBeGreaterThan(0);
+
+  // A shared link opens with Set 5 on.
+  await page.goto("/decks?set=EBP05");
+  await expect(page.getByTestId("db-set-EBP05")).toBeChecked();
+  await expect(page.getByTestId("db-card").first()).toHaveAttribute(
+    "data-card-number",
+    /^EBP05-/,
+  );
+});

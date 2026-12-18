@@ -4,7 +4,7 @@ import type { PlayerId } from "../game/session";
 
 /**
  * Who sits at the bottom of the board (M5a): the human seat against a bot; with two bots, P1.
- * `/play` has at most one human seat (M5h removed hotseat).
+ * #664: with two human seats (Goldfish), the player who decides now.
  */
 export function bottomPlayer(
   state: GameState,
@@ -13,7 +13,11 @@ export function bottomPlayer(
   const humans = (["P1", "P2"] as const).filter(
     (id) => seats[id].kind === "human",
   );
-  return humans.length === 1 ? (humans[0] as PlayerId) : "P1";
+  if (humans.length === 1) return humans[0] as PlayerId;
+  // #664 (Goldfish, one person playing both seats): the board turns to whoever decides now.
+  if (humans.length === 2)
+    return (state.pendingChoice?.player ?? state.turnPlayer) as PlayerId;
+  return "P1";
 }
 
 // The board model moved to the engine in M9a, so the head to head server builds the same board.

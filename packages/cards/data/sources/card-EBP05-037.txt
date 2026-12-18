@@ -1,0 +1,73 @@
+Card: EBP05-037 Destoroyah Flying Form, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-037 (R): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1089
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1089
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-037ol.png
+  EBP05-037+ (SP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1090
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1090
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-037_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-037 official English text (verbatim, icons as on the card list):
+If there is another ⁅《デストロイア》＠⁆ battle card in your zones, this card gains +3000 counter power.
+As entered (icons mapped to our tokens):
+If there is another [destoroyah] battle card in your zones, this card gains +3000 counter power.
+
+EBP05-037+ official English text (verbatim, icons as on the card list):
+If there is another ⁅《デストロイア》＠⁆ battle card in your zones, this card gains +3000 counter power.
+As entered (icons mapped to our tokens):
+If there is another [destoroyah] battle card in your zones, this card gains +3000 counter power.
+
+Official card data (fields as served):
+{
+  "id": 1089,
+  "card_number": "EBP05-037",
+  "card_name": "Destoroyah Flying Form",
+  "card_kind": "Battle",
+  "rare": "R",
+  "color": "Blue",
+  "grade": "⑥",
+  "treat_1": "5000",
+  "treat_2": "+",
+  "quality_1": "《Destoroyah》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "If there is another ⁅《デストロイア》＠⁆ battle card in your zones, this card gains +3000 counter power.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-037ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Destoroyah(1995)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1090,
+  "card_number": "EBP05-037+",
+  "card_name": "Destoroyah Flying Form",
+  "card_kind": "Battle",
+  "rare": "SP",
+  "color": "Blue",
+  "grade": "⑥",
+  "treat_1": "5000",
+  "treat_2": "+",
+  "quality_1": "《Destoroyah》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "If there is another ⁅《デストロイア》＠⁆ battle card in your zones, this card gains +3000 counter power.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-037_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Destoroyah(1995)",
+  "card_relation": "",
+  "note": ""
+}

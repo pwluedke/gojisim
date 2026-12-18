@@ -2,9 +2,15 @@ import type { TraceSink } from "./trace";
 import { getCardAbilities, getCardTraits } from "@gojisim/cards";
 import { evaluate } from "./evaluate";
 import {
+  hasRevenge,
+  invasionWinsNextTurn,
+  recursFromDiscard,
+} from "./cardRules";
+import {
   type Action,
   advanceToDecision,
   applyAction,
+  behind,
   type CardInstance,
   counterPowerOf,
   type GameState,
@@ -78,6 +84,8 @@ export interface RageOrStack {
 
 /** Rule 1's exception (Nov 18): GAM, whose deck discards its monster cards rather than stacking them. */
 export const GAM = "EBP01-073";
+/** GAM's play requirement: this many monster cards in your discard pile (#182). */
+export const GAM_MONSTERS = 8;
 
 /** The play rules' own switches, beside `collectorRage`. */
 export interface PlayRuleOptions {
@@ -89,10 +97,32 @@ export interface PlayRuleOptions {
   rageOrStack?: RageOrStack | undefined;
   /** `rageHoldLoose` (Paul, Dec 6): rule 2 doesn't hold a card from rage while your rage is under 2. */
   rageHoldLoose?: boolean;
+  /**
+   * `stackFirst` (Paul, Dec 14, R-85 #665): a monster card that can be stacked on your monster now
+   * isn't discarded for rage (stacking gives the same rage, 8.5.1.1).
+   */
+  stackFirst?: boolean;
+  /**
+   * `stackFirstGam` (Paul, Dec 14, R-85 #665): stack first holds in a GAM deck too, as Paul's rule
+   * reads; `false` brings back the GAM exception (rage discards until GAM's 8 monster cards).
+   */
+  stackFirstGam?: boolean;
+  /**
+   * `heatRayHold` (R-89 #672; a tester, Dec 15): a strategy that only destroys the opponent's
+   * battle cards in your monster's column gets a prior penalty while this turn's invasion can't win.
+   */
+  heatRayHold?: boolean;
+  /**
+   * `placeByJob` (R-90 #673; a tester, Dec 15): play rule 9 places battle cards by their job, as
+   * prior leans (see `placeByJobs`).
+   */
+  placeByJob?: boolean;
 }
 
 /** The prior bonus a rule-preferred root action gets, in evaluation units. */
 export const RULE_BONUS = 0.15;
+/** R-89 (#672): play rule 8's prior penalty, the size of the usual bonus. */
+export const HEAT_RAY_PENALTY = -RULE_BONUS;
 
 type Json = Record<string, unknown>;
 type Card = GameState["cards"][number];
@@ -101,6 +131,126 @@ const abilitiesOf = (card: Card | undefined): Json[] =>
   card
     ? (getCardAbilities(card.deckCardNumber).abilities as unknown as Json[])
     : [];
+
+/**
+ * R-89 (#672): a card whose every ability, when placed in a strategy zone, only destroys the
+ * opponent's battle cards in your monster's column (Heat Ray ESD01-016).
+ */
+export function columnClearer(card: Card | undefined): boolean {
+  const abilities = abilitiesOf(card);
+  if (abilities.length === 0) return false;
+  return abilities.every((ab) => {
+    const trigger = ab["trigger"] as Json | undefined;
+    const effects = ab["effects"] as Json[] | undefined;
+    if (trigger?.["on"] !== "placedInStrategyZone" || !effects?.length)
+      return false;
+    return effects.every((e) => {
+      const select = (e["target"] as Json | undefined)?.["select"] as
+        Json | undefined;
+      const zones = select?.["zones"] as Json | undefined;
+      return (
+        e["effect"] === "destroy" &&
+        select?.["owner"] === "opponent" &&
+        select["type"] === "Battle" &&
+        zones?.["relation"] === "sameColumnAs" &&
+        zones["of"] === "yourMonster"
+      );
+    });
+  });
+}
+
+/**
+ * R-89 (#672): whether your invasion this turn can win (5.13.1.1.2): your monster's zone plus the
+ * best invasion icon among the cards in your hand passes zone 8.
+ */
+export function invasionCanWinNow(
+  state: GameState,
+  me: GameState["players"][number],
+): boolean {
+  const at = me.monsterPosition;
+  if (at === null || at === undefined) return false;
+  const icon = Math.max(
+    0,
+    ...me.hand.map((c) => state.cards[c.cardId]?.invadeZones ?? 0),
+  );
+  return icon > 0 && at + icon >= 9;
+}
+
+/**
+ * R-90 (#673): the zones where your own monster crushes your battle cards (11.3.2-11.3.3): the
+ * zones an invasion this turn takes it into (up to the best icon in your hand, short of zone 8),
+ * and the zone behind it, which it steps back into when countered from zone 6 or beyond (5.15.1.1,
+ * 4.4.5.1).
+ */
+export function crushZones(state: GameState, me: PlayerState): Set<ZoneNumber> {
+  const at = me.monsterPosition;
+  const zones = new Set<ZoneNumber>();
+  if (at === null) return zones;
+  const icon = Math.max(
+    1,
+    ...me.hand.map((c) => state.cards[c.cardId]?.invadeZones ?? 0),
+  );
+  for (let z = at + 1; z <= Math.min(at + icon, 7); z++)
+    zones.add(z as ZoneNumber);
+  const back = behind(at);
+  if (back !== null) zones.add(back);
+  return zones;
+}
+
+/**
+ * Play rule 9 (R-90 #673, `placeByJob`; a tester, Dec 15), all prior leans:
+ * 1. a [revenge] card (Dorat) is favored in a crush zone: its revenge fires when your own monster
+ *    crushes it (11.3.3);
+ * 2. any other battle card is leaned against in a crush zone (crushed for nothing);
+ * 3. against an invasion that can win next turn, with one of your column cards (e.g. Mecha-King
+ *    Ghidorah EBP02-068: "they cannot invade") already in their monster's column, a second column
+ *    card is favored in that column's other, empty zone (4.4.5.4: your 3 and 8 with their 8). A
+ *    single-target removal then can't open the way; only a column wipe can;
+ * 4. a battle card onto one of yours that doesn't come back from the discard pile is leaned against:
+ *    the overload destroys the one under it (11.5.1).
+ */
+function placeByJobs(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerState,
+  opponent: PlayerState,
+  monster: (a: Action) => Card | undefined,
+  favor: (a: Action) => void,
+  lean: (a: Action) => void,
+): void {
+  const crush = crushZones(state, me);
+  const oppAt = opponent.monsterPosition;
+  const inTheirColumn = (zone: ZoneNumber) =>
+    oppAt !== null &&
+    sameColumn({ player: me.id, zone }, { player: opponent.id, zone: oppAt });
+  const topIn = (zone: ZoneNumber) => {
+    const stack = me.zones[zone].at(-1);
+    return stack ? cardOf(state, topOf(stack)) : undefined;
+  };
+  const columnHeld =
+    oppAt !== null &&
+    invasionWinsNextTurn(state, me.id) &&
+    ([1, 2, 3, 4, 5, 6, 7, 8] as ZoneNumber[]).some(
+      (z) => inTheirColumn(z) && columnCard(topIn(z)),
+    );
+  for (const a of actions) {
+    if (a.type !== "playBattle") continue;
+    const card = monster(a);
+    if (!card) continue;
+    const under = topIn(a.zone);
+    if (columnHeld && !under && columnCard(card) && inTheirColumn(a.zone)) {
+      favor(a);
+      continue;
+    }
+    if (under && isBattle(under) && !recursFromDiscard(under.deckCardNumber)) {
+      lean(a);
+      continue;
+    }
+    if (a.zone === 8 || !crush.has(a.zone)) continue;
+    if (hasRevenge(card.deckCardNumber)) favor(a);
+    else lean(a);
+  }
+}
 
 /** Every object nested anywhere in an ability (conditions sit at several depths). */
 function nested(value: unknown, out: Json[] = []): Json[] {
@@ -367,6 +517,37 @@ export interface RuleVerdict {
 }
 
 /** The play rules on the root's actions for `player` (#175). */
+/**
+ * Play rule 3, stack first (Paul, Dec 14, R-85 #665, `stackFirst`): the rage discards of monster
+ * cards that can be played on top of your monster now (stacking gives the same rage, 8.5.1.1). With
+ * `gamException`, a GAM deck keeps them until its discard pile holds GAM's 8 monster cards (the
+ * caller passes it only while `stackFirstGam` is off). Card rule 9 doesn't free
+ * these either: the stack makes the same counter power.
+ */
+export function stackFirstRage(
+  state: GameState,
+  actions: readonly Action[],
+  player: PlayerId,
+  gamException: boolean,
+): Set<Action> {
+  const me = state.players.find((p) => p.id === player);
+  if (!me) return new Set();
+  const fed =
+    me.discard.filter((c) => cardOf(state, c)?.type === "Monster").length >=
+    GAM_MONSTERS;
+  if (gamException && !fed) return new Set();
+  return new Set(
+    actions.filter(
+      (a) =>
+        a.type === "gainRage" &&
+        actions.some(
+          (b) =>
+            b.type === "playMonster" && b.cardInstanceId === a.cardInstanceId,
+        ),
+    ),
+  );
+}
+
 export function applyRules(
   state: GameState,
   actions: readonly Action[],
@@ -383,12 +564,16 @@ export function applyRules(
     gam = false,
     rageOrStack,
     rageHoldLoose = false,
+    stackFirst = false,
+    stackFirstGam = false,
+    heatRayHold = false,
+    placeByJob = false,
   } = options;
   const killed = new Set<Action>();
   // #478: each kill and bonus remembers its rule, reported once the verdict stands.
   const byRule: {
     id: string;
-    effect: "removed" | "favored";
+    effect: "removed" | "favored" | "against";
     action: Action;
   }[] = [];
   const kill = (a: Action, id: string) => {
@@ -409,13 +594,13 @@ export function applyRules(
     if (trace) {
       const groups = new Map<string, Action[]>();
       for (const n of byRule)
-        if (alive || n.effect === "favored") {
+        if (alive || n.effect !== "removed") {
           const k = `${n.effect}\u0000${n.id}`;
           groups.set(k, [...(groups.get(k) ?? []), n.action]);
         }
       for (const [k, list] of groups) {
         const [effect, id] = k.split("\u0000") as [
-          "removed" | "favored",
+          "removed" | "favored" | "against",
           string,
         ];
         trace.rule(id, effect, list);
@@ -468,6 +653,10 @@ export function applyRules(
   const add = (a: Action, id: string) => {
     bonus.set(keyOf(a), RULE_BONUS);
     byRule.push({ id, effect: "favored", action: a });
+  };
+  const against = (a: Action, id: string, size: number) => {
+    bonus.set(keyOf(a), size);
+    byRule.push({ id, effect: "against", action: a });
   };
 
   // Rule 2: a held card isn't paid for rage, nor for an invasion while another card can pay.
@@ -533,6 +722,20 @@ export function applyRules(
     )
   )
     for (const a of actions) if (a.type === "pass") kill(a, "play rule 3");
+  // Rule 3, stack first (Paul, Dec 14, R-85 #665, `stackFirst`): stacking gives a rage too
+  // (8.5.1.1), as a rage discard does (8.4.1), and keeps the card's rank and abilities in play. So a
+  // monster card that can be played on top of your monster now isn't discarded for rage, even when
+  // that rage stops the opponent's counter (the stack gives the same rage). With `stackFirstGam`
+  // off, a GAM deck still feeds its discard pile until it holds GAM's 8 monster cards (the KG
+  // guide's early rage); on (Paul's rule as written), a GAM deck stacks first from turn 1.
+  if (stackFirst)
+    for (const a of stackFirstRage(
+      state,
+      actions,
+      player,
+      gam && !stackFirstGam,
+    ))
+      kill(a, "play rule 3");
   // Rule 4: a counter-only strategy is held while the counter isn't made, even with the others
   // still playable (a prune); when it is made, playing it is preferred (a prior: early on, the
   // search may still build the board first). #189: while the turn's invasion is still
@@ -598,5 +801,22 @@ export function applyRules(
     if (exposed && a.zone !== 8) continue;
     add(a, "play rule 6");
   }
+  // Rule 8 (R-89 #672, `heatRayHold`): a strategy that only clears the opponent's battle cards from
+  // your monster's column (Heat Ray ESD01-016) is leaned against while this turn's invasion can't
+  // win: the path it opens is blocked again by one battle card in their zone 8 next turn.
+  if (heatRayHold && !invasionCanWinNow(state, me))
+    for (const a of actions)
+      if (a.type === "activateStrategy" && columnClearer(monster(a)))
+        against(a, "play rule 8", HEAT_RAY_PENALTY);
+  if (placeByJob)
+    placeByJobs(
+      state,
+      actions,
+      me,
+      opponent,
+      monster,
+      (a) => add(a, "play rule 9"),
+      (a) => against(a, "play rule 9", -RULE_BONUS),
+    );
   return verdict();
 }

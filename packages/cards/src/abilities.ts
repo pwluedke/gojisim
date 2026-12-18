@@ -3,6 +3,7 @@ import ebp01 from "../data/abilities/EBP01.json";
 import ebp02 from "../data/abilities/EBP02.json";
 import ebp03 from "../data/abilities/EBP03.json";
 import ebp04 from "../data/abilities/EBP04.json";
+import ebp05 from "../data/abilities/EBP05.json";
 import esc01 from "../data/abilities/ESC01.json";
 import fc01 from "../data/abilities/FC01.json";
 import esd01 from "../data/abilities/ESD01.json";
@@ -133,7 +134,15 @@ export const SelectorSchema = z.strictObject({
   rank: z
     .strictObject({
       op: OpSchema,
-      value: z.union([z.number().int(), ValueRefSchema]),
+      /** A number, a bound card's value, or a zone number (EBP05-045: "equal to the number of
+       * the zone this card occupies"). */
+      value: z.union([
+        z.number().int(),
+        ValueRefSchema,
+        z.strictObject({ zoneOf: z.enum(["this", "yourMonster"]) }),
+      ]),
+      /** Compare the printed ("original") rank, not the modified one (EBP05-045, 10.8.1). */
+      printed: z.literal(true).optional(),
     })
     .optional(),
   zones: ZoneSetSchema.optional(),
@@ -147,6 +156,10 @@ export const SelectorSchema = z.strictObject({
   nameIncludes: z.string().min(1).optional(),
   /** At least one listed trait must be present ("[gigan] or [megalon]"). */
   anyTraits: z.array(z.string().min(1)).min(1).optional(),
+  /** #693: none of the listed traits ("battle cards that do not have [godzilla]", EBP05-005). */
+  notTraits: z.array(z.string().min(1)).min(1).optional(),
+  /** #693: the card has at least one trait, whatever it is ("a strategy card with a trait"). */
+  hasTrait: z.literal(true).optional(),
   /** The number on the card's invasion icon ("a card with [invade-2]"). */
   invadeIcon: z.number().int().nonnegative().optional(),
   /** With `area: "under"`: only cards in the stack of this card ("under this card", E4). */
@@ -181,7 +194,14 @@ const AmountReadSchema = z.union([
    * The number of the zone this card occupies (ESD03-004, ESD05-001): its zone on the field, or
    * the zone its master's monster occupies for an invading monster card (3.2.3.1).
    */
-  z.strictObject({ zoneOf: z.literal("this") }),
+  /** EBP05-061: "the number of the zone your monster card occupies" (`yourMonster`). */
+  z.strictObject({ zoneOf: z.enum(["this", "yourMonster"]) }),
+  /**
+   * #693 (EBP05-044): the counter power of the closest opponent's battle card in this card's
+   * column: of the two opponent zones in the column (4.4.5.4), the higher-numbered one, next to
+   * the centre line (4.4.5.5.1), else the other; 0 with neither. Rulings to confirm Q46.
+   */
+  z.strictObject({ closestColumnCounterPower: z.literal(true) }),
   /** Per zone of a player's with no card, not counting the zone their monster occupies. */
   z.strictObject({
     unoccupiedZonesOf: PlayerRefSchema,
@@ -331,6 +351,16 @@ export const TriggerSchema = z.discriminatedUnion("on", [
     whose: PlayerRefSchema,
   }),
   /**
+   * #693 (EBP05-046): that player draws one or more cards by an effect, of a card of `bySourceType`
+   * when given; `countAs` binds how many were drawn (a number, for `boundCount`).
+   */
+  z.strictObject({
+    on: z.literal("drew"),
+    whose: PlayerRefSchema,
+    bySourceType: z.enum(["Monster", "Battle", "Strategy"]).optional(),
+    countAs: z.string().min(1).optional(),
+  }),
+  /**
    * The cards a custom handler linked (EBP04-067 and its token) are no longer all in the zones
    * they were linked in. Only the link puts this ability into standby, never an event.
    */
@@ -340,6 +370,11 @@ export const TriggerSchema = z.discriminatedUnion("on", [
    * (duplicate card processing, Q17). Written as the `revenge` keyword in data.
    */
   z.strictObject({ on: z.literal("revenge") }),
+  /**
+   * #693 (EBP05-058): this strategy card left its strategy zone with cards under it. Fires from
+   * every way out (discard at 7.2.3, destroy, check timing, an effect moving it).
+   */
+  z.strictObject({ on: z.literal("leftStrategyZone") }),
 ]);
 export type Trigger = z.infer<typeof TriggerSchema>;
 
@@ -463,7 +498,7 @@ export type Effect =
   | {
       effect: "setRage";
       player: EffectPlayer;
-      value: number;
+      value: number | { half: "up" };
       as?: string | undefined;
     }
   | {
@@ -501,6 +536,24 @@ export type Effect =
       effect: "draw";
       player: EffectPlayer;
       count: Amount;
+      as?: string | undefined;
+    }
+  | { effect: "placeStacksUnder"; target: Selector }
+  | { effect: "playStacksFromUnder" }
+  | {
+      effect: "returnHandToDeck";
+      player: EffectPlayer;
+      as?: string | undefined;
+    }
+  | {
+      effect: "drawUpTo";
+      player: EffectPlayer;
+      size: number;
+      as?: string | undefined;
+    }
+  | {
+      effect: "revealMonsterDeck";
+      rank: number;
       as?: string | undefined;
     }
   | {
@@ -748,7 +801,14 @@ export const EffectSchema: z.ZodType<Effect> = z.lazy(() =>
     z.strictObject({
       effect: z.literal("setRage"),
       player: EffectPlayerSchema,
-      value: z.number().int().nonnegative(),
+      /**
+       * A number, or `{ half: "up" }`: half that player's current rage, rounded up ("becomes half
+       * its current value, rounded up", EBP05-062).
+       */
+      value: z.union([
+        z.number().int().nonnegative(),
+        z.strictObject({ half: z.literal("up") }),
+      ]),
       ...asField,
     }),
     z.strictObject({
@@ -803,6 +863,45 @@ export const EffectSchema: z.ZodType<Effect> = z.lazy(() =>
       effect: z.literal("draw"),
       player: EffectPlayerSchema,
       count: AmountSchema,
+      ...asField,
+    }),
+    /**
+     * #693: every card in the player's hand goes into their deck, which is then shuffled (5.3).
+     * The cards stay hidden: only how many is logged (EBP05-054).
+     */
+    /**
+     * #693 (EBP05-058): the target battle cards' whole stacks go under this strategy card, in
+     * order (3.2.2, 3.2.4), as new cards (4.1.4); a battle token disappears (9.1.4.2).
+     */
+    z.strictObject({
+      effect: z.literal("placeStacksUnder"),
+      target: SelectorSchema,
+    }),
+    /**
+     * #693 (EBP05-058): each stack that was under this strategy card when it left is played, as
+     * it is, in a zone of its owner's choosing (5.11.1); the top card's [enter] triggers, and an
+     * occupied zone overloads (11.5.1).
+     */
+    z.strictObject({ effect: z.literal("playStacksFromUnder") }),
+    z.strictObject({
+      effect: z.literal("returnHandToDeck"),
+      player: EffectPlayerSchema,
+      ...asField,
+    }),
+    /** #693: "draws cards until they have N cards in their hand" (5.4.2, EBP05-054). */
+    z.strictObject({
+      effect: z.literal("drawUpTo"),
+      player: EffectPlayerSchema,
+      size: z.number().int().positive(),
+      ...asField,
+    }),
+    /**
+     * #693: reveal the card of this rank in your monster deck to both players (5.10) and bind it
+     * with `as` (EBP05-053: "Reveal the rank IV card in your monster deck. If it has ...").
+     */
+    z.strictObject({
+      effect: z.literal("revealMonsterDeck"),
+      rank: z.number().int().min(1).max(4),
       ...asField,
     }),
     z.strictObject({
@@ -1152,10 +1251,23 @@ export const ModifierSchema = z.union([
   }),
   /** M1: the target's counter power is not added in the counter phase (5.16.1). */
   z.strictObject({ flag: z.literal("cannotEngage"), target: SelectorSchema }),
-  /** M1: the target cannot be destroyed by the opponent's effects (5.12). */
+  /**
+   * M1: the target cannot be destroyed by the opponent's effects (5.12). #693: with `bySourceType`,
+   * only by the effects of the opponent's cards of that type ("monster card's effects", EBP05-040).
+   */
   z.strictObject({
     flag: z.literal("cannotBeDestroyedByOpponent"),
     target: SelectorSchema,
+    bySourceType: z.enum(["Monster", "Battle", "Strategy"]).optional(),
+  }),
+  /**
+   * #693: `player`'s discard pile can't be returned to their deck by their opponent's effects
+   * (of cards of `bySourceType`): such an effect only shuffles (EBP05-020).
+   */
+  z.strictObject({
+    flag: z.literal("discardStays"),
+    player: PlayerRefSchema,
+    bySourceType: z.enum(["Monster", "Battle", "Strategy"]).optional(),
   }),
   /**
    * E13: a monster that cannot be countered by `atOrBelow` or lower counter power (7.4.3); with
@@ -1180,9 +1292,45 @@ export const ModifierSchema = z.union([
     player: PlayerRefSchema,
     phase: PhaseSchema,
   }),
+  /**
+   * #693: the target monster's [rage] cannot be reduced below `value` (EBP05-005): an effect that
+   * would lower it further leaves it at `value` (1.3.3).
+   */
+  z.strictObject({
+    flag: z.literal("rageFloor"),
+    target: SelectorSchema,
+    value: z.number().int().positive(),
+  }),
+  /**
+   * #693: hand cards `what` picks may be played on top of the target battle card (3.2.5),
+   * ignoring their rank, from the main phase play (8.2): the host grants the play (EBP05-031).
+   */
+  z.strictObject({
+    flag: z.literal("hostsOnTopPlay"),
+    target: SelectorSchema,
+    what: SelectorSchema,
+  }),
+  /**
+   * #693: the target battle card doesn't move: effects that move or swap battle cards leave it
+   * where it is; it can still be destroyed (EBP05-044).
+   */
+  z.strictObject({ flag: z.literal("cannotMove"), target: SelectorSchema }),
+  /**
+   * #693: the target cards lose their abilities while this is in force (EBP05-060: "[opponent-turn]
+   * Your [godzilla] monster cards lose their abilities"), keywords included.
+   */
+  z.strictObject({ flag: z.literal("losesAbilities"), target: SelectorSchema }),
   /** M1: the target monster can't be moved by its opponent's effects; a counter still moves it. */
   z.strictObject({
     flag: z.literal("cannotBeMovedByOpponent"),
+    target: SelectorSchema,
+  }),
+  /**
+   * #693: the target monster doesn't advance by its opponent's effects (EBP05-012); it can still
+   * retreat or be moved behind, and its own invasions and end phase advance are unchanged.
+   */
+  z.strictObject({
+    flag: z.literal("cannotBeAdvancedByOpponent"),
     target: SelectorSchema,
   }),
   /** M1: the target strategy card isn't sent to the discard pile at 7.2.3 (EBP04-089, like Base). */
@@ -1253,6 +1401,11 @@ export const KeywordAbilitySchema = z.discriminatedUnion("name", [
     name: z.literal("buddy"),
     traits: z.array(z.string().min(1)).min(1).optional(),
   }),
+  /**
+   * [overlord] (official glossary, Dec 17, 2026): "no further monster cards can be played as your
+   * invading monster" while this card is it. The printed icon counts for cards without data.
+   */
+  z.strictObject({ name: z.literal("overlord") }),
   z.strictObject({
     name: z.literal("resonance"),
     colors: z.array(z.enum(["Red", "Blue", "Green", "White"])).min(2),
@@ -1274,6 +1427,11 @@ export const AbilitySchema = z.discriminatedUnion("kind", [
     condition: ConditionSchema.optional(),
     optional: z.boolean().optional(),
     cost: CostSchema.optional(),
+    /**
+     * #693: "This ability activates only once per turn" (EBP05-013): it doesn't trigger again
+     * once it has resolved this turn, or while it waits in standby.
+     */
+    oncePerTurn: z.literal(true).optional(),
     effects: z.array(EffectSchema).min(1),
   }),
   z.strictObject({
@@ -1439,6 +1597,7 @@ export const ABILITY_FILES: Record<string, unknown> = {
   FC01: fc01,
   PR: pr,
   ESD05: esd05,
+  EBP05: ebp05,
 };
 
 let loaded: Map<string, CardAbilities> | null = null;
@@ -1482,11 +1641,17 @@ export function registerAbilities(raw: unknown): number {
 
 /** A card's abilities by `deckCardNumber`. A card with no entry is `manual` with no abilities. */
 export function getCardAbilities(deckCardNumber: string): CardAbilities {
-  return (
-    loadAbilities().get(deckCardNumber) ?? {
-      deckCardNumber,
-      status: "manual",
-      abilities: [],
-    }
-  );
+  const map = loadAbilities();
+  const found = map.get(deckCardNumber);
+  if (found) return found;
+  // A card with no ability entry: one empty entry per number (the search asks for it often).
+  let empty = manualEntries.get(deckCardNumber);
+  if (!empty) {
+    empty = { deckCardNumber, status: "manual", abilities: [] };
+    manualEntries.set(deckCardNumber, empty);
+  }
+  return empty;
 }
+
+/** The empty entries `getCardAbilities` hands out for cards with no ability entry, by number. */
+const manualEntries = new Map<string, CardAbilities>();

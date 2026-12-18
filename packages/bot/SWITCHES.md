@@ -127,6 +127,11 @@ Card rule 36: when the opponent's monster deck is empty, countering their monste
 Default 1 · built · from #658
 
 Hard's search (#658): from Hard up (difficulty 90+), three times the searches (3,000 at 100) and a 3 s cap per decision instead of 1 s. In a fixed-count check 3,000 beat 1,000 by 100 to 85 of 168; on a desktop a decision then stops at about 1,700 searches (the cap), so a bot turn thinks about 9–12 s. Easy and Medium don't change.
+### `heatRayHold`
+
+Default 1 · built · from #672
+
+Play rule 8: a strategy card that only destroys the opponent's battle cards in your monster's column (Heat Ray ESD01-016) gets a prior penalty (a lean against, not a removal) while this turn's invasion can't win (your monster's zone plus the best invasion icon in your hand doesn't pass zone 8). The path it clears is blocked again by one battle card in their zone 8 next turn. From a tester's Bad Bot! report (Level 100 Ghidorat, Heat Ray toward an invasion from zone 7) and the misplay study's Heat Ray spots.
 
 ### `invadeDisrupts`
 
@@ -140,11 +145,23 @@ Default 1 · built · from #326
 
 Card rule 28: when you discard from your hand (5.7.1, 5.7.2), don't discard your only copy of a lower-rank monster card while a higher-rank monster card or a spare copy of a monster card can go instead. A card that plays itself back from the discard pile (card rule 24) goes first.
 
+### `keepPayoff`
+
+Default 1 · built · from #503
+
+Card rule 43, don't pay costs with your payoff card (every deck): a payoff card isn't paid for an invasion, discarded for rage, or picked for a discard cost while another card can pay, unless that invasion wins now. A payoff card is a counter-only strategy (its only effects add counter power, as God of Destruction's Counterattack EBP02-072 or Godzilla vs. Destoroyah EBP01-062), or the last copy you can still get of a card such a strategy in your decklist names in its condition, while that condition isn't met on your field (a Destoroyah battle card for Godzilla vs. Destoroyah). Generalizes the SpaceG plan's rules 5 and 7 and the Tangler plan's rule 6.
+
 ### `keepStrategy`
 
 Default 1 · built · from #353
 
 Card rule 27: when you discard from your hand (5.7.1, 5.7.2), don't discard a strategy card while you could discard a battle card that you can't play this turn or next turn (its rank is more than 2 above the zone of the opponent's monster).
+
+### `kgCounterHold`
+
+Default 1 · built · from #669
+
+Card rule 20 holds back against a deck with Thousand-Year Dragon King Ghidorah EBP03-029: the bot isn't forced to build enough counter power to counter the opponent's monster unless their invasion next turn could win the game. Counter power on the board early lets them choose when they are countered up a rank, and their rank IV clears the field. The search still may build it. From a tester's Bad Bot! report (Level 100 Ghidorat, Desghidorah to zone 1 on turn 4).
 
 ### `landingIntoCounter`
 
@@ -265,6 +282,36 @@ Card rule 23: don't play a battle card on top of one of your own battle cards wh
 Default 1 · built · from #304
 
 Card rule 21: don't play a battle card into the next two zones your own monster will move into (its advance or invasion would crush the card there) while it can legally be played into an empty zone outside them. [revenge] cards are the exception.
+
+### `passOverrideHold2001`
+
+Default 0 · measured · from #682
+
+After the search: if the bot's pick sits on a move the Wrangler plan's hold on Godzilla (2001) (kept out of rage while their GAM can reset rage) argued against, and that move's search value beats the pick's by 0.10 or more with 30 visits or more, the bot plays it instead. The plan's head start for the other moves stays (the Wrangler plan needs it, #681). From the misplay study 2 (g13-vs-g14/game-11 --at 93: pass -0.67 vs the 2001's rage discard -0.51).
+
+### `passOverrideLine1`
+
+Default 0 · measured · from #682
+
+After the search: if the bot's pick sits on a move the Wrangler plan's Line 1 (it doesn't race: it argues against an invasion that doesn't win) argued against, and that move's search value beats the pick's by 0.10 or more with 30 visits or more, the bot plays it instead. The plan's head start for the other moves stays (the Wrangler plan needs it, #681). From the misplay study 2 (g08-vs-g09/game-0 --at 116: pass -0.20 vs invade -0.02).
+
+### `passOverrideNoPlan`
+
+Default 1 · built · from #682
+
+After the search: if the bot's pick sits on a move the no-plan play's rule 2 (an invasion that doesn't win waits) argued against, and that move's search value beats the pick's by 0.10 or more with 30 visits or more, the bot plays it instead. The plan's head start for the other moves stays (the Wrangler plan needs it, #681). From the misplay study 2 (4 no-plan spots, e.g. g12-vs-g13/game-8 --at 17: pass -0.23 vs invade -0.03).
+
+### `placeByJob`
+
+Default 1 · built · from #673
+
+Play rule 9, battle cards placed by their job, as leans (never removals): a card with [revenge] (Dorat) is favored in a zone your own monster will crush it in (the zones an invasion this turn reaches, or the zone behind it that it steps back into when countered); any other battle card is leaned against there; against an invasion that can win next turn with your zone 8 blocked, a second column card (Mecha-King Ghidorah EBP02-068: they cannot invade) is favored in the other zone of their monster's column (your zone 3 behind zone 8), so a single-target removal can't open the way; and a battle card on top of one of yours that doesn't come back from the discard pile is leaned against (the overload destroys it, 11.5.1). From a tester's Bad Bot! reports (Level 100 Ghidorat, turns 10 and 14).
+
+### `pushCounterOnly`
+
+Default 1 · built · from #503
+
+Card rule 42, push only when the counter comes the same turn (every deck): a push strategy (from the card data: placed in a strategy zone, it moves the opponent's monster, as Godzilla Landing EBP01-030 or The Slithering Disaster EBP04-078) is favored when, played out, this turn's counter follows (made at once, or a way to it left this turn), and gets a small prior penalty (on itself only) when it doesn't. Both are leans, not removals. With their monster in zone 8 a push can't move it, so it doesn't apply. Generalizes card rule 34 (Landing only) and the Monster X plan's Landing rule (#334).
 
 ### `rageHoldLoose`
 
@@ -433,6 +480,18 @@ The SpaceGodzilla plan's positioning rule (Nov 16): aim to end the turn in zone 
 Default 1 · built · from #478
 
 Play rule 1, every turn: when you can play a monster card on top of your monster this turn, the bot favors doing it, even when no card needs a bigger stack. A deck with GAM EBP01-073 doesn't: it would rather discard its monster cards toward GAM's 8 or more, so it stacks only when a card needs the bigger stack.
+
+### `stackFirst`
+
+Default 1 · built · from #665
+
+Play rule 3, stack first: a monster card you can play on top of your monster now isn't discarded for rage, because stacking gives the same +1 rage (8.5.1.1, against 8.4.1) and keeps the card's rank and abilities in play. That holds even when the rage stops the opponent's counter. In a deck with GAM EBP01-073, `stackFirstGam` decides. From two Bad Bot! reports (Level 100 Ghidorat discarding King Ghidorah (1991) and Thousand-Year Dragon King Ghidorah).
+
+### `stackFirstGam`
+
+Default 1 · built · from #665
+
+Stack first in a deck with GAM EBP01-073 too, as Paul's rule reads ("stack first; discard for rage only monster cards that can't stack"). Off, a GAM deck keeps discarding stackable monster cards for rage until its discard pile holds GAM's 8 monster cards (the King Ghidorah guide's early rage). Only matters while `stackFirst` is on. From Ian's turn 2 Bad Bot! report (Level 100 Ghidorat discarding a stackable King Ghidorah card).
 
 ### `takeAfterYes`
 
@@ -673,6 +732,12 @@ Version 2.2 of the Wrangler plan: when you have no battle card in hand, dig (pla
 Default 1 · built · from Nov 15
 
 Version 2.3 of the Wrangler plan (from a tester's review of the Wrangler play guide): discard every monster card except Godzilla (2004) for rage; a push needs the counter that same turn; and against Monster X, dig until you have 2 battle cards in hand. 0 uses version 2.2.
+
+### `zeroInvade`
+
+Default 1 · built · from Monarch, Dec 17 (Set 5)
+
+At the root, at every level, an invasion paid with a card with no invasion icon (an [overlord] monster card back in hand) is left out when it does nothing else: it advances 0 zones (1.3.2.2) and only discards the card. It stays when it triggers anything, or when it's the only move besides conceding.
 
 ## Adding a switch
 

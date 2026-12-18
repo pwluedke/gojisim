@@ -183,25 +183,6 @@ const SHORTCUTS: [string, string][] = [
   ["?", "Show / hide this list"],
 ];
 
-/**
- * Whether a record file would load with two human seats (a hotseat game, which `/play` no longer
- * plays; `/debug` still loads it).
- */
-async function twoHumanSeats(file: File): Promise<boolean> {
-  try {
-    const seats = (
-      JSON.parse(await file.text()) as {
-        seats?: Record<string, { kind?: string }>;
-      }
-    ).seats;
-    // A seat that isn't a bot loads as human (`seatFromRecord`), records from before M6d too.
-    return seats?.["P1"]?.kind !== "bot" && seats?.["P2"]?.kind !== "bot";
-  } catch {
-    // Not JSON: importRecord reports it.
-    return false;
-  }
-}
-
 /** The last bot move: its toast line and, for the delay time, where it landed. */
 interface BotMove {
   id: number;
@@ -588,7 +569,14 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
 
   // M9b: the other player in a head to head game goes by their name.
   const opponentName = online?.message?.opponent?.name ?? "Opponent";
+  // #664 (Goldfish): both seats human, one person playing both sides; the log and choices say
+  // "P1" and "P2" (as Hotseat did, decision 226).
+  const goldfish =
+    !online &&
+    !!session &&
+    PLAYER_IDS.every((id) => session.seats[id].kind === "human");
   const name = (id: string) => {
+    if (goldfish) return id;
     const kind = session?.seats[id as PlayerId]?.kind;
     return kind === "human" ? "You" : kind === "online" ? opponentName : "Bot";
   };
@@ -610,6 +598,20 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
   };
   const liveBottom =
     state && session ? bottomPlayer(state, session.seats) : null;
+  // #664 (Goldfish, cover on): the board stays covered after the player to decide changes, until
+  // the next player says they're at the device.
+  const [coveredFor, setCoveredFor] = useState<PlayerId | null>(null);
+  const shownFor = useRef<PlayerId | null>(null);
+  useEffect(() => {
+    if (!goldfish || !settings.goldfishCover || !liveBottom) {
+      shownFor.current = liveBottom;
+      setCoveredFor(null);
+      return;
+    }
+    if (shownFor.current !== null && shownFor.current !== liveBottom)
+      setCoveredFor(liveBottom);
+    shownFor.current = liveBottom;
+  }, [goldfish, settings.goldfishCover, liveBottom]);
   // M5g: every combo in the game so far, from the record's steps (an undo drops its combos).
   const combos = useMemo(
     () => (session ? combosInGame(session.states, session.record.actions) : []),
@@ -1165,11 +1167,8 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
           }
           skipFirstPick={settings.skipFirstPick}
           onSkipFirstPick={(skip) => updateSettings({ skipFirstPick: skip })}
-          onLoad={async (file) =>
-            (await twoHumanSeats(file))
-              ? "This record has two human seats (hotseat, removed in M5h). Open it in /debug."
-              : game.importRecord(file, true)
-          }
+          // #664: a record with two human seats is a Goldfish game, and loads here again.
+          onLoad={async (file) => game.importRecord(file, true)}
         />
       </div>
     );
@@ -1191,7 +1190,14 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
   // #365: the Classroom sandbox shows the bot's view: the player's own hand stays hidden.
   const model =
     onlineModel ??
-    boardModel(shown, liveBottom ?? "P1", testSite && showHand && !inSandbox);
+    boardModel(
+      shown,
+      liveBottom ?? "P1",
+      // #664 (Goldfish): one person holds both hands, so both are open, unless the cover is on
+      // (two people sharing the device).
+      (goldfish && !settings.goldfishCover) ||
+        (testSite && showHand && !inSandbox),
+    );
 
   // Search results and combo callouts wait for a bot announcement, like for animations.
   const search = viewing === null && !announcing ? (searches[0] ?? null) : null;
@@ -1208,7 +1214,9 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
   // #365: there's nothing to concede in the Classroom sandbox.
   const concedeFor = inSandbox
     ? undefined
-    : (game.humanSeats[0] as PlayerId | undefined);
+    : goldfish
+      ? (liveBottom ?? undefined)
+      : (game.humanSeats[0] as PlayerId | undefined);
   // Choice and search modals open once the cards have landed (M5f).
   const showModal =
     !announcing &&
@@ -1659,6 +1667,19 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
             />{" "}
             Show undone actions
           </label>
+          {goldfish && (
+            <label>
+              <input
+                type="checkbox"
+                data-testid="setting-goldfish-cover"
+                checked={settings.goldfishCover}
+                onChange={(e) =>
+                  updateSettings({ goldfishCover: e.target.checked })
+                }
+              />{" "}
+              Cover the board between players
+            </label>
+          )}
           {/* #355: two short settings share a row, so the column still fits at 1440 × 900. */}
           <div className={styles.settingsPair}>
             <label>
@@ -1826,7 +1847,7 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
           settings={settings}
           updateSettings={updateSettings}
           badBotReady={!pending && !inSandbox && badBotMove !== null}
-          botButtons={!online}
+          botButtons={!online && !goldfish}
           onBadBot={() => setReporting("badBot")}
           onGoodBot={() => setReporting("goodBot")}
           reportReady={!pending && !inSandbox}
@@ -2346,6 +2367,25 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
         )}
         {rulesAt && (
           <RulesPanel at={rulesAt} onClose={() => setRulesAt(null)} />
+        )}
+        {coveredFor && (
+          // #664: the pass screen between players (Goldfish with the cover on).
+          <div
+            className={styles.goldfishCover}
+            data-testid="goldfish-cover"
+            role="dialog"
+            aria-label={`Pass the device to ${coveredFor}`}
+          >
+            <p>Pass the device to {coveredFor}.</p>
+            <button
+              type="button"
+              data-primary
+              data-testid="goldfish-cover-ok"
+              onClick={() => setCoveredFor(null)}
+            >
+              I&apos;m {coveredFor}: show my board
+            </button>
+          </div>
         )}
         {crashToast && (
           <div className={styles.toast} data-testid="crash-toast" role="status">

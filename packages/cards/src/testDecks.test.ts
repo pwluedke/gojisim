@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { type Card, getCardTraits } from "./index";
-import { buildTestDeck, MAIN_DECK_SIZE, TEST_DECK_SETS } from "./testDecks";
+import {
+  ALL_SETS,
+  buildTestDeck,
+  MAIN_DECK_SIZE,
+  TEST_DECK_SETS,
+} from "./testDecks";
 
 /** The 6.1.1 checks the M8 deck validator will make (test-only, not the validator). */
 function deckProblems(monsterDeck: Card[], mainDeck: Card[]): string[] {
@@ -76,5 +81,36 @@ describe("buildTestDeck", () => {
       /no rank I-IV monster chain|legal main deck/,
     );
     expect(() => buildTestDeck("NOPE", 1)).toThrow(/no playable base cards/);
+  });
+});
+
+describe("buildTestDeck(ALL_SETS) (Dec 18, stress --sets all)", () => {
+  it("6.1.1.1 to 6.1.1.3: a deck drawn from every set's cards: a rank I-IV monster chain sharing traits, 50 main deck cards, the rank I monster's colors or White", () => {
+    const sets = new Set<string>();
+    for (let seed = 0; seed < 20; seed++) {
+      const deck = buildTestDeck(ALL_SETS, seed);
+      const [one, two, three, four] = deck.monsterDeck as [
+        Card,
+        Card,
+        Card,
+        Card,
+      ];
+      expect(deck.monsterDeck.map((c) => c.rank)).toEqual([1, 2, 3, 4]);
+      for (const [a, b] of [
+        [one, two],
+        [two, three],
+        [three, four],
+      ] as const)
+        expect(a.traits.some((t) => b.traits.includes(t))).toBe(true);
+      expect(deck.mainDeck).toHaveLength(MAIN_DECK_SIZE);
+      for (const c of deck.mainDeck)
+        expect(
+          c.colors.includes("White") ||
+            c.colors.some((color) => one.colors.includes(color)),
+        ).toBe(true);
+      for (const c of [...deck.monsterDeck, ...deck.mainDeck]) sets.add(c.set);
+    }
+    // Cards of many sets, not one.
+    expect(sets.size).toBeGreaterThan(5);
   });
 });

@@ -2883,3 +2883,17 @@
   font-size: var(--font-size-sm);
   font-weight: 600;
 }
+
+/* #664: Goldfish's pass screen, over the whole board until the next player taps. */
+.goldfishCover {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-4);
+  background: var(--color-bg);
+  font-size: var(--font-size-lg, 1.25rem);
+}

@@ -239,35 +239,46 @@ export function NewGame({
                   }
                 />
                 <span className={styles.seatKind}>
-                  {id === "P1" ? (
-                    <label>
-                      Seat{" "}
-                      <select
-                        data-testid={`seat-${id}`}
-                        value={seat.kind}
-                        onChange={(e) =>
-                          setSeats((s) => ({
-                            ...s,
-                            [id]:
-                              e.target.value === "bot"
-                                ? {
-                                    kind: "bot",
-                                    difficulty: defaultBotDifficulty(),
-                                  }
-                                : { kind: "human" },
-                          }))
-                        }
-                      >
-                        <option value="human">Human</option>
-                        <option value="bot">Bot</option>
-                      </select>
-                    </label>
-                  ) : (
-                    // The other seat is always a bot (M5h: no hotseat until M9's online play).
-                    <span data-testid={`seat-${id}`} data-seat="bot">
-                      Seat: Bot
-                    </span>
-                  )}
+                  <label>
+                    Seat{" "}
+                    <select
+                      data-testid={`seat-${id}`}
+                      data-seat={seat.kind}
+                      value={seat.kind}
+                      onChange={(e) =>
+                        setSeats((s) => ({
+                          ...s,
+                          [id]:
+                            e.target.value === "bot"
+                              ? {
+                                  kind: "bot",
+                                  difficulty: defaultBotDifficulty(),
+                                }
+                              : { kind: "human" },
+                        }))
+                      }
+                    >
+                      {id === "P1" ? (
+                        <>
+                          <option value="human">Human</option>
+                          <option value="bot">Bot</option>
+                        </>
+                      ) : (
+                        // #664 (Paul, Dec 14): Goldfish mode, one person playing both sides
+                        // (Hotseat, removed in M5h, back as a seat choice). Casual only.
+                        <>
+                          <option value="bot">Bot</option>
+                          <option
+                            value="human"
+                            disabled={tournament}
+                            data-testid="seat-P2-human"
+                          >
+                            Human (Goldfish: you play both sides)
+                          </option>
+                        </>
+                      )}
+                    </select>
+                  </label>
                 </span>
               </div>
               <input
@@ -522,6 +533,12 @@ export function NewGame({
                     // Every switch starts both seats over on the starters (Monarch, Oct 26, 2026;
                     // replaces decision 347's "doesn't change by itself").
                     setKeys({ ...STARTER_PICKS });
+                    // #664: Goldfish is Casual only; a Tournament game puts the bot back in P2.
+                    if (value === "tournament" && seats.P2.kind === "human")
+                      setSeats((s) => ({
+                        ...s,
+                        P2: { kind: "bot", difficulty: defaultBotDifficulty() },
+                      }));
                   }}
                 />{" "}
                 {label} <span className={styles.note}>({note})</span>

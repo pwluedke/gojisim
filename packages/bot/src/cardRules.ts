@@ -248,6 +248,72 @@ export function landingIntoCounter(
   });
 }
 
+/**
+ * #503a (`pushCounterOnly`): whether a card is a push strategy: placed in a strategy zone, it moves
+ * the opponent's monster (an advance, 5.13.1, as Godzilla Landing EBP01-030, or a vertical move, as
+ * The Slithering Disaster EBP04-078).
+ */
+export function isPushStrategy(deckCardNumber: string): boolean {
+  return getCardAbilities(deckCardNumber).abilities.some((ability) => {
+    const a = ability as unknown as Json;
+    const trigger = a["trigger"] as Json | undefined;
+    return (
+      trigger?.["on"] === "placedInStrategyZone" &&
+      nested(a["effects"]).some(
+        (e) =>
+          (e["effect"] === "advance" ||
+            e["effect"] === "moveMonsterVertically") &&
+          e["player"] === "opponent",
+      )
+    );
+  });
+}
+
+/**
+ * #503a (`pushCounterOnly`, an every-deck rule from the Wrangler, Monster X and Red Fest plans):
+ * the push strategies you can play now, split by whether this turn's counter follows: after the
+ * push (your choices answered the first way), the counter is made, or one way to it is left this
+ * turn (rule 9's look, `counterPlays`). With their monster in zone 8 a push can't move it: none.
+ */
+export function pushesIntoCounter(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+): { into: Action[]; idle: Action[] } {
+  const none = { into: [], idle: [] };
+  if (state.pendingChoice || state.turnPlayer !== me) return none;
+  const player = state.players.find((p) => p.id === me);
+  const opponent = state.players.find((p) => p.id !== me);
+  if (!player || (opponent?.monsterPosition ?? 0) >= 8) return none;
+  const pushes = actions.filter((a) => {
+    if (a.type !== "activateStrategy") return false;
+    const c = player.hand.find((h) => h.instanceId === a.cardInstanceId);
+    return isPushStrategy(state.cards[c?.cardId ?? -1]?.deckCardNumber ?? "");
+  });
+  const into: Action[] = [];
+  const idle: Action[] = [];
+  for (const a of pushes) {
+    let made: boolean;
+    try {
+      let s = advanceToDecision(applyAction(state, a));
+      for (let i = 0; i < 10 && s.pendingChoice?.player === me; i++) {
+        const first = getLegalActions(s, me).find((x) => x.type === "choose");
+        if (!first) break;
+        s = advanceToDecision(applyAction(s, first));
+      }
+      made =
+        counters(s, me) ||
+        (s.turnPlayer === me &&
+          !s.pendingChoice &&
+          counterPlays(s, getLegalActions(s, me), me, true).size > 0);
+    } catch {
+      made = false;
+    }
+    (made ? into : idle).push(a);
+  }
+  return { into, idle };
+}
+
 /** Every object nested anywhere in a value. */
 function nested(value: unknown, out: Json[] = []): Json[] {
   if (Array.isArray(value)) for (const v of value) nested(v, out);
@@ -782,6 +848,7 @@ export function rescuedPlays(
   me: PlayerId,
   own?: Decklist,
   options: CardRulesOptions = {},
+  stacked: ReadonlySet<Action> = new Set(),
 ): Set<Action> {
   const dead = cardRulesDead(state, actions, me, own, options);
   if (RULE7_STOOD_DOWN.has(dead)) return new Set();
@@ -791,8 +858,13 @@ export function rescuedPlays(
     const kept = [...blocks].filter((a) => !dead.has(a));
     return new Set(kept.length > 0 ? kept : blocks);
   }
+  // R-85 (#665): rule 9 doesn't free a rage discard that play rule 3's stack first removed (`stacked`):
+  // the same card stacked gives the same rage, so the counter is made either way. Rule 7's block
+  // above does free it: feeding GAM's discard pile to block zone 8 needs the discard itself (#265).
   const freed = new Set(
-    [...counterPlays(state, actions, me)].filter((a) => !dead.has(a)),
+    [...counterPlays(state, actions, me)].filter(
+      (a) => !dead.has(a) && !stacked.has(a),
+    ),
   );
   // Rule 14: with the early rage discards held, passing is allowed (play rule 3 forbids it
   // while a monster card can go to rage).
@@ -895,6 +967,29 @@ export function invasionWinsNextTurn(state: GameState, me: PlayerId): boolean {
   return at + push + Math.max(icon, 1) >= 9;
 }
 
+/**
+ * R-86 (#669, `kgCounterHold`): monster cards whose rank IV clears the field: Thousand-Year Dragon
+ * King Ghidorah EBP03-029.
+ */
+const FIELD_CLEARERS = new Set(["EBP03-029"]);
+
+/**
+ * R-86 (#669, `kgCounterHold`): whether the opponent may have a monster card in `FIELD_CLEARERS`
+ * (their monster deck, board or monster, the bot's guess for the hidden ones).
+ */
+export function clearsField(state: GameState, me: PlayerId): boolean {
+  const opponent = state.players.find((p) => p.id !== me);
+  if (!opponent) return false;
+  return [
+    ...opponent.monsterDeck,
+    ...opponent.hand,
+    ...opponent.deck,
+    ...opponent.invadingMonsterZone,
+  ].some((c) =>
+    FIELD_CLEARERS.has(state.cards[c.cardId]?.deckCardNumber ?? ""),
+  );
+}
+
 /** `rule7Lethal`: a card whose effect advances its own player's monster past `at` (5.13.1). */
 function pushesOwnMonster(deckCardNumber: string, at: number): boolean {
   const found = (node: unknown): boolean => {
@@ -955,8 +1050,13 @@ function forcedPlays(
   // the King into the zone it opens" is a way, not only plays from the board as it is.
   const invade = options.counterInvadeFirst !== false;
   // Rule 20: without a block to make, a way to the counter is taken all the same.
+  // R-86 (#669, `kgCounterHold`): not against a deck whose rank IV clears the field, unless their
+  // invasion next turn can win; there, counter power built early is theirs to time (Ian, Dec 15).
   if (blocks.size === 0)
-    return options.counterAlways === false
+    return options.counterAlways === false ||
+      (options.kgCounterHold !== false &&
+        clearsField(state, me) &&
+        !invasionWinsNextTurn(state, me))
       ? blocks
       : counterPlays(state, actions, me, true, invade);
   if (options.counterFirst === false) return blocks;

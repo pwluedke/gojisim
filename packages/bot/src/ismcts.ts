@@ -1,4 +1,5 @@
 import { registeredSwitches } from "./registry/switches";
+import { keepPayoffDead } from "./keepPayoff";
 import {
   type Action,
   advanceToDecision,
@@ -43,12 +44,13 @@ import {
   evaluate,
   type Weights,
 } from "./evaluate";
-import { deadKeys } from "./prune";
+import { deadKeys, zeroInvadeKeys } from "./prune";
 import {
   type CardRulesOptions,
   cardRulesDead,
   finalCounterPlays,
   landingIntoCounter,
+  pushesIntoCounter,
   winsNow,
   removalBelowPrice,
   removalOptions,
@@ -72,6 +74,8 @@ import {
   GAM,
   type PlayRuleOptions,
   type RageOrStack,
+  stackFirstRage,
+  RULE_BONUS,
 } from "./rules";
 import { counterWithin, playOut } from "./counterReach";
 import type { Bot, BotInput, BotSettings, Decklist } from "./types";
@@ -225,6 +229,11 @@ function rageOrStack(
   };
 }
 
+/** Stack first's GAM exception applies: a GAM deck with `stackFirstGam` off (R-85 #665). */
+function gamException(options: PlayRuleOptions): boolean {
+  return (options.gam ?? false) && !(options.stackFirstGam ?? false);
+}
+
 /** The play rules' switches and the deck facts they read (rule 1's GAM exception). */
 function playRuleOptions(
   settings: IsmctsSettings,
@@ -233,6 +242,10 @@ function playRuleOptions(
   return {
     stackEveryTurn: settings.stackEveryTurn > 0,
     rageHoldLoose: settings.rageHoldLoose > 0,
+    stackFirst: settings.stackFirst > 0,
+    stackFirstGam: settings.stackFirstGam > 0,
+    heatRayHold: settings.heatRayHold > 0,
+    placeByJob: settings.placeByJob > 0,
     gam: own?.mainDeck.some((c) => c.deckCardNumber === GAM) ?? false,
   };
 }
@@ -261,6 +274,10 @@ function planDead(
       ? spacegKeepGodDead(state, actions, me, own)
       : [];
   report("SpaceG plan 5", "removed", keepGod);
+  // #503b (`keepPayoff`): every deck keeps its payoff cards out of costs.
+  const keepPayoff =
+    settings.keepPayoff > 0 ? keepPayoffDead(state, actions, me, own) : [];
+  report("card rule 43", "removed", keepPayoff);
   // The SpaceG plan's rules 6 and 7 (#497): costs paid with monster cards first.
   const spaceg = groupOptions(settings, "spaceg") as SpaceGOptions;
   const costs =
@@ -278,6 +295,7 @@ function planDead(
     ...cf,
     ...finalWars,
     ...keepGod,
+    ...keepPayoff,
     ...costs.invasions,
     ...costs.crystals,
   ]);
@@ -290,6 +308,71 @@ function planDead(
  * about 2 standard errors of a move's mean after 100 play-outs.
  */
 export const MX_PLAN_BIAS = 0.2;
+
+/** #682: the after-search override's bar: the argued-against move's value over the pick's. */
+export const OVERRIDE_GAP = 0.1;
+/** #682: the argued-against move's visits the override needs, so its value is a real estimate. */
+export const OVERRIDE_VISITS = 30;
+
+/** #682: the plan lines whose "against" the override may set aside, by switch. */
+function overrideLines(settings: IsmctsSettings): Set<string> {
+  const ids = new Set<string>();
+  if (settings.passOverrideLine1 > 0) ids.add("Wrangler plan Line 1");
+  if (settings.passOverrideHold2001 > 0) ids.add("Wrangler plan hold 2001");
+  if (settings.passOverrideNoPlan > 0) ids.add("No-plan play 2");
+  return ids;
+}
+
+/**
+ * #682 (misplay study 2's pass spots): a plan line argues against a move before the search, by
+ * lifting the others, and can't see the search's values. After the search, if a move one of the
+ * enabled lines (`lines`) argued against beats the pick's value by `OVERRIDE_GAP` or more with
+ * `OVERRIDE_VISITS` visits or more, it's played instead (the best such move). The plans' lift
+ * stays as it is (#681: the Wrangler plan needs it).
+ */
+export function passOverride(
+  pick: Action,
+  legal: readonly Action[],
+  keys: readonly string[],
+  avoid: ReadonlySet<number>,
+  root: { children: Map<string, { visits: number; value: number }> },
+  against: ReadonlyMap<string, ReadonlySet<string>>,
+  lines: ReadonlySet<string>,
+): Action {
+  if (lines.size === 0) return pick;
+  const mean = (key: string) => {
+    const node = root.children.get(key);
+    return node && node.visits > 0 ? node.value / node.visits : null;
+  };
+  const pickKey = keys[legal.indexOf(pick)] ?? "";
+  const base = mean(pickKey);
+  if (base === null) return pick;
+  let best = pick;
+  let bestMean = base + OVERRIDE_GAP;
+  legal.forEach((a, i) => {
+    const key = keys[i] ?? "";
+    if (avoid.has(i) || key === pickKey) return;
+    if (![...(against.get(key) ?? [])].some((id) => lines.has(id))) return;
+    const node = root.children.get(key);
+    const m = mean(key);
+    if (!node || node.visits < OVERRIDE_VISITS || m === null) return;
+    if (m >= bestMean) {
+      best = a;
+      bestMean = m;
+    }
+  });
+  return best;
+}
+
+/** Every search's iterations so far in this process, for the bot tools' logs (a running total). */
+let totalIterations = 0;
+/**
+ * The searches (iterations) run so far in this process; read-only. A caller takes the difference
+ * across a decision, which counts 0 for a decision with no search.
+ */
+export function searchIterationsTotal(): number {
+  return totalIterations;
+}
 
 /**
  * The root actions the Monster X plan favors, by key: the moves it doesn't argue against, while it
@@ -516,6 +599,20 @@ export function search(input: BotInput, settings: IsmctsSettings) {
   const root = newNode(null);
   const started = Date.now();
   let rootKeys: string[] = [];
+  // #682: which plan lines argued against which root moves (their ids, by key), for the
+  // after-search override (`passOverride*`). The trace still hears every note.
+  const againstLines = new Map<string, Set<string>>();
+  const captureAgainst = (first: GameState): TraceSink => ({
+    rule(id, effect, actions) {
+      const list = [...actions];
+      input.trace?.rule(id, effect, list);
+      if (effect !== "against") return;
+      for (const a of list) {
+        const k = actionKey(first, a);
+        againstLines.set(k, new Set([...(againstLines.get(k) ?? []), id]));
+      }
+    },
+  });
   // #189: legal actions the rules rule out whose key survives (a held copy): never the pick.
   let avoid = new Set<number>();
   // M13a: root actions whose only effect is moving a card out of the hand (`prune.ts`), judged
@@ -540,6 +637,12 @@ export function search(input: BotInput, settings: IsmctsSettings) {
         dead = deadKeys(first, input.legalActions, me, (a) =>
           actionKey(first, a),
         );
+      // Monarch, Dec 17: an invasion that only throws a card away (1.3.2.2), at every level.
+      if (Number(settings.zeroInvade) > 0)
+        for (const key of zeroInvadeKeys(first, input.legalActions, me, (a) =>
+          actionKey(first, a),
+        ))
+          dead.add(key);
       if (settings.rules > 0) {
         const verdict = applyRules(
           first,
@@ -606,6 +709,19 @@ export function search(input: BotInput, settings: IsmctsSettings) {
         ...dead,
         ...[...unsafe].map((a) => actionKey(first, a)),
       ]);
+      // R-85 (#665): the rage discards play rule 3's stack first removed. Rule 9 doesn't free them
+      // (the same card stacked gives the same rage); rule 7's block still does (#265).
+      const stackFirst =
+        settings.rules > 0 && settings.stackFirst > 0
+          ? stackFirstRage(
+              first,
+              input.legalActions,
+              me,
+              gamException(
+                playRuleOptions(settings, input.knowledge.decks[me]),
+              ),
+            )
+          : new Set<Action>();
       // Rules 7 and 9 (#265, #274): a way to block zone 8, else to make the counter, outranks
       // the play rules' holds too.
       const blocks = rescuedPlays(
@@ -614,6 +730,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
         me,
         input.knowledge.decks[me],
         options,
+        stackFirst,
       );
       for (const a of blocks) keys.delete(actionKey(first, a));
       input.trace?.rule("card rule 9", "freed", blocks);
@@ -665,7 +782,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
       const theirs =
         input.knowledge.decks[first.players.find((p) => p.id !== me)?.id ?? ""];
       const verdict = wranglerV2
-        ? withTrace(input.trace, () =>
+        ? withTrace(captureAgainst(first), () =>
             wranglerV2Verdict(
               first,
               input.legalActions,
@@ -675,7 +792,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
               groupOptions(settings, "wrangler") as WranglerOptions,
             ),
           )
-        : withTrace(input.trace, () =>
+        : withTrace(captureAgainst(first), () =>
             wranglerVerdict(
               first,
               input.legalActions,
@@ -737,6 +854,33 @@ export function search(input: BotInput, settings: IsmctsSettings) {
           actionKey(first, a),
           Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
         );
+    }
+    // #503a (`pushCounterOnly`): every deck pushes only into this turn's counter: a push strategy
+    // the counter follows is favored; one it doesn't gets a prior penalty.
+    if (
+      iterations === 1 &&
+      settings.rules > 0 &&
+      settings.pushCounterOnly > 0
+    ) {
+      const first = state;
+      const { into, idle } = pushesIntoCounter(first, input.legalActions, me);
+      if (into.length > 0) {
+        input.trace?.rule("card rule 42", "favored", into);
+        for (const a of into)
+          favored.set(
+            actionKey(first, a),
+            Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
+          );
+      }
+      // A prior penalty on the idle push alone (Monarch, Dec 15): lifting every other move instead
+      // (card rule 35's way) flattened the search's own ranking of them (position check −19).
+      if (idle.length > 0) {
+        input.trace?.rule("card rule 42", "against", idle);
+        for (const a of idle) {
+          const k = actionKey(first, a);
+          bonus.set(k, (bonus.get(k) ?? 0) - RULE_BONUS);
+        }
+      }
     }
     // Card rule 35 (#501): a removal card below its price is argued against, a preference.
     if (iterations === 1 && settings.rules > 0 && settings.removalPrice > 0) {
@@ -855,7 +999,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
       (settings.noPlanUse > 0 || settings.noPlanInvade > 0)
     ) {
       const first = state;
-      const against = withTrace(input.trace, () =>
+      const against = withTrace(captureAgainst(first), () =>
         noPlanVerdict(
           first,
           input.legalActions,
@@ -977,7 +1121,15 @@ export function search(input: BotInput, settings: IsmctsSettings) {
       n.value += n.player === me ? value : -value;
     }
   }
-  return { root, rootKeys, dead, avoid, iterations, ms: Date.now() - started };
+  return {
+    root,
+    rootKeys,
+    dead,
+    avoid,
+    iterations,
+    ms: Date.now() - started,
+    againstLines,
+  };
 }
 
 /** One decision with its search, for the explain tool (M13a): what was picked and why. */
@@ -1243,6 +1395,7 @@ function decideUntraced(input: BotInput): Decision {
     };
   }
   const result = search(input, settings);
+  totalIterations += result.iterations;
   const { root, rootKeys, avoid } = result;
   // An avoided action has no visits of its own; its key's visits go to a copy that isn't.
   const visits = rootKeys.map((key, i) =>
@@ -1256,7 +1409,17 @@ function decideUntraced(input: BotInput): Decision {
       for (const [i, w] of weights.entries())
         if ((roll -= w) < 0)
           return {
-            action: legalActions[i] as Action,
+            // #682: the sampled move goes through the same override (Hard plays with a
+            // temperature, so this is its usual path).
+            action: passOverride(
+              legalActions[i] as Action,
+              legalActions,
+              rootKeys,
+              avoid,
+              root,
+              result.againstLines,
+              overrideLines(settings),
+            ),
             blundered: false,
             search: result,
           };
@@ -1268,8 +1431,17 @@ function decideUntraced(input: BotInput): Decision {
   const ties = (preferred.length > 0 ? preferred : tied).map(
     (i) => legalActions[i] as Action,
   );
+  const pick = ties[Math.floor(rng() * ties.length)] as Action;
   return {
-    action: ties[Math.floor(rng() * ties.length)] as Action,
+    action: passOverride(
+      pick,
+      legalActions,
+      rootKeys,
+      avoid,
+      root,
+      result.againstLines,
+      overrideLines(settings),
+    ),
     blundered: false,
     search: result,
   };

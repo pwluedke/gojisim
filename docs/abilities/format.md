@@ -925,3 +925,151 @@ type Selector = { /* … */ notBound?: string[] };  // not a card bound under th
 - **ESD03-008** ("each player chooses 1 battle card … and [destroy] all other battle cards. First, you declare …") is `chooseCards` for you, then for the opponent, then a `destroy` of every battle card `notBound` to either, all at once.
 - **ESD03-004** ("Reveal … equal to the number of the zone this card occupies. Add up to 1 … then return the rest to your deck and shuffle") is `revealTop` with `count: { zoneOf: "this" }` and `rest: "shuffleIntoDeck"`: the cards not taken go back into the deck, hidden again, and the deck is shuffled (5.3).
 - **ESD03-006**'s "your opponent's rank Ⅰ monster card's [rage]" is read as a condition: only while their monster card is rank I.
+
+### EBP05 batch 1 (Dec 18, 2026): zone numbers in amounts and rank filters, printed rank
+
+```ts
+type AmountRead = /* … */ | { zoneOf: "this" | "yourMonster" };  // "the zone your monster card occupies" (EBP05-061)
+type Selector = { /* … */
+  rank?: { op: Op; value: number | ValueRef | { zoneOf: "this" | "yourMonster" };
+           printed?: true };  // "original rank": the printed rank, before 10.8.1's other layers (EBP05-045)
+};
+```
+
+- **EBP05-061** ("whose rank is equal to or lower than the number of the zone your monster card occupies") reads the zone number when the play's filter is checked.
+- **EBP05-045**'s lock is `cannotPlay` (Q32) on the opponent's hand strategy cards whose printed rank equals this card's zone number, during their turn while they have no strategy card in play.
+- **EBP05-066** counts the cards its destroy bound (`boundCount`), which are only those actually destroyed: EBP05-030 sent to the bottom of its deck instead (10.9) isn't one of them.
+
+### EBP05 batches 2–6 (Dec 18, 2026): [overlord], cards from under a stack
+
+```ts
+type KeywordAbility = /* … */ | { name: "overlord" };  // official glossary: no further monster card is played as your invading monster
+// sendToDiscard (and any effect that moves cards) can take a card from under another card: area "under" (EBP05-035).
+```
+
+- **[overlord]** (EBP05-005, -019), from the official glossary until the Comprehensive Rules add it. While an [overlord] card is the invading monster, no monster card is played onto it: neither the 8.5 hand plays (rank, Burst or a card's own rule) nor an effect's `playMonster`. A deck with an [overlord] card in its main deck fails "Overlord" ("can only be put in your monster deck"). The printed icon counts for a card without data yet. Its missing invasion icon only means that, in a hand, it pays for an invasion that advances 0 zones (1.3.2.2).
+- A counter needs no Overlord rule: the next monster is one rank higher (5.15.1.2), and Overlord cards are rank IV.
+- The bot's deck guess draws [overlord] cards only for the monster deck.
+
+### #693 gaps: once per turn (Dec 18, 2026)
+
+```ts
+type TriggeredAbility = { /* … */ oncePerTurn?: true };  // EBP05-013
+```
+
+- **EBP05-013 Ghidorah**: "This ability activates only once per turn". A once-per-turn ability doesn't trigger again once it has resolved this turn (a `resolveAbility` entry for it since the turn's `beginTurn`), or while it waits in standby. One rage change of 2 is one event, so it still mills 2, as the card's reminder says.
+### #693 gaps: without a trait, a rage floor (Dec 18, 2026)
+
+```ts
+type Selector = { /* … */ notTraits?: string[] };                              // none of these traits (EBP05-005)
+type Modifier = /* … */ | { flag: "rageFloor"; target: Selector; value: number };  // its rage can't go below value
+```
+
+- **EBP05-005 Godzilla (2026)** (the [overlord] rank IV):
+  - "[destroy] all battle cards that do not have [godzilla] in each player's zones" is a destroy of both players' battle cards with `notTraits: ["Godzilla"]`.
+  - "This card's [rage] cannot be reduced below 3" is `rageFloor` 3 on its monster. A `rage` or `setRage` effect that would lower that rage further leaves it at 3, logged `rageProtected` (1.3.3). The gates are your opponent's turn and Dominate.
+### #693 gaps: hands to decks, draw up to (Dec 18, 2026)
+
+```ts
+{ effect: "returnHandToDeck"; player: EffectPlayer }        // the whole hand into the deck, then a shuffle (5.3); only the count is logged
+{ effect: "drawUpTo"; player: EffectPlayer; size: number }  // draw until the hand has `size` cards (5.4.2)
+```
+
+- **EBP05-054 Gaze of Godzilla**: "Each player returns all the cards in their hand to their deck and shuffles. Then, your opponent draws cards until they have 3 cards in their hand." The log entry (`handToDeck`) carries only how many cards moved, so a hand's cards stay hidden; the battle log reads "returns N cards from their hand to their deck".
+### #693 gaps: reveal from the monster deck (Dec 18, 2026)
+
+```ts
+{ effect: "revealMonsterDeck"; rank: 1 | 2 | 3 | 4; as?: string }  // reveal your monster deck card of that rank (5.10) and bind it
+```
+
+- **EBP05-053 Pulse of Destruction**: "Reveal the rank IV card in your monster deck. If it has [invade-2] or [overlord], draw 1 card." The revealed card goes in `state.revealed` until the effect ends (5.10.1.1); an `if` on the bound card's `invadeIcon` or `keyword` decides the draw. Its second text is a counter phase trigger on the opponent's turn (Q9, Q10), from existing conditions.
+### #693 gaps: by the source card's type (Dec 18, 2026)
+
+```ts
+type Modifier = /* … */
+  | { flag: "cannotBeDestroyedByOpponent"; target: Selector; bySourceType?: "Monster" | "Battle" | "Strategy" }
+  | { flag: "discardStays"; player: PlayerRef; bySourceType?: "Monster" | "Battle" | "Strategy" };
+```
+
+- An effect's source card type is read from its ability id (`EBP05-063#destroy-lowest` → that card's type) in the game's card catalog; a rule action (crush, overload) has none.
+- **EBP05-040 Destoroyah Perfect Form**: Awakening 6, not destroyed by the opponent's *monster* cards' effects; Awakening 8, by none of their effects.
+- **EBP05-020 King Ghidorah (1965)**: "Your discard pile cannot be returned to your deck by your opponent's battle card effects": `returnDiscardToDeck` by such an effect only shuffles (the card's reminder).
+- EBP05-046 ("whenever your opponent draws cards by a battle card's effect", +1 rage per card) needs a per-card draw trigger as well and stays in #693.
+### #693 gaps: a play granted by the host (Dec 18, 2026)
+
+```ts
+type Modifier = /* … */ | { flag: "hostsOnTopPlay"; target: Selector; what: Selector };  // EBP05-031
+```
+
+- **EBP05-031 Baby Godzilla**: "You can play [little-godzilla] battle cards from your hand by ignoring their rank and placing them on top of this card." The host carries the flag; `onTopPlays` offers each hand card its `what` picks a play on top of the host (3.2.5), with the rank ignored. The card being played needs no data of its own.
+### #693 gaps: not advanced by the opponent (Dec 18, 2026)
+
+```ts
+type Modifier = /* … */ | { flag: "cannotBeAdvancedByOpponent"; target: Selector };  // EBP05-012
+```
+
+- **EBP05-012 Destoroyah Perfect Form**: "does not advance by your opponent's effects". It's like `cannotBeMovedByOpponent`, but only an advance effect is stopped (1.3.3): it can still retreat or be moved behind, and its own invasions and end phase advance are as usual.
+### #693 gaps: any trait (Dec 18, 2026)
+
+```ts
+type Selector = { /* … */ hasTrait?: true };  // the card has at least one trait, after errata (EBP05-022)
+```
+
+- **EBP05-022 RESTRICTED ZONE GINZA, TOKYO**: "If you have a strategy card with a trait in play" counts your strategy cards with `hasTrait`.
+### #693 gaps: half the rage (Dec 18, 2026)
+
+```ts
+{ effect: "setRage"; player: EffectPlayer; value: number | { half: "up" } }  // half that player's rage, rounded up (EBP05-062)
+```
+
+- **EBP05-062 Gravity Beam**: "Your opponent's [rage] becomes half its current value, rounded up": 8 becomes 4, 3 becomes 2. A rage its opponent's effects can't reduce stays (1.3.3), as with any `setRage` that lowers it.
+
+### #693 gaps: Godzilla Tower (Dec 18, 2026)
+
+```ts
+type AmountRead = /* … */ | { closestColumnCounterPower: true };  // the closest opponent battle card in this card's column
+type Modifier = /* … */ | { flag: "cannotMove"; target: Selector };  // effects can't move or swap it
+```
+
+- **EBP05-044 Godzilla Tower**: "This card does not move" is `cannotMove`: `moveBattle` and `swap` leave it out, and it can still be destroyed. "+3,000 in the same column as your opponent's monster card" uses existing pieces. "[your-turn] Add the counter power of the closest opponent's battle card in the same column" is the amount `closestColumnCounterPower`: of the opponent's two zones in the column (4.4.5.4), the higher-numbered one is by the centre line (4.4.5.5.1) and comes first, the other only when it is empty (rulings to confirm Q46). A read inside another read gives 0, so two such cards can't loop.
+### #693 gaps: draws by a card's effect (Dec 18, 2026)
+
+```ts
+type Trigger = /* … */ | { on: "drew"; whose: PlayerRef; bySourceType?: "Monster" | "Battle" | "Strategy"; countAs?: string };
+type Binding = /* … */ | { kind: "count"; n: number };  // read by the `boundCount` amount
+```
+
+- **EBP05-046 King Ghidorah (2026)**: "If this card is in zone 8, whenever your opponent draws cards by a battle card's effect, increase your monster card's [rage] by 1" per card drawn. The trigger matches a `draw` log entry of that player made by an effect whose ability id names a card of `bySourceType`; `countAs` binds how many were drawn, and the `rage` effect's `boundCount` reads it. A draw with no ability (the draw phase) never matches.
+
+### #693 gaps: losing abilities (Dec 18, 2026)
+
+```ts
+type Modifier = /* … */ | { flag: "losesAbilities"; target: Selector };  // EBP05-060
+```
+
+- **EBP05-060 Bonds of Kinship**: "[opponent-turn] Your [godzilla] monster cards lose their abilities". `abilitiesOf` gives a target card no abilities while the flag is in force: keywords included, and `hasKeyword` no longer falls back to its printed icons.
+- **The hot path stays cheap:** whether the game's card catalog holds a `losesAbilities` card is worked out once per catalog object (the catalog is only ever replaced, decision 168), and the last catalog's answer is kept, so most calls cost one comparison. Only when it does is the removal set worked out: once per state until its log grows, from the cards in play, with gates, conditions and targets read with the printed abilities (a reentrancy guard, so no loop). Nothing is kept on the state.
+- Its other texts are a play rule ("ignoring its rank" with a rank IV [godzilla] monster) and +10,000 total counter power with a Baby Godzilla, Little Godzilla or Godzilla Jr. battle card.
+
+### #693 gaps: stacks under a strategy card (Dec 18, 2026)
+
+```ts
+type Trigger = /* … */ | { on: "leftStrategyZone" };                     // EBP05-058
+type Effect = /* … */
+  | { effect: "placeStacksUnder"; target: Selector }                     // EBP05-058
+  | { effect: "playStacksFromUnder" };                                    // EBP05-058
+```
+
+- **EBP05-058 Crystal Prison**, with Monarch's rulings from CR v1.2 (Dec 18):
+  - `placeStacksUnder` moves each target battle card's whole stack under this strategy card (`StrategyPlacement.under`), keeping its order (3.2.2, 3.2.4).
+  - They become new cards (4.1.4), so nothing from the field comes along, such as an Evolution's play.
+  - A battle token disappears (9.1.4.2).
+- **Leaving.** The stacks leave with the card by every way out of a strategy zone: the 7.2.3 discard, a destroy, check timing (11.4.1, 11.5.1), an effect moving it, and the manual override.
+  - Stacked cards move with it (3.2.4), so they go to their owner's discard pile, in order. Anything that reads or counts the pile sees them there.
+  - `PlayerState.waitingStacks` names them by instance id, and `leftStrategyZone` is logged. Its "when this card leaves" ability then triggers from its last known information.
+  - With nothing under it, nothing is logged, so other strategy cards' games don't change.
+- **`playStacksFromUnder`** plays each named stack still in the discard pile as it is, in a zone its owner picks (5.11.1, not the monster's zone). The top card is a fresh play, so [enter] can trigger.
+  - An occupied zone overloads at check timing (11.5.1).
+  - A card that left the pile meanwhile isn't played.
+  - A stack with no zone it can be played in stays in the pile (1.3.2: nothing happens).
+- **Public.** The cards under a strategy card are public. The player view, the bot's determinize and the card-count invariant read them through `strategyAreaCards`.

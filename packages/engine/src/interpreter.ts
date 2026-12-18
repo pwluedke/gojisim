@@ -1,3 +1,4 @@
+import { freezeShared } from "./freeze";
 import {
   getTokenCard,
   type Ability,
@@ -42,6 +43,7 @@ import {
   getPlayer,
   moved,
   isToken,
+  releaseUnder,
   newInstance,
   setRage,
   toDiscard,
@@ -52,6 +54,10 @@ import {
   getRank,
   getThreat,
   cannotDraw,
+  flagsOn,
+  discardStays,
+  sourceTypeOf,
+  flagSourcesOn,
   hasFlag,
   playAllowed,
   playRankReduction,
@@ -86,6 +92,149 @@ export function setTestAbilities(
 ): void {
   if (data === null) testAbilities.delete(deckCardNumber);
   else testAbilities.set(deckCardNumber, data);
+  // Test data can make a card a `losesAbilities` card: check every catalog again.
+  catalogRemovers = new WeakMap();
+  lastCatalog = null;
+}
+
+/** A card's ability data as printed: no `losesAbilities` applied. */
+function rawAbilitiesOf(state: GameState, card: CardInstance): CardAbilities {
+  const number = cardOf(state, card).deckCardNumber;
+  return testAbilities.get(number) ?? getCardAbilities(number);
+}
+
+/** Whether a card's data has a `losesAbilities` modifier (#693, EBP05-060), per data object. */
+const removerData = new WeakMap<CardAbilities, boolean>();
+function removesAbilities(data: CardAbilities): boolean {
+  let known = removerData.get(data);
+  if (known === undefined) {
+    known = data.abilities.some(
+      (a) =>
+        a.kind === "continuous" &&
+        a.modifiers.some((m) => "flag" in m && m.flag === "losesAbilities"),
+    );
+    removerData.set(data, known);
+  }
+  return known;
+}
+
+/**
+ * Whether a game's card catalog holds a card with `losesAbilities` (#693, EBP05-060), per catalog
+ * object. The catalog is never written into, only replaced (decision 168), so the answer holds
+ * for that object; most games have none, and `abilitiesOf` then costs one lookup more.
+ */
+let catalogRemovers = new WeakMap<object, boolean>();
+/** The last catalog asked about and its answer: most calls in a row share one catalog. */
+let lastCatalog: object | null = null;
+let lastCatalogHasRemover = false;
+function catalogHasRemover(state: GameState): boolean {
+  if (state.cards === lastCatalog) return lastCatalogHasRemover;
+  let known = catalogRemovers.get(state.cards);
+  if (known === undefined) {
+    known = Object.values(state.cards).some(
+      (data) =>
+        data !== undefined &&
+        removesAbilities(
+          testAbilities.get(data.deckCardNumber) ??
+            getCardAbilities(data.deckCardNumber),
+        ),
+    );
+    catalogRemovers.set(state.cards, known);
+  }
+  lastCatalog = state.cards;
+  lastCatalogHasRemover = known;
+  return known;
+}
+
+/** Removal sets by state, rebuilt when the state's log has grown (#693, EBP05-060). */
+let removalCache = new WeakMap<
+  GameState,
+  { at: number; ids: Set<string> | null }
+>();
+/** Set while a removal set is being worked out: abilities read then are the printed ones. */
+let computingRemoval = false;
+
+/**
+ * #693 (EBP05-060): the instance ids of the cards whose abilities are removed now. A card with a
+ * `losesAbilities` modifier must be in play for it to apply; such cards are looked for in the
+ * strategy zones first (a few entries) and, only if the card data has one elsewhere, on the
+ * field, so a game without one pays almost nothing. Gates, conditions and targets are read with
+ * the printed abilities (no loop), and the set is kept per state until its log grows.
+ */
+function removedAbilities(state: GameState): ReadonlySet<string> | null {
+  const cached = removalCache.get(state);
+  if (cached && cached.at === state.log.length) return cached.ids;
+  let found = false;
+  for (const player of state.players)
+    for (const zone of player.strategyZones)
+      for (const { card } of zone)
+        if (removesAbilities(rawAbilitiesOf(state, card))) found = true;
+  if (!found && !removersOnField(state)) {
+    removalCache.set(state, { at: state.log.length, ids: null });
+    return null;
+  }
+  const ids = new Set<string>();
+  computingRemoval = true;
+  try {
+    for (const { card, master } of activeCards(state)) {
+      const data = rawAbilitiesOf(state, card);
+      for (const ability of data.abilities) {
+        if (ability.kind !== "continuous") continue;
+        const flags = ability.modifiers.filter(
+          (m) => "flag" in m && m.flag === "losesAbilities",
+        );
+        if (flags.length === 0) continue;
+        if (!gatesOpen(state, master, ability.gates)) continue;
+        const ctx: Context = {
+          state,
+          master,
+          sourceInstanceId: card.instanceId,
+          bindings: {},
+        };
+        if (ability.condition && !conditionHolds(ctx, ability.condition))
+          continue;
+        for (const flag of flags)
+          if ("target" in flag)
+            for (const l of select(ctx, flag.target))
+              ids.add(l.card.instanceId);
+      }
+    }
+  } finally {
+    computingRemoval = false;
+  }
+  removalCache.set(state, { at: state.log.length, ids });
+  return ids;
+}
+
+/** Whether some card data puts `losesAbilities` on a non-strategy card in play (none today). */
+function removersOnField(state: GameState): boolean {
+  if (!fieldRemoverExists()) return false;
+  return activeCards(state).some(({ card }) =>
+    removesAbilities(rawAbilitiesOf(state, card)),
+  );
+}
+
+/** Whether any non-strategy card's data (or test data) has `losesAbilities`; checked once. */
+let fieldRemover: boolean | null = null;
+function fieldRemoverExists(): boolean {
+  if (testAbilities.size > 0)
+    return [...testAbilities.values()].some(removesAbilities);
+  fieldRemover ??= false;
+  return fieldRemover;
+}
+
+/** #693 (EBP05-060): whether `card` has lost its abilities now. */
+export function abilitiesRemoved(
+  state: GameState,
+  card: CardInstance,
+): boolean {
+  if (computingRemoval || !catalogHasRemover(state)) return false;
+  return removedAbilities(state)?.has(card.instanceId) ?? false;
+}
+
+/** Test only: forget every cached removal set, so the next read works it out afresh. */
+export function clearRemovalCache(): void {
+  removalCache = new WeakMap();
 }
 
 /** A card's ability data; a card with no entry is `manual` (no abilities run). */
@@ -94,7 +243,16 @@ export function abilitiesOf(
   card: CardInstance,
 ): CardAbilities {
   const number = cardOf(state, card).deckCardNumber;
-  return testAbilities.get(number) ?? getCardAbilities(number);
+  const data = testAbilities.get(number) ?? getCardAbilities(number);
+  // The common case first, inline: no catalog card can remove abilities.
+  if (state.cards === lastCatalog && !lastCatalogHasRemover) return data;
+  if (!abilitiesRemoved(state, card)) return data;
+  // #693 (EBP05-060): its abilities are lost, keywords included.
+  return {
+    deckCardNumber: data.deckCardNumber,
+    status: "implemented",
+    abilities: [],
+  };
 }
 
 /** Whether the card has ability data (not `manual`), so the engine runs it. */
@@ -398,6 +556,8 @@ export function hasKeyword(
     )
   )
     return true;
+  // #693 (EBP05-060): a card that lost its abilities has none of its printed keywords either.
+  if (abilitiesRemoved(state, card)) return false;
   // Cards without data yet: the printed keyword icon.
   return cardOf(state, card)
     .text.toLowerCase()
@@ -476,6 +636,13 @@ export function selectAmong(
       const traits = getCardTraits(data);
       if (!selector.anyTraits.some((t) => traits.includes(t))) return false;
     }
+    // #693: "that do not have [godzilla]" (EBP05-005).
+    if (selector.notTraits) {
+      const traits = getCardTraits(data);
+      if (selector.notTraits.some((t) => traits.includes(t))) return false;
+    }
+    // #693: any trait at all (EBP05-022), after errata.
+    if (selector.hasTrait && getCardTraits(data).length === 0) return false;
     if (
       selector.invadeIcon !== undefined &&
       (data.invadeZones ?? 0) !== selector.invadeIcon
@@ -509,11 +676,15 @@ export function selectAmong(
     // C4: "non-red" (EBP04-039).
     if (selector.notColors?.some((c) => data.colors.includes(c))) return false;
     if (selector.rank) {
-      const rank = getRank(state, card);
+      // EBP05-045: "original rank" is the printed one (10.8.1's first layer).
+      const rank = selector.rank.printed ? data.rank : getRank(state, card);
+      const v = selector.rank.value;
       const value =
-        typeof selector.rank.value === "number"
-          ? selector.rank.value
-          : boundValue(ctx, selector.rank.value);
+        typeof v === "number"
+          ? v
+          : "zoneOf" in v
+            ? amountOf(ctx, v)
+            : boundValue(ctx, v);
       if (rank === null || !compare(rank, selector.rank.op, value))
         return false;
     }
@@ -562,6 +733,18 @@ function thisTurnLog(state: GameState): LogEntry[] {
  * cannot be reduced by your opponent's effects" protects its master's rage), logged as no change
  * (1.3.3).
  */
+/**
+ * #693: the lowest `player`'s rage can go now (`rageFloor` on their monster, EBP05-005), or 0.
+ */
+function rageFloor(state: GameState, player: PlayerState): number {
+  const top = topOf(player.invadingMonsterZone);
+  if (!top) return 0;
+  let floor = 0;
+  for (const flag of flagsOn(state, top))
+    if (flag.flag === "rageFloor") floor = Math.max(floor, flag.value);
+  return floor;
+}
+
 function rageProtected(
   state: GameState,
   player: PlayerState,
@@ -586,12 +769,17 @@ function moveProtected(
   state: GameState,
   player: PlayerState,
   by: PlayerId,
+  /** #693: an advance, which `cannotBeAdvancedByOpponent` also stops (EBP05-012). */
+  advancing = false,
 ): boolean {
   const top = topOf(player.invadingMonsterZone);
   if (
     by === player.id ||
     !top ||
-    !hasFlag(state, top, "cannotBeMovedByOpponent")
+    !(
+      hasFlag(state, top, "cannotBeMovedByOpponent") ||
+      (advancing && hasFlag(state, top, "cannotBeAdvancedByOpponent"))
+    )
   )
     return false;
   appendLog(state, "moveProtected", player.id, { rule: "1.3.3", by });
@@ -639,6 +827,41 @@ function zoneOfSource(ctx: Context): number | null {
   return null;
 }
 
+/**
+ * A column read in progress (#693 EBP05-044): a read nested inside another gives 0, so a card
+ * that reads another reader adds only that card's own counter power, and two readers can't loop.
+ */
+let readingColumn = false;
+
+/**
+ * #693 (EBP05-044): the counter power of the closest opponent's battle card in the source's column
+ * (4.4.5.4): the opponent's higher-numbered zone of the pair is the one by the centre line
+ * (4.4.5.5.1), so it comes first; the other only when it has no battle card. 0 with none, or
+ * inside another column read (no loop).
+ */
+function closestColumnCounterPower(ctx: Context): number {
+  const zone = zoneOfSource(ctx);
+  if (zone === null || readingColumn) return 0;
+  const opponent = getOpponent(ctx.state, ctx.master);
+  const mine: ZoneRef = { player: ctx.master, zone: zone as ZoneNumber };
+  const zones = ZONE_NUMBERS.filter((z) =>
+    sameColumn(mine, { player: opponent.id, zone: z }),
+  ).sort((a, b) => b - a);
+  for (const z of zones) {
+    const top = opponent.zones[z]
+      .map((stack) => topOf(stack))
+      .find((c) => c && typeOf(cardOf(ctx.state, c)) === "Battle");
+    if (!top) continue;
+    readingColumn = true;
+    try {
+      return getCounterPower(ctx.state, top);
+    } finally {
+      readingColumn = false;
+    }
+  }
+  return 0;
+}
+
 export function amountOf(ctx: Context, amount: Amount): number {
   if (typeof amount === "number") return amount;
   if ("per" in amount)
@@ -648,6 +871,7 @@ export function amountOf(ctx: Context, amount: Amount): number {
     );
   if ("boundCount" in amount) {
     const binding = ctx.bindings[amount.boundCount];
+    if (binding?.kind === "count") return binding.n;
     return binding?.kind === "cards" ? binding.cards.length : 0;
   }
   if ("colorsAmong" in amount) {
@@ -682,7 +906,12 @@ export function amountOf(ctx: Context, amount: Amount): number {
           isPlayer(amount.invasionAdvancesThisTurn, e.player, ctx.master),
       )
       .reduce((total, e) => total + Number(e.payload["advances"] ?? 0), 0);
-  if ("zoneOf" in amount) return zoneOfSource(ctx) ?? 0;
+  if ("closestColumnCounterPower" in amount)
+    return closestColumnCounterPower(ctx);
+  if ("zoneOf" in amount)
+    return amount.zoneOf === "yourMonster"
+      ? (getPlayer(ctx.state, ctx.master).monsterPosition ?? 0)
+      : (zoneOfSource(ctx) ?? 0);
   if ("unoccupiedZonesOf" in amount)
     return (
       sum(
@@ -1051,6 +1280,9 @@ function triggerMatches(
       }
       return true;
     }
+    case "leftStrategyZone":
+      // #693 (EBP05-058): this card left its strategy zone with cards under it (3.2.4).
+      return event.type === "leftStrategyZone" && own;
     case "revenge":
       // T2 (12.7.2): this card was destroyed from the field (an effect, or crush and destroy,
       // 11.3), not by overload (duplicate card processing, Q17), and is now in the discard pile.
@@ -1059,6 +1291,18 @@ function triggerMatches(
         event.payload["rule"] !== "11.5" &&
         event.payload["discardInstanceId"] === source.instanceId
       );
+    case "drew": {
+      // #693 (EBP05-046): a draw by an effect (the log names its ability), of a card of
+      // `bySourceType` when given: the type of the card the ability id names.
+      if (event.type !== "draw" || event.player === null) return false;
+      if (Number(event.payload["count"] ?? 0) <= 0) return false;
+      if (!isPlayer(trigger.whose, event.player, master)) return false;
+      if (!trigger.bySourceType) return true;
+      return (
+        sourceTypeOf(state, String(event.payload["abilityId"] ?? "")) ===
+        trigger.bySourceType
+      );
+    }
     case "returnedToHand":
       // A card that player owns went from their discard pile to their hand (EBP04-073).
       return (
@@ -1190,9 +1434,8 @@ export function dataTriggers(
 ): Extract<Ability, { kind: "triggered" }>[] {
   const data = abilitiesOf(state, source);
   if (data.status === "manual") return [];
-  return withKeywords(data.abilities).filter(
-    (a): a is Extract<Ability, { kind: "triggered" }> =>
-      a.kind === "triggered" &&
+  return triggeredOf(data.abilities).filter(
+    (a) =>
       // Outside the field only abilities that say so are active (10.3.4, T3).
       (area === "field" || (a.activeIn?.includes(area) ?? false)) &&
       triggerMatches(state, a.trigger, event, source, master) &&
@@ -1296,10 +1539,9 @@ function findAbility(
       getCardAbilities(card.deckCardNumber));
   const found =
     data &&
-    [
-      ...withKeywords(data.abilities),
-      ...delayedAbilitiesOf(data.abilities),
-    ].find((a) => "id" in a && a.id === id);
+    [...keywordsOf(data.abilities), ...delayedAbilitiesOf(data.abilities)].find(
+      (a) => "id" in a && a.id === id,
+    );
   // A replacement that needs a choice runs its `instead` effects as a resolution (E21,
   // EBP04-010): the same stages, with no trigger, cost or "use this ability?" of its own.
   const ability =
@@ -1327,6 +1569,39 @@ function findAbility(
  * whose `evolve` effect searches by this card's rank and trait. Burst is handled by the play
  * action and a timed trigger (12.5).
  */
+/**
+ * `withKeywords` for a card's ability data, built once per data array (the data never changes;
+ * the search asks on every event). Under the freeze guard the result is deep-frozen.
+ */
+const keywordCache = new WeakMap<Ability[], Ability[]>();
+export function keywordsOf(abilities: Ability[]): Ability[] {
+  let found = keywordCache.get(abilities);
+  if (!found) {
+    found = freezeShared(withKeywords(abilities));
+    keywordCache.set(abilities, found);
+  }
+  return found;
+}
+
+/** The triggered abilities of `keywordsOf`, in order, built once per data array. */
+const triggeredCache = new WeakMap<
+  Ability[],
+  Extract<Ability, { kind: "triggered" }>[]
+>();
+function triggeredOf(
+  abilities: Ability[],
+): Extract<Ability, { kind: "triggered" }>[] {
+  let found = triggeredCache.get(abilities);
+  if (!found) {
+    found = keywordsOf(abilities).filter(
+      (a): a is Extract<Ability, { kind: "triggered" }> =>
+        a.kind === "triggered",
+    );
+    triggeredCache.set(abilities, found);
+  }
+  return found;
+}
+
 export function withKeywords(abilities: Ability[]): Ability[] {
   return abilities.flatMap((ability): Ability[] => {
     // Revenge (12.7.2, T2): a trigger checked from the discard pile once the card is there.
@@ -1430,7 +1705,6 @@ export function onTopPlays(
   master: PlayerId,
 ): { zone: ZoneNumber; reduction: number }[] {
   const data = abilitiesOf(state, card);
-  if (data.status === "manual") return [];
   const ctx: Context = {
     state,
     master,
@@ -1438,7 +1712,8 @@ export function onTopPlays(
     bindings: {},
   };
   const plays: { zone: ZoneNumber; reduction: number }[] = [];
-  for (const ability of data.abilities) {
+  // The card's own play rules (a manual card has none); a host's grant below needs no data.
+  for (const ability of data.status === "manual" ? [] : data.abilities) {
     if (ability.kind !== "playRule" || !ability.onTopOf) continue;
     if (!gatesOpen(state, master, ability.gates)) continue;
     if (ability.condition && !conditionHolds(ctx, ability.condition)) continue;
@@ -1450,6 +1725,29 @@ export function onTopPlays(
       if (host.zone !== undefined && host.player.id === master)
         plays.push({ zone: host.zone, reduction });
   }
+  // #693 (EBP05-031): a battle card of the master's that grants the play (`hostsOnTopPlay`) to
+  // hand cards its `what` picks, ignoring their rank.
+  const player = getPlayer(state, master);
+  for (const zone of ZONE_NUMBERS)
+    for (const stack of player.zones[zone]) {
+      const host = topOf(stack);
+      if (!host) continue;
+      for (const { modifier, sourceInstanceId } of flagSourcesOn(state, host)) {
+        if (modifier.flag !== "hostsOnTopPlay" || !sourceInstanceId) continue;
+        const grant: Context = {
+          state,
+          master,
+          sourceInstanceId,
+          bindings: {},
+        };
+        if (
+          select(grant, { ...modifier.what, area: "hand" }).some(
+            (l) => l.card.instanceId === card.instanceId,
+          )
+        )
+          plays.push({ zone, reduction: Number.POSITIVE_INFINITY });
+      }
+    }
   return plays;
 }
 
@@ -1746,6 +2044,14 @@ function bindTriggerCard(
   event: LogEntry,
 ): void {
   const r = state.resolution;
+  // #693 (EBP05-046): how many cards were drawn, bound as a number.
+  if (r && trigger.on === "drew" && trigger.countAs) {
+    r.bindings[trigger.countAs] = {
+      kind: "count",
+      n: Number(event.payload["count"] ?? 0),
+    };
+    return;
+  }
   // The zone a countered monster was in (5.15.1.1), bound as a zone.
   if (r && trigger.on === "countered" && trigger.zoneAs) {
     const zone = Number(event.payload["zone"]);
@@ -2063,6 +2369,9 @@ const located = (state: GameState, ids: string[]) =>
  * (`confirmSingleTarget`, M5d, or `confirmSingleOption`, M5e); "up to N" adds a `done` option. Returns the picked cards, or
  * "paused" while a choice is pending.
  */
+/** Areas the other player can't see into (4.6.2, 4.8.2, 4.9.2). */
+const HIDDEN_AREAS = new Set<string>(["hand", "deck", "monsterDeck"]);
+
 function pickCards(
   ctx: Context,
   candidates: Located[],
@@ -2110,7 +2419,9 @@ function pickCards(
         ? [{ id: "done", cardId: null, abilityId: r.standby.abilityId }]
         : []),
     ],
-    options.hidden === true,
+    // Private whenever it offers cards from a hand, deck or monster deck (4.6.2, 4.8.2, 4.9.2):
+    // the other player never sees them, whatever the effect (ESD04-001's hand pick did leak).
+    options.hidden === true || left.some((l) => HIDDEN_AREAS.has(l.area ?? "")),
   );
   return "paused";
 }
@@ -2178,8 +2489,8 @@ function pickDestroyTargets(
   }
 }
 
-/** Takes a card out of a hand, deck, discard pile or monster deck. */
-function takeCard(found: Located): CardInstance {
+/** Takes a card out of a hand, deck, discard pile, monster deck, strategy zone or a stack. */
+function takeCard(found: Located, state: GameState): CardInstance {
   const { player, area, card } = found;
   // A strategy card leaves its strategy zone (E21: placed under a card instead of discarded).
   if (area === "strategy") {
@@ -2188,11 +2499,32 @@ function takeCard(found: Located): CardInstance {
     );
     if (index < 0)
       throw new Error(`Card ${card.instanceId} is not in a strategy zone`);
+    const leaving = player.strategyZones[index]?.find(
+      (p) => p.card.instanceId === card.instanceId,
+    );
     player.strategyZones[index] =
       player.strategyZones[index]?.filter(
         (p) => p.card.instanceId !== card.instanceId,
       ) ?? [];
+    // #693 (EBP05-058): the stacks under it leave with it.
+    if (leaving) releaseUnder(state, player, leaving);
     return card;
+  }
+  // A card under another card (3.2): out of its stack, in a zone or under the invading monster
+  // (EBP05-035: "discard all of them"). The top card stays where it is.
+  if (area === "under") {
+    const stacks = [
+      player.invadingMonsterZone,
+      ...ZONE_NUMBERS.flatMap((z) => player.zones[z]),
+    ];
+    for (const stack of stacks) {
+      const index = stack.findIndex((c) => c.instanceId === card.instanceId);
+      if (index >= 0 && index < stack.length - 1) {
+        stack.splice(index, 1);
+        return card;
+      }
+    }
+    throw new Error(`Card ${card.instanceId} is not under a card`);
   }
   const list =
     area === "hand"
@@ -2231,7 +2563,7 @@ function discardCards(
   const r = ctx.state.resolution as NonNullable<GameState["resolution"]>;
   const discarded: CardInstance[] = [];
   for (const found of cards) {
-    const card = toDiscard(ctx.state, takeCard(found));
+    const card = toDiscard(ctx.state, takeCard(found, ctx.state));
     discarded.push(card);
     appendLog(ctx.state, "discard", found.player.id, {
       rule,
@@ -2543,7 +2875,7 @@ function perform(state: GameState, effect: Effect): Outcome {
           bindCards(ctx, effect.as, []);
           return "done";
         }
-        const card = moved(state, takeCard(found));
+        const card = moved(state, takeCard(found, state));
         card.playedVia = "effect";
         stack.push(card);
         appendLog(state, "place", me.id, {
@@ -2607,7 +2939,7 @@ function perform(state: GameState, effect: Effect): Outcome {
       cards.forEach((found, i) => {
         const zone = zones[i];
         if (zone === null || zone === undefined) return;
-        const card = moved(state, takeCard(found));
+        const card = moved(state, takeCard(found, state));
         card.playedVia = "effect";
         me.zones[zone].push([card]);
         placed.push(card);
@@ -2641,7 +2973,7 @@ function perform(state: GameState, effect: Effect): Outcome {
         const wasPublic =
           found.area === "discard" ||
           state.revealed.includes(found.card.instanceId);
-        const card = moved(state, takeCard(found));
+        const card = moved(state, takeCard(found, state));
         found.player.hand.push(card);
         appendLog(state, "addToHand", found.player.id, {
           rule: "4.9",
@@ -2674,8 +3006,21 @@ function perform(state: GameState, effect: Effect): Outcome {
       const changes = step === 0 ? 0 : Math.max(0, Math.round(delta / step));
       for (const player of players(ctx, effect.player)) {
         if (step < 0 && rageProtected(state, player, ctx.master)) continue;
-        for (let i = 0; i < changes; i++)
+        for (let i = 0; i < changes; i++) {
+          // #693: not below a rage floor (EBP05-005); a change that would cross it stops there.
+          const floor = step < 0 ? rageFloor(state, player) : 0;
+          if (step < 0 && floor > 0 && player.rage + step < floor) {
+            if (player.rage > floor)
+              setRage(state, player, floor, "3.4.1", { abilityId });
+            appendLog(state, "rageProtected", player.id, {
+              rule: "1.3.3",
+              by: ctx.master,
+              floor,
+            });
+            break;
+          }
           setRage(state, player, player.rage + step, "3.4.1", { abilityId });
+        }
       }
       return "done";
     }
@@ -2694,6 +3039,182 @@ function perform(state: GameState, effect: Effect): Outcome {
           abilityId,
         });
       }
+      return "done";
+    }
+    case "placeStacksUnder": {
+      // #693 (EBP05-058): whole stacks under this strategy card, in order (3.2.2, 3.2.4). They
+      // are new cards there (4.1.4): nothing from the field (an Evolution's play) comes along. A
+      // battle token disappears (9.1.4.2).
+      const host = state.players
+        .flatMap((p) => p.strategyZones.flat())
+        .find((p) => p.card.instanceId === ctx.sourceInstanceId);
+      if (!host) return "done";
+      for (const found of select(ctx, effect.target)) {
+        if (found.zone === undefined) continue;
+        const zone = found.zone;
+        const stack = found.player.zones[zone].find(
+          (s) => topOf(s)?.instanceId === found.card.instanceId,
+        );
+        if (!stack) continue;
+        found.player.zones[zone] = found.player.zones[zone].filter(
+          (s) => s !== stack,
+        );
+        const kept: CardInstance[] = [];
+        for (const card of stack) {
+          if (isToken(state, card)) {
+            appendLog(state, "tokenGone", card.owner, {
+              rule: "9.1.4.2",
+              cardId: card.cardId,
+            });
+            continue;
+          }
+          kept.push(moved(state, card));
+        }
+        if (kept.length > 0) (host.under ??= []).push(kept);
+        appendLog(state, "placeStackUnder", found.player.id, {
+          rule: "3.2.4",
+          cardIds: kept.map((c) => c.cardId),
+          from: `zone ${zone}`,
+          under: host.card.cardId,
+          abilityId,
+        });
+      }
+      return "done";
+    }
+    case "playStacksFromUnder": {
+      // #693 (EBP05-058): each stack that was under this card, now in the discard pile (3.2.4), is
+      // played as it is (5.11.1), in a zone its owner picks; an occupied zone overloads at check
+      // timing (11.5.1). A card no longer in the discard pile isn't played; a stack with no zone
+      // it can be played in stays there (1.3.2: nothing happens). The top card is played fresh
+      // (4.1.4), so its [enter] can trigger.
+      const me = getPlayer(state, ctx.master);
+      const waiting = me.waitingStacks?.find(
+        (w) => w.source === ctx.sourceInstanceId,
+      );
+      if (!waiting) return "done";
+      const found = waiting.stacks
+        .map((ids) =>
+          ids
+            .map((id) => me.discard.find((c) => c.instanceId === id))
+            .filter((c): c is CardInstance => c !== undefined),
+        )
+        .filter((stack) => stack.length > 0);
+      const zones: (ZoneNumber | null)[] = [];
+      for (const [i, stack] of found.entries()) {
+        const picked = r.zonePicks[i];
+        if (picked !== undefined) {
+          zones.push(
+            picked === "none"
+              ? null
+              : (Number(picked.split(":")[1]) as ZoneNumber),
+          );
+          continue;
+        }
+        const top = topOf(stack) as CardInstance;
+        const legal = ZONE_NUMBERS.filter(
+          (z) => z !== me.monsterPosition && playAllowed(state, me, top, z),
+        );
+        if (legal.length === 0) {
+          zones.push(null);
+          r.zonePicks.push("none");
+        } else if (
+          legal.length === 1 &&
+          !confirmsSingleOption(state, me.id, "other")
+        ) {
+          zones.push(legal[0] as ZoneNumber);
+          r.zonePicks.push(`${me.id}:${legal[0]}`);
+        } else {
+          requireChoice(
+            state,
+            me.id,
+            "zone",
+            "5.11.1",
+            legal.map((zone) => ({
+              id: `${me.id}:${zone}`,
+              cardId: null,
+              abilityId,
+            })),
+          );
+          if (state.pendingChoice) state.pendingChoice.placing = top.cardId;
+          return "paused";
+        }
+      }
+      me.waitingStacks = (me.waitingStacks ?? []).filter((w) => w !== waiting);
+      if (me.waitingStacks.length === 0) delete me.waitingStacks;
+      found.forEach((stack, i) => {
+        const zone = zones[i];
+        if (zone === null || zone === undefined) return;
+        me.discard = me.discard.filter((c) => !stack.includes(c));
+        const fresh = stack.map((c) => moved(state, c));
+        const top = topOf(fresh) as CardInstance;
+        top.playedVia = "effect";
+        me.zones[zone].push(fresh);
+        appendLog(state, "place", me.id, {
+          rule: "5.11.1",
+          cardId: top.cardId,
+          instanceId: top.instanceId,
+          from: "discard",
+          to: `zone ${zone}`,
+          played: true,
+          stacked: fresh.length - 1,
+          abilityId,
+        });
+      });
+      return "done";
+    }
+    case "returnHandToDeck": {
+      // #693 (EBP05-054): the hand into the deck, then a shuffle (5.3). Only the count is logged,
+      // so the hand's cards stay hidden.
+      for (const player of players(ctx, effect.player)) {
+        const hand = player.hand.splice(0);
+        for (const card of hand) player.deck.push(moved(state, card));
+        appendLog(state, "handToDeck", player.id, {
+          rule: "5.2.1",
+          count: hand.length,
+          abilityId,
+        });
+        shuffleInPlace(state, player.deck);
+        appendLog(state, "shuffleDeck", player.id, {
+          rule: "5.3.1",
+          abilityId,
+        });
+      }
+      return "done";
+    }
+    case "drawUpTo": {
+      // #693 (EBP05-054): "until they have N cards in their hand" (5.4.2).
+      for (const player of players(ctx, effect.player)) {
+        const count = Math.max(0, effect.size - player.hand.length);
+        if (count === 0) continue;
+        if (cannotDraw(state, player)) {
+          appendLog(state, "noDraw", player.id, { rule: "1.3.3", abilityId });
+          continue;
+        }
+        const drawn = drawCards(state, player, count);
+        appendLog(state, "draw", player.id, {
+          rule: "5.4.2",
+          count: drawn,
+          abilityId,
+        });
+      }
+      return "done";
+    }
+    case "revealMonsterDeck": {
+      // #693 (EBP05-053): the monster deck card of that rank, revealed to both players until the
+      // effect ends (5.10, 5.10.1.1), and bound for what follows.
+      const me = getPlayer(state, ctx.master);
+      const shown = me.monsterDeck.filter(
+        (c) => cardOf(state, c).rank === effect.rank,
+      );
+      for (const card of shown) {
+        state.revealed.push(card.instanceId);
+        appendLog(state, "reveal", me.id, {
+          rule: "5.10.1",
+          cardId: card.cardId,
+          abilityId,
+        });
+      }
+      bindCards(ctx, effect.as, shown);
       return "done";
     }
     case "chooseZone": {
@@ -2820,8 +3341,9 @@ function perform(state: GameState, effect: Effect): Outcome {
       return "done";
     }
     case "moveBattle": {
+      // #693 (EBP05-044): a card that doesn't move isn't moved.
       const targets = select(ctx, effect.target).filter(
-        (t) => t.zone !== undefined,
+        (t) => t.zone !== undefined && !hasFlag(state, t.card, "cannotMove"),
       );
       // Several cards: the effect's player picks the one to move first (E10); with `optional`
       // they may pick none.
@@ -2964,7 +3486,10 @@ function perform(state: GameState, effect: Effect): Outcome {
           )
         )
           continue;
-        if (moveProtected(state, player, ctx.master)) continue;
+        if (
+          moveProtected(state, player, ctx.master, effect.effect === "advance")
+        )
+          continue;
         // "By" can be an amount ("1 additional zone for each Crystals", E15).
         const by = effect.by === undefined ? 1 : amountOf(ctx, effect.by);
         if (effect.effect === "advance") {
@@ -3102,7 +3627,7 @@ function perform(state: GameState, effect: Effect): Outcome {
               (st) => st !== from,
             );
           taken = found.card;
-        } else taken = takeCard(found);
+        } else taken = takeCard(found, state);
         const card = moved(state, taken);
         // Read after the move, so the host's stack is current.
         const stack = stackOf(under) as CardInstance[];
@@ -3122,9 +3647,13 @@ function perform(state: GameState, effect: Effect): Outcome {
     case "returnDiscardToDeck": {
       // E5: the whole discard pile into the deck, then shuffle (5.3).
       for (const player of players(ctx, effect.player)) {
-        const count = player.discard.length;
-        player.deck.push(...player.discard.map((card) => moved(state, card)));
-        player.discard = [];
+        // #693 (EBP05-020): a protected discard pile stays; only the shuffle happens.
+        const stays = discardStays(state, player, ctx.master, abilityId);
+        const count = stays ? 0 : player.discard.length;
+        if (!stays) {
+          player.deck.push(...player.discard.map((card) => moved(state, card)));
+          player.discard = [];
+        }
         shuffleInPlace(state, player.deck);
         appendLog(state, "returnDiscardToDeck", player.id, {
           rule: "5.3.1",
@@ -3142,7 +3671,7 @@ function perform(state: GameState, effect: Effect): Outcome {
         owner: effect.owner,
         area: "zones",
         type: "Battle",
-      });
+      }).filter((l) => !hasFlag(state, l.card, "cannotMove"));
       const picked = pickCards(
         ctx,
         candidates,
@@ -3194,7 +3723,7 @@ function perform(state: GameState, effect: Effect): Outcome {
         if (index < 0) break;
         // "Cannot play strategy cards" stops effects that put them into play too (Q32).
         if (!playAllowed(state, me, found.card)) continue;
-        const card = moved(state, takeCard(found));
+        const card = moved(state, takeCard(found, state));
         me.strategyZones[index]?.push({ card, placedOnTurn: state.turn });
         appendLog(state, "place", me.id, {
           rule: "5.9",
@@ -3325,7 +3854,7 @@ function perform(state: GameState, effect: Effect): Outcome {
     case "sendToDiscard": {
       // Cards a search found go to their owner's discard pile (public), not a discard (5.7).
       const sent = select(ctx, effect.target).map((l) =>
-        toDiscard(state, takeCard(l)),
+        toDiscard(state, takeCard(l, state)),
       );
       if (sent.length > 0)
         appendLog(state, "mill", ctx.master, {
@@ -3475,12 +4004,23 @@ function perform(state: GameState, effect: Effect): Outcome {
     }
     case "setRage": {
       for (const player of players(ctx, effect.player)) {
-        if (
-          effect.value < player.rage &&
-          rageProtected(state, player, ctx.master)
-        )
+        // EBP05-062: half the player's own rage, rounded up (8 becomes 4, 3 becomes 2).
+        const value =
+          typeof effect.value === "number"
+            ? effect.value
+            : Math.ceil(player.rage / 2);
+        if (value < player.rage && rageProtected(state, player, ctx.master))
           continue;
-        setRage(state, player, effect.value, "3.4", { abilityId });
+        // #693: not below a rage floor (EBP05-005).
+        setRage(
+          state,
+          player,
+          value < player.rage
+            ? Math.max(value, Math.min(player.rage, rageFloor(state, player)))
+            : value,
+          "3.4",
+          { abilityId },
+        );
       }
       return "done";
     }
@@ -3559,7 +4099,8 @@ function perform(state: GameState, effect: Effect): Outcome {
       // its zone (4.7.2); [enter] fires; it isn't the 8.5 action, so it doesn't use it up.
       const me = getPlayer(state, ctx.master);
       const top = topOf(me.invadingMonsterZone);
-      if (!top) return "done";
+      // [overlord] (glossary): no monster card is played onto it, by an effect either.
+      if (!top || hasKeyword(state, top, "overlord")) return "done";
       const rank = getRank(state, top);
       const traits = getCardTraits(cardOf(state, top));
       const candidates = select(ctx, {
@@ -3581,7 +4122,7 @@ function perform(state: GameState, effect: Effect): Outcome {
       if (picked === "paused") return "paused";
       const [found] = picked;
       if (!found) return "done";
-      const card = moved(state, takeCard(found));
+      const card = moved(state, takeCard(found, state));
       card.playedVia = "effect";
       me.invadingMonsterZone.push(card);
       appendLog(state, "place", me.id, {
@@ -3612,7 +4153,7 @@ function perform(state: GameState, effect: Effect): Outcome {
           abilityId,
         });
         const number = cardOf(state, found.card).deckCardNumber;
-        for (const ability of withKeywords(data.abilities))
+        for (const ability of keywordsOf(data.abilities))
           if (
             ability.kind === "triggered" &&
             ability.trigger.on === "enter" &&
@@ -3693,7 +4234,7 @@ function evolveSubject(
       (s) => topOf(s)?.instanceId === target.card.instanceId,
     );
     if (stack) {
-      const evolved = moved(state, takeCard(card));
+      const evolved = moved(state, takeCard(card, state));
       evolved.playedVia = "evolution";
       stack.push(evolved);
       appendLog(state, "place", me.id, {
@@ -3739,7 +4280,7 @@ function takeFromAnywhere(state: GameState, found: Located): CardInstance {
     for (const under of stack.slice(0, -1)) toDiscard(state, under);
     return card;
   }
-  return takeCard(found);
+  return takeCard(found, state);
 }
 
 // ---------------------------------------------------------------------------------------------

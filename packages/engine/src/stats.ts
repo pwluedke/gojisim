@@ -70,7 +70,10 @@ function leaveFilter(saved: {
  * Continuous modifiers in force (10.8): every active card's continuous abilities whose gates are
  * open (Q7, Q9) and whose condition holds. Inside a filter (#257), not the filter's own card's.
  */
-function activeModifiers(state: GameState): ActiveModifier[] {
+function activeModifiers(
+  state: GameState,
+  want: (modifier: Modifier) => boolean,
+): ActiveModifier[] {
   if (collecting) return [];
   collecting = true;
   try {
@@ -86,13 +89,16 @@ function activeModifiers(state: GameState): ActiveModifier[] {
           bindings: {},
         };
         for (const modifier of keywordModifiers(ability))
-          found.push({ modifier, context });
+          if (want(modifier)) found.push({ modifier, context });
         if (ability.kind !== "continuous") continue;
+        // Only abilities with a modifier the caller wants: another ability's gates and condition
+        // can't change the answer (they only read the state), so they aren't evaluated.
+        if (!ability.modifiers.some(want)) continue;
         if (!gatesOpen(state, master, ability.gates)) continue;
         if (ability.condition && !conditionHolds(context, ability.condition))
           continue;
         for (const modifier of ability.modifiers)
-          found.push({ modifier, context });
+          if (want(modifier)) found.push({ modifier, context });
       }
     }
     return filterSource === null
@@ -151,6 +157,9 @@ function anyModifier(
   return false;
 }
 
+const isStat = (stat: string) => (m: Modifier) =>
+  "stat" in m && m.stat === stat;
+
 const isFlag = (flag: string) => (m: Modifier) =>
   "flag" in m && m.flag === flag;
 
@@ -177,7 +186,10 @@ export function flagSourcesOn(
         "target" in f.modifier
       )
         found.push({ modifier: f.modifier });
-  for (const { modifier, context } of activeModifiers(state)) {
+  for (const { modifier, context } of activeModifiers(
+    state,
+    (m) => "flag" in m && "target" in m,
+  )) {
     if (!("flag" in modifier) || !("target" in modifier)) continue;
     const saved = enterFilter(context);
     try {
@@ -240,7 +252,10 @@ export function playAllowed(
   const only = playZoneLimit(state, card);
   if (only && zone !== undefined && !only.includes(zone)) return false;
   if (!anyModifier(state, isFlag("cannotPlay"))) return true;
-  for (const { modifier, context } of activeModifiers(state)) {
+  for (const { modifier, context } of activeModifiers(
+    state,
+    isFlag("cannotPlay"),
+  )) {
     if (!("flag" in modifier) || modifier.flag !== "cannotPlay") continue;
     const saved = enterFilter(context);
     try {
@@ -276,24 +291,59 @@ export function playAllowed(
 }
 
 /** Modifiers in force of a player flag (M1) that applies to `player`, with their contexts. */
-function playerFlags<F extends "cannotDraw" | "cannotPayInvasionWith">(
+function playerFlags<
+  F extends "cannotDraw" | "cannotPayInvasionWith" | "discardStays",
+>(
   state: GameState,
   player: PlayerState,
   flag: F,
 ): { modifier: Extract<Modifier, { flag: F }>; context: Context }[] {
   if (!anyModifier(state, isFlag(flag))) return [];
-  return activeModifiers(state).flatMap(({ modifier, context }) =>
-    "flag" in modifier &&
-    modifier.flag === flag &&
-    "player" in modifier &&
-    (modifier.player === "any" ||
-      (player.id === context.master) === (modifier.player === "you"))
-      ? [{ modifier: modifier as Extract<Modifier, { flag: F }>, context }]
-      : [],
+  return activeModifiers(state, isFlag(flag)).flatMap(
+    ({ modifier, context }) =>
+      "flag" in modifier &&
+      modifier.flag === flag &&
+      "player" in modifier &&
+      (modifier.player === "any" ||
+        (player.id === context.master) === (modifier.player === "you"))
+        ? [{ modifier: modifier as Extract<Modifier, { flag: F }>, context }]
+        : [],
   );
 }
 
 /** Whether `player` can't draw now (M1 `cannotDraw`, EBP04-030: "during the end phase"). */
+/**
+ * #693: the type of the card whose ability `abilityId` is (`EBP05-063#destroy-lowest` → that
+ * card's type), from the game's card catalog; `null` for a rule or an unknown ability.
+ */
+export function sourceTypeOf(
+  state: GameState,
+  abilityId: string | null | undefined,
+): string | null {
+  const number = abilityId?.includes("#") ? abilityId.split("#")[0] : null;
+  if (!number) return null;
+  for (const data of Object.values(state.cards))
+    if (data?.deckCardNumber === number) return data.type;
+  return null;
+}
+
+/**
+ * #693 (EBP05-020): whether `player`'s discard pile stays put against an effect of `by`'s from
+ * the ability `abilityId` (only the shuffle happens).
+ */
+export function discardStays(
+  state: GameState,
+  player: PlayerState,
+  by: string,
+  abilityId: string | null,
+): boolean {
+  if (by === player.id) return false;
+  const type = sourceTypeOf(state, abilityId);
+  return playerFlags(state, player, "discardStays").some(
+    ({ modifier }) => !modifier.bySourceType || modifier.bySourceType === type,
+  );
+}
+
 export function cannotDraw(state: GameState, player: PlayerState): boolean {
   return playerFlags(state, player, "cannotDraw").some(
     ({ modifier }) => modifier.phase === state.phase,
@@ -334,7 +384,10 @@ export function playRankReduction(
   if (!anyModifier(state, (m) => "stat" in m && m.stat === "playRankReduction"))
     return 0;
   let total = 0;
-  for (const { modifier, context } of activeModifiers(state)) {
+  for (const { modifier, context } of activeModifiers(
+    state,
+    isStat("playRankReduction"),
+  )) {
     if (!("stat" in modifier) || modifier.stat !== "playRankReduction")
       continue;
     const saved = enterFilter(context);
@@ -373,7 +426,7 @@ function modifierTotal(
   stat: "counterPower" | "threat" | "rank",
 ): number {
   let total = boostTotal(state, card, stat);
-  for (const { modifier, context } of activeModifiers(state)) {
+  for (const { modifier, context } of activeModifiers(state, isStat(stat))) {
     if (!("stat" in modifier) || modifier.stat !== stat) continue;
     const saved = enterFilter(context);
     try {
@@ -436,7 +489,10 @@ export function getThreat(state: GameState, playerId: PlayerId): number {
 /** `totalCounterPower` modifiers of abilities `player` is the master of. */
 function totalCounterPowerBonus(state: GameState, player: PlayerState): number {
   let total = 0;
-  for (const { modifier, context } of activeModifiers(state)) {
+  for (const { modifier, context } of activeModifiers(
+    state,
+    isStat("totalCounterPower"),
+  )) {
     if (!("stat" in modifier) || modifier.stat !== "totalCounterPower")
       continue;
     if (context.master === player.id)
@@ -559,6 +615,33 @@ function FLAG_CHANGES(flag: FlagModifier): Omit<CardChange, "kind"> {
         label: "Can't be moved",
         detail:
           "Cannot be moved by the opponent's effects; a counter still moves it (5.13, 5.15.1.1)",
+      };
+    case "rageFloor":
+      return {
+        label: `Rage ${flag.value}+`,
+        detail: `Its rage cannot be reduced below ${flag.value} (1.3.3)`,
+      };
+    case "hostsOnTopPlay":
+      return {
+        label: "Hosts plays",
+        detail:
+          "Some hand cards can be played on top of it, ignoring their rank (3.2.5)",
+      };
+    case "cannotMove":
+      return {
+        label: "Doesn't move",
+        detail: "Effects can't move or swap it; it can still be destroyed",
+      };
+    case "cannotBeAdvancedByOpponent":
+      return {
+        label: "Can't be advanced",
+        detail:
+          "Does not advance by the opponent's effects; it can still retreat, and its own invasions and end phase advance are as usual (5.13.1)",
+      };
+    case "losesAbilities":
+      return {
+        label: "No abilities",
+        detail: "It has lost its abilities",
       };
     case "staysInStrategyZone":
       return {

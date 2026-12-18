@@ -10,6 +10,8 @@ export const ENGINE_DEPENDENCIES: readonly string[] = [CARDS_PACKAGE];
 export { applyAction, getLegalActions, handPlayRankOver } from "./actions";
 // A token counts as a battle card (Q39, 9.1.4.1).
 export { isBattle } from "./rules";
+// #693 (EBP05-058): every card in a strategy area, including stacks under a strategy card.
+export { strategyAreaCards } from "./state";
 export {
   type AdvanceOptions,
   advanceMonster,
@@ -40,6 +42,7 @@ export {
   advance,
   advanceToDecision,
   cloneState,
+  cloneStateGeneric,
   END_PHASE_HAND_SIZE,
   isAtPlayTiming,
   isWaiting,
@@ -78,7 +81,9 @@ export {
   type ClassroomTurn,
 } from "./record";
 export { canUndo, type UndoBoundary, undoBoundary, undoLast } from "./undo";
-export { isFreezeGuardOn, setFreezeGuard } from "./freeze";
+export { freezeShared, isFreezeGuardOn, setFreezeGuard } from "./freeze";
+// The view-leak check (Dec 18): tests and stress turn it on; production never does.
+export { isLeakCheckOn, setLeakCheck } from "./choices";
 export { normalizeSeed } from "./rng";
 export { reseedHidden } from "./reseed";
 export {

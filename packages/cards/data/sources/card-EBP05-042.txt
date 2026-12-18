@@ -1,0 +1,77 @@
+Card: EBP05-042 KIDS, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-042 (C): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1099
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1099
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-042ol.png
+  EBP05-042+ (P): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1100
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1100
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-042_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-042 official English text (verbatim, icons as on the card list):
+⁅逆襲＠⁆ Return 1 other ⁅《23世紀》＠⁆ battle card from your discard pile to your hand. (Activates when destroyed by a card effect or monster card movement. You cannot return this card.)
+⁅圧倒＠⁆ This card gains +3000 counter power. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card.)
+As entered (icons mapped to our tokens):
+[revenge] Return 1 other [23rd-century] battle card from your discard pile to your hand. (Activates when destroyed by a card effect or monster card movement. You cannot return this card.)
+[dominate] This card gains +3000 counter power. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card.)
+
+EBP05-042+ official English text (verbatim, icons as on the card list):
+⁅逆襲＠⁆ Return 1 other ⁅《23世紀》＠⁆ battle card from your discard pile to your hand.
+⁅圧倒＠⁆ This card gains +3000 counter power.
+As entered (icons mapped to our tokens):
+[revenge] Return 1 other [23rd-century] battle card from your discard pile to your hand.
+[dominate] This card gains +3000 counter power.
+
+Official card data (fields as served):
+{
+  "id": 1099,
+  "card_number": "EBP05-042",
+  "card_name": "KIDS",
+  "card_kind": "Battle",
+  "rare": "C",
+  "color": "Green",
+  "grade": "③",
+  "treat_1": "0",
+  "treat_2": "+",
+  "quality_1": "《Mech》",
+  "quality_2": "《23rd century》",
+  "quality_3": "",
+  "text": "⁅逆襲＠⁆ Return 1 other ⁅《23世紀》＠⁆ battle card from your discard pile to your hand. (Activates when destroyed by a card effect or monster card movement. You cannot return this card.)\n⁅圧倒＠⁆ This card gains +3000 counter power. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card.)",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-042ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. King Ghidorah(1991)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1100,
+  "card_number": "EBP05-042+",
+  "card_name": "KIDS",
+  "card_kind": "Battle",
+  "rare": "P",
+  "color": "Green",
+  "grade": "③",
+  "treat_1": "0",
+  "treat_2": "+",
+  "quality_1": "《Mech》",
+  "quality_2": "《23rd century》",
+  "quality_3": "",
+  "text": "⁅逆襲＠⁆ Return 1 other ⁅《23世紀》＠⁆ battle card from your discard pile to your hand.\n⁅圧倒＠⁆ This card gains +3000 counter power.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-042_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. King Ghidorah(1991)",
+  "card_relation": "",
+  "note": ""
+}

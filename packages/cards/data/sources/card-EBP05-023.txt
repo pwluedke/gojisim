@@ -1,0 +1,73 @@
+Card: EBP05-023 Mothra (larva) (1964), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-023 (C): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1061
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1061
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-023ol.png
+  EBP05-023+ (P): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1062
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1062
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-023_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-023 official English text (verbatim, icons as on the card list):
+All red ⁅《ゴジラ》＠⁆ battle cards and red ⁅《ラドン》＠⁆ battle cards in your hand can be played with their rank reduced by 1. (They return to their original rank after being played.)
+As entered (icons mapped to our tokens):
+All red [godzilla] battle cards and red [rodan] battle cards in your hand can be played with their rank reduced by 1. (They return to their original rank after being played.)
+
+EBP05-023+ official English text (verbatim, icons as on the card list):
+All red ⁅《ゴジラ》＠⁆ battle cards and red ⁅《ラドン》＠⁆ battle cards in your hand can be played with their rank reduced by 1.
+As entered (icons mapped to our tokens):
+All red [godzilla] battle cards and red [rodan] battle cards in your hand can be played with their rank reduced by 1.
+
+Official card data (fields as served):
+{
+  "id": 1061,
+  "card_number": "EBP05-023",
+  "card_name": "Mothra(larva)(1964)",
+  "card_kind": "Battle",
+  "rare": "C",
+  "color": "Red",
+  "grade": "②",
+  "treat_1": "1000",
+  "treat_2": "",
+  "quality_1": "《Mothra》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "All red ⁅《ゴジラ》＠⁆ battle cards and red ⁅《ラドン》＠⁆ battle cards in your hand can be played with their rank reduced by 1. (They return to their original rank after being played.)",
+  "step_icon": "2",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-023ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Ghidorah, the Three-headed Monster(1964)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1062,
+  "card_number": "EBP05-023+",
+  "card_name": "Mothra(larva)(1964)",
+  "card_kind": "Battle",
+  "rare": "P",
+  "color": "Red",
+  "grade": "②",
+  "treat_1": "1000",
+  "treat_2": "",
+  "quality_1": "《Mothra》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "All red ⁅《ゴジラ》＠⁆ battle cards and red ⁅《ラドン》＠⁆ battle cards in your hand can be played with their rank reduced by 1.",
+  "step_icon": "2",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-023_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Ghidorah, the Three-headed Monster(1964)",
+  "card_relation": "",
+  "note": ""
+}

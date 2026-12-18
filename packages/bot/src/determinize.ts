@@ -1,10 +1,12 @@
 import type { Card } from "@gojisim/cards";
 import {
+  freezeShared,
   type CardInstance,
   type GameState,
   type PlayerId,
   type PlayerState,
   type PlayerView,
+  strategyAreaCards,
   ZONE_NUMBERS,
 } from "@gojisim/engine";
 import { guessHidden } from "./deckGuess";
@@ -44,24 +46,12 @@ export function determinize(
     throw new Error("determinize needs a player's view");
   const clone = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 
-  // Every card in the known decklists, plus any card the view names (tokens, fixtures); guessed
-  // cards join as they are drawn.
-  const cards: Record<string, Card> = { ...clone(view.cards) };
-  for (const deck of Object.values(knowledge.decks))
-    for (const card of [
-      ...(deck?.monsterDeck ?? []),
-      ...(deck?.mainDeck ?? []),
-    ])
-      cards[card.id] = card;
-
-  // Fresh instance ids for filled cards start above every id the view mentions.
-  let nextId =
-    Math.max(
-      0,
-      ...(JSON.stringify(view).match(/"c(\d+)"/g) ?? []).map((m) =>
-        Number(m.slice(2, -1)),
-      ),
-    ) + 1;
+  // The parts that don't change during a search (the view and the decklists are the same on
+  // every iteration), built once per view: the card catalog and the first fresh instance id. Each
+  // iteration gets its own shallow copy of the catalog (guessed cards join it as they're drawn).
+  const base = viewBase(view, knowledge);
+  const cards: Record<string, Card> = { ...base.cards };
+  let nextId = base.nextId;
   const fresh = (cardId: number, owner: PlayerId): CardInstance => ({
     instanceId: `c${nextId++}`,
     cardId,
@@ -138,10 +128,11 @@ export function determinize(
       hand: shown(pv.hand),
       discard: shown(pv.discard),
       rage: pv.rage,
+      ...(pv.waitingStacks ? { waitingStacks: clone(pv.waitingStacks) } : {}),
     };
     for (const c of [
       ...ZONE_NUMBERS.flatMap((z) => player.zones[z].flat()),
-      ...player.strategyZones.flat().map((p) => p.card),
+      ...strategyAreaCards(player),
       ...player.monsterDeck,
       ...player.invadingMonsterZone,
       ...player.hand,
@@ -201,7 +192,7 @@ export function determinize(
     const isToken = (cardId: number) => cards[cardId]?.type === "Token";
     const seenIds = [
       ...ZONE_NUMBERS.flatMap((z) => player.zones[z].flat()),
-      ...player.strategyZones.flat().map((p) => p.card),
+      ...strategyAreaCards(player),
       ...player.invadingMonsterZone,
       ...player.discard,
       ...(view.resolutionArea.cards ?? []).filter((c) => c.owner === player.id),
@@ -241,7 +232,7 @@ export function determinize(
         revealed.has(c.instanceId);
       const publicSeen = [
         ...ZONE_NUMBERS.flatMap((z) => player.zones[z].flat()),
-        ...player.strategyZones.flat().map((p) => p.card),
+        ...strategyAreaCards(player),
         ...player.invadingMonsterZone,
         ...player.discard,
         ...(view.resolutionArea.cards ?? []).filter(
@@ -330,7 +321,7 @@ export function determinize(
     // Main-deck cards still hidden: the presented main deck minus every visible main-deck card.
     const shownCards = [
       ...ZONE_NUMBERS.flatMap((z) => player.zones[z].flat()),
-      ...player.strategyZones.flat().map((p) => p.card),
+      ...strategyAreaCards(player),
       ...player.invadingMonsterZone,
       ...player.discard,
       ...(view.resolutionArea.cards ?? []).filter((c) => c.owner === player.id),
@@ -455,8 +446,60 @@ export function determinize(
     loop: null,
     result: clone(view.result),
     cards,
-    log: clone(view.log),
+    // The engine never changes a log entry once written (`cloneState` shares them too): the
+    // array is copied, its entries are shared (frozen under the freeze guard).
+    log: base.log.slice(),
   };
+}
+
+/** What `viewBase` keeps for a view: the catalog, the first fresh id, and the log entries. */
+interface ViewBase {
+  knowledge: Knowledge;
+  cards: Record<string, Card>;
+  nextId: number;
+  log: PlayerView["log"];
+}
+
+/** One base per view, while the view lives (a search's iterations share it). */
+const viewBases = new WeakMap<PlayerView, ViewBase>();
+
+/**
+ * The search-wide parts of `determinize`: every card in the known decklists plus any card the
+ * view names (tokens, fixtures), and the first fresh instance id (above every id the view
+ * mentions). Built once per view and decklists. Under the freeze guard (`GOJISIM_FREEZE=1`, tests
+ * and the bot tools) the catalog and the log entries are deep-frozen, so a stray write throws
+ * instead of leaking into the next iteration.
+ */
+function viewBase(view: PlayerView, knowledge: Knowledge): ViewBase {
+  const known = viewBases.get(view);
+  if (known && known.knowledge === knowledge) return known;
+  const cards: Record<string, Card> = JSON.parse(
+    JSON.stringify(view.cards),
+  ) as Record<string, Card>;
+  for (const deck of Object.values(knowledge.decks))
+    for (const card of [
+      ...(deck?.monsterDeck ?? []),
+      ...(deck?.mainDeck ?? []),
+    ])
+      cards[card.id] = card;
+  const nextId =
+    Math.max(
+      0,
+      ...(JSON.stringify(view).match(/"c(\d+)"/g) ?? []).map((m) =>
+        Number(m.slice(2, -1)),
+      ),
+    ) + 1;
+  const log = (JSON.parse(JSON.stringify(view.log)) as PlayerView["log"]).map(
+    (entry) => freezeShared(entry),
+  );
+  const made: ViewBase = {
+    knowledge,
+    cards: freezeShared(cards),
+    nextId,
+    log,
+  };
+  viewBases.set(view, made);
+  return made;
 }
 
 /**

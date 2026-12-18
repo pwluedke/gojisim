@@ -257,6 +257,30 @@ describe("#235: the players page for admins", () => {
     ).toEqual([1, 1]);
   });
 
+  it("#664 (Paul, Dec 14): a Goldfish game counts as a game but not as a win or loss", () => {
+    const { db, bo } = seeded();
+    const report = () => playersReport(db, NOW, null).players;
+    const before = report().find((p) => p.name.startsWith("=Bo"));
+    indexGame(
+      db,
+      {
+        gameId: "goldfish-1",
+        playerId: bo,
+        file: "g.json",
+        record: { ...botRecord(90, "P1"), goldfish: true },
+      },
+      NOW,
+    );
+    const after = report().find((p) => p.name.startsWith("=Bo"));
+    expect(after?.wins).toBe(before?.wins);
+    expect(after?.losses).toBe(before?.losses);
+    expect(
+      db
+        .prepare("SELECT goldfish FROM games WHERE game_id = 'goldfish-1'")
+        .get(),
+    ).toEqual({ goldfish: 1 });
+  });
+
   it("a season filter counts only that season's games", () => {
     const { db } = seeded();
     const beta = playersReport(db, NOW, "beta");

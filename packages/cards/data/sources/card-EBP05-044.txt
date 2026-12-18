@@ -1,0 +1,81 @@
+Card: EBP05-044 Godzilla Tower, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-044 (C): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1103
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1103
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-044ol.png
+  EBP05-044+ (P): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1104
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1104
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-044_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-044 official English text (verbatim, icons as on the card list):
+This card does not move. (It can still be ⁅破壊＠⁆.)
+If this card is in the same column as your opponent's monster card, this card gains +3000 counter power.
+⁅あなたのターン中＠⁆ Add the counter power of the closest opponent's battle card in the same column to this card's counter power.
+As entered (icons mapped to our tokens):
+This card does not move. (It can still be [destroy].)
+If this card is in the same column as your opponent's monster card, this card gains +3000 counter power.
+[your-turn] Add the counter power of the closest opponent's battle card in the same column to this card's counter power.
+
+EBP05-044+ official English text (verbatim, icons as on the card list):
+This card does not move.
+If this card is in the same column as your opponent's monster card, this card gains +3000 counter power.
+⁅あなたのターン中＠⁆ Add the counter power of the closest opponent's battle card in the same column to this card's counter power.
+As entered (icons mapped to our tokens):
+This card does not move.
+If this card is in the same column as your opponent's monster card, this card gains +3000 counter power.
+[your-turn] Add the counter power of the closest opponent's battle card in the same column to this card's counter power.
+
+Official card data (fields as served):
+{
+  "id": 1103,
+  "card_number": "EBP05-044",
+  "card_name": "Godzilla Tower",
+  "card_kind": "Battle",
+  "rare": "C",
+  "color": "Green",
+  "grade": "④",
+  "treat_1": "0",
+  "treat_2": "+",
+  "quality_1": "《Weapon》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "This card does not move. (It can still be ⁅破壊＠⁆.)\nIf this card is in the same column as your opponent's monster card, this card gains +3000 counter power.\n⁅あなたのターン中＠⁆ Add the counter power of the closest opponent's battle card in the same column to this card's counter power.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-044ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Gigan(1972)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1104,
+  "card_number": "EBP05-044+",
+  "card_name": "Godzilla Tower",
+  "card_kind": "Battle",
+  "rare": "P",
+  "color": "Green",
+  "grade": "④",
+  "treat_1": "0",
+  "treat_2": "+",
+  "quality_1": "《Weapon》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "This card does not move.\nIf this card is in the same column as your opponent's monster card, this card gains +3000 counter power.\n⁅あなたのターン中＠⁆ Add the counter power of the closest opponent's battle card in the same column to this card's counter power.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-044_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Gigan(1972)",
+  "card_relation": "",
+  "note": ""
+}

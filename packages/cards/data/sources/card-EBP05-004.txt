@@ -1,0 +1,73 @@
+Card: EBP05-004 Godzilla (2026), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-004 (R): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1021
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1021
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-004ol.png
+  EBP05-004+ (SP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1022
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1022
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-004_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-004 official English text (verbatim, icons as on the card list):
+⁅出現時＠⁆ If there is a ⁅《－0.0》＠⁆ card in your discard pile, advance this card to zone 5.
+As entered (icons mapped to our tokens):
+[enter] If there is a [minus-zero] card in your discard pile, advance this card to zone 5.
+
+EBP05-004+ official English text (verbatim, icons as on the card list):
+⁅出現時＠⁆ If there is a ⁅《－0.0》＠⁆ card in your discard pile, advance this card to zone 5.
+As entered (icons mapped to our tokens):
+[enter] If there is a [minus-zero] card in your discard pile, advance this card to zone 5.
+
+Official card data (fields as served):
+{
+  "id": 1021,
+  "card_number": "EBP05-004",
+  "card_name": "Godzilla(2026)",
+  "card_kind": "Monster",
+  "rare": "R",
+  "color": "Red",
+  "grade": "Ⅳ",
+  "treat_1": "37000",
+  "treat_2": "",
+  "quality_1": "《Godzilla》",
+  "quality_2": "《MINUS ZERO》",
+  "quality_3": "",
+  "text": "⁅出現時＠⁆ If there is a ⁅《－0.0》＠⁆ card in your discard pile, advance this card to zone 5.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-004ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1022,
+  "card_number": "EBP05-004+",
+  "card_name": "Godzilla(2026)",
+  "card_kind": "Monster",
+  "rare": "SP",
+  "color": "Red",
+  "grade": "Ⅳ",
+  "treat_1": "37000",
+  "treat_2": "",
+  "quality_1": "《Godzilla》",
+  "quality_2": "《MINUS ZERO》",
+  "quality_3": "",
+  "text": "⁅出現時＠⁆ If there is a ⁅《－0.0》＠⁆ card in your discard pile, advance this card to zone 5.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-004_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}
