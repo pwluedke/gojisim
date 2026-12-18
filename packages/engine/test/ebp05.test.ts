@@ -5,13 +5,16 @@ import {
   advanceToDecision,
   applyAction,
   type CardInstance,
+  checkInvariants,
   counterPowerOf,
   type GameState,
   getCounterPower,
   getLegalActions,
   getThreat,
   handPlayRankOver,
+  isFreezeGuardOn,
   type PlayerState,
+  setFreezeGuard,
 } from "../src";
 import {
   inDiscard,
@@ -1891,5 +1894,72 @@ describe("#693: Crystal Prison (stacks under a strategy card)", () => {
     });
     const next = runTo(advance(runTo(empty.state, "7.5.3")), "7.3.2", 400);
     expect(next.log.some((e) => e.type === "leftStrategyZone")).toBe(false);
+  });
+});
+
+describe("Dec 18 Set 5 crash sweep: forced positions for abilities no sweep game reached", () => {
+  /**
+   * From a forced position, plays on with seeded legal moves under the freeze guard, checking the
+   * invariants after each (except the card count: the position's hand is made by hand).
+   */
+  const playOn = (start: GameState, steps = 150) => {
+    const was = isFreezeGuardOn();
+    setFreezeGuard(true);
+    onTestFinished(() => setFreezeGuard(was));
+    let seed = 4242;
+    const rand = () => {
+      seed = (seed * 1103515245 + 12345) % 2147483648;
+      return seed / 2147483648;
+    };
+    let state = advanceToDecision(start);
+    let moves = 0;
+    for (; moves < steps && state.result === null; moves++) {
+      const who = state.pendingChoice?.player ?? state.turnPlayer;
+      const legal = getLegalActions(state, who).filter(
+        (a) => a.type !== "concede",
+      );
+      if (legal.length === 0) break;
+      state = advanceToDecision(
+        applyAction(state, legal[Math.floor(rand() * legal.length)]!),
+      );
+      expect(
+        checkInvariants(state).filter((p) => !p.startsWith("card count")),
+      ).toEqual([]);
+    }
+    return moves;
+  };
+
+  it("EBP05-059 10.3.4: after the forced discard plays a Destoroyah battle card, the game plays on cleanly", () => {
+    const { state, me, opp } = opponentsTurn();
+    me.strategyZones[0].push({
+      card: inHand(state, me, real("EBP05-059")),
+      placedOnTurn: state.turn,
+    });
+    me.hand = [];
+    for (let i = 0; i < 4; i++) inHand(state, me, real("EBP05-037"));
+    const after = settle(
+      activate(state, opp, inHand(state, opp, real("EBP01-079"))),
+    );
+    expect(
+      after.log.some(
+        (e) => e.payload["abilityId"] === "EBP05-059#discard-play",
+      ),
+    ).toBe(true);
+    expect(playOn(after)).toBeGreaterThan(20);
+  });
+
+  it("EBP05-038 10.3.4, T3: after the forced discard plays Fire Rodan, the game plays on cleanly", () => {
+    const { state, me, opp } = opponentsTurn();
+    me.hand = [];
+    for (let i = 0; i < 4; i++) inHand(state, me, real("EBP05-038"));
+    const after = settle(
+      activate(state, opp, inHand(state, opp, real("EBP01-079"))),
+    );
+    expect(
+      after.log.some(
+        (e) => e.payload["abilityId"] === "EBP05-038#discard-play",
+      ),
+    ).toBe(true);
+    expect(playOn(after)).toBeGreaterThan(20);
   });
 });
