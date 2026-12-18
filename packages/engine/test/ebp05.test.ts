@@ -1,16 +1,27 @@
 import type { Card } from "@gojisim/cards";
 import { describe, expect, it } from "vitest";
 import {
+  advanceToDecision,
   type CardInstance,
+  counterPowerOf,
   type GameState,
   getCounterPower,
   getLegalActions,
+  getThreat,
   handPlayRankOver,
   type PlayerState,
 } from "../src";
-import { inDiscard, inHand, monster, place, real } from "./fixtures/real";
+import {
+  inDiscard,
+  inHand,
+  monster,
+  onDeck,
+  place,
+  real,
+} from "./fixtures/real";
 import {
   activate,
+  choose,
   gainRage,
   godzilla,
   invade,
@@ -278,5 +289,223 @@ describe("EBP05 batch 1: Gigan", () => {
     place(state, me, real("EBP05-045"), 3);
     const three = inHand(state, me, strategyCard({ rank: 3 }));
     expect(canActivate(state, me, three)).toBe(true);
+  });
+});
+
+describe("EBP05 batch 2: Destoroyah", () => {
+  const destoroyahBattle = () =>
+    battleCard({ traits: ["Destoroyah"], colors: ["Blue"], rank: 4 });
+
+  it("EBP05-011 5.9: on enter, with 1 or fewer strategy cards in play, a Godzilla vs. Destoroyah from your discard pile is played and activated", () => {
+    const run = (strategies: number) => {
+      const { state, me } = setup(2);
+      monster(
+        state,
+        me,
+        monsterCard(2, { traits: ["Destoroyah"], colors: ["Blue"] }),
+        2,
+      );
+      for (let i = 0; i < strategies; i++)
+        me.strategyZones[i]?.push({
+          card: inHand(state, me, strategyCard()),
+          placedOnTurn: state.turn,
+        });
+      me.hand = [];
+      inDiscard(state, me, real("EBP01-062"));
+      const after = settle(
+        playMonster(state, me, inHand(state, me, real("EBP05-011"))),
+      );
+      return self(after, me)
+        .strategyZones.flat()
+        .map((s) => after.cards[s.card.cardId]?.deckCardNumber);
+    };
+    expect(run(1)).toContain("EBP01-062");
+    expect(run(2)).not.toContain("EBP01-062");
+  });
+
+  it("EBP05-034 10.6.4.1.2, 5.8: destroyed by the opponent's effect, a battle card with its name is played from your deck into zones 1-5", () => {
+    const { state, me, opp } = setup(3);
+    opp.monsterPosition = 1;
+    // The opponent's EBP05-034 in zone 3, in the column of our monster's zone 3 (4.4.5.4): our
+    // Heat Ray destroys it, an effect of its opponent's. Another copy waits in their deck.
+    place(state, opp, real("EBP05-034"), 3);
+    onDeck(state, opp, real("EBP05-034"));
+    const after = settle(
+      activate(state, me, inHand(state, me, real("EBP05-066"))),
+    );
+    const theirs = opponentOf(after, me);
+    const placed = ([1, 2, 3, 4, 5] as const).flatMap((z) =>
+      theirs.zones[z].map(
+        (stack) => after.cards[stack.at(-1)?.cardId ?? -1]?.deckCardNumber,
+      ),
+    );
+    expect(placed).toEqual(["EBP05-034"]);
+    expect(
+      theirs.deck.some(
+        (c) => after.cards[c.cardId]?.deckCardNumber === "EBP05-034",
+      ),
+    ).toBe(false);
+  });
+
+  it("EBP05-037 10.8: +3,000 with another Destoroyah battle card in your zones", () => {
+    const { state, me } = setup();
+    const card = place(state, me, real("EBP05-037"), 1);
+    expect(getCounterPower(state, card)).toBe(5000);
+    place(state, me, destoroyahBattle(), 2);
+    expect(getCounterPower(state, card)).toBe(8000);
+  });
+
+  it("EBP05-057 10.5.2.2.1, 4.4.5.2: either destroys rank 4 or lower in a zone and its adjacent zones, or 1 Destoroyah battle card", () => {
+    const { state, me, opp } = setup(3);
+    opp.monsterPosition = 1;
+    // Zone 7's adjacent zones are 4, 6 and 8 (4.4.5.2).
+    place(state, opp, battleCard({ id: 975301, rank: 4 }), 7);
+    place(state, opp, battleCard({ id: 975302, rank: 3 }), 6);
+    place(state, opp, battleCard({ id: 975303, rank: 5 }), 8);
+    place(state, opp, battleCard({ id: 975304, rank: 2 }), 2);
+    let s = advanceToDecision(
+      activate(state, me, inHand(state, me, real("EBP05-057"))),
+    );
+    // Option 0 (a zone and its adjacent zones), then their zone 7.
+    s = advanceToDecision(choose(s, (id) => id === "0"));
+    s = choose(s, (id) => id.endsWith(":7"));
+    const left = settle(s);
+    expect(
+      Object.values(opponentOf(left, me).zones)
+        .flat()
+        .map((stack) => stack.at(-1)?.cardId)
+        .sort(),
+    ).toEqual([975303, 975304]);
+  });
+
+  it("EBP05-059 Q9, Q10, 10.3.4: on your opponent's turn, a Destoroyah battle card they make you discard from your hand may be played", () => {
+    const { state, me, opp } = opponentsTurn();
+    me.strategyZones[0].push({
+      card: inHand(state, me, real("EBP05-059")),
+      placedOnTurn: state.turn,
+    });
+    me.hand = [];
+    for (let i = 0; i < 4; i++) inHand(state, me, real("EBP05-037"));
+    // EBP01-079: their strategy card makes you discard down to 3.
+    const after = settle(
+      activate(state, opp, inHand(state, opp, real("EBP01-079"))),
+    );
+    const mine = self(after, me);
+    expect(mine.hand).toHaveLength(3);
+    expect(
+      Object.values(mine.zones)
+        .flat()
+        .map(
+          (stack) => after.cards[stack.at(-1)?.cardId ?? -1]?.deckCardNumber,
+        ),
+    ).toEqual(["EBP05-037"]);
+  });
+});
+
+describe("EBP05 batch 2: King Ghidorah and Godzilla", () => {
+  it("EBP05-014 5.8: on enter, a King Ghidorah card from your deck goes to your discard pile", () => {
+    const { state, me } = setup(2);
+    monster(
+      state,
+      me,
+      monsterCard(2, { traits: ["King Ghidorah"], colors: ["Green"] }),
+      2,
+    );
+    const kg = inHand(state, me, kgBattle(4, 975401));
+    me.hand.pop();
+    me.deck.push(kg);
+    const after = settle(
+      playMonster(state, me, inHand(state, me, real("EBP05-014"))),
+    );
+    expect(self(after, me).discard.map((c) => c.cardId)).toContain(975401);
+  });
+
+  it("EBP05-016 5.11.1, 4.4.5.2: on enter, a battle card with [revenge] from your discard pile is played into a zone adjacent to it", () => {
+    const { state, me } = setup(7);
+    monster(
+      state,
+      me,
+      monsterCard(3, { traits: ["King Ghidorah"], colors: ["Green"] }),
+      7,
+    );
+    inDiscard(state, me, real("EBP05-042"));
+    const after = settle(
+      playMonster(state, me, inHand(state, me, real("EBP05-016"))),
+    );
+    const zones = self(after, me).zones;
+    // Zone 7's adjacent zones are 4, 6 and 8.
+    const at = ([1, 2, 3, 4, 5, 6, 7, 8] as const).filter((z) =>
+      zones[z].some(
+        (s) =>
+          after.cards[s.at(-1)?.cardId ?? -1]?.deckCardNumber === "EBP05-042",
+      ),
+    );
+    expect(at).toHaveLength(1);
+    expect([4, 6, 8]).toContain(at[0]);
+  });
+
+  it("EBP05-009 3.2.3.1, 10.8: +5,000 threat in an odd zone, +5,000 total counter power in an even zone; on enter in zones 1-5, the opponent's rage -1", () => {
+    const at = (zone: 3 | 4 | 6) => {
+      const { state, me, opp } = setup(zone);
+      opp.rage = 2;
+      monster(state, me, godzilla(3, ["Blue"]), zone);
+      const after = settle(
+        playMonster(state, me, inHand(state, me, real("EBP05-009"))),
+      );
+      return {
+        threat: getThreat(after, me.id),
+        total: counterPowerOf(after, self(after, me)),
+        rage: opponentOf(after, me).rage,
+      };
+    };
+    const z3 = at(3);
+    const z4 = at(4);
+    const z6 = at(6);
+    expect(z3.threat - z4.threat).toBe(5000);
+    expect(z4.total - z3.total).toBe(5000);
+    expect([z3.rage, z4.rage, z6.rage]).toEqual([1, 1, 2]);
+  });
+
+  it("EBP05-026 and EBP05-029 5.16.1: without a [mothra] battle card in your zones they can't engage", () => {
+    for (const number of ["EBP05-026", "EBP05-029"]) {
+      const total = (mothra: boolean) => {
+        const { state, me } = setup();
+        place(state, me, real(number), 1);
+        if (mothra)
+          place(
+            state,
+            me,
+            battleCard({ traits: ["Mothra"], counterOrThreat: 0 }),
+            2,
+          );
+        return counterPowerOf(state, self(state, me));
+      };
+      expect(total(true) - total(false)).toBe(
+        real(number).counterOrThreat ?? 0,
+      );
+    }
+  });
+});
+
+describe("EBP05 batch 2: the other option", () => {
+  it("EBP05-057 10.5.2.2.1: the second option destroys 1 of the opponent's Destoroyah battle cards", () => {
+    const { state, me, opp } = setup(3);
+    opp.monsterPosition = 1;
+    place(
+      state,
+      opp,
+      battleCard({ id: 975311, rank: 8, traits: ["Destoroyah"] }),
+      7,
+    );
+    place(state, opp, battleCard({ id: 975312, rank: 2 }), 2);
+    let s = advanceToDecision(
+      activate(state, me, inHand(state, me, real("EBP05-057"))),
+    );
+    s = settle(choose(s, (id) => id === "1"));
+    expect(
+      Object.values(opponentOf(s, me).zones)
+        .flat()
+        .map((stack) => stack.at(-1)?.cardId),
+    ).toEqual([975312]);
   });
 });
