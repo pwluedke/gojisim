@@ -197,3 +197,33 @@ export function zeroInvadeKeys(
   );
   return left.length > 0 ? zero : new Set();
 }
+
+/**
+ * `mergeStrategyZones` (Set 5 play check, Dec 18): the keys of a strategy card's activations into
+ * any empty strategy zone but the lowest-numbered one. The engine offers only empty zones, and no
+ * ability or rule depends on which one a strategy card is in, so the moves are the same; kept
+ * apart they split the card's share of the search.
+ */
+export function strategyZoneDuplicateKeys(
+  actions: readonly Action[],
+  keyOf: (action: Action) => string,
+): Set<string> {
+  const lowest = new Map<string, number>();
+  for (const action of actions)
+    if (action.type === "activateStrategy")
+      lowest.set(
+        action.cardInstanceId,
+        Math.min(
+          lowest.get(action.cardInstanceId) ?? Infinity,
+          action.strategyZone,
+        ),
+      );
+  const duplicates = new Set<string>();
+  for (const action of actions)
+    if (
+      action.type === "activateStrategy" &&
+      action.strategyZone !== lowest.get(action.cardInstanceId)
+    )
+      duplicates.add(keyOf(action));
+  return duplicates;
+}

@@ -44,7 +44,7 @@ import {
   evaluate,
   type Weights,
 } from "./evaluate";
-import { deadKeys, zeroInvadeKeys } from "./prune";
+import { deadKeys, strategyZoneDuplicateKeys, zeroInvadeKeys } from "./prune";
 import {
   type CardRulesOptions,
   cardRulesDead,
@@ -640,6 +640,12 @@ export function search(input: BotInput, settings: IsmctsSettings) {
       // Monarch, Dec 17: an invasion that only throws a card away (1.3.2.2), at every level.
       if (Number(settings.zeroInvade) > 0)
         for (const key of zeroInvadeKeys(first, input.legalActions, me, (a) =>
+          actionKey(first, a),
+        ))
+          dead.add(key);
+      // Set 5 play check, Dec 18: one activation per strategy card, into the lowest empty zone.
+      if (Number(settings.mergeStrategyZones) > 0)
+        for (const key of strategyZoneDuplicateKeys(input.legalActions, (a) =>
           actionKey(first, a),
         ))
           dead.add(key);
