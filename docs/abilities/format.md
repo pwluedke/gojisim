@@ -958,3 +958,10 @@ type TriggeredAbility = { /* … */ oncePerTurn?: true };  // EBP05-013
 ```
 
 - **EBP05-013 Ghidorah**: "This ability activates only once per turn". A once-per-turn ability doesn't trigger again once it has resolved this turn (a `resolveAbility` entry for it since the turn's `beginTurn`), or while it waits in standby. One rage change of 2 is one event, so it still mills 2, as the card's reminder says.
+### #693 gaps: half the rage (Dec 18, 2026)
+
+```ts
+{ effect: "setRage"; player: EffectPlayer; value: number | { half: "up" } }  // half that player's rage, rounded up (EBP05-062)
+```
+
+- **EBP05-062 Gravity Beam**: "Your opponent's [rage] becomes half its current value, rounded up": 8 becomes 4, 3 becomes 2. A rage its opponent's effects can't reduce stays (1.3.3), as with any `setRage` that lowers it.
