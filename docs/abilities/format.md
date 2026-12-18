@@ -958,6 +958,13 @@ type Modifier = /* … */ | { flag: "cannotBeAdvancedByOpponent"; target: Select
 ```
 
 - **EBP05-012 Destoroyah Perfect Form**: "does not advance by your opponent's effects". It's like `cannotBeMovedByOpponent`, but only an advance effect is stopped (1.3.3): it can still retreat or be moved behind, and its own invasions and end phase advance are as usual.
+### #693 gaps: any trait (Dec 18, 2026)
+
+```ts
+type Selector = { /* … */ hasTrait?: true };  // the card has at least one trait, after errata (EBP05-022)
+```
+
+- **EBP05-022 RESTRICTED ZONE GINZA, TOKYO**: "If you have a strategy card with a trait in play" counts your strategy cards with `hasTrait`.
 ### #693 gaps: half the rage (Dec 18, 2026)
 
 ```ts
