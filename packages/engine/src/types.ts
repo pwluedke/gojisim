@@ -269,6 +269,8 @@ export interface ChoiceOption {
 /** A card or zone an effect bound with `as`, for later effects of the same resolution. */
 export type Binding =
   | { kind: "zone"; player: PlayerId; zone: ZoneNumber }
+  /** #693: a number a trigger bound ("draws N cards", EBP05-046). */
+  | { kind: "count"; n: number }
   | {
       kind: "cards";
       /** Last known information of each card (10.10). */

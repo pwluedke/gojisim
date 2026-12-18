@@ -1,5 +1,5 @@
 import { type Card, getCardAbilities } from "@gojisim/cards";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import {
   advanceToDecision,
   applyAction,
@@ -37,6 +37,7 @@ import {
   setup,
 } from "./fixtures/play";
 import { battleCard, monsterCard, strategyCard } from "./fixtures/state";
+import { setTestAbilities } from "../src/testing";
 
 // Dec 18, 2026: Set 5 (EBP05 "Overlord Zero"), batch 1: the cards that fit the archetypes testers
 // play (KG 23dorah, Red Rage / Red Counter, Gigan). One test or more per card, named with its rules.
@@ -1156,5 +1157,43 @@ describe("#693 gaps", () => {
     };
     // The card's own examples: 8 becomes 4, 3 becomes 2. And 1 stays 1, 0 stays 0.
     expect([8, 3, 1, 0].map(run)).toEqual([4, 2, 1, 0]);
+  });
+});
+
+describe("#693 gaps: draws by a battle card's effect", () => {
+  it("EBP05-046 5.4, 3.4: in zone 8, +1 rage for each card the opponent draws by a battle card's effect; not by a strategy card's", () => {
+    const run = (type: "Battle" | "Strategy", zone: 8 | 7) => {
+      const { state, me, opp } = opponentsTurn();
+      place(state, me, real("EBP05-046"), zone);
+      me.rage = 0;
+      const source =
+        type === "Battle" ? battleCard({ rank: 1 }) : strategyCard({ rank: 1 });
+      setTestAbilities(source.deckCardNumber, {
+        deckCardNumber: source.deckCardNumber,
+        status: "implemented",
+        abilities: [
+          {
+            kind: "triggered",
+            id: "draw-two",
+            trigger:
+              type === "Battle"
+                ? { on: "enter" }
+                : { on: "placedInStrategyZone" },
+            effects: [{ effect: "draw", player: "you", count: 2 }],
+          },
+        ],
+      });
+      onTestFinished(() => setTestAbilities(source.deckCardNumber, null));
+      const card = inHand(state, opp, source);
+      const after =
+        type === "Battle"
+          ? settle(play(state, opp, card, 2))
+          : settle(activate(state, opp, card));
+      return self(after, me).rage;
+    };
+    // The card's reminder: they draw 2, so +2.
+    expect(run("Battle", 8)).toBe(2);
+    expect(run("Strategy", 8)).toBe(0);
+    expect(run("Battle", 7)).toBe(0);
   });
 });

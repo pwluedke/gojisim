@@ -958,3 +958,12 @@ type KeywordAbility = /* … */ | { name: "overlord" };  // official glossary: n
 ```
 
 - **EBP05-062 Gravity Beam**: "Your opponent's [rage] becomes half its current value, rounded up": 8 becomes 4, 3 becomes 2. A rage its opponent's effects can't reduce stays (1.3.3), as with any `setRage` that lowers it.
+
+### #693 gaps: draws by a card's effect (Dec 18, 2026)
+
+```ts
+type Trigger = /* … */ | { on: "drew"; whose: PlayerRef; bySourceType?: "Monster" | "Battle" | "Strategy"; countAs?: string };
+type Binding = /* … */ | { kind: "count"; n: number };  // read by the `boundCount` amount
+```
+
+- **EBP05-046 King Ghidorah (2026)**: "If this card is in zone 8, whenever your opponent draws cards by a battle card's effect, increase your monster card's [rage] by 1" per card drawn. The trigger matches a `draw` log entry of that player made by an effect whose ability id names a card of `bySourceType`; `countAs` binds how many were drawn, and the `rage` effect's `boundCount` reads it. A draw with no ability (the draw phase) never matches.
