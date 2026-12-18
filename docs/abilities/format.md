@@ -959,3 +959,17 @@ type KeywordAbility = /* … */ | { name: "overlord" };  // official glossary: n
 ```
 
 - **EBP05-054 Gaze of Godzilla**: "Each player returns all the cards in their hand to their deck and shuffles. Then, your opponent draws cards until they have 3 cards in their hand." The log entry (`handToDeck`) carries only how many cards moved, so a hand's cards stay hidden; the battle log reads "returns N cards from their hand to their deck".
+### #693 gaps: any trait (Dec 18, 2026)
+
+```ts
+type Selector = { /* … */ hasTrait?: true };  // the card has at least one trait, after errata (EBP05-022)
+```
+
+- **EBP05-022 RESTRICTED ZONE GINZA, TOKYO**: "If you have a strategy card with a trait in play" counts your strategy cards with `hasTrait`.
+### #693 gaps: half the rage (Dec 18, 2026)
+
+```ts
+{ effect: "setRage"; player: EffectPlayer; value: number | { half: "up" } }  // half that player's rage, rounded up (EBP05-062)
+```
+
+- **EBP05-062 Gravity Beam**: "Your opponent's [rage] becomes half its current value, rounded up": 8 becomes 4, 3 becomes 2. A rage its opponent's effects can't reduce stays (1.3.3), as with any `setRage` that lowers it.
