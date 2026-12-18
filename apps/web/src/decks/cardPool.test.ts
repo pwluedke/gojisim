@@ -97,7 +97,17 @@ describe("the Deckbuilder's card pool (#157)", () => {
     const oneStep = applyFilter(pool, { ...NO_FILTER, invasion: "1" });
     expect(oneStep.length).toBeGreaterThan(0);
     expect(oneStep.every((e) => e.card.invadeZones === 1)).toBe(true);
-    expect(oneStep.length + twoStep.length).toBe(unspoiled.length);
+    // Every card but the [overlord] monsters, printed without an invasion icon (2.8, glossary).
+    const noIcon = unspoiled.filter(
+      (e) => e.card.invadeZones !== 1 && e.card.invadeZones !== 2,
+    );
+    expect(noIcon.map((e) => e.deckCardNumber).sort()).toEqual([
+      "EBP05-005",
+      "EBP05-019",
+    ]);
+    expect(oneStep.length + twoStep.length).toBe(
+      unspoiled.length - noIcon.length,
+    );
     const burst = applyFilter(pool, { ...NO_FILTER, keyword: "burst" });
     expect(burst.length).toBeGreaterThan(0);
     expect(burst.every((e) => e.keywords.includes("burst"))).toBe(true);
@@ -212,15 +222,22 @@ describe("the Deckbuilder's card pool (#157)", () => {
     expect(byNumber("ESD01-001")?.card.name).toBeTruthy();
   });
 
-  it("Set 5 (EBP05) is hidden until its set is ticked, and the URL shares a view with it on", () => {
+  it("Set 5 (EBP05) is listed by default (Paul, Dec 18), and the URL still shares a view with it on", () => {
     const set5 = pool.filter((e) => setOf(e) === "EBP05");
     expect(set5.length).toBeGreaterThan(0);
-    // Not listed by default, nor by a search or another filter alone.
+    expect(SPOILER_SETS).toEqual([]);
+    // Listed by default, and by another filter alone.
     expect(applyFilter(pool, NO_FILTER).some((e) => setOf(e) === "EBP05")).toBe(
-      false,
+      true,
     );
     expect(
       applyFilter(pool, { ...NO_FILTER, colors: ["Red"] }).some(
+        (e) => setOf(e) === "EBP05",
+      ),
+    ).toBe(true);
+    // An old link that ticks only other sets still leaves it out.
+    expect(
+      applyFilter(pool, { ...NO_FILTER, sets: ["EBP04"] }).some(
         (e) => setOf(e) === "EBP05",
       ),
     ).toBe(false);
