@@ -44,7 +44,7 @@ import {
   evaluate,
   type Weights,
 } from "./evaluate";
-import { deadKeys } from "./prune";
+import { deadKeys, zeroInvadeKeys } from "./prune";
 import {
   type CardRulesOptions,
   cardRulesDead,
@@ -568,6 +568,12 @@ export function search(input: BotInput, settings: IsmctsSettings) {
         dead = deadKeys(first, input.legalActions, me, (a) =>
           actionKey(first, a),
         );
+      // Monarch, Dec 17: an invasion that only throws a card away (1.3.2.2), at every level.
+      if (Number(settings.zeroInvade) > 0)
+        for (const key of zeroInvadeKeys(first, input.legalActions, me, (a) =>
+          actionKey(first, a),
+        ))
+          dead.add(key);
       if (settings.rules > 0) {
         const verdict = applyRules(
           first,
