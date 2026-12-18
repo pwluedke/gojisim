@@ -5,6 +5,7 @@ import {
   getChoiceRestrictions,
   getNotYetLegal,
   getRestriction,
+  isAbilitiesPending,
   MAX_COPIES_PER_CARD,
   MAX_INVASION_2,
 } from "@gojisim/cards";
@@ -61,6 +62,8 @@ function englishPool(): Card[] {
       // Japanese promo prints (PR-001 ...) are outside the English pool; EPR-* are English.
       !card.deckCardNumber.startsWith("PR-") &&
       !getCardTraits(card).includes("Token") &&
+      // Cards the game can't play yet (no ability data) aren't guessed.
+      !isAbilitiesPending(card.deckCardNumber) &&
       !byNumber.has(card.deckCardNumber)
     )
       byNumber.set(card.deckCardNumber, card);

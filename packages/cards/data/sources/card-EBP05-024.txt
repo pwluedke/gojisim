@@ -1,0 +1,73 @@
+Card: EBP05-024 Anguirus (1972), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-024 (R): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1063
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1063
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-024ol.png
+  EBP05-024+ (P): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1064
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1064
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-024_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-024 official English text (verbatim, icons as on the card list):
+Whenever your ⁅《ゴジラ》＠⁆ battle card is played, look at the top 3 cards of your deck, send any number of them to your discard pile, and place the rest on top of your deck in any order.
+As entered (icons mapped to our tokens):
+Whenever your [godzilla] battle card is played, look at the top 3 cards of your deck, send any number of them to your discard pile, and place the rest on top of your deck in any order.
+
+EBP05-024+ official English text (verbatim, icons as on the card list):
+Whenever your ⁅《ゴジラ》＠⁆ battle card is played, look at the top 3 cards of your deck, send any number of them to your discard pile, and place the rest on top of your deck in any order.
+As entered (icons mapped to our tokens):
+Whenever your [godzilla] battle card is played, look at the top 3 cards of your deck, send any number of them to your discard pile, and place the rest on top of your deck in any order.
+
+Official card data (fields as served):
+{
+  "id": 1063,
+  "card_number": "EBP05-024",
+  "card_name": "Anguirus(1972)",
+  "card_kind": "Battle",
+  "rare": "R",
+  "color": "Red",
+  "grade": "③",
+  "treat_1": "2000",
+  "treat_2": "",
+  "quality_1": "《Anguirus》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "Whenever your ⁅《ゴジラ》＠⁆ battle card is played, look at the top 3 cards of your deck, send any number of them to your discard pile, and place the rest on top of your deck in any order.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-024ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Gigan(1972)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1064,
+  "card_number": "EBP05-024+",
+  "card_name": "Anguirus(1972)",
+  "card_kind": "Battle",
+  "rare": "P",
+  "color": "Red",
+  "grade": "③",
+  "treat_1": "2000",
+  "treat_2": "",
+  "quality_1": "《Anguirus》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "Whenever your ⁅《ゴジラ》＠⁆ battle card is played, look at the top 3 cards of your deck, send any number of them to your discard pile, and place the rest on top of your deck in any order.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-024_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Gigan(1972)",
+  "card_relation": "",
+  "note": ""
+}

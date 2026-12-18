@@ -1,0 +1,81 @@
+Card: EBP05-030 Godzilla (2023), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-030 (SR): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1075
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1075
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-030ol.png
+  EBP05-030+ (SP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1076
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1076
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-030_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-030 official English text (verbatim, icons as on the card list):
+If you have 0 cards in your hand, this card gains +10,000 counter power.
+When this card is ⁅破壊＠⁆, place it on the bottom of your deck instead.
+⁅圧倒＠⁆ You can play this card from your hand with its rank reduced by 1. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card. After being played, this card is rank 7.)
+As entered (icons mapped to our tokens):
+If you have 0 cards in your hand, this card gains +10,000 counter power.
+When this card is [destroy], place it on the bottom of your deck instead.
+[dominate] You can play this card from your hand with its rank reduced by 1. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card. After being played, this card is rank 7.)
+
+EBP05-030+ official English text (verbatim, icons as on the card list):
+If you have 0 cards in your hand, this card gains +10,000 counter power.
+When this card is ⁅破壊＠⁆, place it on the bottom of your deck instead.
+⁅圧倒＠⁆ You can play this card from your hand with its rank reduced by 1.
+As entered (icons mapped to our tokens):
+If you have 0 cards in your hand, this card gains +10,000 counter power.
+When this card is [destroy], place it on the bottom of your deck instead.
+[dominate] You can play this card from your hand with its rank reduced by 1.
+
+Official card data (fields as served):
+{
+  "id": 1075,
+  "card_number": "EBP05-030",
+  "card_name": "Godzilla(2023)",
+  "card_kind": "Battle",
+  "rare": "SR",
+  "color": "Red",
+  "grade": "⑦",
+  "treat_1": "6000",
+  "treat_2": "+",
+  "quality_1": "《Godzilla》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "If you have 0 cards in your hand, this card gains +10,000 counter power.\nWhen this card is ⁅破壊＠⁆, place it on the bottom of your deck instead.\n⁅圧倒＠⁆ You can play this card from your hand with its rank reduced by 1. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card. After being played, this card is rank 7.)",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-030ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ONE(2023)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1076,
+  "card_number": "EBP05-030+",
+  "card_name": "Godzilla(2023)",
+  "card_kind": "Battle",
+  "rare": "SP",
+  "color": "Red",
+  "grade": "⑦",
+  "treat_1": "6000",
+  "treat_2": "+",
+  "quality_1": "《Godzilla》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "If you have 0 cards in your hand, this card gains +10,000 counter power.\nWhen this card is ⁅破壊＠⁆, place it on the bottom of your deck instead.\n⁅圧倒＠⁆ You can play this card from your hand with its rank reduced by 1.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-030_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ONE(2023)",
+  "card_relation": "",
+  "note": ""
+}

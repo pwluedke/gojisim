@@ -1,0 +1,73 @@
+Card: EBP05-041 MOTHER, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-041 (C): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1097
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1097
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-041ol.png
+  EBP05-041+ (P): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1098
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1098
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-041_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-041 official English text (verbatim, icons as on the card list):
+⁅覚醒４＠⁆ All green battle cards in zones adjacent to this card gain +3000 counter power. (Active if your monster card is in zone 4 or beyond.)
+As entered (icons mapped to our tokens):
+[awakening-4] All green battle cards in zones adjacent to this card gain +3000 counter power. (Active if your monster card is in zone 4 or beyond.)
+
+EBP05-041+ official English text (verbatim, icons as on the card list):
+⁅覚醒４＠⁆ All green battle cards in zones adjacent to this card gain +3000 counter power.
+As entered (icons mapped to our tokens):
+[awakening-4] All green battle cards in zones adjacent to this card gain +3000 counter power.
+
+Official card data (fields as served):
+{
+  "id": 1097,
+  "card_number": "EBP05-041",
+  "card_name": "MOTHER",
+  "card_kind": "Battle",
+  "rare": "C",
+  "color": "Green",
+  "grade": "①",
+  "treat_1": "0",
+  "treat_2": "+",
+  "quality_1": "《Mech》",
+  "quality_2": "《23rd century》",
+  "quality_3": "",
+  "text": "⁅覚醒４＠⁆ All green battle cards in zones adjacent to this card gain +3000 counter power. (Active if your monster card is in zone 4 or beyond.)",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-041ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. King Ghidorah(1991)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1098,
+  "card_number": "EBP05-041+",
+  "card_name": "MOTHER",
+  "card_kind": "Battle",
+  "rare": "P",
+  "color": "Green",
+  "grade": "①",
+  "treat_1": "0",
+  "treat_2": "+",
+  "quality_1": "《Mech》",
+  "quality_2": "《23rd century》",
+  "quality_3": "",
+  "text": "⁅覚醒４＠⁆ All green battle cards in zones adjacent to this card gain +3000 counter power.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-041_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. King Ghidorah(1991)",
+  "card_relation": "",
+  "note": ""
+}

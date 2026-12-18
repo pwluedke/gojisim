@@ -1,0 +1,77 @@
+Card: EBP05-040 Destoroyah Perfect Form, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-040 (SR): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1095
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1095
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-040ol.png
+  EBP05-040+ (SP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1096
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1096
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-040_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-040 official English text (verbatim, icons as on the card list):
+⁅覚醒６＠⁆ This card cannot be ⁅破壊＠⁆ by your opponent's monster card's effects. (Active if your monster card is in zone 6 or beyond.)
+⁅覚醒８＠⁆ This card cannot be ⁅破壊＠⁆ by your opponent's effects. (Active if your monster card is in zone 8.)
+As entered (icons mapped to our tokens):
+[awakening-6] This card cannot be [destroy] by your opponent's monster card's effects. (Active if your monster card is in zone 6 or beyond.)
+[awakening-8] This card cannot be [destroy] by your opponent's effects. (Active if your monster card is in zone 8.)
+
+EBP05-040+ official English text (verbatim, icons as on the card list):
+⁅覚醒６＠⁆ This card cannot be ⁅破壊＠⁆ by your opponent's monster card's effects.
+⁅覚醒８＠⁆ This card cannot be ⁅破壊＠⁆ by your opponent's effects.
+As entered (icons mapped to our tokens):
+[awakening-6] This card cannot be [destroy] by your opponent's monster card's effects.
+[awakening-8] This card cannot be [destroy] by your opponent's effects.
+
+Official card data (fields as served):
+{
+  "id": 1095,
+  "card_number": "EBP05-040",
+  "card_name": "Destoroyah Perfect Form",
+  "card_kind": "Battle",
+  "rare": "SR",
+  "color": "Blue",
+  "grade": "⑧",
+  "treat_1": "11000",
+  "treat_2": "",
+  "quality_1": "《Destoroyah》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "⁅覚醒６＠⁆ This card cannot be ⁅破壊＠⁆ by your opponent's monster card's effects. (Active if your monster card is in zone 6 or beyond.)\n⁅覚醒８＠⁆ This card cannot be ⁅破壊＠⁆ by your opponent's effects. (Active if your monster card is in zone 8.)",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-040ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Destoroyah(1995)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1096,
+  "card_number": "EBP05-040+",
+  "card_name": "Destoroyah Perfect Form",
+  "card_kind": "Battle",
+  "rare": "SP",
+  "color": "Blue",
+  "grade": "⑧",
+  "treat_1": "11000",
+  "treat_2": "",
+  "quality_1": "《Destoroyah》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "⁅覚醒６＠⁆ This card cannot be ⁅破壊＠⁆ by your opponent's monster card's effects.\n⁅覚醒８＠⁆ This card cannot be ⁅破壊＠⁆ by your opponent's effects.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-040_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Destoroyah(1995)",
+  "card_relation": "",
+  "note": ""
+}

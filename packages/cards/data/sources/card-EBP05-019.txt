@@ -1,0 +1,113 @@
+Card: EBP05-019 King Ghidorah (2026), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-019 (GR): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1053
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1053
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-019ol.png
+  EBP05-019+ (GSSP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1054
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1054
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-019_2.png
+  EBP05-019++ (GSSSP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1052
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1052
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-019_3.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-019 official English text (verbatim, icons as on the card list):
+⁅君臨＠⁆ (Can only be placed in your monster deck. Monsters cannot be played on top of this card.)
+⁅進攻時＠⁆ You may place 3 cards with ⁅《－0.0》＠⁆ from your discard pile under this card. If you do, ⁅破壊＠⁆ 3 of your opponent's battle cards, send the top 3 cards of your deck to your discard pile, and play up to 3 ⁅《キングギドラ》＠⁆ battle cards from your discard pile.
+As entered (icons mapped to our tokens):
+[overlord] (Can only be placed in your monster deck. Monsters cannot be played on top of this card.)
+[invading] You may place 3 cards with [minus-zero] from your discard pile under this card. If you do, [destroy] 3 of your opponent's battle cards, send the top 3 cards of your deck to your discard pile, and play up to 3 [king-ghidorah] battle cards from your discard pile.
+
+EBP05-019+ official English text (verbatim, icons as on the card list):
+⁅君臨＠⁆
+⁅進攻時＠⁆ You may place 3 cards with ⁅《－0.0》＠⁆ from your discard pile under this card. If you do, ⁅破壊＠⁆ 3 of your opponent's battle cards, send the top 3 cards of your deck to your discard pile, and play up to 3 ⁅《キングギドラ》＠⁆ battle cards from your discard pile.
+As entered (icons mapped to our tokens):
+[overlord]
+[invading] You may place 3 cards with [minus-zero] from your discard pile under this card. If you do, [destroy] 3 of your opponent's battle cards, send the top 3 cards of your deck to your discard pile, and play up to 3 [king-ghidorah] battle cards from your discard pile.
+
+EBP05-019++ official English text (verbatim, icons as on the card list):
+⁅君臨＠⁆
+⁅進攻時＠⁆ You may place 3 cards with ⁅《－0.0》＠⁆ from your discard pile under this card. If you do, ⁅破壊＠⁆ 3 of your opponent's battle cards, send the top 3 cards of your deck to your discard pile, and play up to 3 ⁅《キングギドラ》＠⁆ battle cards from your discard pile.
+As entered (icons mapped to our tokens):
+[overlord]
+[invading] You may place 3 cards with [minus-zero] from your discard pile under this card. If you do, [destroy] 3 of your opponent's battle cards, send the top 3 cards of your deck to your discard pile, and play up to 3 [king-ghidorah] battle cards from your discard pile.
+
+Official card data (fields as served):
+{
+  "id": 1053,
+  "card_number": "EBP05-019",
+  "card_name": "King Ghidorah(2026)",
+  "card_kind": "Monster",
+  "rare": "GR",
+  "color": "Green",
+  "grade": "Ⅳ",
+  "treat_1": "38000",
+  "treat_2": "",
+  "quality_1": "《King Ghidorah》",
+  "quality_2": "《MINUS ZERO》",
+  "quality_3": "",
+  "text": "⁅君臨＠⁆ (Can only be placed in your monster deck. Monsters cannot be played on top of this card.)\n⁅進攻時＠⁆ You may place 3 cards with ⁅《－0.0》＠⁆ from your discard pile under this card. If you do, ⁅破壊＠⁆ 3 of your opponent's battle cards, send the top 3 cards of your deck to your discard pile, and play up to 3 ⁅《キングギドラ》＠⁆ battle cards from your discard pile.",
+  "step_icon": "",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-019ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1054,
+  "card_number": "EBP05-019+",
+  "card_name": "King Ghidorah(2026)",
+  "card_kind": "Monster",
+  "rare": "GSSP",
+  "color": "Green",
+  "grade": "Ⅳ",
+  "treat_1": "38000",
+  "treat_2": "",
+  "quality_1": "《King Ghidorah》",
+  "quality_2": "《MINUS ZERO》",
+  "quality_3": "",
+  "text": "⁅君臨＠⁆\n⁅進攻時＠⁆ You may place 3 cards with ⁅《－0.0》＠⁆ from your discard pile under this card. If you do, ⁅破壊＠⁆ 3 of your opponent's battle cards, send the top 3 cards of your deck to your discard pile, and play up to 3 ⁅《キングギドラ》＠⁆ battle cards from your discard pile.",
+  "step_icon": "",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-019_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1052,
+  "card_number": "EBP05-019++",
+  "card_name": "King Ghidorah(2026)",
+  "card_kind": "Monster",
+  "rare": "GSSSP",
+  "color": "Green",
+  "grade": "Ⅳ",
+  "treat_1": "38000",
+  "treat_2": "",
+  "quality_1": "《King Ghidorah》",
+  "quality_2": "《MINUS ZERO》",
+  "quality_3": "",
+  "text": "⁅君臨＠⁆\r\n⁅進攻時＠⁆ You may place 3 cards with ⁅《－0.0》＠⁆ from your discard pile under this card. If you do, ⁅破壊＠⁆ 3 of your opponent's battle cards, send the top 3 cards of your deck to your discard pile, and play up to 3 ⁅《キングギドラ》＠⁆ battle cards from your discard pile.",
+  "step_icon": "",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-019_3.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}

@@ -1,0 +1,77 @@
+Card: EBP05-064 Operation Narukami, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-064 (SR): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1145
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1145
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-064ol.png
+  EBP05-064+ (SP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1146
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1146
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-064_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-064 official English text (verbatim, icons as on the card list):
+If your monster card invaded this turn, increase your monster card's ⁅怒り＠⁆ by 2.
+⁅あなたのターン中＠⁆ If your monster card has ⁅《ギドラ》＠⁆ or ⁅《キングギドラ》＠⁆, increase your total counter power by +5000.
+As entered (icons mapped to our tokens):
+If your monster card invaded this turn, increase your monster card's [rage] by 2.
+[your-turn] If your monster card has [ghidorah] or [king-ghidorah], increase your total counter power by +5000.
+
+EBP05-064+ official English text (verbatim, icons as on the card list):
+If your monster card invaded this turn, increase your monster card's ⁅怒り＠⁆ by 2.
+⁅あなたのターン中＠⁆ If your monster card has ⁅《ギドラ》＠⁆ or ⁅《キングギドラ》＠⁆, increase your total counter power by +5000.
+As entered (icons mapped to our tokens):
+If your monster card invaded this turn, increase your monster card's [rage] by 2.
+[your-turn] If your monster card has [ghidorah] or [king-ghidorah], increase your total counter power by +5000.
+
+Official card data (fields as served):
+{
+  "id": 1145,
+  "card_number": "EBP05-064",
+  "card_name": "Operation Narukami",
+  "card_kind": "Strategy",
+  "rare": "SR",
+  "color": "Green",
+  "grade": "6",
+  "treat_1": "",
+  "treat_2": "",
+  "quality_1": "《MINUS ZERO》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "If your monster card invaded this turn, increase your monster card's ⁅怒り＠⁆ by 2.\n⁅あなたのターン中＠⁆ If your monster card has ⁅《ギドラ》＠⁆ or ⁅《キングギドラ》＠⁆, increase your total counter power by +5000.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-064ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1146,
+  "card_number": "EBP05-064+",
+  "card_name": "Operation Narukami",
+  "card_kind": "Strategy",
+  "rare": "SP",
+  "color": "Green",
+  "grade": "6",
+  "treat_1": "",
+  "treat_2": "",
+  "quality_1": "《MINUS ZERO》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "If your monster card invaded this turn, increase your monster card's ⁅怒り＠⁆ by 2.\n⁅あなたのターン中＠⁆ If your monster card has ⁅《ギドラ》＠⁆ or ⁅《キングギドラ》＠⁆, increase your total counter power by +5000.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-064_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}

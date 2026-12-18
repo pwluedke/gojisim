@@ -1,0 +1,73 @@
+Card: EBP05-031 Baby Godzilla, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-031 (C): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1077
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1077
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-031ol.png
+  EBP05-031+ (SP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1078
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1078
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-031_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-031 official English text (verbatim, icons as on the card list):
+You can play ⁅《リトルゴジラ》＠⁆ battle cards from your hand by ignoring their rank and placing them on top of this card.
+As entered (icons mapped to our tokens):
+You can play [little-godzilla] battle cards from your hand by ignoring their rank and placing them on top of this card.
+
+EBP05-031+ official English text (verbatim, icons as on the card list):
+You can play ⁅《リトルゴジラ》＠⁆ battle cards from your hand by ignoring their rank and placing them on top of this card.
+As entered (icons mapped to our tokens):
+You can play [little-godzilla] battle cards from your hand by ignoring their rank and placing them on top of this card.
+
+Official card data (fields as served):
+{
+  "id": 1077,
+  "card_number": "EBP05-031",
+  "card_name": "Baby Godzilla",
+  "card_kind": "Battle",
+  "rare": "C",
+  "color": "Blue",
+  "grade": "②",
+  "treat_1": "1000",
+  "treat_2": "",
+  "quality_1": "《Baby Godzilla》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "You can play ⁅《リトルゴジラ》＠⁆ battle cards from your hand by ignoring their rank and placing them on top of this card.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-031ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Mechagodzilla Ⅱ(1993)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1078,
+  "card_number": "EBP05-031+",
+  "card_name": "Baby Godzilla",
+  "card_kind": "Battle",
+  "rare": "SP",
+  "color": "Blue",
+  "grade": "②",
+  "treat_1": "1000",
+  "treat_2": "",
+  "quality_1": "《Baby Godzilla》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "You can play ⁅《リトルゴジラ》＠⁆ battle cards from your hand by ignoring their rank and placing them on top of this card.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-031_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Mechagodzilla Ⅱ(1993)",
+  "card_relation": "",
+  "note": ""
+}

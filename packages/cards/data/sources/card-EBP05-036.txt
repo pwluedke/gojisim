@@ -1,0 +1,77 @@
+Card: EBP05-036 Mechagodzilla (1993), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-036 (R): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1087
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1087
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-036ol.png
+  EBP05-036+ (P): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1088
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1088
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-036_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-036 official English text (verbatim, icons as on the card list):
+⁅圧倒＠⁆ This card gains +5000 counter power. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card.)
+At the beginning of your end phase, if this card's counter power is 5000 or more, ⁅破壊＠⁆ this card.
+As entered (icons mapped to our tokens):
+[dominate] This card gains +5000 counter power. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card.)
+At the beginning of your end phase, if this card's counter power is 5000 or more, [destroy] this card.
+
+EBP05-036+ official English text (verbatim, icons as on the card list):
+⁅圧倒＠⁆ This card gains +5000 counter power.
+At the beginning of your end phase, if this card's counter power is 5000 or more, ⁅破壊＠⁆ this card.
+As entered (icons mapped to our tokens):
+[dominate] This card gains +5000 counter power.
+At the beginning of your end phase, if this card's counter power is 5000 or more, [destroy] this card.
+
+Official card data (fields as served):
+{
+  "id": 1087,
+  "card_number": "EBP05-036",
+  "card_name": "Mechagodzilla(1993)",
+  "card_kind": "Battle",
+  "rare": "R",
+  "color": "Blue",
+  "grade": "⑤",
+  "treat_1": "4000",
+  "treat_2": "+",
+  "quality_1": "《Mechagodzilla》",
+  "quality_2": "《Weapon》",
+  "quality_3": "",
+  "text": "⁅圧倒＠⁆ This card gains +5000 counter power. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card.)\nAt the beginning of your end phase, if this card's counter power is 5000 or more, ⁅破壊＠⁆ this card.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-036ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Mechagodzilla Ⅱ(1993)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1088,
+  "card_number": "EBP05-036+",
+  "card_name": "Mechagodzilla(1993)",
+  "card_kind": "Battle",
+  "rare": "P",
+  "color": "Blue",
+  "grade": "⑤",
+  "treat_1": "4000",
+  "treat_2": "+",
+  "quality_1": "《Mechagodzilla》",
+  "quality_2": "《Weapon》",
+  "quality_3": "",
+  "text": "⁅圧倒＠⁆ This card gains +5000 counter power.\nAt the beginning of your end phase, if this card's counter power is 5000 or more, ⁅破壊＠⁆ this card.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-036_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Mechagodzilla Ⅱ(1993)",
+  "card_relation": "",
+  "note": ""
+}

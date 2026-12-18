@@ -1,0 +1,73 @@
+Card: EBP05-008 Godzilla (1994), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-008 (C): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1030
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1030
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-008ol.png
+  EBP05-008+ (SP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1031
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1031
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-008_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-008 official English text (verbatim, icons as on the card list):
+⁅出現時＠⁆ If this card is in an odd-numbered zone, play 1 ⁅《ベビーゴジラ》＠⁆ or ⁅《リトルゴジラ》＠⁆ battle card with ⁅進化＠⁆ from your discard pile. (Zones 1, 3, 5, 7 are odd-numbered zones.)
+As entered (icons mapped to our tokens):
+[enter] If this card is in an odd-numbered zone, play 1 [baby-godzilla] or [little-godzilla] battle card with [evolution] from your discard pile. (Zones 1, 3, 5, 7 are odd-numbered zones.)
+
+EBP05-008+ official English text (verbatim, icons as on the card list):
+⁅出現時＠⁆ If this card is in an odd-numbered zone, play 1 ⁅《ベビーゴジラ》＠⁆ or ⁅《リトルゴジラ》＠⁆ battle card with ⁅進化＠⁆ from your discard pile.
+As entered (icons mapped to our tokens):
+[enter] If this card is in an odd-numbered zone, play 1 [baby-godzilla] or [little-godzilla] battle card with [evolution] from your discard pile.
+
+Official card data (fields as served):
+{
+  "id": 1030,
+  "card_number": "EBP05-008",
+  "card_name": "Godzilla(1994)",
+  "card_kind": "Monster",
+  "rare": "C",
+  "color": "Blue",
+  "grade": "Ⅱ",
+  "treat_1": "14000",
+  "treat_2": "",
+  "quality_1": "《Godzilla》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "⁅出現時＠⁆ If this card is in an odd-numbered zone, play 1 ⁅《ベビーゴジラ》＠⁆ or ⁅《リトルゴジラ》＠⁆ battle card with ⁅進化＠⁆ from your discard pile. (Zones 1, 3, 5, 7 are odd-numbered zones.)",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-008ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. SpaceGodzilla(1994)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1031,
+  "card_number": "EBP05-008+",
+  "card_name": "Godzilla(1994)",
+  "card_kind": "Monster",
+  "rare": "SP",
+  "color": "Blue",
+  "grade": "Ⅱ",
+  "treat_1": "14000",
+  "treat_2": "",
+  "quality_1": "《Godzilla》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "⁅出現時＠⁆ If this card is in an odd-numbered zone, play 1 ⁅《ベビーゴジラ》＠⁆ or ⁅《リトルゴジラ》＠⁆ battle card with ⁅進化＠⁆ from your discard pile.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-008_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. SpaceGodzilla(1994)",
+  "card_relation": "",
+  "note": ""
+}

@@ -1,0 +1,73 @@
+Card: EBP05-029 Godzilla (1964), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-029 (C): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1073
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1073
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-029ol.png
+  EBP05-029+ (P): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1074
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1074
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-029_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-029 official English text (verbatim, icons as on the card list):
+If you do not have a ⁅《モスラ》＠⁆ battle card in your zones, this card cannot engage with your opponent's monster card. (This card's counter power is not included in the total counter power during the counter phase.)
+As entered (icons mapped to our tokens):
+If you do not have a [mothra] battle card in your zones, this card cannot engage with your opponent's monster card. (This card's counter power is not included in the total counter power during the counter phase.)
+
+EBP05-029+ official English text (verbatim, icons as on the card list):
+If you do not have a ⁅《モスラ》＠⁆ battle card in your zones, this card cannot engage with your opponent's monster card.
+As entered (icons mapped to our tokens):
+If you do not have a [mothra] battle card in your zones, this card cannot engage with your opponent's monster card.
+
+Official card data (fields as served):
+{
+  "id": 1073,
+  "card_number": "EBP05-029",
+  "card_name": "Godzilla(1964)",
+  "card_kind": "Battle",
+  "rare": "C",
+  "color": "Red",
+  "grade": "⑥",
+  "treat_1": "9000",
+  "treat_2": "",
+  "quality_1": "《Godzilla》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "If you do not have a ⁅《モスラ》＠⁆ battle card in your zones, this card cannot engage with your opponent's monster card. (This card's counter power is not included in the total counter power during the counter phase.)",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-029ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Ghidorah, the Three-headed Monster(1964)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1074,
+  "card_number": "EBP05-029+",
+  "card_name": "Godzilla(1964)",
+  "card_kind": "Battle",
+  "rare": "P",
+  "color": "Red",
+  "grade": "⑥",
+  "treat_1": "9000",
+  "treat_2": "",
+  "quality_1": "《Godzilla》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "If you do not have a ⁅《モスラ》＠⁆ battle card in your zones, this card cannot engage with your opponent's monster card.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-029_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Ghidorah, the Three-headed Monster(1964)",
+  "card_relation": "",
+  "note": ""
+}

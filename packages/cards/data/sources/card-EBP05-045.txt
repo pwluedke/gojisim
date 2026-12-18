@@ -1,0 +1,77 @@
+Card: EBP05-045 Gigan (1972), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-045 (C): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1105
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1105
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-045ol.png
+  EBP05-045+ (P): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1106
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1106
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-045_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-045 official English text (verbatim, icons as on the card list):
+If a card named “Godzilla Tower” is in your zones, this card gains +3000 counter power.
+⁅相手のターン中＠⁆ If your opponent does not have a strategy card in play, your opponent cannot play strategy cards from their hand whose original rank is equal to the number of the zone this card occupies. (For example, if this card is in zone 3, a strategy card with an original rank of 3 cannot be played.)
+As entered (icons mapped to our tokens):
+If a card named “Godzilla Tower” is in your zones, this card gains +3000 counter power.
+[opponent-turn] If your opponent does not have a strategy card in play, your opponent cannot play strategy cards from their hand whose original rank is equal to the number of the zone this card occupies. (For example, if this card is in zone 3, a strategy card with an original rank of 3 cannot be played.)
+
+EBP05-045+ official English text (verbatim, icons as on the card list):
+If a card named “Godzilla Tower” is in your zones, this card gains +3000 counter power.
+⁅相手のターン中＠⁆ If your opponent does not have a strategy card in play, your opponent cannot play strategy cards from their hand whose original rank is equal to the number of the zone this card occupies.
+As entered (icons mapped to our tokens):
+If a card named “Godzilla Tower” is in your zones, this card gains +3000 counter power.
+[opponent-turn] If your opponent does not have a strategy card in play, your opponent cannot play strategy cards from their hand whose original rank is equal to the number of the zone this card occupies.
+
+Official card data (fields as served):
+{
+  "id": 1105,
+  "card_number": "EBP05-045",
+  "card_name": "Gigan(1972)",
+  "card_kind": "Battle",
+  "rare": "C",
+  "color": "Green",
+  "grade": "⑤",
+  "treat_1": "3000",
+  "treat_2": "+",
+  "quality_1": "《Gigan》",
+  "quality_2": "《Weapon》",
+  "quality_3": "",
+  "text": "If a card named “Godzilla Tower” is in your zones, this card gains +3000 counter power.\n⁅相手のターン中＠⁆ If your opponent does not have a strategy card in play, your opponent cannot play strategy cards from their hand whose original rank is equal to the number of the zone this card occupies. (For example, if this card is in zone 3, a strategy card with an original rank of 3 cannot be played.)",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-045ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Gigan(1972)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1106,
+  "card_number": "EBP05-045+",
+  "card_name": "Gigan(1972)",
+  "card_kind": "Battle",
+  "rare": "P",
+  "color": "Green",
+  "grade": "⑤",
+  "treat_1": "3000",
+  "treat_2": "+",
+  "quality_1": "《Gigan》",
+  "quality_2": "《Weapon》",
+  "quality_3": "",
+  "text": "If a card named “Godzilla Tower” is in your zones, this card gains +3000 counter power.\n⁅相手のターン中＠⁆ If your opponent does not have a strategy card in play, your opponent cannot play strategy cards from their hand whose original rank is equal to the number of the zone this card occupies.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-045_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Gigan(1972)",
+  "card_relation": "",
+  "note": ""
+}

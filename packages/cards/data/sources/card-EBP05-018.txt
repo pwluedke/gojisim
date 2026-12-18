@@ -1,0 +1,73 @@
+Card: EBP05-018 King Ghidorah (2026), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-018 (R): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1050
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1050
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-018ol.png
+  EBP05-018+ (SP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1051
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1051
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-018_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-018 official English text (verbatim, icons as on the card list):
+⁅出現時＠⁆ If there are 5 or more ⁅《－0.0》＠⁆ cards in your discard pile, your opponent discards cards until they have 2 cards remaining in their hand.
+As entered (icons mapped to our tokens):
+[enter] If there are 5 or more [minus-zero] cards in your discard pile, your opponent discards cards until they have 2 cards remaining in their hand.
+
+EBP05-018+ official English text (verbatim, icons as on the card list):
+⁅出現時＠⁆ If there are 5 or more ⁅《－0.0》＠⁆ cards in your discard pile, your opponent discards cards until they have 2 cards remaining in their hand.
+As entered (icons mapped to our tokens):
+[enter] If there are 5 or more [minus-zero] cards in your discard pile, your opponent discards cards until they have 2 cards remaining in their hand.
+
+Official card data (fields as served):
+{
+  "id": 1050,
+  "card_number": "EBP05-018",
+  "card_name": "King Ghidorah(2026)",
+  "card_kind": "Monster",
+  "rare": "R",
+  "color": "Green",
+  "grade": "Ⅳ",
+  "treat_1": "37000",
+  "treat_2": "",
+  "quality_1": "《King Ghidorah》",
+  "quality_2": "《MINUS ZERO》",
+  "quality_3": "",
+  "text": "⁅出現時＠⁆ If there are 5 or more ⁅《－0.0》＠⁆ cards in your discard pile, your opponent discards cards until they have 2 cards remaining in their hand.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-018ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1051,
+  "card_number": "EBP05-018+",
+  "card_name": "King Ghidorah(2026)",
+  "card_kind": "Monster",
+  "rare": "SP",
+  "color": "Green",
+  "grade": "Ⅳ",
+  "treat_1": "37000",
+  "treat_2": "",
+  "quality_1": "《King Ghidorah》",
+  "quality_2": "《MINUS ZERO》",
+  "quality_3": "",
+  "text": "⁅出現時＠⁆ If there are 5 or more ⁅《－0.0》＠⁆ cards in your discard pile, your opponent discards cards until they have 2 cards remaining in their hand.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-018_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}

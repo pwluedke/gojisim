@@ -1,0 +1,73 @@
+Card: EBP05-043 Ghidorah, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-043 (R): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1101
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1101
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-043ol.png
+  EBP05-043+ (SP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1102
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1102
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-043_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-043 official English text (verbatim, icons as on the card list):
+⁅逆襲＠⁆ You may discard 1 card from your hand. If you do, return 1 other green ⁅《－0.0》＠⁆ card from your discard pile to your hand. (Activates when destroyed by a card effect or monster card movement. You cannot return this card.)
+As entered (icons mapped to our tokens):
+[revenge] You may discard 1 card from your hand. If you do, return 1 other green [minus-zero] card from your discard pile to your hand. (Activates when destroyed by a card effect or monster card movement. You cannot return this card.)
+
+EBP05-043+ official English text (verbatim, icons as on the card list):
+⁅逆襲＠⁆ You may discard 1 card from your hand. If you do, return 1 other green ⁅《－0.0》＠⁆ card from your discard pile to your hand.
+As entered (icons mapped to our tokens):
+[revenge] You may discard 1 card from your hand. If you do, return 1 other green [minus-zero] card from your discard pile to your hand.
+
+Official card data (fields as served):
+{
+  "id": 1101,
+  "card_number": "EBP05-043",
+  "card_name": "Ghidorah",
+  "card_kind": "Battle",
+  "rare": "R",
+  "color": "Green",
+  "grade": "③",
+  "treat_1": "2000",
+  "treat_2": "",
+  "quality_1": "《Ghidorah》",
+  "quality_2": "《MINUS ZERO》",
+  "quality_3": "",
+  "text": "⁅逆襲＠⁆ You may discard 1 card from your hand. If you do, return 1 other green ⁅《－0.0》＠⁆ card from your discard pile to your hand. (Activates when destroyed by a card effect or monster card movement. You cannot return this card.)",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-043ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1102,
+  "card_number": "EBP05-043+",
+  "card_name": "Ghidorah",
+  "card_kind": "Battle",
+  "rare": "SP",
+  "color": "Green",
+  "grade": "③",
+  "treat_1": "2000",
+  "treat_2": "",
+  "quality_1": "《Ghidorah》",
+  "quality_2": "《MINUS ZERO》",
+  "quality_3": "",
+  "text": "⁅逆襲＠⁆ You may discard 1 card from your hand. If you do, return 1 other green ⁅《－0.0》＠⁆ card from your discard pile to your hand.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-043_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}

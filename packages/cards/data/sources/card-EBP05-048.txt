@@ -1,0 +1,77 @@
+Card: EBP05-048 ？, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-048 (SR): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1111
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1111
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-048ol.png
+  EBP05-048+ (SSP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1112
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1112
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-048_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-048 official English text (verbatim, icons as on the card list):
+If you play this card by placing it on top of your ⁅《ゴジラ》＠⁆ or ⁅《－0.0》＠⁆ battle card, you can play this from your hand with its rank reduced by 2. (After being played, this card is rank 8.)
+If there is a ⁅《ゴジラ》＠⁆ battle card under this card, this card gains +5000 counter power.
+As entered (icons mapped to our tokens):
+If you play this card by placing it on top of your [godzilla] or [minus-zero] battle card, you can play this from your hand with its rank reduced by 2. (After being played, this card is rank 8.)
+If there is a [godzilla] battle card under this card, this card gains +5000 counter power.
+
+EBP05-048+ official English text (verbatim, icons as on the card list):
+If you play this card by placing it on top of your ⁅《ゴジラ》＠⁆ or ⁅《－0.0》＠⁆ battle card, you can play this from your hand with its rank reduced by 2.
+If there is a ⁅《ゴジラ》＠⁆ battle card under this card, this card gains +5000 counter power.
+As entered (icons mapped to our tokens):
+If you play this card by placing it on top of your [godzilla] or [minus-zero] battle card, you can play this from your hand with its rank reduced by 2.
+If there is a [godzilla] battle card under this card, this card gains +5000 counter power.
+
+Official card data (fields as served):
+{
+  "id": 1111,
+  "card_number": "EBP05-048",
+  "card_name": "？",
+  "card_kind": "Battle",
+  "rare": "SR",
+  "color": "Green",
+  "grade": "⑧",
+  "treat_1": "9000",
+  "treat_2": "+",
+  "quality_1": "《King Ghidorah》",
+  "quality_2": "《MINUS ZERO》",
+  "quality_3": "",
+  "text": "If you play this card by placing it on top of your ⁅《ゴジラ》＠⁆ or ⁅《－0.0》＠⁆ battle card, you can play this from your hand with its rank reduced by 2. (After being played, this card is rank 8.)\nIf there is a ⁅《ゴジラ》＠⁆ battle card under this card, this card gains +5000 counter power.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-048ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1112,
+  "card_number": "EBP05-048+",
+  "card_name": "?",
+  "card_kind": "Battle",
+  "rare": "SSP",
+  "color": "Green",
+  "grade": "⑧",
+  "treat_1": "9000",
+  "treat_2": "+",
+  "quality_1": "《King Ghidorah》",
+  "quality_2": "《MINUS ZERO》",
+  "quality_3": "",
+  "text": "If you play this card by placing it on top of your ⁅《ゴジラ》＠⁆ or ⁅《－0.0》＠⁆ battle card, you can play this from your hand with its rank reduced by 2.\nIf there is a ⁅《ゴジラ》＠⁆ battle card under this card, this card gains +5000 counter power.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-048_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}

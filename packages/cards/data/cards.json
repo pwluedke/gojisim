@@ -19040,6 +19040,3694 @@
     "unknownFields": {}
   },
   {
+    "id": 900044,
+    "cardNumber": "EBP05-001",
+    "baseCardNumber": "EBP05-001",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-001",
+    "name": "Godzilla (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Godzilla",
+      "Minus Zero"
+    ],
+    "rank": 1,
+    "counterOrThreat": 5000,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[dominate] At the beginning of your end phase, if this card invaded this turn, you may reduce its [rage] by 1. If you do, advance your opponent's monster card by 1 zone. (Active if this card is in the same zone as or a zone ahead of your opponent's monster card.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-001ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900045,
+    "cardNumber": "EBP05-001+",
+    "baseCardNumber": "EBP05-001",
+    "isParallel": true,
+    "parentId": 900044,
+    "deckCardNumber": "EBP05-001",
+    "name": "Godzilla (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Godzilla",
+      "Minus Zero"
+    ],
+    "rank": 1,
+    "counterOrThreat": 5000,
+    "invadeZones": 1,
+    "rarity": "SP",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[dominate] At the beginning of your end phase, if this card invaded this turn, you may reduce its [rage] by 1. If you do, advance your opponent's monster card by 1 zone.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-001_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900046,
+    "cardNumber": "EBP05-002",
+    "baseCardNumber": "EBP05-002",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-002",
+    "name": "Godzilla (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Godzilla",
+      "Minus Zero"
+    ],
+    "rank": 2,
+    "counterOrThreat": 13000,
+    "invadeZones": 1,
+    "rarity": "R",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[invading] If this card advanced to zone 6, reveal the top 5 cards of your deck, add 1 [minus-zero] card from among them to your hand, then return the rest to your deck and shuffle. (Also activates if it advanced 2 zones from zone 5.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-002ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900047,
+    "cardNumber": "EBP05-002+",
+    "baseCardNumber": "EBP05-002",
+    "isParallel": true,
+    "parentId": 900046,
+    "deckCardNumber": "EBP05-002",
+    "name": "Godzilla (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Godzilla",
+      "Minus Zero"
+    ],
+    "rank": 2,
+    "counterOrThreat": 13000,
+    "invadeZones": 1,
+    "rarity": "SP",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[invading] If this card advanced to zone 6, reveal the top 5 cards of your deck, add 1 [minus-zero] card from among them to your hand, then return the rest to your deck and shuffle.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-002_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900048,
+    "cardNumber": "EBP05-003",
+    "baseCardNumber": "EBP05-003",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-003",
+    "name": "Godzilla (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Godzilla",
+      "Minus Zero"
+    ],
+    "rank": 3,
+    "counterOrThreat": 23000,
+    "invadeZones": 1,
+    "rarity": "SR",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[enter] You may reveal from the top of your deck a number of cards equal to the number of the zone this card occupies. If you do, add 1 [invade-2] card from among them to your hand, return the rest to your deck and shuffle, then [destroy] all battle cards in your zones.\n[awakening-6] This card gains +5000 threat level.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-003ol.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900049,
+    "cardNumber": "EBP05-003+",
+    "baseCardNumber": "EBP05-003",
+    "isParallel": true,
+    "parentId": 900048,
+    "deckCardNumber": "EBP05-003",
+    "name": "Godzilla (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Godzilla",
+      "Minus Zero"
+    ],
+    "rank": 3,
+    "counterOrThreat": 23000,
+    "invadeZones": 1,
+    "rarity": "SP",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[enter] You may reveal from the top of your deck a number of cards equal to the number of the zone this card occupies. If you do, add 1 [invade-2] card from among them to your hand, return the rest to your deck and shuffle, then [destroy] all battle cards in your zones.\n[awakening-6] This card gains +5000 threat level.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-003_2.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900050,
+    "cardNumber": "EBP05-004",
+    "baseCardNumber": "EBP05-004",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-004",
+    "name": "Godzilla (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Godzilla",
+      "Minus Zero"
+    ],
+    "rank": 4,
+    "counterOrThreat": 37000,
+    "invadeZones": 1,
+    "rarity": "R",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[enter] If there is a [minus-zero] card in your discard pile, advance this card to zone 5.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-004ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900051,
+    "cardNumber": "EBP05-004+",
+    "baseCardNumber": "EBP05-004",
+    "isParallel": true,
+    "parentId": 900050,
+    "deckCardNumber": "EBP05-004",
+    "name": "Godzilla (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Godzilla",
+      "Minus Zero"
+    ],
+    "rank": 4,
+    "counterOrThreat": 37000,
+    "invadeZones": 1,
+    "rarity": "SP",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[enter] If there is a [minus-zero] card in your discard pile, advance this card to zone 5.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-004_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900052,
+    "cardNumber": "EBP05-005",
+    "baseCardNumber": "EBP05-005",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-005",
+    "name": "Godzilla (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Godzilla",
+      "Minus Zero"
+    ],
+    "rank": 4,
+    "counterOrThreat": 35000,
+    "invadeZones": null,
+    "rarity": "GR",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[overlord] (Can only be put in your monster deck. Monsters cannot be played on top of this card.)\nAt the beginning of your counter phase, if you have 0 cards in your hand, [destroy] all battle cards that do not have [godzilla] in each player's zones, and increase this card's [rage] by 3.\n[opponent-turn] [dominate] This card's [rage] cannot be reduced below 3. (Active if this card is in the same zone as or a zone ahead of your opponent's monster card.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-005ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900053,
+    "cardNumber": "EBP05-005+",
+    "baseCardNumber": "EBP05-005",
+    "isParallel": true,
+    "parentId": 900052,
+    "deckCardNumber": "EBP05-005",
+    "name": "Godzilla (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Godzilla",
+      "Minus Zero"
+    ],
+    "rank": 4,
+    "counterOrThreat": 35000,
+    "invadeZones": null,
+    "rarity": "GSSP",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[overlord]\nAt the beginning of your counter phase, if you have 0 cards in your hand, [destroy] all battle cards that do not have [godzilla] in each player's zones, and increase this card's [rage] by 3.\n[opponent-turn] [dominate] This card's [rage] cannot be reduced below 3.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-005_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900054,
+    "cardNumber": "EBP05-005++",
+    "baseCardNumber": "EBP05-005",
+    "isParallel": true,
+    "parentId": 900052,
+    "deckCardNumber": "EBP05-005",
+    "name": "Godzilla (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Godzilla",
+      "Minus Zero"
+    ],
+    "rank": 4,
+    "counterOrThreat": 35000,
+    "invadeZones": null,
+    "rarity": "GSSSP",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[overlord]\nAt the beginning of your counter phase, if you have 0 cards in your hand, [destroy] all battle cards that do not have [godzilla] in each player's zones, and increase this card's [rage] by 3.\n[opponent-turn] [dominate] This card's [rage] cannot be reduced below 3.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-005_3.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900055,
+    "cardNumber": "EBP05-006",
+    "baseCardNumber": "EBP05-006",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-006",
+    "name": "Godzilla (2023)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Godzilla"
+    ],
+    "rank": 3,
+    "counterOrThreat": 22000,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Godzilla Minus One (2023)",
+    "text": "[burst-2] (You can play this card from rank II. If you do, send this card to your discard pile at the beginning of that turn's end phase.)\nAt the beginning of your counter phase, if this card has 2 or more [rage], increase this card's [rage] by 1.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-006ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900056,
+    "cardNumber": "EBP05-006+",
+    "baseCardNumber": "EBP05-006",
+    "isParallel": true,
+    "parentId": 900055,
+    "deckCardNumber": "EBP05-006",
+    "name": "Godzilla (2023)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Godzilla"
+    ],
+    "rank": 3,
+    "counterOrThreat": 22000,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Godzilla Minus One (2023)",
+    "text": "[burst-2]\nAt the beginning of your counter phase, if this card has 2 or more [rage], increase this card's [rage] by 1.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-006_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900057,
+    "cardNumber": "EBP05-007",
+    "baseCardNumber": "EBP05-007",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-007",
+    "name": "Godzilla (1993)",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Godzilla"
+    ],
+    "rank": 1,
+    "counterOrThreat": 5000,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Godzilla vs. Mechagodzilla II (1993)",
+    "text": "[your-turn] When this card advances to an even-numbered zone, draw 2 cards, then discard 2 cards. (Zones 2, 4, 6, 8 are even-numbered zones.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-007ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900058,
+    "cardNumber": "EBP05-007+",
+    "baseCardNumber": "EBP05-007",
+    "isParallel": true,
+    "parentId": 900057,
+    "deckCardNumber": "EBP05-007",
+    "name": "Godzilla (1993)",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Godzilla"
+    ],
+    "rank": 1,
+    "counterOrThreat": 5000,
+    "invadeZones": 1,
+    "rarity": "SP",
+    "movie": "Godzilla vs. Mechagodzilla II (1993)",
+    "text": "[your-turn] When this card advances to an even-numbered zone, draw 2 cards, then discard 2 cards.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-007_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900059,
+    "cardNumber": "EBP05-008",
+    "baseCardNumber": "EBP05-008",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-008",
+    "name": "Godzilla (1994)",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Godzilla"
+    ],
+    "rank": 2,
+    "counterOrThreat": 14000,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Godzilla vs. Spacegodzilla (1994)",
+    "text": "[enter] If this card is in an odd-numbered zone, play 1 [baby-godzilla] or [little-godzilla] battle card with [evolution] from your discard pile. (Zones 1, 3, 5, 7 are odd-numbered zones.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-008ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900060,
+    "cardNumber": "EBP05-008+",
+    "baseCardNumber": "EBP05-008",
+    "isParallel": true,
+    "parentId": 900059,
+    "deckCardNumber": "EBP05-008",
+    "name": "Godzilla (1994)",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Godzilla"
+    ],
+    "rank": 2,
+    "counterOrThreat": 14000,
+    "invadeZones": 1,
+    "rarity": "SP",
+    "movie": "Godzilla vs. Spacegodzilla (1994)",
+    "text": "[enter] If this card is in an odd-numbered zone, play 1 [baby-godzilla] or [little-godzilla] battle card with [evolution] from your discard pile.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-008_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900061,
+    "cardNumber": "EBP05-009",
+    "baseCardNumber": "EBP05-009",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-009",
+    "name": "Godzilla (1995)",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Godzilla"
+    ],
+    "rank": 3,
+    "counterOrThreat": 20000,
+    "invadeZones": 1,
+    "rarity": "R",
+    "movie": "Godzilla vs. Destoroyah (1995)",
+    "text": "If this card is in an odd-numbered zone, this card gains +5000 threat level.\nIf this card is in an even-numbered zone, increase your total counter power by +5000.\n[enter] If this card is in zones 1-5, reduce your opponent's [rage] by 1.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-009ol.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900062,
+    "cardNumber": "EBP05-009+",
+    "baseCardNumber": "EBP05-009",
+    "isParallel": true,
+    "parentId": 900061,
+    "deckCardNumber": "EBP05-009",
+    "name": "Godzilla (1995)",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Godzilla"
+    ],
+    "rank": 3,
+    "counterOrThreat": 20000,
+    "invadeZones": 1,
+    "rarity": "SP",
+    "movie": "Godzilla vs. Destoroyah (1995)",
+    "text": "If this card is in an odd-numbered zone, this card gains +5000 threat level.\nIf this card is in an even-numbered zone, increase your total counter power by +5000.\n[enter] If this card is in zones 1-5, reduce your opponent's [rage] by 1.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-009_2.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900063,
+    "cardNumber": "EBP05-010",
+    "baseCardNumber": "EBP05-010",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-010",
+    "name": "Godzilla (1995)",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Godzilla"
+    ],
+    "rank": 4,
+    "counterOrThreat": 50000,
+    "invadeZones": 1,
+    "rarity": "SR",
+    "movie": "Godzilla vs. Destoroyah (1995)",
+    "text": "If this card is in zones 6-8, this card loses -30,000 threat level.\nIf this card is in an odd-numbered zone, all of your [baby-godzilla], [little-godzilla], or [godzilla-junior] battle cards in zones adjacent to this card gain +5000 counter power.\n[enter] If this card is in an even-numbered zone, reduce your opponent's [rage] by 1 for each blue battle card in your zones.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-010ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900064,
+    "cardNumber": "EBP05-010+",
+    "baseCardNumber": "EBP05-010",
+    "isParallel": true,
+    "parentId": 900063,
+    "deckCardNumber": "EBP05-010",
+    "name": "Godzilla (1995)",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Godzilla"
+    ],
+    "rank": 4,
+    "counterOrThreat": 50000,
+    "invadeZones": 1,
+    "rarity": "SP",
+    "movie": "Godzilla vs. Destoroyah (1995)",
+    "text": "If this card is in zones 6-8, this card loses -30,000 threat level.\nIf this card is in an odd-numbered zone, all of your [baby-godzilla], [little-godzilla], or [godzilla-junior] battle cards in zones adjacent to this card gain +5000 counter power.\n[enter] If this card is in an even-numbered zone, reduce your opponent's [rage] by 1 for each blue battle card in your zones.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-010_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900065,
+    "cardNumber": "EBP05-011",
+    "baseCardNumber": "EBP05-011",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-011",
+    "name": "Destoroyah Aggregate Form",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Destoroyah"
+    ],
+    "rank": 2,
+    "counterOrThreat": 13000,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Godzilla vs. Destoroyah (1995)",
+    "text": "[enter] Choose up to 1 strategy card named “Godzilla vs. Destoroyah” from your discard pile. If you have 1 or fewer strategy cards in play, play and activate the chosen card. (Rank can be ignored.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-011ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900066,
+    "cardNumber": "EBP05-011+",
+    "baseCardNumber": "EBP05-011",
+    "isParallel": true,
+    "parentId": 900065,
+    "deckCardNumber": "EBP05-011",
+    "name": "Destoroyah Aggregate Form",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Destoroyah"
+    ],
+    "rank": 2,
+    "counterOrThreat": 13000,
+    "invadeZones": 1,
+    "rarity": "SP",
+    "movie": "Godzilla vs. Destoroyah (1995)",
+    "text": "[enter] Choose up to 1 strategy card named “Godzilla vs. Destoroyah” from your discard pile. If you have 1 or fewer strategy cards in play, play and activate the chosen card.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-011_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900067,
+    "cardNumber": "EBP05-012",
+    "baseCardNumber": "EBP05-012",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-012",
+    "name": "Destoroyah Perfect Form",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Destoroyah"
+    ],
+    "rank": 4,
+    "counterOrThreat": 34000,
+    "invadeZones": 2,
+    "rarity": "R",
+    "movie": "Godzilla vs. Destoroyah (1995)",
+    "text": "This card does not advance by your opponent's effects.\nFor each strategy card you have in play, this card gains +5000 threat level.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-012ol.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900068,
+    "cardNumber": "EBP05-012+",
+    "baseCardNumber": "EBP05-012",
+    "isParallel": true,
+    "parentId": 900067,
+    "deckCardNumber": "EBP05-012",
+    "name": "Destoroyah Perfect Form",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Destoroyah"
+    ],
+    "rank": 4,
+    "counterOrThreat": 34000,
+    "invadeZones": 2,
+    "rarity": "SP",
+    "movie": "Godzilla vs. Destoroyah (1995)",
+    "text": "This card does not advance by your opponent's effects.\nFor each strategy card you have in play, this card gains +5000 threat level.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-012_2.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900069,
+    "cardNumber": "EBP05-013",
+    "baseCardNumber": "EBP05-013",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-013",
+    "name": "Ghidorah",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Ghidorah",
+      "Minus Zero"
+    ],
+    "rank": 1,
+    "counterOrThreat": 5000,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "When this card's [rage] is increased, send the top 2 cards of your deck to your discard pile. This ability activates only once per turn. (Even if [rage] is increased by 2 or more at the same time, you still send 2 cards.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-013ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900070,
+    "cardNumber": "EBP05-013+",
+    "baseCardNumber": "EBP05-013",
+    "isParallel": true,
+    "parentId": 900069,
+    "deckCardNumber": "EBP05-013",
+    "name": "Ghidorah",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Monster",
+    "traits": [
+      "Ghidorah",
+      "Minus Zero"
+    ],
+    "rank": 1,
+    "counterOrThreat": 5000,
+    "invadeZones": 1,
+    "rarity": "SP",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "When this card's [rage] is increased, send the top 2 cards of your deck to your discard pile. This ability activates only once per turn.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-013_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900071,
+    "cardNumber": "EBP05-014",
+    "baseCardNumber": "EBP05-014",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-014",
+    "name": "King Ghidorah (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Monster",
+    "traits": [
+      "King Ghidorah",
+      "Minus Zero"
+    ],
+    "rank": 2,
+    "counterOrThreat": 14000,
+    "invadeZones": 1,
+    "rarity": "R",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[enter] Search your deck for up to 1 [king-ghidorah] card, send it to your discard pile, then shuffle your deck.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-014ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900072,
+    "cardNumber": "EBP05-014+",
+    "baseCardNumber": "EBP05-014",
+    "isParallel": true,
+    "parentId": 900071,
+    "deckCardNumber": "EBP05-014",
+    "name": "King Ghidorah (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Monster",
+    "traits": [
+      "King Ghidorah",
+      "Minus Zero"
+    ],
+    "rank": 2,
+    "counterOrThreat": 14000,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[enter] Search your deck for up to 1 [king-ghidorah] card, send it to your discard pile, then shuffle your deck.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-014_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900073,
+    "cardNumber": "EBP05-015",
+    "baseCardNumber": "EBP05-015",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-015",
+    "name": "King Ghidorah (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Monster",
+    "traits": [
+      "King Ghidorah",
+      "Minus Zero"
+    ],
+    "rank": 2,
+    "counterOrThreat": 13000,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[invading] If you discarded a [minus-zero] card from your hand for this card's invade action, [destroy] 1 of your opponent's rank 6 or lower battle cards. (If you invaded 2 zones, activate this effect 2 times.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-015ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900074,
+    "cardNumber": "EBP05-015+",
+    "baseCardNumber": "EBP05-015",
+    "isParallel": true,
+    "parentId": 900073,
+    "deckCardNumber": "EBP05-015",
+    "name": "King Ghidorah (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Monster",
+    "traits": [
+      "King Ghidorah",
+      "Minus Zero"
+    ],
+    "rank": 2,
+    "counterOrThreat": 13000,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[invading] If you discarded a [minus-zero] card from your hand for this card's invade action, [destroy] 1 of your opponent's rank 6 or lower battle cards.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-015_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900075,
+    "cardNumber": "EBP05-016",
+    "baseCardNumber": "EBP05-016",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-016",
+    "name": "King Ghidorah (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Monster",
+    "traits": [
+      "King Ghidorah",
+      "Minus Zero"
+    ],
+    "rank": 3,
+    "counterOrThreat": 23000,
+    "invadeZones": 1,
+    "rarity": "SR",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[enter] Play 1 battle card with [revenge] from your discard pile in a zone adjacent to this card.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-016ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900076,
+    "cardNumber": "EBP05-016+",
+    "baseCardNumber": "EBP05-016",
+    "isParallel": true,
+    "parentId": 900075,
+    "deckCardNumber": "EBP05-016",
+    "name": "King Ghidorah (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Monster",
+    "traits": [
+      "King Ghidorah",
+      "Minus Zero"
+    ],
+    "rank": 3,
+    "counterOrThreat": 23000,
+    "invadeZones": 1,
+    "rarity": "SP",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[enter] Play 1 battle card with [revenge] from your discard pile in a zone adjacent to this card.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-016_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900077,
+    "cardNumber": "EBP05-017",
+    "baseCardNumber": "EBP05-017",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-017",
+    "name": "King Ghidorah (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Monster",
+    "traits": [
+      "King Ghidorah",
+      "Minus Zero"
+    ],
+    "rank": 3,
+    "counterOrThreat": 24000,
+    "invadeZones": 2,
+    "rarity": "C",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[invading] If you discarded a [minus-zero] card from your hand for this card's invade action, reduce your opponent's [rage] by 1. (If you invaded 2 zones, activate this effect 2 times.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-017ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900078,
+    "cardNumber": "EBP05-017+",
+    "baseCardNumber": "EBP05-017",
+    "isParallel": true,
+    "parentId": 900077,
+    "deckCardNumber": "EBP05-017",
+    "name": "King Ghidorah (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Monster",
+    "traits": [
+      "King Ghidorah",
+      "Minus Zero"
+    ],
+    "rank": 3,
+    "counterOrThreat": 24000,
+    "invadeZones": 2,
+    "rarity": "P",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[invading] If you discarded a [minus-zero] card from your hand for this card's invade action, reduce your opponent's [rage] by 1.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-017_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900079,
+    "cardNumber": "EBP05-018",
+    "baseCardNumber": "EBP05-018",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-018",
+    "name": "King Ghidorah (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Monster",
+    "traits": [
+      "King Ghidorah",
+      "Minus Zero"
+    ],
+    "rank": 4,
+    "counterOrThreat": 37000,
+    "invadeZones": 1,
+    "rarity": "R",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[enter] If there are 5 or more [minus-zero] cards in your discard pile, your opponent discards cards until they have 2 cards remaining in their hand.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-018ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900080,
+    "cardNumber": "EBP05-018+",
+    "baseCardNumber": "EBP05-018",
+    "isParallel": true,
+    "parentId": 900079,
+    "deckCardNumber": "EBP05-018",
+    "name": "King Ghidorah (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Monster",
+    "traits": [
+      "King Ghidorah",
+      "Minus Zero"
+    ],
+    "rank": 4,
+    "counterOrThreat": 37000,
+    "invadeZones": 1,
+    "rarity": "SP",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[enter] If there are 5 or more [minus-zero] cards in your discard pile, your opponent discards cards until they have 2 cards remaining in their hand.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-018_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900081,
+    "cardNumber": "EBP05-019",
+    "baseCardNumber": "EBP05-019",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-019",
+    "name": "King Ghidorah (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Monster",
+    "traits": [
+      "King Ghidorah",
+      "Minus Zero"
+    ],
+    "rank": 4,
+    "counterOrThreat": 38000,
+    "invadeZones": null,
+    "rarity": "GR",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[overlord] (Can only be placed in your monster deck. Monsters cannot be played on top of this card.)\n[invading] You may place 3 cards with [minus-zero] from your discard pile under this card. If you do, [destroy] 3 of your opponent's battle cards, send the top 3 cards of your deck to your discard pile, and play up to 3 [king-ghidorah] battle cards from your discard pile.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-019ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900082,
+    "cardNumber": "EBP05-019+",
+    "baseCardNumber": "EBP05-019",
+    "isParallel": true,
+    "parentId": 900081,
+    "deckCardNumber": "EBP05-019",
+    "name": "King Ghidorah (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Monster",
+    "traits": [
+      "King Ghidorah",
+      "Minus Zero"
+    ],
+    "rank": 4,
+    "counterOrThreat": 38000,
+    "invadeZones": null,
+    "rarity": "GSSP",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[overlord]\n[invading] You may place 3 cards with [minus-zero] from your discard pile under this card. If you do, [destroy] 3 of your opponent's battle cards, send the top 3 cards of your deck to your discard pile, and play up to 3 [king-ghidorah] battle cards from your discard pile.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-019_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900083,
+    "cardNumber": "EBP05-019++",
+    "baseCardNumber": "EBP05-019",
+    "isParallel": true,
+    "parentId": 900081,
+    "deckCardNumber": "EBP05-019",
+    "name": "King Ghidorah (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Monster",
+    "traits": [
+      "King Ghidorah",
+      "Minus Zero"
+    ],
+    "rank": 4,
+    "counterOrThreat": 38000,
+    "invadeZones": null,
+    "rarity": "GSSSP",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[overlord]\n[invading] You may place 3 cards with [minus-zero] from your discard pile under this card. If you do, [destroy] 3 of your opponent's battle cards, send the top 3 cards of your deck to your discard pile, and play up to 3 [king-ghidorah] battle cards from your discard pile.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-019_3.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900084,
+    "cardNumber": "EBP05-020",
+    "baseCardNumber": "EBP05-020",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-020",
+    "name": "King Ghidorah (1965)",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Monster",
+    "traits": [
+      "King Ghidorah"
+    ],
+    "rank": 2,
+    "counterOrThreat": 12000,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Invasion of the Astro-Monster (1965)",
+    "text": "Your discard pile cannot be returned to your deck by your opponent's battle card effects. (For example, if an effect says to return to the deck and shuffle, you only shuffle.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-020ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900085,
+    "cardNumber": "EBP05-020+",
+    "baseCardNumber": "EBP05-020",
+    "isParallel": true,
+    "parentId": 900084,
+    "deckCardNumber": "EBP05-020",
+    "name": "King Ghidorah (1965)",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Monster",
+    "traits": [
+      "King Ghidorah"
+    ],
+    "rank": 2,
+    "counterOrThreat": 12000,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Invasion of the Astro-Monster (1965)",
+    "text": "Your discard pile cannot be returned to your deck by your opponent's battle card effects.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-020_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900086,
+    "cardNumber": "EBP05-021",
+    "baseCardNumber": "EBP05-021",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-021",
+    "name": "King Ghidorah (1972)",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Monster",
+    "traits": [
+      "King Ghidorah"
+    ],
+    "rank": 3,
+    "counterOrThreat": 25000,
+    "invadeZones": 2,
+    "rarity": "C",
+    "movie": "Godzilla vs. Gigan (1972)",
+    "text": "Whenever this card's [rage] is increased, you may place 1 [king-ghidorah] monster card from your discard pile under this card.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-021ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900087,
+    "cardNumber": "EBP05-021+",
+    "baseCardNumber": "EBP05-021",
+    "isParallel": true,
+    "parentId": 900086,
+    "deckCardNumber": "EBP05-021",
+    "name": "King Ghidorah (1972)",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Monster",
+    "traits": [
+      "King Ghidorah"
+    ],
+    "rank": 3,
+    "counterOrThreat": 25000,
+    "invadeZones": 2,
+    "rarity": "P",
+    "movie": "Godzilla vs. Gigan (1972)",
+    "text": "Whenever this card's [rage] is increased, you may place 1 [king-ghidorah] monster card from your discard pile under this card.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-021_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900088,
+    "cardNumber": "EBP05-022",
+    "baseCardNumber": "EBP05-022",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-022",
+    "name": "RESTRICTED ZONE GINZA, TOKYO",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Battle",
+    "traits": [
+      "City",
+      "Minus Zero"
+    ],
+    "rank": 2,
+    "counterOrThreat": 0,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "If you have a strategy card with a trait in play, increase your total counter power by +4,000.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-022ol.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900089,
+    "cardNumber": "EBP05-022+",
+    "baseCardNumber": "EBP05-022",
+    "isParallel": true,
+    "parentId": 900088,
+    "deckCardNumber": "EBP05-022",
+    "name": "RESTRICTED ZONE GINZA, TOKYO",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Battle",
+    "traits": [
+      "City",
+      "Minus Zero"
+    ],
+    "rank": 2,
+    "counterOrThreat": 0,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "If you have a strategy card with a trait in play, increase your total counter power by +4,000.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-022_2.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900090,
+    "cardNumber": "EBP05-023",
+    "baseCardNumber": "EBP05-023",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-023",
+    "name": "Mothra (larva) (1964)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Mothra"
+    ],
+    "rank": 2,
+    "counterOrThreat": 1000,
+    "invadeZones": 2,
+    "rarity": "C",
+    "movie": "Ghidorah, the Three-Headed Monster (1964)",
+    "text": "All red [godzilla] battle cards and red [rodan] battle cards in your hand can be played with their rank reduced by 1. (They return to their original rank after being played.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-023ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900091,
+    "cardNumber": "EBP05-023+",
+    "baseCardNumber": "EBP05-023",
+    "isParallel": true,
+    "parentId": 900090,
+    "deckCardNumber": "EBP05-023",
+    "name": "Mothra (larva) (1964)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Mothra"
+    ],
+    "rank": 2,
+    "counterOrThreat": 1000,
+    "invadeZones": 2,
+    "rarity": "P",
+    "movie": "Ghidorah, the Three-Headed Monster (1964)",
+    "text": "All red [godzilla] battle cards and red [rodan] battle cards in your hand can be played with their rank reduced by 1.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-023_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900092,
+    "cardNumber": "EBP05-024",
+    "baseCardNumber": "EBP05-024",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-024",
+    "name": "Anguirus (1972)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Anguirus"
+    ],
+    "rank": 3,
+    "counterOrThreat": 2000,
+    "invadeZones": 1,
+    "rarity": "R",
+    "movie": "Godzilla vs. Gigan (1972)",
+    "text": "Whenever your [godzilla] battle card is played, look at the top 3 cards of your deck, send any number of them to your discard pile, and place the rest on top of your deck in any order.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-024ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900093,
+    "cardNumber": "EBP05-024+",
+    "baseCardNumber": "EBP05-024",
+    "isParallel": true,
+    "parentId": 900092,
+    "deckCardNumber": "EBP05-024",
+    "name": "Anguirus (1972)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Anguirus"
+    ],
+    "rank": 3,
+    "counterOrThreat": 2000,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Godzilla vs. Gigan (1972)",
+    "text": "Whenever your [godzilla] battle card is played, look at the top 3 cards of your deck, send any number of them to your discard pile, and place the rest on top of your deck in any order.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-024_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900094,
+    "cardNumber": "EBP05-025",
+    "baseCardNumber": "EBP05-025",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-025",
+    "name": "Godzilla (1972)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Godzilla"
+    ],
+    "rank": 4,
+    "counterOrThreat": 3000,
+    "invadeZones": 1,
+    "rarity": "R",
+    "movie": "Godzilla vs. Gigan (1972)",
+    "text": "At the beginning of your counter phase, you may send the top card of your deck to your discard pile. If a card with [invade-2] is discarded this way, place it under this card.\nIf there is a card under this card, this card gains +5000 counter power.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-025ol.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900095,
+    "cardNumber": "EBP05-025+",
+    "baseCardNumber": "EBP05-025",
+    "isParallel": true,
+    "parentId": 900094,
+    "deckCardNumber": "EBP05-025",
+    "name": "Godzilla (1972)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Godzilla"
+    ],
+    "rank": 4,
+    "counterOrThreat": 3000,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Godzilla vs. Gigan (1972)",
+    "text": "At the beginning of your counter phase, you may send the top card of your deck to your discard pile. If a card with [invade-2] is discarded this way, place it under this card.\nIf there is a card under this card, this card gains +5000 counter power.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-025_2.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900096,
+    "cardNumber": "EBP05-026",
+    "baseCardNumber": "EBP05-026",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-026",
+    "name": "Rodan (1964)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Rodan"
+    ],
+    "rank": 5,
+    "counterOrThreat": 7000,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Ghidorah, the Three-Headed Monster (1964)",
+    "text": "If you do not have a [mothra] battle card in your zones, this card cannot engage with your opponent's monster card. (This card's counter power is not included in the total counter power during the counter phase.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-026ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900097,
+    "cardNumber": "EBP05-026+",
+    "baseCardNumber": "EBP05-026",
+    "isParallel": true,
+    "parentId": 900096,
+    "deckCardNumber": "EBP05-026",
+    "name": "Rodan (1964)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Rodan"
+    ],
+    "rank": 5,
+    "counterOrThreat": 7000,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Ghidorah, the Three-Headed Monster (1964)",
+    "text": "If you do not have a [mothra] battle card in your zones, this card cannot engage with your opponent's monster card.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-026_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900098,
+    "cardNumber": "EBP05-027",
+    "baseCardNumber": "EBP05-027",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-027",
+    "name": "Godzilla (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Godzilla",
+      "Minus Zero"
+    ],
+    "rank": 5,
+    "counterOrThreat": 3000,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[enter] If your monster card invaded this turn, increase your monster card's [rage] by 1.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-027ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900099,
+    "cardNumber": "EBP05-027+",
+    "baseCardNumber": "EBP05-027",
+    "isParallel": true,
+    "parentId": 900098,
+    "deckCardNumber": "EBP05-027",
+    "name": "Godzilla (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Godzilla",
+      "Minus Zero"
+    ],
+    "rank": 5,
+    "counterOrThreat": 3000,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[enter] If your monster card invaded this turn, increase your monster card's [rage] by 1.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-027_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900100,
+    "cardNumber": "EBP05-028",
+    "baseCardNumber": "EBP05-028",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-028",
+    "name": "Godzilla & Rodan (1965)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Godzilla",
+      "Rodan"
+    ],
+    "rank": 5,
+    "counterOrThreat": 3000,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Invasion of the Astro-Monster (1965)",
+    "text": "[awakening-6] This card gains +3000 counter power. (Active if your monster card is in zone 6 or beyond.)\n[dominate] This card gains +3000 counter power. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-028ol.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900101,
+    "cardNumber": "EBP05-028+",
+    "baseCardNumber": "EBP05-028",
+    "isParallel": true,
+    "parentId": 900100,
+    "deckCardNumber": "EBP05-028",
+    "name": "Godzilla & Rodan (1965)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Godzilla",
+      "Rodan"
+    ],
+    "rank": 5,
+    "counterOrThreat": 3000,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Invasion of the Astro-Monster (1965)",
+    "text": "[awakening-6] This card gains +3000 counter power.\n[dominate] This card gains +3000 counter power.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-028_2.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900102,
+    "cardNumber": "EBP05-029",
+    "baseCardNumber": "EBP05-029",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-029",
+    "name": "Godzilla (1964)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Godzilla"
+    ],
+    "rank": 6,
+    "counterOrThreat": 9000,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Ghidorah, the Three-Headed Monster (1964)",
+    "text": "If you do not have a [mothra] battle card in your zones, this card cannot engage with your opponent's monster card. (This card's counter power is not included in the total counter power during the counter phase.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-029ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900103,
+    "cardNumber": "EBP05-029+",
+    "baseCardNumber": "EBP05-029",
+    "isParallel": true,
+    "parentId": 900102,
+    "deckCardNumber": "EBP05-029",
+    "name": "Godzilla (1964)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Godzilla"
+    ],
+    "rank": 6,
+    "counterOrThreat": 9000,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Ghidorah, the Three-Headed Monster (1964)",
+    "text": "If you do not have a [mothra] battle card in your zones, this card cannot engage with your opponent's monster card.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-029_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900104,
+    "cardNumber": "EBP05-030",
+    "baseCardNumber": "EBP05-030",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-030",
+    "name": "Godzilla (2023)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Godzilla"
+    ],
+    "rank": 7,
+    "counterOrThreat": 6000,
+    "invadeZones": 1,
+    "rarity": "SR",
+    "movie": "Godzilla Minus One (2023)",
+    "text": "If you have 0 cards in your hand, this card gains +10,000 counter power.\nWhen this card is [destroy], place it on the bottom of your deck instead.\n[dominate] You can play this card from your hand with its rank reduced by 1. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card. After being played, this card is rank 7.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-030ol.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900105,
+    "cardNumber": "EBP05-030+",
+    "baseCardNumber": "EBP05-030",
+    "isParallel": true,
+    "parentId": 900104,
+    "deckCardNumber": "EBP05-030",
+    "name": "Godzilla (2023)",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Godzilla"
+    ],
+    "rank": 7,
+    "counterOrThreat": 6000,
+    "invadeZones": 1,
+    "rarity": "SP",
+    "movie": "Godzilla Minus One (2023)",
+    "text": "If you have 0 cards in your hand, this card gains +10,000 counter power.\nWhen this card is [destroy], place it on the bottom of your deck instead.\n[dominate] You can play this card from your hand with its rank reduced by 1.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-030_2.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900106,
+    "cardNumber": "EBP05-031",
+    "baseCardNumber": "EBP05-031",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-031",
+    "name": "Baby Godzilla",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Baby Godzilla"
+    ],
+    "rank": 2,
+    "counterOrThreat": 1000,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Godzilla vs. Mechagodzilla II (1993)",
+    "text": "You can play [little-godzilla] battle cards from your hand by ignoring their rank and placing them on top of this card.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-031ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900107,
+    "cardNumber": "EBP05-031+",
+    "baseCardNumber": "EBP05-031",
+    "isParallel": true,
+    "parentId": 900106,
+    "deckCardNumber": "EBP05-031",
+    "name": "Baby Godzilla",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Baby Godzilla"
+    ],
+    "rank": 2,
+    "counterOrThreat": 1000,
+    "invadeZones": 1,
+    "rarity": "SP",
+    "movie": "Godzilla vs. Mechagodzilla II (1993)",
+    "text": "You can play [little-godzilla] battle cards from your hand by ignoring their rank and placing them on top of this card.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-031_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900108,
+    "cardNumber": "EBP05-032",
+    "baseCardNumber": "EBP05-032",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-032",
+    "name": "Rodan (1993)",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Rodan"
+    ],
+    "rank": 3,
+    "counterOrThreat": 2000,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Godzilla vs. Mechagodzilla II (1993)",
+    "text": "[enter] If there is a [baby-godzilla], [little-godzilla], or [godzilla-junior] battle card in your zones, reduce your opponent's [rage] by 1.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-032ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900109,
+    "cardNumber": "EBP05-032+",
+    "baseCardNumber": "EBP05-032",
+    "isParallel": true,
+    "parentId": 900108,
+    "deckCardNumber": "EBP05-032",
+    "name": "Rodan (1993)",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Rodan"
+    ],
+    "rank": 3,
+    "counterOrThreat": 2000,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Godzilla vs. Mechagodzilla II (1993)",
+    "text": "[enter] If there is a [baby-godzilla], [little-godzilla], or [godzilla-junior] battle card in your zones, reduce your opponent's [rage] by 1.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-032_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900110,
+    "cardNumber": "EBP05-033",
+    "baseCardNumber": "EBP05-033",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-033",
+    "name": "Little Godzilla",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Little Godzilla"
+    ],
+    "rank": 4,
+    "counterOrThreat": 3000,
+    "invadeZones": 1,
+    "rarity": "R",
+    "movie": "Godzilla vs. Spacegodzilla (1994)",
+    "text": "[evolution-7] [godzilla-junior] (At the beginning of your main phase, you may play a rank 7 or lower [godzilla-junior] battle card from your deck by placing it on top of this card.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-033ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900111,
+    "cardNumber": "EBP05-033+",
+    "baseCardNumber": "EBP05-033",
+    "isParallel": true,
+    "parentId": 900110,
+    "deckCardNumber": "EBP05-033",
+    "name": "Little Godzilla",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Little Godzilla"
+    ],
+    "rank": 4,
+    "counterOrThreat": 3000,
+    "invadeZones": 1,
+    "rarity": "SP",
+    "movie": "Godzilla vs. Spacegodzilla (1994)",
+    "text": "[evolution-7] [godzilla-junior]",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-033_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900112,
+    "cardNumber": "EBP05-034",
+    "baseCardNumber": "EBP05-034",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-034",
+    "name": "Destoroyah Aggregate Form",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Destoroyah"
+    ],
+    "rank": 4,
+    "counterOrThreat": 3000,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Godzilla vs. Destoroyah (1995)",
+    "text": "When this card is [destroy] by your opponent's effect, search your deck for up to 1 card with the same name as this card, play it in any zone from 1 to 5, then shuffle your deck.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-034ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900113,
+    "cardNumber": "EBP05-034+",
+    "baseCardNumber": "EBP05-034",
+    "isParallel": true,
+    "parentId": 900112,
+    "deckCardNumber": "EBP05-034",
+    "name": "Destoroyah Aggregate Form",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Destoroyah"
+    ],
+    "rank": 4,
+    "counterOrThreat": 3000,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Godzilla vs. Destoroyah (1995)",
+    "text": "When this card is [destroy] by your opponent's effect, search your deck for up to 1 card with the same name as this card, play it in any zone from 1 to 5, then shuffle your deck.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-034_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900114,
+    "cardNumber": "EBP05-035",
+    "baseCardNumber": "EBP05-035",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-035",
+    "name": "Super X3",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Super X",
+      "Weapon"
+    ],
+    "rank": 5,
+    "counterOrThreat": 4000,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Godzilla vs. Destoroyah (1995)",
+    "text": "[enter] You may place 1 card named “Operation Freezing Maser!” from your hand under this card.\nAt the beginning of your counter phase, if there is a card under this card, you may discard all of them. If you do, reduce your opponent's [rage] by 3.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-035ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900115,
+    "cardNumber": "EBP05-035+",
+    "baseCardNumber": "EBP05-035",
+    "isParallel": true,
+    "parentId": 900114,
+    "deckCardNumber": "EBP05-035",
+    "name": "Super X3",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Super X",
+      "Weapon"
+    ],
+    "rank": 5,
+    "counterOrThreat": 4000,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Godzilla vs. Destoroyah (1995)",
+    "text": "[enter] You may place 1 card named \"Operation Freezing Maser!\" from your hand under this card.\nAt the beginning of your counter phase, if there is a card under this card, you may discard all of them. If you do, reduce your opponent's [rage] by 3.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-035_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900116,
+    "cardNumber": "EBP05-036",
+    "baseCardNumber": "EBP05-036",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-036",
+    "name": "Mechagodzilla (1993)",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Mechagodzilla",
+      "Weapon"
+    ],
+    "rank": 5,
+    "counterOrThreat": 4000,
+    "invadeZones": 1,
+    "rarity": "R",
+    "movie": "Godzilla vs. Mechagodzilla II (1993)",
+    "text": "[dominate] This card gains +5000 counter power. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card.)\nAt the beginning of your end phase, if this card's counter power is 5000 or more, [destroy] this card.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-036ol.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900117,
+    "cardNumber": "EBP05-036+",
+    "baseCardNumber": "EBP05-036",
+    "isParallel": true,
+    "parentId": 900116,
+    "deckCardNumber": "EBP05-036",
+    "name": "Mechagodzilla (1993)",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Mechagodzilla",
+      "Weapon"
+    ],
+    "rank": 5,
+    "counterOrThreat": 4000,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Godzilla vs. Mechagodzilla II (1993)",
+    "text": "[dominate] This card gains +5000 counter power.\nAt the beginning of your end phase, if this card's counter power is 5000 or more, [destroy] this card.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-036_2.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900118,
+    "cardNumber": "EBP05-037",
+    "baseCardNumber": "EBP05-037",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-037",
+    "name": "Destoroyah Flying Form",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Destoroyah"
+    ],
+    "rank": 6,
+    "counterOrThreat": 5000,
+    "invadeZones": 1,
+    "rarity": "R",
+    "movie": "Godzilla vs. Destoroyah (1995)",
+    "text": "If there is another [destoroyah] battle card in your zones, this card gains +3000 counter power.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-037ol.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900119,
+    "cardNumber": "EBP05-037+",
+    "baseCardNumber": "EBP05-037",
+    "isParallel": true,
+    "parentId": 900118,
+    "deckCardNumber": "EBP05-037",
+    "name": "Destoroyah Flying Form",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Destoroyah"
+    ],
+    "rank": 6,
+    "counterOrThreat": 5000,
+    "invadeZones": 1,
+    "rarity": "SP",
+    "movie": "Godzilla vs. Destoroyah (1995)",
+    "text": "If there is another [destoroyah] battle card in your zones, this card gains +3000 counter power.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-037_2.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900120,
+    "cardNumber": "EBP05-038",
+    "baseCardNumber": "EBP05-038",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-038",
+    "name": "Fire Rodan",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Rodan"
+    ],
+    "rank": 6,
+    "counterOrThreat": 4000,
+    "invadeZones": 2,
+    "rarity": "C",
+    "movie": "Godzilla vs. Mechagodzilla II (1993)",
+    "text": "When this card is discarded from your hand by your opponent's effect, if your opponent's monster card is in zones 4-8, you may play this card.\nIf you have a [baby-godzilla], [little-godzilla], or [godzilla-junior] battle card in your discard pile, this card gains +5000 counter power.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-038ol.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900121,
+    "cardNumber": "EBP05-038+",
+    "baseCardNumber": "EBP05-038",
+    "isParallel": true,
+    "parentId": 900120,
+    "deckCardNumber": "EBP05-038",
+    "name": "Fire Rodan",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Rodan"
+    ],
+    "rank": 6,
+    "counterOrThreat": 4000,
+    "invadeZones": 2,
+    "rarity": "P",
+    "movie": "Godzilla vs. Mechagodzilla II (1993)",
+    "text": "When this card is discarded from your hand by your opponent's effect, if your opponent's monster card is in zones 4-8, you may play this card.\nIf you have a [baby-godzilla], [little-godzilla], or [godzilla-junior] battle card in your discard pile, this card gains +5000 counter power.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-038_2.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900122,
+    "cardNumber": "EBP05-039",
+    "baseCardNumber": "EBP05-039",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-039",
+    "name": "Godzilla Jr.",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Godzilla Jr."
+    ],
+    "rank": 7,
+    "counterOrThreat": 5000,
+    "invadeZones": 1,
+    "rarity": "SR",
+    "movie": "Godzilla vs. Destoroyah (1995)",
+    "text": "If your opponent has no strategy cards in play, this card gains +5000 counter power.\n[enter] [destroy] 1 of your opponent's strategy cards. If there is a card under this card, [destroy] all of your opponent's strategy cards instead.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-039ol.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900123,
+    "cardNumber": "EBP05-039+",
+    "baseCardNumber": "EBP05-039",
+    "isParallel": true,
+    "parentId": 900122,
+    "deckCardNumber": "EBP05-039",
+    "name": "Godzilla Jr.",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Godzilla Jr."
+    ],
+    "rank": 7,
+    "counterOrThreat": 5000,
+    "invadeZones": 1,
+    "rarity": "SP",
+    "movie": "Godzilla vs. Destoroyah (1995)",
+    "text": "If your opponent has no strategy cards in play, this card gains +5000 counter power.\n[enter] [destroy] 1 of your opponent's strategy cards. If there is a card under this card, [destroy] all of your opponent's strategy cards instead.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-039_2.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900124,
+    "cardNumber": "EBP05-040",
+    "baseCardNumber": "EBP05-040",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-040",
+    "name": "Destoroyah Perfect Form",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Destoroyah"
+    ],
+    "rank": 8,
+    "counterOrThreat": 11000,
+    "invadeZones": 1,
+    "rarity": "SR",
+    "movie": "Godzilla vs. Destoroyah (1995)",
+    "text": "[awakening-6] This card cannot be [destroy] by your opponent's monster card's effects. (Active if your monster card is in zone 6 or beyond.)\n[awakening-8] This card cannot be [destroy] by your opponent's effects. (Active if your monster card is in zone 8.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-040ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900125,
+    "cardNumber": "EBP05-040+",
+    "baseCardNumber": "EBP05-040",
+    "isParallel": true,
+    "parentId": 900124,
+    "deckCardNumber": "EBP05-040",
+    "name": "Destoroyah Perfect Form",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Destoroyah"
+    ],
+    "rank": 8,
+    "counterOrThreat": 11000,
+    "invadeZones": 1,
+    "rarity": "SP",
+    "movie": "Godzilla vs. Destoroyah (1995)",
+    "text": "[awakening-6] This card cannot be [destroy] by your opponent's monster card's effects.\n[awakening-8] This card cannot be [destroy] by your opponent's effects.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-040_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900126,
+    "cardNumber": "EBP05-041",
+    "baseCardNumber": "EBP05-041",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-041",
+    "name": "MOTHER",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Mech",
+      "23rd Century"
+    ],
+    "rank": 1,
+    "counterOrThreat": 0,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Godzilla vs. King Ghidorah (1991)",
+    "text": "[awakening-4] All green battle cards in zones adjacent to this card gain +3000 counter power. (Active if your monster card is in zone 4 or beyond.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-041ol.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900127,
+    "cardNumber": "EBP05-041+",
+    "baseCardNumber": "EBP05-041",
+    "isParallel": true,
+    "parentId": 900126,
+    "deckCardNumber": "EBP05-041",
+    "name": "MOTHER",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Mech",
+      "23rd Century"
+    ],
+    "rank": 1,
+    "counterOrThreat": 0,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Godzilla vs. King Ghidorah (1991)",
+    "text": "[awakening-4] All green battle cards in zones adjacent to this card gain +3000 counter power.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-041_2.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900128,
+    "cardNumber": "EBP05-042",
+    "baseCardNumber": "EBP05-042",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-042",
+    "name": "KIDS",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Mech",
+      "23rd Century"
+    ],
+    "rank": 3,
+    "counterOrThreat": 0,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Godzilla vs. King Ghidorah (1991)",
+    "text": "[revenge] Return 1 other [23rd-century] battle card from your discard pile to your hand. (Activates when destroyed by a card effect or monster card movement. You cannot return this card.)\n[dominate] This card gains +3000 counter power. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-042ol.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900129,
+    "cardNumber": "EBP05-042+",
+    "baseCardNumber": "EBP05-042",
+    "isParallel": true,
+    "parentId": 900128,
+    "deckCardNumber": "EBP05-042",
+    "name": "KIDS",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Mech",
+      "23rd Century"
+    ],
+    "rank": 3,
+    "counterOrThreat": 0,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Godzilla vs. King Ghidorah (1991)",
+    "text": "[revenge] Return 1 other [23rd-century] battle card from your discard pile to your hand.\n[dominate] This card gains +3000 counter power.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-042_2.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900130,
+    "cardNumber": "EBP05-043",
+    "baseCardNumber": "EBP05-043",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-043",
+    "name": "Ghidorah",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Ghidorah",
+      "Minus Zero"
+    ],
+    "rank": 3,
+    "counterOrThreat": 2000,
+    "invadeZones": 1,
+    "rarity": "R",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[revenge] You may discard 1 card from your hand. If you do, return 1 other green [minus-zero] card from your discard pile to your hand. (Activates when destroyed by a card effect or monster card movement. You cannot return this card.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-043ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900131,
+    "cardNumber": "EBP05-043+",
+    "baseCardNumber": "EBP05-043",
+    "isParallel": true,
+    "parentId": 900130,
+    "deckCardNumber": "EBP05-043",
+    "name": "Ghidorah",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Ghidorah",
+      "Minus Zero"
+    ],
+    "rank": 3,
+    "counterOrThreat": 2000,
+    "invadeZones": 1,
+    "rarity": "SP",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[revenge] You may discard 1 card from your hand. If you do, return 1 other green [minus-zero] card from your discard pile to your hand.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-043_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900132,
+    "cardNumber": "EBP05-044",
+    "baseCardNumber": "EBP05-044",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-044",
+    "name": "Godzilla Tower",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Weapon"
+    ],
+    "rank": 4,
+    "counterOrThreat": 0,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Godzilla vs. Gigan (1972)",
+    "text": "This card does not move. (It can still be [destroy].)\nIf this card is in the same column as your opponent's monster card, this card gains +3000 counter power.\n[your-turn] Add the counter power of the closest opponent's battle card in the same column to this card's counter power.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-044ol.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900133,
+    "cardNumber": "EBP05-044+",
+    "baseCardNumber": "EBP05-044",
+    "isParallel": true,
+    "parentId": 900132,
+    "deckCardNumber": "EBP05-044",
+    "name": "Godzilla Tower",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Weapon"
+    ],
+    "rank": 4,
+    "counterOrThreat": 0,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Godzilla vs. Gigan (1972)",
+    "text": "This card does not move.\nIf this card is in the same column as your opponent's monster card, this card gains +3000 counter power.\n[your-turn] Add the counter power of the closest opponent's battle card in the same column to this card's counter power.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-044_2.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900134,
+    "cardNumber": "EBP05-045",
+    "baseCardNumber": "EBP05-045",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-045",
+    "name": "Gigan (1972)",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Gigan",
+      "Weapon"
+    ],
+    "rank": 5,
+    "counterOrThreat": 3000,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Godzilla vs. Gigan (1972)",
+    "text": "If a card named “Godzilla Tower” is in your zones, this card gains +3000 counter power.\n[opponent-turn] If your opponent does not have a strategy card in play, your opponent cannot play strategy cards from their hand whose original rank is equal to the number of the zone this card occupies. (For example, if this card is in zone 3, a strategy card with an original rank of 3 cannot be played.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-045ol.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900135,
+    "cardNumber": "EBP05-045+",
+    "baseCardNumber": "EBP05-045",
+    "isParallel": true,
+    "parentId": 900134,
+    "deckCardNumber": "EBP05-045",
+    "name": "Gigan (1972)",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Gigan",
+      "Weapon"
+    ],
+    "rank": 5,
+    "counterOrThreat": 3000,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Godzilla vs. Gigan (1972)",
+    "text": "If a card named “Godzilla Tower” is in your zones, this card gains +3000 counter power.\n[opponent-turn] If your opponent does not have a strategy card in play, your opponent cannot play strategy cards from their hand whose original rank is equal to the number of the zone this card occupies.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-045_2.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900136,
+    "cardNumber": "EBP05-046",
+    "baseCardNumber": "EBP05-046",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-046",
+    "name": "King Ghidorah (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Battle",
+    "traits": [
+      "King Ghidorah",
+      "Minus Zero"
+    ],
+    "rank": 5,
+    "counterOrThreat": 4000,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "If this card is in zone 8, whenever your opponent draws cards by a battle card's effect, increase your monster card's [rage] by 1. (For example, if they draw 2 cards and discard 2 cards, increase [rage] by 2.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-046ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900137,
+    "cardNumber": "EBP05-046+",
+    "baseCardNumber": "EBP05-046",
+    "isParallel": true,
+    "parentId": 900136,
+    "deckCardNumber": "EBP05-046",
+    "name": "King Ghidorah (2026)",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Battle",
+    "traits": [
+      "King Ghidorah",
+      "Minus Zero"
+    ],
+    "rank": 5,
+    "counterOrThreat": 4000,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "If this card is in zone 8, whenever your opponent draws cards by a battle card's effect, increase your monster card's [rage] by 1.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-046_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900138,
+    "cardNumber": "EBP05-047",
+    "baseCardNumber": "EBP05-047",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-047",
+    "name": "Godzilla (1991)",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Godzilla"
+    ],
+    "rank": 7,
+    "counterOrThreat": 6000,
+    "invadeZones": 1,
+    "rarity": "R",
+    "movie": "Godzilla vs. King Ghidorah (1991)",
+    "text": "If there are 7 or more cards under your monster card, this card gains +10,000 counter power.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-047ol.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900139,
+    "cardNumber": "EBP05-047+",
+    "baseCardNumber": "EBP05-047",
+    "isParallel": true,
+    "parentId": 900138,
+    "deckCardNumber": "EBP05-047",
+    "name": "Godzilla (1991)",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Godzilla"
+    ],
+    "rank": 7,
+    "counterOrThreat": 6000,
+    "invadeZones": 1,
+    "rarity": "SP",
+    "movie": "Godzilla vs. King Ghidorah (1991)",
+    "text": "If there are 7 or more cards under your monster card, this card gains +10,000 counter power.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-047_2.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900140,
+    "cardNumber": "EBP05-048",
+    "baseCardNumber": "EBP05-048",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-048",
+    "name": "？",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Battle",
+    "traits": [
+      "King Ghidorah",
+      "Minus Zero"
+    ],
+    "rank": 8,
+    "counterOrThreat": 9000,
+    "invadeZones": 1,
+    "rarity": "SR",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "If you play this card by placing it on top of your [godzilla] or [minus-zero] battle card, you can play this from your hand with its rank reduced by 2. (After being played, this card is rank 8.)\nIf there is a [godzilla] battle card under this card, this card gains +5000 counter power.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-048ol.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900141,
+    "cardNumber": "EBP05-048+",
+    "baseCardNumber": "EBP05-048",
+    "isParallel": true,
+    "parentId": 900140,
+    "deckCardNumber": "EBP05-048",
+    "name": "?",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Battle",
+    "traits": [
+      "King Ghidorah",
+      "Minus Zero"
+    ],
+    "rank": 8,
+    "counterOrThreat": 9000,
+    "invadeZones": 1,
+    "rarity": "SSP",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "If you play this card by placing it on top of your [godzilla] or [minus-zero] battle card, you can play this from your hand with its rank reduced by 2.\nIf there is a [godzilla] battle card under this card, this card gains +5000 counter power.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-048_2.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900142,
+    "cardNumber": "EBP05-049",
+    "baseCardNumber": "EBP05-049",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-049",
+    "name": "Mecha-King Ghidorah",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Battle",
+    "traits": [
+      "King Ghidorah",
+      "23rd Century"
+    ],
+    "rank": 23,
+    "counterOrThreat": 7000,
+    "invadeZones": 2,
+    "rarity": "C",
+    "movie": "Godzilla vs. King Ghidorah (1991)",
+    "text": "You can play this card from your hand with its rank reduced by 2 for each non-rank 23 [king-ghidorah] card in your discard pile. (After being played, this card is rank 23.)\n[awakening-6] This card gains +5000 counter power. (Active if your monster card is in zone 6 or beyond.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-049ol.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900143,
+    "cardNumber": "EBP05-049+",
+    "baseCardNumber": "EBP05-049",
+    "isParallel": true,
+    "parentId": 900142,
+    "deckCardNumber": "EBP05-049",
+    "name": "Mecha-King Ghidorah",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Battle",
+    "traits": [
+      "King Ghidorah",
+      "23rd Century"
+    ],
+    "rank": 23,
+    "counterOrThreat": 7000,
+    "invadeZones": 2,
+    "rarity": "P",
+    "movie": "Godzilla vs. King Ghidorah (1991)",
+    "text": "You can play this card from your hand with its rank reduced by 2 for each non-rank 23 [king-ghidorah] card in your discard pile.\n[awakening-6] This card gains +5000 counter power.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-049_2.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900144,
+    "cardNumber": "EBP05-050",
+    "baseCardNumber": "EBP05-050",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-050",
+    "name": "Godzilla (2026)",
+    "set": "EBP05",
+    "colors": [
+      "White"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Godzilla",
+      "Minus Zero"
+    ],
+    "rank": 8,
+    "counterOrThreat": 10000,
+    "invadeZones": 2,
+    "rarity": "SR",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "For each card named “Heat Ray” you have in play, this card gains +5000 counter power.\n[dominate] If you have 5 or more cards with [minus-zero] in your discard pile, you can play this card from your hand with its rank reduced by 2. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card. After being played, this card is rank 8.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-050ol.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900145,
+    "cardNumber": "EBP05-050+",
+    "baseCardNumber": "EBP05-050",
+    "isParallel": true,
+    "parentId": 900144,
+    "deckCardNumber": "EBP05-050",
+    "name": "Godzilla (2026)",
+    "set": "EBP05",
+    "colors": [
+      "White"
+    ],
+    "type": "Battle",
+    "traits": [
+      "Godzilla",
+      "Minus Zero"
+    ],
+    "rank": 8,
+    "counterOrThreat": 10000,
+    "invadeZones": 2,
+    "rarity": "SSP",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "For each card named “Heat Ray” you have in play, this card gains +5000 counter power.\n[dominate] If you have 5 or more cards with [minus-zero] in your discard pile, you can play this card from your hand with its rank reduced by 2.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-050_2.png",
+    "unknownFields": {
+      "treat_2": "+"
+    }
+  },
+  {
+    "id": 900146,
+    "cardNumber": "EBP05-051",
+    "baseCardNumber": "EBP05-051",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-051",
+    "name": "Investigate the Anomaly!",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Strategy",
+    "traits": [],
+    "rank": 1,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Godzilla vs. Gigan (1972)",
+    "text": "Send the top card of your deck to your discard pile. If it is a battle card with a rank equal to or lower than the number of the zone your monster card occupies, play it.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-051ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900147,
+    "cardNumber": "EBP05-051+",
+    "baseCardNumber": "EBP05-051",
+    "isParallel": true,
+    "parentId": 900146,
+    "deckCardNumber": "EBP05-051",
+    "name": "Investigate the Anomaly!",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Strategy",
+    "traits": [],
+    "rank": 1,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Godzilla vs. Gigan (1972)",
+    "text": "Send the top card of your deck to your discard pile. If it is a battle card with a rank equal to or lower than the number of the zone your monster card occupies, play it.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-051_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900148,
+    "cardNumber": "EBP05-052",
+    "baseCardNumber": "EBP05-052",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-052",
+    "name": "Cocoon Threads Across the Sky",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Strategy",
+    "traits": [],
+    "rank": 4,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Ghidorah, the Three-Headed Monster (1964)",
+    "text": "[opponent-turn] If you have 2 or more battle cards in your zones, all of your opponent's rank 6 or lower battle cards cannot engage with your monster card. (Their counter power is not included in the total counter power during the counter phase.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-052ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900149,
+    "cardNumber": "EBP05-052+",
+    "baseCardNumber": "EBP05-052",
+    "isParallel": true,
+    "parentId": 900148,
+    "deckCardNumber": "EBP05-052",
+    "name": "Cocoon Threads Across the Sky",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Strategy",
+    "traits": [],
+    "rank": 4,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Ghidorah, the Three-Headed Monster (1964)",
+    "text": "[opponent-turn] If you have 2 or more battle cards in your zones, all of your opponent's rank 6 or lower battle cards cannot engage with your monster card.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-052_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900150,
+    "cardNumber": "EBP05-053",
+    "baseCardNumber": "EBP05-053",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-053",
+    "name": "Pulse of Destruction",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Strategy",
+    "traits": [
+      "Minus Zero"
+    ],
+    "rank": 5,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "R",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "Reveal the rank Ⅳ card in your monster deck. If it has [invade-2] or [overlord], draw 1 card.\n[opponent-turn] At the beginning of the counter phase, if your monster card is rank III or higher, has [minus-zero], and has 3 or more [rage], [destroy] 1 of your opponent's battle cards.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-053ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900151,
+    "cardNumber": "EBP05-053+",
+    "baseCardNumber": "EBP05-053",
+    "isParallel": true,
+    "parentId": 900150,
+    "deckCardNumber": "EBP05-053",
+    "name": "Pulse of Destruction",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Strategy",
+    "traits": [
+      "Minus Zero"
+    ],
+    "rank": 5,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "SP",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "Reveal the rank Ⅳ card in your monster deck. If it has [invade-2] or [overlord], draw 1 card.\n[opponent-turn] At the beginning of the counter phase, if your monster card is rank III or higher, has [minus-zero], and has 3 or more [rage], [destroy] 1 of your opponent's battle cards.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-053_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900152,
+    "cardNumber": "EBP05-053++",
+    "baseCardNumber": "EBP05-053",
+    "isParallel": true,
+    "parentId": 900150,
+    "deckCardNumber": "EBP05-053",
+    "name": "Koichi Shikishima",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Strategy",
+    "traits": [
+      "Minus Zero"
+    ],
+    "rank": 5,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "ACSSP",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "Reveal the rank Ⅳ card in your monster deck. If it has [invade-2] or [overlord], draw 1 card.\n[opponent-turn] At the beginning of the counter phase, if your monster card is rank III or higher, has [minus-zero], and has 3 or more [rage], [destroy] 1 of your opponent's battle cards.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-053_3.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900153,
+    "cardNumber": "EBP05-054",
+    "baseCardNumber": "EBP05-054",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-054",
+    "name": "Gaze of Godzilla",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Strategy",
+    "traits": [
+      "Minus Zero"
+    ],
+    "rank": 5,
+    "counterOrThreat": null,
+    "invadeZones": 2,
+    "rarity": "R",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "Each player returns all the cards in their hand to their deck and shuffles. Then, your opponent draws cards until they have 3 cards in their hand.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-054ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900154,
+    "cardNumber": "EBP05-054+",
+    "baseCardNumber": "EBP05-054",
+    "isParallel": true,
+    "parentId": 900153,
+    "deckCardNumber": "EBP05-054",
+    "name": "Gaze of Godzilla",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Strategy",
+    "traits": [
+      "Minus Zero"
+    ],
+    "rank": 5,
+    "counterOrThreat": null,
+    "invadeZones": 2,
+    "rarity": "SP",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "Each player returns all the cards in their hand to their deck and shuffles. Then, your opponent draws cards until they have 3 cards in their hand.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-054_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900155,
+    "cardNumber": "EBP05-055",
+    "baseCardNumber": "EBP05-055",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-055",
+    "name": "Final Battle",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Strategy",
+    "traits": [
+      "Minus Zero"
+    ],
+    "rank": 8,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "SR",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[destroy] all of your opponent's battle cards in zones with numbers equal to or lower than the zone your monster card occupies.\n[dominate] You can play this card from your hand with its rank reduced by 2. (Active if your monster card is in the same zone as or a zone ahead of your opponent's monster card.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-055ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900156,
+    "cardNumber": "EBP05-055+",
+    "baseCardNumber": "EBP05-055",
+    "isParallel": true,
+    "parentId": 900155,
+    "deckCardNumber": "EBP05-055",
+    "name": "Final Battle",
+    "set": "EBP05",
+    "colors": [
+      "Red"
+    ],
+    "type": "Strategy",
+    "traits": [
+      "Minus Zero"
+    ],
+    "rank": 8,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "SP",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[destroy] all of your opponent's battle cards in zones with numbers equal to or lower than the zone your monster card occupies.\n[dominate] You can play this card from your hand with its rank reduced by 2.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-055_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900157,
+    "cardNumber": "EBP05-056",
+    "baseCardNumber": "EBP05-056",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-056",
+    "name": "Uranium Heat Beam",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Strategy",
+    "traits": [],
+    "rank": 2,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Godzilla vs. Mechagodzilla II (1993)",
+    "text": "Choose 1 [rodan] battle card in your zones. [destroy] all of your opponent's battle cards in the same column as that card.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-056ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900158,
+    "cardNumber": "EBP05-056+",
+    "baseCardNumber": "EBP05-056",
+    "isParallel": true,
+    "parentId": 900157,
+    "deckCardNumber": "EBP05-056",
+    "name": "Uranium Heat Beam",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Strategy",
+    "traits": [],
+    "rank": 2,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Godzilla vs. Mechagodzilla II (1993)",
+    "text": "Choose 1 [rodan] battle card in your zones. [destroy] all of your opponent's battle cards in the same column as that card.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-056_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900159,
+    "cardNumber": "EBP05-057",
+    "baseCardNumber": "EBP05-057",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-057",
+    "name": "Operation Freezing Maser!",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Strategy",
+    "traits": [],
+    "rank": 3,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Godzilla vs. Destoroyah (1995)",
+    "text": "Choose one of the following:\n●Choose 1 of your opponent's zones. [destroy] all of your opponent's rank 4 or lower battle cards in that zone and zones adjacent to it.\n●[destroy] 1 of your opponent's [destoroyah] battle cards in their zones.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-057ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900160,
+    "cardNumber": "EBP05-057+",
+    "baseCardNumber": "EBP05-057",
+    "isParallel": true,
+    "parentId": 900159,
+    "deckCardNumber": "EBP05-057",
+    "name": "Operation Freezing Maser!",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Strategy",
+    "traits": [],
+    "rank": 3,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Godzilla vs. Destoroyah (1995)",
+    "text": "Choose one of the following:\n●Choose 1 of your opponent's zones. [destroy] all of your opponent's rank 4 or lower battle cards in that zone and zones adjacent to it.\n●[destroy] 1 of your opponent's [destoroyah] battle cards in their zones.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-057_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900161,
+    "cardNumber": "EBP05-058",
+    "baseCardNumber": "EBP05-058",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-058",
+    "name": "Crystal Prison",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Strategy",
+    "traits": [],
+    "rank": 5,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Godzilla vs. Spacegodzilla (1994)",
+    "text": "[your-turn] At the beginning of the end phase, place all of your rank 4 or lower battle cards in your zones under this card, keeping their stacked cards as they are.\nWhen this card leaves the strategy zone, play each battle card under this card, keeping their stacked cards as they are. (Evolutions, etc. move while stacked. You can choose which zones to play them in.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-058ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900162,
+    "cardNumber": "EBP05-058+",
+    "baseCardNumber": "EBP05-058",
+    "isParallel": true,
+    "parentId": 900161,
+    "deckCardNumber": "EBP05-058",
+    "name": "Crystal Prison",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Strategy",
+    "traits": [],
+    "rank": 5,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Godzilla vs. Spacegodzilla (1994)",
+    "text": "[your-turn] At the beginning of the end phase, place all of your rank 4 or lower battle cards in your zones under this card, keeping their stacked cards as they are.\nWhen this card leaves the strategy zone, play each battle card under this card, keeping their stacked cards as they are.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-058_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900163,
+    "cardNumber": "EBP05-059",
+    "baseCardNumber": "EBP05-059",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-059",
+    "name": "Relentless Menace",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Strategy",
+    "traits": [],
+    "rank": 5,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Godzilla vs. Destoroyah (1995)",
+    "text": "[opponent-turn] When you discard a [destoroyah] battle card from your hand by your opponent's effect, you may play it. (Rank can be ignored.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-059ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900164,
+    "cardNumber": "EBP05-059+",
+    "baseCardNumber": "EBP05-059",
+    "isParallel": true,
+    "parentId": 900163,
+    "deckCardNumber": "EBP05-059",
+    "name": "Relentless Menace",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Strategy",
+    "traits": [],
+    "rank": 5,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Godzilla vs. Destoroyah (1995)",
+    "text": "[opponent-turn] When you discard a [destoroyah] battle card from your hand by your opponent's effect, you may play it.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-059_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900165,
+    "cardNumber": "EBP05-060",
+    "baseCardNumber": "EBP05-060",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-060",
+    "name": "Bonds of Kinship",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Strategy",
+    "traits": [],
+    "rank": 7,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "R",
+    "movie": "Godzilla vs. Destoroyah (1995)",
+    "text": "If your monster card is a rank Ⅳ [godzilla], you can play this card from your hand ignoring its rank.\nIf you have a [baby-godzilla], [little-godzilla], or [godzilla-junior] battle card in your zones, increase your total counter power by +10,000.\n[opponent-turn] Your [godzilla] monster cards lose their abilities. ",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-060ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900166,
+    "cardNumber": "EBP05-060+",
+    "baseCardNumber": "EBP05-060",
+    "isParallel": true,
+    "parentId": 900165,
+    "deckCardNumber": "EBP05-060",
+    "name": "Bonds of Kinship",
+    "set": "EBP05",
+    "colors": [
+      "Blue"
+    ],
+    "type": "Strategy",
+    "traits": [],
+    "rank": 7,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "SP",
+    "movie": "Godzilla vs. Destoroyah (1995)",
+    "text": "If your monster card is a rank Ⅳ [godzilla], you can play this card from your hand ignoring its rank.\nIf you have a [baby-godzilla], [little-godzilla], or [godzilla-junior] battle card in your zones, increase your total counter power by +10,000.\n[opponent-turn] Your [godzilla] monster cards lose their abilities.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-060_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900167,
+    "cardNumber": "EBP05-061",
+    "baseCardNumber": "EBP05-061",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-061",
+    "name": "King Ghidorah Emerges",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Strategy",
+    "traits": [
+      "Fest"
+    ],
+    "rank": 3,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Fest Godzilla 4: Operation Jet Jaguar (2023)",
+    "text": "Play 1 [king-ghidorah] battle card from your discard pile whose rank is equal to or lower than the number of the zone your monster card occupies.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-061ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900168,
+    "cardNumber": "EBP05-061+",
+    "baseCardNumber": "EBP05-061",
+    "isParallel": true,
+    "parentId": 900167,
+    "deckCardNumber": "EBP05-061",
+    "name": "King Ghidorah Emerges",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Strategy",
+    "traits": [
+      "Fest"
+    ],
+    "rank": 3,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "SP",
+    "movie": "Fest Godzilla 4: Operation Jet Jaguar (2023)",
+    "text": "Play 1 [king-ghidorah] battle card from your discard pile whose rank is equal to or lower than the number of the zone your monster card occupies.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-061_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900169,
+    "cardNumber": "EBP05-062",
+    "baseCardNumber": "EBP05-062",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-062",
+    "name": "Gravity Beam",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Strategy",
+    "traits": [
+      "Minus Zero"
+    ],
+    "rank": 4,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "R",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "Your opponent’s [rage] becomes half its current value, rounded up. (For example, if your opponent’s [rage] is 8, it becomes 4; if it is 3, it becomes 2.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-062ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900170,
+    "cardNumber": "EBP05-062++",
+    "baseCardNumber": "EBP05-062",
+    "isParallel": true,
+    "parentId": 900169,
+    "deckCardNumber": "EBP05-062",
+    "name": "Noriko Shikishima",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Strategy",
+    "traits": [
+      "Minus Zero"
+    ],
+    "rank": 4,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "ACSSP",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "This card is treated as “Gravity Beam” by the rules.\nYour opponent’s [rage] becomes half its current value, rounded up. ",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-062_3.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900171,
+    "cardNumber": "EBP05-063",
+    "baseCardNumber": "EBP05-063",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-063",
+    "name": "Destruction Beam",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Strategy",
+    "traits": [
+      "Minus Zero"
+    ],
+    "rank": 4,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[destroy] 1 of your opponent's lowest ranked battle cards.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-063ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900172,
+    "cardNumber": "EBP05-063+",
+    "baseCardNumber": "EBP05-063",
+    "isParallel": true,
+    "parentId": 900171,
+    "deckCardNumber": "EBP05-063",
+    "name": "Destruction Beam",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Strategy",
+    "traits": [
+      "Minus Zero"
+    ],
+    "rank": 4,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[destroy] 1 of your opponent's lowest ranked battle cards.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-063_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900173,
+    "cardNumber": "EBP05-064",
+    "baseCardNumber": "EBP05-064",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-064",
+    "name": "Operation Narukami",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Strategy",
+    "traits": [
+      "Minus Zero"
+    ],
+    "rank": 6,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "SR",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "If your monster card invaded this turn, increase your monster card's [rage] by 2.\n[your-turn] If your monster card has [ghidorah] or [king-ghidorah], increase your total counter power by +5000.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-064ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900174,
+    "cardNumber": "EBP05-064+",
+    "baseCardNumber": "EBP05-064",
+    "isParallel": true,
+    "parentId": 900173,
+    "deckCardNumber": "EBP05-064",
+    "name": "Operation Narukami",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Strategy",
+    "traits": [
+      "Minus Zero"
+    ],
+    "rank": 6,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "SP",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "If your monster card invaded this turn, increase your monster card's [rage] by 2.\n[your-turn] If your monster card has [ghidorah] or [king-ghidorah], increase your total counter power by +5000.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-064_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900175,
+    "cardNumber": "EBP05-065",
+    "baseCardNumber": "EBP05-065",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-065",
+    "name": "M Space Hunter Nebula Aliens' Trap",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Strategy",
+    "traits": [
+      "Minus Zero"
+    ],
+    "rank": 7,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "R",
+    "movie": "Godzilla vs. Gigan (1972)",
+    "text": "[opponent-turn] All battle cards in your opponent's hand gain +1 rank. (They return to their original rank after being played.)",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-065ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900176,
+    "cardNumber": "EBP05-065+",
+    "baseCardNumber": "EBP05-065",
+    "isParallel": true,
+    "parentId": 900175,
+    "deckCardNumber": "EBP05-065",
+    "name": "M Space Hunter Nebula Aliens' Trap",
+    "set": "EBP05",
+    "colors": [
+      "Green"
+    ],
+    "type": "Strategy",
+    "traits": [
+      "Minus Zero"
+    ],
+    "rank": 7,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "P",
+    "movie": "Godzilla vs. Gigan (1972)",
+    "text": "[opponent-turn] All battle cards in your opponent's hand gain +1 rank.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-065_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900177,
+    "cardNumber": "EBP05-066",
+    "baseCardNumber": "EBP05-066",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-066",
+    "name": "Heat Ray",
+    "set": "EBP05",
+    "colors": [
+      "White"
+    ],
+    "type": "Strategy",
+    "traits": [
+      "Minus Zero"
+    ],
+    "rank": 2,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "C",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[destroy] all of your opponent's battle cards in the same column as your monster card. If you [destroy] 2 cards this way, increase your monster card's [rage] by 1.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-066ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900178,
+    "cardNumber": "EBP05-066+",
+    "baseCardNumber": "EBP05-066",
+    "isParallel": true,
+    "parentId": 900177,
+    "deckCardNumber": "EBP05-066",
+    "name": "Heat Ray",
+    "set": "EBP05",
+    "colors": [
+      "White"
+    ],
+    "type": "Strategy",
+    "traits": [
+      "Minus Zero"
+    ],
+    "rank": 2,
+    "counterOrThreat": null,
+    "invadeZones": 1,
+    "rarity": "SP",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "[destroy] all of your opponent's battle cards in the same column as your monster card. If you [destroy] 2 cards this way, increase your monster card's [rage] by 1.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-066_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900179,
+    "cardNumber": "EBP05-067",
+    "baseCardNumber": "EBP05-067",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "EBP05-067",
+    "name": "Operation Yahata",
+    "set": "EBP05",
+    "colors": [
+      "White"
+    ],
+    "type": "Strategy",
+    "traits": [
+      "Minus Zero"
+    ],
+    "rank": 8,
+    "counterOrThreat": null,
+    "invadeZones": 2,
+    "rarity": "R",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "Advance your opponent's monster card to zone 8.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-067-Aol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900180,
+    "cardNumber": "EBP05-067 (Alt)",
+    "baseCardNumber": "EBP05-067",
+    "isParallel": true,
+    "parentId": 900179,
+    "deckCardNumber": "EBP05-067",
+    "name": "Operation Yahata",
+    "set": "EBP05",
+    "colors": [
+      "White"
+    ],
+    "type": "Strategy",
+    "traits": [
+      "Minus Zero"
+    ],
+    "rank": 8,
+    "counterOrThreat": null,
+    "invadeZones": 2,
+    "rarity": "R",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "Advance your opponent's monster card to zone 8.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-067-Bol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900181,
+    "cardNumber": "EBP05-067+",
+    "baseCardNumber": "EBP05-067",
+    "isParallel": true,
+    "parentId": 900179,
+    "deckCardNumber": "EBP05-067",
+    "name": "Operation Yahata",
+    "set": "EBP05",
+    "colors": [
+      "White"
+    ],
+    "type": "Strategy",
+    "traits": [
+      "Minus Zero"
+    ],
+    "rank": 8,
+    "counterOrThreat": null,
+    "invadeZones": 2,
+    "rarity": "SP",
+    "movie": "Godzilla Minus Zero (2026)",
+    "text": "Advance your opponent's monster card to zone 8.",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-067-A_2.png",
+    "unknownFields": {}
+  },
+  {
     "id": 900042,
     "cardNumber": "EPR-004",
     "baseCardNumber": "EPR-004",
@@ -25629,6 +29317,534 @@
     "text": "",
     "notes": null,
     "imageUrl": "https://image.godzillatcgdb.com/img/cards/original/RAGE/110.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900182,
+    "cardNumber": "RAGE-EGZ30-2",
+    "baseCardNumber": "RAGE-EGZ30-2",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "RAGE-EGZ30-2",
+    "name": "RAGE-EGZ30-2",
+    "set": "RAGE",
+    "colors": [],
+    "type": "Rage",
+    "traits": [],
+    "rank": null,
+    "counterOrThreat": null,
+    "invadeZones": null,
+    "rarity": "rage",
+    "movie": null,
+    "text": "",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ30-2ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900183,
+    "cardNumber": "RAGE-EGZ30-2+",
+    "baseCardNumber": "RAGE-EGZ30-2",
+    "isParallel": true,
+    "parentId": 900182,
+    "deckCardNumber": "RAGE-EGZ30-2",
+    "name": "RAGE-EGZ30-2+",
+    "set": "RAGE",
+    "colors": [],
+    "type": "Rage",
+    "traits": [],
+    "rank": null,
+    "counterOrThreat": null,
+    "invadeZones": null,
+    "rarity": "RP",
+    "movie": null,
+    "text": "",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ30-2_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900184,
+    "cardNumber": "RAGE-EGZ30-2++",
+    "baseCardNumber": "RAGE-EGZ30-2",
+    "isParallel": true,
+    "parentId": 900182,
+    "deckCardNumber": "RAGE-EGZ30-2",
+    "name": "RAGE-EGZ30-2++",
+    "set": "RAGE",
+    "colors": [],
+    "type": "Rage",
+    "traits": [],
+    "rank": null,
+    "counterOrThreat": null,
+    "invadeZones": null,
+    "rarity": "PP",
+    "movie": null,
+    "text": "",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ30-2_3.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900185,
+    "cardNumber": "RAGE-EGZ30-3",
+    "baseCardNumber": "RAGE-EGZ30-3",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "RAGE-EGZ30-3",
+    "name": "RAGE-EGZ30-3",
+    "set": "RAGE",
+    "colors": [],
+    "type": "Rage",
+    "traits": [],
+    "rank": null,
+    "counterOrThreat": null,
+    "invadeZones": null,
+    "rarity": "rage",
+    "movie": null,
+    "text": "",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ30-3ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900186,
+    "cardNumber": "RAGE-EGZ30-3+",
+    "baseCardNumber": "RAGE-EGZ30-3",
+    "isParallel": true,
+    "parentId": 900185,
+    "deckCardNumber": "RAGE-EGZ30-3",
+    "name": "RAGE-EGZ30-3+",
+    "set": "RAGE",
+    "colors": [],
+    "type": "Rage",
+    "traits": [],
+    "rank": null,
+    "counterOrThreat": null,
+    "invadeZones": null,
+    "rarity": "RP",
+    "movie": null,
+    "text": "",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ30-3_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900187,
+    "cardNumber": "RAGE-EGZ30-3++",
+    "baseCardNumber": "RAGE-EGZ30-3",
+    "isParallel": true,
+    "parentId": 900185,
+    "deckCardNumber": "RAGE-EGZ30-3",
+    "name": "RAGE-EGZ30-3++",
+    "set": "RAGE",
+    "colors": [],
+    "type": "Rage",
+    "traits": [],
+    "rank": null,
+    "counterOrThreat": null,
+    "invadeZones": null,
+    "rarity": "PP",
+    "movie": null,
+    "text": "",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ30-3_3.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900188,
+    "cardNumber": "RAGE-EGZ30-4",
+    "baseCardNumber": "RAGE-EGZ30-4",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "RAGE-EGZ30-4",
+    "name": "RAGE-EGZ30-4",
+    "set": "RAGE",
+    "colors": [],
+    "type": "Rage",
+    "traits": [],
+    "rank": null,
+    "counterOrThreat": null,
+    "invadeZones": null,
+    "rarity": "rage",
+    "movie": null,
+    "text": "",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ30-4ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900189,
+    "cardNumber": "RAGE-EGZ30-4+",
+    "baseCardNumber": "RAGE-EGZ30-4",
+    "isParallel": true,
+    "parentId": 900188,
+    "deckCardNumber": "RAGE-EGZ30-4",
+    "name": "RAGE-EGZ30-4+",
+    "set": "RAGE",
+    "colors": [],
+    "type": "Rage",
+    "traits": [],
+    "rank": null,
+    "counterOrThreat": null,
+    "invadeZones": null,
+    "rarity": "RP",
+    "movie": null,
+    "text": "",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ30-4_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900190,
+    "cardNumber": "RAGE-EGZ30-4++",
+    "baseCardNumber": "RAGE-EGZ30-4",
+    "isParallel": true,
+    "parentId": 900188,
+    "deckCardNumber": "RAGE-EGZ30-4",
+    "name": "RAGE-EGZ30-4++",
+    "set": "RAGE",
+    "colors": [],
+    "type": "Rage",
+    "traits": [],
+    "rank": null,
+    "counterOrThreat": null,
+    "invadeZones": null,
+    "rarity": "PP",
+    "movie": null,
+    "text": "",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ30-4_3.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900191,
+    "cardNumber": "RAGE-EGZ30-5",
+    "baseCardNumber": "RAGE-EGZ30-5",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "RAGE-EGZ30-5",
+    "name": "RAGE-EGZ30-5",
+    "set": "RAGE",
+    "colors": [],
+    "type": "Rage",
+    "traits": [],
+    "rank": null,
+    "counterOrThreat": null,
+    "invadeZones": null,
+    "rarity": "rage",
+    "movie": null,
+    "text": "",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ30-5ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900192,
+    "cardNumber": "RAGE-EGZ30-5+",
+    "baseCardNumber": "RAGE-EGZ30-5",
+    "isParallel": true,
+    "parentId": 900191,
+    "deckCardNumber": "RAGE-EGZ30-5",
+    "name": "RAGE-EGZ30-5+",
+    "set": "RAGE",
+    "colors": [],
+    "type": "Rage",
+    "traits": [],
+    "rank": null,
+    "counterOrThreat": null,
+    "invadeZones": null,
+    "rarity": "RP",
+    "movie": null,
+    "text": "",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ30-5_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900193,
+    "cardNumber": "RAGE-EGZ30-5++",
+    "baseCardNumber": "RAGE-EGZ30-5",
+    "isParallel": true,
+    "parentId": 900191,
+    "deckCardNumber": "RAGE-EGZ30-5",
+    "name": "RAGE-EGZ30-5++",
+    "set": "RAGE",
+    "colors": [],
+    "type": "Rage",
+    "traits": [],
+    "rank": null,
+    "counterOrThreat": null,
+    "invadeZones": null,
+    "rarity": "PP",
+    "movie": null,
+    "text": "",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ30-5_3.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900194,
+    "cardNumber": "RAGE-EGZ30-6",
+    "baseCardNumber": "RAGE-EGZ30-6",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "RAGE-EGZ30-6",
+    "name": "RAGE-EGZ30-6",
+    "set": "RAGE",
+    "colors": [],
+    "type": "Rage",
+    "traits": [],
+    "rank": null,
+    "counterOrThreat": null,
+    "invadeZones": null,
+    "rarity": "rage",
+    "movie": null,
+    "text": "",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ30-6ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900195,
+    "cardNumber": "RAGE-EGZ30-6+",
+    "baseCardNumber": "RAGE-EGZ30-6",
+    "isParallel": true,
+    "parentId": 900194,
+    "deckCardNumber": "RAGE-EGZ30-6",
+    "name": "RAGE-EGZ30-6+",
+    "set": "RAGE",
+    "colors": [],
+    "type": "Rage",
+    "traits": [],
+    "rank": null,
+    "counterOrThreat": null,
+    "invadeZones": null,
+    "rarity": "RP",
+    "movie": null,
+    "text": "",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ30-6_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900196,
+    "cardNumber": "RAGE-EGZ30-6++",
+    "baseCardNumber": "RAGE-EGZ30-6",
+    "isParallel": true,
+    "parentId": 900194,
+    "deckCardNumber": "RAGE-EGZ30-6",
+    "name": "RAGE-EGZ30-6++",
+    "set": "RAGE",
+    "colors": [],
+    "type": "Rage",
+    "traits": [],
+    "rank": null,
+    "counterOrThreat": null,
+    "invadeZones": null,
+    "rarity": "PP",
+    "movie": null,
+    "text": "",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ30-6_3.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900197,
+    "cardNumber": "RAGE-EGZ30-7",
+    "baseCardNumber": "RAGE-EGZ30-7",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "RAGE-EGZ30-7",
+    "name": "RAGE-EGZ30-7",
+    "set": "RAGE",
+    "colors": [],
+    "type": "Rage",
+    "traits": [],
+    "rank": null,
+    "counterOrThreat": null,
+    "invadeZones": null,
+    "rarity": "rage",
+    "movie": null,
+    "text": "",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ30-7ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900198,
+    "cardNumber": "RAGE-EGZ30-7+",
+    "baseCardNumber": "RAGE-EGZ30-7",
+    "isParallel": true,
+    "parentId": 900197,
+    "deckCardNumber": "RAGE-EGZ30-7",
+    "name": "RAGE-EGZ30-7+",
+    "set": "RAGE",
+    "colors": [],
+    "type": "Rage",
+    "traits": [],
+    "rank": null,
+    "counterOrThreat": null,
+    "invadeZones": null,
+    "rarity": "RP",
+    "movie": null,
+    "text": "",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ30-7_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900199,
+    "cardNumber": "RAGE-EGZ30-7++",
+    "baseCardNumber": "RAGE-EGZ30-7",
+    "isParallel": true,
+    "parentId": 900197,
+    "deckCardNumber": "RAGE-EGZ30-7",
+    "name": "RAGE-EGZ30-7++",
+    "set": "RAGE",
+    "colors": [],
+    "type": "Rage",
+    "traits": [],
+    "rank": null,
+    "counterOrThreat": null,
+    "invadeZones": null,
+    "rarity": "PP",
+    "movie": null,
+    "text": "",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ30-7_3.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900200,
+    "cardNumber": "RAGE-EGZ30-8",
+    "baseCardNumber": "RAGE-EGZ30-8",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "RAGE-EGZ30-8",
+    "name": "RAGE-EGZ30-8",
+    "set": "RAGE",
+    "colors": [],
+    "type": "Rage",
+    "traits": [],
+    "rank": null,
+    "counterOrThreat": null,
+    "invadeZones": null,
+    "rarity": "rage",
+    "movie": null,
+    "text": "",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ30-8ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900201,
+    "cardNumber": "RAGE-EGZ30-8+",
+    "baseCardNumber": "RAGE-EGZ30-8",
+    "isParallel": true,
+    "parentId": 900200,
+    "deckCardNumber": "RAGE-EGZ30-8",
+    "name": "RAGE-EGZ30-8+",
+    "set": "RAGE",
+    "colors": [],
+    "type": "Rage",
+    "traits": [],
+    "rank": null,
+    "counterOrThreat": null,
+    "invadeZones": null,
+    "rarity": "RP",
+    "movie": null,
+    "text": "",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ30-8_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900202,
+    "cardNumber": "RAGE-EGZ30-8++",
+    "baseCardNumber": "RAGE-EGZ30-8",
+    "isParallel": true,
+    "parentId": 900200,
+    "deckCardNumber": "RAGE-EGZ30-8",
+    "name": "RAGE-EGZ30-8++",
+    "set": "RAGE",
+    "colors": [],
+    "type": "Rage",
+    "traits": [],
+    "rank": null,
+    "counterOrThreat": null,
+    "invadeZones": null,
+    "rarity": "PP",
+    "movie": null,
+    "text": "",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ30-8_3.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900203,
+    "cardNumber": "RAGE-EGZ31",
+    "baseCardNumber": "RAGE-EGZ31",
+    "isParallel": false,
+    "parentId": null,
+    "deckCardNumber": "RAGE-EGZ31",
+    "name": "RAGE-EGZ31",
+    "set": "RAGE",
+    "colors": [],
+    "type": "Rage",
+    "traits": [],
+    "rank": null,
+    "counterOrThreat": null,
+    "invadeZones": null,
+    "rarity": "rage",
+    "movie": null,
+    "text": "",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ31ol.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900204,
+    "cardNumber": "RAGE-EGZ31+",
+    "baseCardNumber": "RAGE-EGZ31",
+    "isParallel": true,
+    "parentId": 900203,
+    "deckCardNumber": "RAGE-EGZ31",
+    "name": "RAGE-EGZ31+",
+    "set": "RAGE",
+    "colors": [],
+    "type": "Rage",
+    "traits": [],
+    "rank": null,
+    "counterOrThreat": null,
+    "invadeZones": null,
+    "rarity": "RP",
+    "movie": null,
+    "text": "",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ31_2.png",
+    "unknownFields": {}
+  },
+  {
+    "id": 900205,
+    "cardNumber": "RAGE-EGZ31++",
+    "baseCardNumber": "RAGE-EGZ31",
+    "isParallel": true,
+    "parentId": 900203,
+    "deckCardNumber": "RAGE-EGZ31",
+    "name": "RAGE-EGZ31++",
+    "set": "RAGE",
+    "colors": [],
+    "type": "Rage",
+    "traits": [],
+    "rank": null,
+    "counterOrThreat": null,
+    "invadeZones": null,
+    "rarity": "PP",
+    "movie": null,
+    "text": "",
+    "notes": "Entered by hand from the official English card list (en.godzilla-cardgame.com, Dec 17, 2026); godzillatcgdb.com doesn't list it yet.",
+    "imageUrl": "https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ31_3.png",
     "unknownFields": {}
   },
   {

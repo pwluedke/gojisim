@@ -1,0 +1,107 @@
+Card: EBP05-067 Operation Yahata, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-067 (R): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1151
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1151
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-067-Aol.png
+  EBP05-067 (Alt) (R, art B; site number EBP05-067): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1152
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1152
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-067-Bol.png
+  EBP05-067+ (SP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1154
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1154
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-067-A_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-067 official English text (verbatim, icons as on the card list):
+Advance your opponent's monster card to zone 8.
+As entered (icons mapped to our tokens):
+Advance your opponent's monster card to zone 8.
+
+EBP05-067 official English text (verbatim, icons as on the card list):
+Advance your opponent's monster card to zone 8.
+As entered (icons mapped to our tokens):
+Advance your opponent's monster card to zone 8.
+
+EBP05-067+ official English text (verbatim, icons as on the card list):
+Advance your opponent's monster card to zone 8.
+As entered (icons mapped to our tokens):
+Advance your opponent's monster card to zone 8.
+
+Official card data (fields as served):
+{
+  "id": 1151,
+  "card_number": "EBP05-067",
+  "card_name": "Operation Yahata",
+  "card_kind": "Strategy",
+  "rare": "R",
+  "color": "White",
+  "grade": "8",
+  "treat_1": "",
+  "treat_2": "",
+  "quality_1": "《MINUS ZERO》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "Advance your opponent's monster card to zone 8.",
+  "step_icon": "2",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-067-Aol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1152,
+  "card_number": "EBP05-067",
+  "card_name": "Operation Yahata",
+  "card_kind": "Strategy",
+  "rare": "R",
+  "color": "White",
+  "grade": "8",
+  "treat_1": "",
+  "treat_2": "",
+  "quality_1": "《MINUS ZERO》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "Advance your opponent's monster card to zone 8.",
+  "step_icon": "2",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-067-Bol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1154,
+  "card_number": "EBP05-067+",
+  "card_name": "Operation Yahata",
+  "card_kind": "Strategy",
+  "rare": "SP",
+  "color": "White",
+  "grade": "8",
+  "treat_1": "",
+  "treat_2": "",
+  "quality_1": "《MINUS ZERO》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "Advance your opponent's monster card to zone 8.",
+  "step_icon": "2",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-067-A_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}

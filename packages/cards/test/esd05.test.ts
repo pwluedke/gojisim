@@ -104,10 +104,10 @@ describe("ESD05-005 Engineered Future", () => {
     expect(getNotYetLegal("ESD01-016", new Date("2026-11-04"))).toBeNull();
   });
 
-  it("tools check legality on the day every card is out: Dec 4, 2026 until then, today after", () => {
+  it("tools check legality on the day every card is out: the latest release date (Set 5's Dec 18, 2026) until then, today after", () => {
     expect(
       allCardsLegalFrom(new Date("2026-11-04T12:00:00Z")).toISOString(),
-    ).toBe("2026-12-04T00:00:00.000Z");
+    ).toBe("2026-12-18T00:00:00.000Z");
     const later = new Date("2027-01-10T00:00:00Z");
     expect(allCardsLegalFrom(later)).toBe(later);
   });
