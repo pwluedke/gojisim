@@ -514,6 +514,17 @@ export type Effect =
       as?: string | undefined;
     }
   | {
+      effect: "returnHandToDeck";
+      player: EffectPlayer;
+      as?: string | undefined;
+    }
+  | {
+      effect: "drawUpTo";
+      player: EffectPlayer;
+      size: number;
+      as?: string | undefined;
+    }
+  | {
       effect: "moveBattle";
       target: Selector;
       to: ZoneSet;
@@ -813,6 +824,22 @@ export const EffectSchema: z.ZodType<Effect> = z.lazy(() =>
       effect: z.literal("draw"),
       player: EffectPlayerSchema,
       count: AmountSchema,
+      ...asField,
+    }),
+    /**
+     * #693: every card in the player's hand goes into their deck, which is then shuffled (5.3).
+     * The cards stay hidden: only how many is logged (EBP05-054).
+     */
+    z.strictObject({
+      effect: z.literal("returnHandToDeck"),
+      player: EffectPlayerSchema,
+      ...asField,
+    }),
+    /** #693: "draws cards until they have N cards in their hand" (5.4.2, EBP05-054). */
+    z.strictObject({
+      effect: z.literal("drawUpTo"),
+      player: EffectPlayerSchema,
+      size: z.number().int().positive(),
       ...asField,
     }),
     z.strictObject({
