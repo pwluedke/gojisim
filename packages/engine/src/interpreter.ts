@@ -483,6 +483,8 @@ export function selectAmong(
       const traits = getCardTraits(data);
       if (selector.notTraits.some((t) => traits.includes(t))) return false;
     }
+    // #693: any trait at all (EBP05-022), after errata.
+    if (selector.hasTrait && getCardTraits(data).length === 0) return false;
     if (
       selector.invadeIcon !== undefined &&
       (data.invadeZones ?? 0) !== selector.invadeIcon
@@ -3561,21 +3563,20 @@ function perform(state: GameState, effect: Effect): Outcome {
     }
     case "setRage": {
       for (const player of players(ctx, effect.player)) {
-        if (
-          effect.value < player.rage &&
-          rageProtected(state, player, ctx.master)
-        )
+        // EBP05-062: half the player's own rage, rounded up (8 becomes 4, 3 becomes 2).
+        const value =
+          typeof effect.value === "number"
+            ? effect.value
+            : Math.ceil(player.rage / 2);
+        if (value < player.rage && rageProtected(state, player, ctx.master))
           continue;
         // #693: not below a rage floor (EBP05-005).
         setRage(
           state,
           player,
-          effect.value < player.rage
-            ? Math.max(
-                effect.value,
-                Math.min(player.rage, rageFloor(state, player)),
-              )
-            : effect.value,
+          value < player.rage
+            ? Math.max(value, Math.min(player.rage, rageFloor(state, player)))
+            : value,
           "3.4",
           { abilityId },
         );

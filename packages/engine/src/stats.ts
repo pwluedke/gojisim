@@ -70,7 +70,10 @@ function leaveFilter(saved: {
  * Continuous modifiers in force (10.8): every active card's continuous abilities whose gates are
  * open (Q7, Q9) and whose condition holds. Inside a filter (#257), not the filter's own card's.
  */
-function activeModifiers(state: GameState): ActiveModifier[] {
+function activeModifiers(
+  state: GameState,
+  want: (modifier: Modifier) => boolean,
+): ActiveModifier[] {
   if (collecting) return [];
   collecting = true;
   try {
@@ -86,13 +89,16 @@ function activeModifiers(state: GameState): ActiveModifier[] {
           bindings: {},
         };
         for (const modifier of keywordModifiers(ability))
-          found.push({ modifier, context });
+          if (want(modifier)) found.push({ modifier, context });
         if (ability.kind !== "continuous") continue;
+        // Only abilities with a modifier the caller wants: another ability's gates and condition
+        // can't change the answer (they only read the state), so they aren't evaluated.
+        if (!ability.modifiers.some(want)) continue;
         if (!gatesOpen(state, master, ability.gates)) continue;
         if (ability.condition && !conditionHolds(context, ability.condition))
           continue;
         for (const modifier of ability.modifiers)
-          found.push({ modifier, context });
+          if (want(modifier)) found.push({ modifier, context });
       }
     }
     return filterSource === null
@@ -151,6 +157,9 @@ function anyModifier(
   return false;
 }
 
+const isStat = (stat: string) => (m: Modifier) =>
+  "stat" in m && m.stat === stat;
+
 const isFlag = (flag: string) => (m: Modifier) =>
   "flag" in m && m.flag === flag;
 
@@ -177,7 +186,10 @@ export function flagSourcesOn(
         "target" in f.modifier
       )
         found.push({ modifier: f.modifier });
-  for (const { modifier, context } of activeModifiers(state)) {
+  for (const { modifier, context } of activeModifiers(
+    state,
+    (m) => "flag" in m && "target" in m,
+  )) {
     if (!("flag" in modifier) || !("target" in modifier)) continue;
     const saved = enterFilter(context);
     try {
@@ -240,7 +252,10 @@ export function playAllowed(
   const only = playZoneLimit(state, card);
   if (only && zone !== undefined && !only.includes(zone)) return false;
   if (!anyModifier(state, isFlag("cannotPlay"))) return true;
-  for (const { modifier, context } of activeModifiers(state)) {
+  for (const { modifier, context } of activeModifiers(
+    state,
+    isFlag("cannotPlay"),
+  )) {
     if (!("flag" in modifier) || modifier.flag !== "cannotPlay") continue;
     const saved = enterFilter(context);
     try {
@@ -282,14 +297,15 @@ function playerFlags<F extends "cannotDraw" | "cannotPayInvasionWith">(
   flag: F,
 ): { modifier: Extract<Modifier, { flag: F }>; context: Context }[] {
   if (!anyModifier(state, isFlag(flag))) return [];
-  return activeModifiers(state).flatMap(({ modifier, context }) =>
-    "flag" in modifier &&
-    modifier.flag === flag &&
-    "player" in modifier &&
-    (modifier.player === "any" ||
-      (player.id === context.master) === (modifier.player === "you"))
-      ? [{ modifier: modifier as Extract<Modifier, { flag: F }>, context }]
-      : [],
+  return activeModifiers(state, isFlag(flag)).flatMap(
+    ({ modifier, context }) =>
+      "flag" in modifier &&
+      modifier.flag === flag &&
+      "player" in modifier &&
+      (modifier.player === "any" ||
+        (player.id === context.master) === (modifier.player === "you"))
+        ? [{ modifier: modifier as Extract<Modifier, { flag: F }>, context }]
+        : [],
   );
 }
 
@@ -334,7 +350,10 @@ export function playRankReduction(
   if (!anyModifier(state, (m) => "stat" in m && m.stat === "playRankReduction"))
     return 0;
   let total = 0;
-  for (const { modifier, context } of activeModifiers(state)) {
+  for (const { modifier, context } of activeModifiers(
+    state,
+    isStat("playRankReduction"),
+  )) {
     if (!("stat" in modifier) || modifier.stat !== "playRankReduction")
       continue;
     const saved = enterFilter(context);
@@ -373,7 +392,7 @@ function modifierTotal(
   stat: "counterPower" | "threat" | "rank",
 ): number {
   let total = boostTotal(state, card, stat);
-  for (const { modifier, context } of activeModifiers(state)) {
+  for (const { modifier, context } of activeModifiers(state, isStat(stat))) {
     if (!("stat" in modifier) || modifier.stat !== stat) continue;
     const saved = enterFilter(context);
     try {
@@ -436,7 +455,10 @@ export function getThreat(state: GameState, playerId: PlayerId): number {
 /** `totalCounterPower` modifiers of abilities `player` is the master of. */
 function totalCounterPowerBonus(state: GameState, player: PlayerState): number {
   let total = 0;
-  for (const { modifier, context } of activeModifiers(state)) {
+  for (const { modifier, context } of activeModifiers(
+    state,
+    isStat("totalCounterPower"),
+  )) {
     if (!("stat" in modifier) || modifier.stat !== "totalCounterPower")
       continue;
     if (context.master === player.id)
