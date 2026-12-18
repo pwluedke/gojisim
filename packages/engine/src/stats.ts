@@ -291,7 +291,9 @@ export function playAllowed(
 }
 
 /** Modifiers in force of a player flag (M1) that applies to `player`, with their contexts. */
-function playerFlags<F extends "cannotDraw" | "cannotPayInvasionWith">(
+function playerFlags<
+  F extends "cannotDraw" | "cannotPayInvasionWith" | "discardStays",
+>(
   state: GameState,
   player: PlayerState,
   flag: F,
@@ -310,6 +312,38 @@ function playerFlags<F extends "cannotDraw" | "cannotPayInvasionWith">(
 }
 
 /** Whether `player` can't draw now (M1 `cannotDraw`, EBP04-030: "during the end phase"). */
+/**
+ * #693: the type of the card whose ability `abilityId` is (`EBP05-063#destroy-lowest` → that
+ * card's type), from the game's card catalog; `null` for a rule or an unknown ability.
+ */
+export function sourceTypeOf(
+  state: GameState,
+  abilityId: string | null | undefined,
+): string | null {
+  const number = abilityId?.includes("#") ? abilityId.split("#")[0] : null;
+  if (!number) return null;
+  for (const data of Object.values(state.cards))
+    if (data?.deckCardNumber === number) return data.type;
+  return null;
+}
+
+/**
+ * #693 (EBP05-020): whether `player`'s discard pile stays put against an effect of `by`'s from
+ * the ability `abilityId` (only the shuffle happens).
+ */
+export function discardStays(
+  state: GameState,
+  player: PlayerState,
+  by: string,
+  abilityId: string | null,
+): boolean {
+  if (by === player.id) return false;
+  const type = sourceTypeOf(state, abilityId);
+  return playerFlags(state, player, "discardStays").some(
+    ({ modifier }) => !modifier.bySourceType || modifier.bySourceType === type,
+  );
+}
+
 export function cannotDraw(state: GameState, player: PlayerState): boolean {
   return playerFlags(state, player, "cannotDraw").some(
     ({ modifier }) => modifier.phase === state.phase,

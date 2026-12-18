@@ -76,8 +76,8 @@ describe("ability data (format.md)", () => {
     // as data only; its cards are listed as pending (not playable) until their entries land.
     expect(notDone.filter((n) => !ABILITIES_PENDING.has(n))).toEqual([]);
     expect(notDone.sort()).toEqual([...ABILITIES_PENDING].sort());
-    // Dec 18: Set 5 batches 1 to 6, 53 EBP05 cards implemented.
-    expect(withText.size - ABILITIES_PENDING.size).toBe(394 + 18 + 53);
+    // Dec 18: Set 5 batches 1 to 6 (53 EBP05 cards) and #693 gaps (EBP05-020, 040).
+    expect(withText.size - ABILITIES_PENDING.size).toBe(394 + 18 + 55);
     expect(
       getAllCards().every((c) => c.type !== "Rage" || c.text.trim() === ""),
     ).toBe(true);

@@ -950,3 +950,16 @@ type KeywordAbility = /* … */ | { name: "overlord" };  // official glossary: n
 - **[overlord]** (EBP05-005, -019), from the official glossary until the Comprehensive Rules add it. While an [overlord] card is the invading monster, no monster card is played onto it: neither the 8.5 hand plays (rank, Burst or a card's own rule) nor an effect's `playMonster`. A deck with an [overlord] card in its main deck fails "Overlord" ("can only be put in your monster deck"). The printed icon counts for a card without data yet. Its missing invasion icon only means that, in a hand, it pays for an invasion that advances 0 zones (1.3.2.2).
 - A counter needs no Overlord rule: the next monster is one rank higher (5.15.1.2), and Overlord cards are rank IV.
 - The bot's deck guess draws [overlord] cards only for the monster deck.
+
+### #693 gaps: by the source card's type (Dec 18, 2026)
+
+```ts
+type Modifier = /* … */
+  | { flag: "cannotBeDestroyedByOpponent"; target: Selector; bySourceType?: "Monster" | "Battle" | "Strategy" }
+  | { flag: "discardStays"; player: PlayerRef; bySourceType?: "Monster" | "Battle" | "Strategy" };
+```
+
+- An effect's source card type is read from its ability id (`EBP05-063#destroy-lowest` → that card's type) in the game's card catalog; a rule action (crush, overload) has none.
+- **EBP05-040 Destoroyah Perfect Form**: Awakening 6, not destroyed by the opponent's *monster* cards' effects; Awakening 8, by none of their effects.
+- **EBP05-020 King Ghidorah (1965)**: "Your discard pile cannot be returned to your deck by your opponent's battle card effects": `returnDiscardToDeck` by such an effect only shuffles (the card's reminder).
+- EBP05-046 ("whenever your opponent draws cards by a battle card's effect", +1 rage per card) needs a per-card draw trigger as well and stays in #693.

@@ -53,6 +53,7 @@ import {
   getRank,
   getThreat,
   cannotDraw,
+  discardStays,
   hasFlag,
   playAllowed,
   playRankReduction,
@@ -3177,9 +3178,13 @@ function perform(state: GameState, effect: Effect): Outcome {
     case "returnDiscardToDeck": {
       // E5: the whole discard pile into the deck, then shuffle (5.3).
       for (const player of players(ctx, effect.player)) {
-        const count = player.discard.length;
-        player.deck.push(...player.discard.map((card) => moved(state, card)));
-        player.discard = [];
+        // #693 (EBP05-020): a protected discard pile stays; only the shuffle happens.
+        const stays = discardStays(state, player, ctx.master, abilityId);
+        const count = stays ? 0 : player.discard.length;
+        if (!stays) {
+          player.deck.push(...player.discard.map((card) => moved(state, card)));
+          player.discard = [];
+        }
         shuffleInPlace(state, player.deck);
         appendLog(state, "returnDiscardToDeck", player.id, {
           rule: "5.3.1",
