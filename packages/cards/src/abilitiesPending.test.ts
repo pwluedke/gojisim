@@ -83,4 +83,32 @@ describe("[overlord] (official glossary, Dec 17, 2026)", () => {
     expect(rules([...main, base("EBP05-019")])).toContain("Overlord");
     expect(rules([...main, base("EBP05-005")])).toContain("Overlord");
   });
+
+  it("glossary [overlord]: a card whose text only names [overlord] isn't one: EBP05-053 Pulse of Destruction is legal in the main deck", () => {
+    const legal = cards.filter((c) => c.set === "ESD01" && !c.isParallel);
+    const monsters = legal.filter((c) => c.type === "Monster").slice(0, 4);
+    const main: Card[] = [];
+    for (const c of legal.filter((c) => c.type !== "Monster"))
+      for (let i = 0; i < 4 && main.length < 49; i++) main.push(c);
+    const day = new Date("2026-12-20T00:00:00Z");
+    const rules = (deck: Card[]) =>
+      validateDeck({ mainDeck: deck, monsterDeck: monsters }, day).failures.map(
+        (f) => f.rule,
+      );
+    expect(base("EBP05-053").text).toContain("[overlord]");
+    expect(rules([...main, base("EBP05-053")])).not.toContain("Overlord");
+    // A card without ability data: [overlord] only when its text starts with the icon.
+    const keywordLine = {
+      ...base("EBP05-053"),
+      deckCardNumber: "ZZ99-001",
+      text: "[overlord] (Can only be put in your monster deck.)",
+    };
+    const namesIt = {
+      ...base("EBP05-053"),
+      deckCardNumber: "ZZ99-002",
+      text: "If it has [overlord], draw 1 card.",
+    };
+    expect(rules([...main, keywordLine])).toContain("Overlord");
+    expect(rules([...main, namesIt])).not.toContain("Overlord");
+  });
 });
