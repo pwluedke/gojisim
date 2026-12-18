@@ -11,6 +11,10 @@
         {
           "name": "gojisim.e2e.unlockBotLevel",
           "value": "1"
+        },
+        {
+          "name": "gojisim.e2e.latestGameDate",
+          "value": "2026-12-17T12:00:00Z"
         }
       ]
     }

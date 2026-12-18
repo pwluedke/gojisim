@@ -56,6 +56,28 @@ function e2eUnlocked(): boolean {
   }
 }
 
+/**
+ * The e2e specs' game date ceiling: a game's date (its deck legality and the bot's deck guess,
+ * decision 807) is the earlier of the clock and this date, so seeded bot games keep their play as
+ * new sets become legal (Set 5, Dec 18, 2026). A spec that sets an earlier clock keeps it. Only the
+ * e2e dev server reads it (as `E2E_UNLOCK_KEY`); production builds never do.
+ */
+export const E2E_GAME_DATE_KEY = "gojisim.e2e.latestGameDate";
+
+/** Now, or the e2e dev server's game date ceiling when that is earlier (`E2E_GAME_DATE_KEY`). */
+export function gameDate(): Date {
+  const now = new Date();
+  const env = (import.meta as { env?: { DEV?: boolean } }).env;
+  if (!env?.DEV) return now;
+  try {
+    const ceiling = localStorage.getItem(E2E_GAME_DATE_KEY);
+    const at = ceiling ? new Date(ceiling) : null;
+    return at && !Number.isNaN(at.getTime()) && at < now ? at : now;
+  } catch {
+    return now;
+  }
+}
+
 /** The locked bot level, or `null` when unlocked (after the beta, or in the e2e dev server). */
 export function lockedBotLevel(): number | null {
   return e2eUnlocked() ? null : BETA_BOT_DIFFICULTY;

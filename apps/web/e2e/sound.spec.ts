@@ -19,6 +19,8 @@ const storage = (settings: Record<string, unknown>) => ({
         },
         // The dev server's bot level unlock (beta-lock.spec.ts), as in animation-off.json.
         { name: "gojisim.e2e.unlockBotLevel", value: "1" },
+        // The game date ceiling, as in animation-off.json.
+        { name: "gojisim.e2e.latestGameDate", value: "2026-12-17T12:00:00Z" },
       ],
     },
   ],
