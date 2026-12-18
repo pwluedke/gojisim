@@ -514,6 +514,11 @@ export type Effect =
       as?: string | undefined;
     }
   | {
+      effect: "revealMonsterDeck";
+      rank: number;
+      as?: string | undefined;
+    }
+  | {
       effect: "moveBattle";
       target: Selector;
       to: ZoneSet;
@@ -813,6 +818,15 @@ export const EffectSchema: z.ZodType<Effect> = z.lazy(() =>
       effect: z.literal("draw"),
       player: EffectPlayerSchema,
       count: AmountSchema,
+      ...asField,
+    }),
+    /**
+     * #693: reveal the card of this rank in your monster deck to both players (5.10) and bind it
+     * with `as` (EBP05-053: "Reveal the rank IV card in your monster deck. If it has ...").
+     */
+    z.strictObject({
+      effect: z.literal("revealMonsterDeck"),
+      rank: z.number().int().min(1).max(4),
       ...asField,
     }),
     z.strictObject({
