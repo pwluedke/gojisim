@@ -27,6 +27,7 @@ import keepStrategy from "./keepStrategy";
 import kgCounterHold from "./kgCounterHold";
 import landingIntoCounter from "./landingIntoCounter";
 import landingZone8 from "./landingZone8";
+import lastingTriggers from "./lastingTriggers";
 import modeBest from "./modeBest";
 import mxEvolutionMeasured from "./mxEvolutionMeasured";
 import mxFearReach from "./mxFearReach";
@@ -150,6 +151,7 @@ export const SWITCHES = [
   kgCounterHold,
   landingIntoCounter,
   landingZone8,
+  lastingTriggers,
   modeBest,
   mxEvolutionMeasured,
   mxFearReach,
