@@ -950,3 +950,11 @@ type KeywordAbility = /* … */ | { name: "overlord" };  // official glossary: n
 - **[overlord]** (EBP05-005, -019), from the official glossary until the Comprehensive Rules add it. While an [overlord] card is the invading monster, no monster card is played onto it: neither the 8.5 hand plays (rank, Burst or a card's own rule) nor an effect's `playMonster`. A deck with an [overlord] card in its main deck fails "Overlord" ("can only be put in your monster deck"). The printed icon counts for a card without data yet. Its missing invasion icon only means that, in a hand, it pays for an invasion that advances 0 zones (1.3.2.2).
 - A counter needs no Overlord rule: the next monster is one rank higher (5.15.1.2), and Overlord cards are rank IV.
 - The bot's deck guess draws [overlord] cards only for the monster deck.
+
+### #693 gaps: any trait (Dec 18, 2026)
+
+```ts
+type Selector = { /* … */ hasTrait?: true };  // the card has at least one trait, after errata (EBP05-022)
+```
+
+- **EBP05-022 RESTRICTED ZONE GINZA, TOKYO**: "If you have a strategy card with a trait in play" counts your strategy cards with `hasTrait`.

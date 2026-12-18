@@ -477,6 +477,8 @@ export function selectAmong(
       const traits = getCardTraits(data);
       if (!selector.anyTraits.some((t) => traits.includes(t))) return false;
     }
+    // #693: any trait at all (EBP05-022), after errata.
+    if (selector.hasTrait && getCardTraits(data).length === 0) return false;
     if (
       selector.invadeIcon !== undefined &&
       (data.invadeZones ?? 0) !== selector.invadeIcon
