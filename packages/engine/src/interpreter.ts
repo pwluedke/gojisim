@@ -2369,6 +2369,9 @@ const located = (state: GameState, ids: string[]) =>
  * (`confirmSingleTarget`, M5d, or `confirmSingleOption`, M5e); "up to N" adds a `done` option. Returns the picked cards, or
  * "paused" while a choice is pending.
  */
+/** Areas the other player can't see into (4.6.2, 4.8.2, 4.9.2). */
+const HIDDEN_AREAS = new Set<string>(["hand", "deck", "monsterDeck"]);
+
 function pickCards(
   ctx: Context,
   candidates: Located[],
@@ -2416,7 +2419,9 @@ function pickCards(
         ? [{ id: "done", cardId: null, abilityId: r.standby.abilityId }]
         : []),
     ],
-    options.hidden === true,
+    // Private whenever it offers cards from a hand, deck or monster deck (4.6.2, 4.8.2, 4.9.2):
+    // the other player never sees them, whatever the effect (ESD04-001's hand pick did leak).
+    options.hidden === true || left.some((l) => HIDDEN_AREAS.has(l.area ?? "")),
   );
   return "paused";
 }
