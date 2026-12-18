@@ -36,7 +36,12 @@ import {
   settleUntil,
   setup,
 } from "./fixtures/play";
-import { battleCard, monsterCard, strategyCard } from "./fixtures/state";
+import {
+  addCard,
+  battleCard,
+  monsterCard,
+  strategyCard,
+} from "./fixtures/state";
 import { setTestAbilities } from "../src/testing";
 
 // Dec 18, 2026: Set 5 (EBP05 "Overlord Zero"), batch 1: the cards that fit the archetypes testers
@@ -1253,6 +1258,57 @@ describe("#693 gaps: hands to decks, draw up to", () => {
     // No entry of the move names a card from their hand.
     for (const e of logs.filter((x) => x.type === "handToDeck"))
       expect(handIds.has(Number(e.payload["cardId"]))).toBe(false);
+  });
+});
+
+describe("#693 gaps: reveal from the monster deck", () => {
+  it("EBP05-053 5.10, 5.4: reveals your rank IV monster deck card; with [invade-2] or [overlord] on it, you draw 1", () => {
+    const run = (rankFour: Card) => {
+      const { state, me } = setup(5);
+      me.monsterDeck = me.monsterDeck.filter(
+        (c) => state.cards[c.cardId]?.rank !== 4,
+      );
+      me.monsterDeck.push(addCard(state, rankFour, me.id));
+      const card = inHand(state, me, real("EBP05-053"));
+      const hand = me.hand.length;
+      const before = state.log.length;
+      const after = settle(activate(state, me, card));
+      return {
+        drew: self(after, me).hand.length - (hand - 1),
+        revealed: after.log
+          .slice(before)
+          .some(
+            (e) => e.type === "reveal" && e.payload["cardId"] === rankFour.id,
+          ),
+      };
+    };
+    expect(run(monsterCard(4, { id: 975531, invadeZones: 2 }))).toEqual({
+      drew: 1,
+      revealed: true,
+    });
+    expect(run(real("EBP05-019"))).toEqual({ drew: 1, revealed: true });
+    expect(run(monsterCard(4, { id: 975532, invadeZones: 1 }))).toEqual({
+      drew: 0,
+      revealed: true,
+    });
+  });
+
+  it("EBP05-053 Q9, Q10: at the beginning of the counter phase on your opponent's turn, with your rank III+ [minus-zero] monster at 3 rage or more, 1 of their battle cards is destroyed", () => {
+    const run = (rage: number) => {
+      const { state, me, opp } = opponentsTurn();
+      me.strategyZones[0].push({
+        card: inHand(state, me, real("EBP05-053")),
+        placedOnTurn: state.turn,
+      });
+      me.hand.pop();
+      monster(state, me, monsterCard(3, { traits: ["Minus Zero"] }), 3);
+      me.rage = rage;
+      place(state, opp, battleCard(), 2);
+      const after = settleUntil(state, "7.4.3");
+      return Object.values(opponentOf(after, me).zones).flat().length;
+    };
+    expect(run(3)).toBe(0);
+    expect(run(2)).toBe(1);
   });
 });
 

@@ -2826,6 +2826,24 @@ function perform(state: GameState, effect: Effect): Outcome {
       }
       return "done";
     }
+    case "revealMonsterDeck": {
+      // #693 (EBP05-053): the monster deck card of that rank, revealed to both players until the
+      // effect ends (5.10, 5.10.1.1), and bound for what follows.
+      const me = getPlayer(state, ctx.master);
+      const shown = me.monsterDeck.filter(
+        (c) => cardOf(state, c).rank === effect.rank,
+      );
+      for (const card of shown) {
+        state.revealed.push(card.instanceId);
+        appendLog(state, "reveal", me.id, {
+          rule: "5.10.1",
+          cardId: card.cardId,
+          abilityId,
+        });
+      }
+      bindCards(ctx, effect.as, shown);
+      return "done";
+    }
     case "chooseZone": {
       const [choice] = r.zonePicks;
       if (choice === undefined) {

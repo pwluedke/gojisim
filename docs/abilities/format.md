@@ -976,6 +976,13 @@ type Modifier = /* … */ | { flag: "rageFloor"; target: Selector; value: number
 ```
 
 - **EBP05-054 Gaze of Godzilla**: "Each player returns all the cards in their hand to their deck and shuffles. Then, your opponent draws cards until they have 3 cards in their hand." The log entry (`handToDeck`) carries only how many cards moved, so a hand's cards stay hidden; the battle log reads "returns N cards from their hand to their deck".
+### #693 gaps: reveal from the monster deck (Dec 18, 2026)
+
+```ts
+{ effect: "revealMonsterDeck"; rank: 1 | 2 | 3 | 4; as?: string }  // reveal your monster deck card of that rank (5.10) and bind it
+```
+
+- **EBP05-053 Pulse of Destruction**: "Reveal the rank IV card in your monster deck. If it has [invade-2] or [overlord], draw 1 card." The revealed card goes in `state.revealed` until the effect ends (5.10.1.1); an `if` on the bound card's `invadeIcon` or `keyword` decides the draw. Its second text is a counter phase trigger on the opponent's turn (Q9, Q10), from existing conditions.
 ### #693 gaps: not advanced by the opponent (Dec 18, 2026)
 
 ```ts
