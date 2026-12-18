@@ -13,7 +13,7 @@ import {
   type PlayerState,
   startGame,
 } from "@gojisim/engine";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { randomBot, weightedBot } from "./baseline";
 import { DEFAULT_WEIGHTS, evaluate, FEATURES, features } from "./evaluate";
 import { greedyBot } from "./greedy";
@@ -195,7 +195,15 @@ describe("evaluate (M6b)", () => {
 });
 
 describe("greedy bot (M6b)", () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   it("answers every decision legally, with 1 or 2 samples, and beats random", () => {
+    // The bot's deck guess follows the date's card pool (decision 807): Dec 17, 2026, before Set
+    // 5's release, so Set 5 cards gaining abilities don't change these seeded games.
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-12-17T12:00:00Z"));
     const lists = decklistsOf(DECKS);
     let greedyWins = 0;
     for (let game = 0; game < 10; game++) {
