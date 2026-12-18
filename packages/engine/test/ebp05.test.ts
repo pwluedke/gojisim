@@ -1167,3 +1167,18 @@ describe("#693 gaps: not advanced by the opponent", () => {
     expect(getThreat(state, opp.id) - before).toBe(5000);
   });
 });
+
+describe("#693 gaps", () => {
+  it("EBP05-062 3.4, E8: the opponent's rage becomes half its current value, rounded up", () => {
+    const run = (rage: number) => {
+      const { state, me, opp } = setup(4);
+      opp.rage = rage;
+      const after = settle(
+        activate(state, me, inHand(state, me, real("EBP05-062"))),
+      );
+      return opponentOf(after, me).rage;
+    };
+    // The card's own examples: 8 becomes 4, 3 becomes 2. And 1 stays 1, 0 stays 0.
+    expect([8, 3, 1, 0].map(run)).toEqual([4, 2, 1, 0]);
+  });
+});

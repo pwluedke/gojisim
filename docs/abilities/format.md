@@ -958,3 +958,10 @@ type Modifier = /* … */ | { flag: "cannotBeAdvancedByOpponent"; target: Select
 ```
 
 - **EBP05-012 Destoroyah Perfect Form**: "does not advance by your opponent's effects". It's like `cannotBeMovedByOpponent`, but only an advance effect is stopped (1.3.3): it can still retreat or be moved behind, and its own invasions and end phase advance are as usual.
+### #693 gaps: half the rage (Dec 18, 2026)
+
+```ts
+{ effect: "setRage"; player: EffectPlayer; value: number | { half: "up" } }  // half that player's rage, rounded up (EBP05-062)
+```
+
+- **EBP05-062 Gravity Beam**: "Your opponent's [rage] becomes half its current value, rounded up": 8 becomes 4, 3 becomes 2. A rage its opponent's effects can't reduce stays (1.3.3), as with any `setRage` that lowers it.
