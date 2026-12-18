@@ -958,6 +958,16 @@ type TriggeredAbility = { /* … */ oncePerTurn?: true };  // EBP05-013
 ```
 
 - **EBP05-013 Ghidorah**: "This ability activates only once per turn". A once-per-turn ability doesn't trigger again once it has resolved this turn (a `resolveAbility` entry for it since the turn's `beginTurn`), or while it waits in standby. One rage change of 2 is one event, so it still mills 2, as the card's reminder says.
+### #693 gaps: without a trait, a rage floor (Dec 18, 2026)
+
+```ts
+type Selector = { /* … */ notTraits?: string[] };                              // none of these traits (EBP05-005)
+type Modifier = /* … */ | { flag: "rageFloor"; target: Selector; value: number };  // its rage can't go below value
+```
+
+- **EBP05-005 Godzilla (2026)** (the [overlord] rank IV):
+  - "[destroy] all battle cards that do not have [godzilla] in each player's zones" is a destroy of both players' battle cards with `notTraits: ["Godzilla"]`.
+  - "This card's [rage] cannot be reduced below 3" is `rageFloor` 3 on its monster. A `rage` or `setRage` effect that would lower that rage further leaves it at 3, logged `rageProtected` (1.3.3). The gates are your opponent's turn and Dominate.
 ### #693 gaps: not advanced by the opponent (Dec 18, 2026)
 
 ```ts

@@ -582,6 +582,11 @@ function FLAG_CHANGES(flag: FlagModifier): Omit<CardChange, "kind"> {
         detail:
           "Cannot be moved by the opponent's effects; a counter still moves it (5.13, 5.15.1.1)",
       };
+    case "rageFloor":
+      return {
+        label: `Rage ${flag.value}+`,
+        detail: `Its rage cannot be reduced below ${flag.value} (1.3.3)`,
+      };
     case "cannotBeAdvancedByOpponent":
       return {
         label: "Can't be advanced",

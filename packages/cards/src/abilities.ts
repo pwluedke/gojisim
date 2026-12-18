@@ -156,6 +156,8 @@ export const SelectorSchema = z.strictObject({
   nameIncludes: z.string().min(1).optional(),
   /** At least one listed trait must be present ("[gigan] or [megalon]"). */
   anyTraits: z.array(z.string().min(1)).min(1).optional(),
+  /** #693: none of the listed traits ("battle cards that do not have [godzilla]", EBP05-005). */
+  notTraits: z.array(z.string().min(1)).min(1).optional(),
   /** #693: the card has at least one trait, whatever it is ("a strategy card with a trait"). */
   hasTrait: z.literal(true).optional(),
   /** The number on the card's invasion icon ("a card with [invade-2]"). */
@@ -1198,6 +1200,15 @@ export const ModifierSchema = z.union([
     flag: z.literal("cannotDraw"),
     player: PlayerRefSchema,
     phase: PhaseSchema,
+  }),
+  /**
+   * #693: the target monster's [rage] cannot be reduced below `value` (EBP05-005): an effect that
+   * would lower it further leaves it at `value` (1.3.3).
+   */
+  z.strictObject({
+    flag: z.literal("rageFloor"),
+    target: SelectorSchema,
+    value: z.number().int().positive(),
   }),
   /** M1: the target monster can't be moved by its opponent's effects; a counter still moves it. */
   z.strictObject({
