@@ -587,6 +587,12 @@ function FLAG_CHANGES(flag: FlagModifier): Omit<CardChange, "kind"> {
         label: `Rage ${flag.value}+`,
         detail: `Its rage cannot be reduced below ${flag.value} (1.3.3)`,
       };
+    case "cannotBeAdvancedByOpponent":
+      return {
+        label: "Can't be advanced",
+        detail:
+          "Does not advance by the opponent's effects; it can still retreat, and its own invasions and end phase advance are as usual (5.13.1)",
+      };
     case "staysInStrategyZone":
       return {
         label: "Stays",

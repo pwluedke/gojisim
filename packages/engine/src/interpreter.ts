@@ -611,12 +611,17 @@ function moveProtected(
   state: GameState,
   player: PlayerState,
   by: PlayerId,
+  /** #693: an advance, which `cannotBeAdvancedByOpponent` also stops (EBP05-012). */
+  advancing = false,
 ): boolean {
   const top = topOf(player.invadingMonsterZone);
   if (
     by === player.id ||
     !top ||
-    !hasFlag(state, top, "cannotBeMovedByOpponent")
+    !(
+      hasFlag(state, top, "cannotBeMovedByOpponent") ||
+      (advancing && hasFlag(state, top, "cannotBeAdvancedByOpponent"))
+    )
   )
     return false;
   appendLog(state, "moveProtected", player.id, { rule: "1.3.3", by });
@@ -3052,7 +3057,10 @@ function perform(state: GameState, effect: Effect): Outcome {
           )
         )
           continue;
-        if (moveProtected(state, player, ctx.master)) continue;
+        if (
+          moveProtected(state, player, ctx.master, effect.effect === "advance")
+        )
+          continue;
         // "By" can be an amount ("1 additional zone for each Crystals", E15).
         const by = effect.by === undefined ? 1 : amountOf(ctx, effect.by);
         if (effect.effect === "advance") {
