@@ -958,6 +958,13 @@ type TriggeredAbility = { /* … */ oncePerTurn?: true };  // EBP05-013
 ```
 
 - **EBP05-013 Ghidorah**: "This ability activates only once per turn". A once-per-turn ability doesn't trigger again once it has resolved this turn (a `resolveAbility` entry for it since the turn's `beginTurn`), or while it waits in standby. One rage change of 2 is one event, so it still mills 2, as the card's reminder says.
+### #693 gaps: not advanced by the opponent (Dec 18, 2026)
+
+```ts
+type Modifier = /* … */ | { flag: "cannotBeAdvancedByOpponent"; target: Selector };  // EBP05-012
+```
+
+- **EBP05-012 Destoroyah Perfect Form**: "does not advance by your opponent's effects". It's like `cannotBeMovedByOpponent`, but only an advance effect is stopped (1.3.3): it can still retreat or be moved behind, and its own invasions and end phase advance are as usual.
 ### #693 gaps: any trait (Dec 18, 2026)
 
 ```ts
