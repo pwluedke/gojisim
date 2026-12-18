@@ -26,6 +26,17 @@ describe("keyword tags in card text", () => {
     ).toEqual(text.split(" "));
   });
 
+  it("Dec 18 (Set 5 audit): tags [overlord] and [dominate] too, so no raw token shows", () => {
+    expect(
+      keywordParts("[overlord] (Can only be put in your monster deck.)")[0],
+    ).toEqual({ text: "[overlord]", tag: true });
+    expect(tagLabel("[overlord]")).toBe("Overlord");
+    expect(keywordParts("[dominate] [your-turn]")[0]).toEqual({
+      text: "[dominate]",
+      tag: true,
+    });
+  });
+
   it("text without keywords is one plain part", () => {
     expect(keywordParts("[destroy] 1 card.")).toEqual([
       { text: "[destroy] 1 card.", tag: false },
