@@ -1143,3 +1143,27 @@ describe("EBP05 batch 6: [overlord] (official glossary, Dec 17, 2026)", () => {
     expect(getCounterPower(after, stack!.at(-1)!)).toBe(14000);
   });
 });
+
+describe("#693 gaps: not advanced by the opponent", () => {
+  it("EBP05-012 5.13.1, 1.3.3: the opponent's effects can't advance it; +5,000 threat per strategy card you have in play", () => {
+    const run = (card: Card) => {
+      const { state, me, opp } = setup(8);
+      monster(state, opp, card, 3);
+      // EBP05-067 Operation Yahata: advance the opponent's monster to zone 8.
+      const after = settle(
+        activate(state, me, inHand(state, me, real("EBP05-067"))),
+      );
+      return opponentOf(after, me).monsterPosition;
+    };
+    expect(run(real("EBP05-012"))).toBe(3);
+    expect(run(monsterCard(4, { traits: ["Destoroyah"] }))).toBe(8);
+    const { state, opp } = opponentsTurn();
+    monster(state, opp, real("EBP05-012"), 3);
+    const before = getThreat(state, opp.id);
+    opp.strategyZones[0].push({
+      card: inHand(state, opp, strategyCard()),
+      placedOnTurn: state.turn,
+    });
+    expect(getThreat(state, opp.id) - before).toBe(5000);
+  });
+});
