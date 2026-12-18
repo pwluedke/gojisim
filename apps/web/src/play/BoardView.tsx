@@ -471,7 +471,13 @@ function StrategyZone({
   player: PlayerAreasView;
   index: 1 | 2 | 3;
 }) {
+  const { viewStack } = useInteraction();
   const zone = player.strategyZones[index - 1];
+  // #693 (EBP05-058): cards under a strategy card (Crystal Prison), viewed like a zone's stacks.
+  const under = (zone?.cards ?? []).reduce(
+    (n, p) => n + (p.under ?? []).reduce((m, stack) => m + stack.length, 0),
+    0,
+  );
   return (
     <Slot
       playerId={player.id}
@@ -479,6 +485,16 @@ function StrategyZone({
       dest={`strategy:${index}`}
       className={styles.cell}
       testId={`strategy-${player.id}-${index}`}
+      onView={
+        viewStack && under > 0
+          ? () => viewStack({ player: player.id, area: "strategy", index })
+          : undefined
+      }
+      viewTip={
+        under > 0
+          ? `Strategy ${index}: ${under} ${under === 1 ? "card" : "cards"} under it: click to view`
+          : undefined
+      }
     >
       <div className={styles.cellLabel}>Strategy {index}</div>
       {(zone?.cards ?? []).map((p, i) => (
@@ -487,6 +503,7 @@ function StrategyZone({
             card={p.card}
             data={model.view.cards[p.card.cardId]}
             changes={model.changes[p.card.instanceId]}
+            stack={1 + under}
             landscape
             extra={
               <span
@@ -1088,6 +1105,14 @@ export function BoardView({
     if (stack.area === "discard")
       return `${whose} discard pile (${view.players.find((p) => p.id === stack.player)?.discard.count ?? 0})`;
     if (stack.area === "monster") return `${whose} monster stack`;
+    if (stack.area === "strategy") {
+      const placement = view.players.find((p) => p.id === stack.player)
+        ?.strategyZones[stack.index - 1]?.cards?.[0];
+      const cardName = placement
+        ? view.cards[placement.card.cardId]?.name
+        : null;
+      return `${whose} strategy zone ${stack.index}${cardName ? `: under ${cardName}` : ""}`;
+    }
     return `${whose} zone ${stack.zone}`;
   };
 

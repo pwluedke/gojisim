@@ -4,11 +4,15 @@ import styles from "./Board.module.css";
 import { FloatingWindow } from "./FloatingWindow";
 import { cardImage } from "../game/cardImage";
 
-/** A public stack on the board (M5h #9): a discard pile, the invading monster, or a zone. */
+/**
+ * A public stack on the board (M5h #9): a discard pile, the invading monster, a zone, or the
+ * stacks under a strategy card (#693, EBP05-058 Crystal Prison).
+ */
 export type StackKey =
   | { player: string; area: "discard" }
   | { player: string; area: "monster" }
-  | { player: string; area: "zone"; zone: number };
+  | { player: string; area: "zone"; zone: number }
+  | { player: string; area: "strategy"; index: number };
 
 /** The cards a stack holds, top card first; hidden areas never reach here. */
 export function stackCards(view: PlayerView, key: StackKey): CardInstance[][] {
@@ -18,6 +22,13 @@ export function stackCards(view: PlayerView, key: StackKey): CardInstance[][] {
     return [[...(player.discard.cards ?? [])].reverse()];
   if (key.area === "monster")
     return [[...(player.invadingMonsterZone.cards ?? [])].reverse()];
+  if (key.area === "strategy") {
+    // #693 (EBP05-058): each stack under the strategy card, newest first, top card first.
+    const placement = player.strategyZones[key.index - 1]?.cards?.[0];
+    return [...(placement?.under ?? [])]
+      .reverse()
+      .map((stack) => [...stack].reverse());
+  }
   const zone = player.zones[key.zone as keyof typeof player.zones];
   return (zone.cards ?? []).map((stack) => [...stack].reverse());
 }
