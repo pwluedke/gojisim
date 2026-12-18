@@ -1086,9 +1086,13 @@ export function search(input: BotInput, settings: IsmctsSettings) {
         node.children.set(next.key, child);
         state = advanceToDecision(applyAction(state, next.action));
         if (settings.priorVisits > 0) {
-          // Its static value from the side of the player who chose it, as visits store it.
+          // Its static value from the side of the player who chose it, as visits store it. With
+          // `priorResolve` (Set 5 play check, Dec 18), after settling the mover's own choices in
+          // the move's effect, so a card isn't valued with its effect still to come.
           const v = evaluate(
-            state,
+            Number(settings.priorResolve) > 0
+              ? settleOwnChoices(state, who)
+              : state,
             me,
             weightsOf(settings),
             evalOptionsOf(settings),
@@ -1206,6 +1210,42 @@ function explain(input: BotInput, decision: Omit<Decision, "trace">): Decision {
       })),
     },
   };
+}
+
+/** `priorResolve`: at most this many of the mover's own choices are settled for a prior. */
+const PRIOR_RESOLVE_CHOICES = 3;
+
+/**
+ * `priorResolve` (Set 5 play check, Dec 18): the state after the mover's own choices inside the
+ * resolving effect, each answered with a quick pick (yes to an optional effect, otherwise the
+ * first option that isn't "done" or "no"), up to `PRIOR_RESOLVE_CHOICES` of them. Scoring every
+ * option was 6% slower; this costs one move per choice. A state that isn't at such a choice comes
+ * back as it is.
+ */
+export function settleOwnChoices(state: GameState, mover: PlayerId): GameState {
+  let s = state;
+  for (let n = 0; n < PRIOR_RESOLVE_CHOICES; n++) {
+    const choice = s.pendingChoice;
+    if (!choice || choice.player !== mover || !s.resolution) break;
+    const option =
+      choice.options.find((o) => o.id === "yes") ??
+      choice.options.find((o) => o.id !== "done" && o.id !== "no") ??
+      choice.options[0];
+    if (!option) break;
+    try {
+      s = advanceToDecision(
+        applyAction(s, {
+          type: "choose",
+          player: mover,
+          choiceId: choice.id,
+          optionId: option.id,
+        }),
+      );
+    } catch {
+      break;
+    }
+  }
+  return s;
 }
 
 /** #402: the card rules' switches from the settings (the switch files of group `cardRules`). */
