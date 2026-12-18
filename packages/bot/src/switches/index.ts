@@ -45,6 +45,9 @@ import noStackFresh from "./noStackFresh";
 import ownBehind from "./ownBehind";
 import ownCover from "./ownCover";
 import ownPath from "./ownPath";
+import passOverrideHold2001 from "./passOverrideHold2001";
+import passOverrideLine1 from "./passOverrideLine1";
+import passOverrideNoPlan from "./passOverrideNoPlan";
 import placeByJob from "./placeByJob";
 import pushCounterOnly from "./pushCounterOnly";
 import rageHoldLoose from "./rageHoldLoose";
@@ -165,6 +168,9 @@ export const SWITCHES = [
   ownBehind,
   ownCover,
   ownPath,
+  passOverrideHold2001,
+  passOverrideLine1,
+  passOverrideNoPlan,
   placeByJob,
   pushCounterOnly,
   rageHoldLoose,
