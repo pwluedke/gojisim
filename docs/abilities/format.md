@@ -950,3 +950,11 @@ type KeywordAbility = /* … */ | { name: "overlord" };  // official glossary: n
 - **[overlord]** (EBP05-005, -019), from the official glossary until the Comprehensive Rules add it. While an [overlord] card is the invading monster, no monster card is played onto it: neither the 8.5 hand plays (rank, Burst or a card's own rule) nor an effect's `playMonster`. A deck with an [overlord] card in its main deck fails "Overlord" ("can only be put in your monster deck"). The printed icon counts for a card without data yet. Its missing invasion icon only means that, in a hand, it pays for an invasion that advances 0 zones (1.3.2.2).
 - A counter needs no Overlord rule: the next monster is one rank higher (5.15.1.2), and Overlord cards are rank IV.
 - The bot's deck guess draws [overlord] cards only for the monster deck.
+
+### #693 gaps: once per turn (Dec 18, 2026)
+
+```ts
+type TriggeredAbility = { /* … */ oncePerTurn?: true };  // EBP05-013
+```
+
+- **EBP05-013 Ghidorah**: "This ability activates only once per turn". A once-per-turn ability doesn't trigger again once it has resolved this turn (a `resolveAbility` entry for it since the turn's `beginTurn`), or while it waits in standby. One rage change of 2 is one event, so it still mills 2, as the card's reminder says.

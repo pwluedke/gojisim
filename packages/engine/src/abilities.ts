@@ -151,6 +151,32 @@ function breakLinks(state: GameState): StandbyAbility[] {
  * The trigger check every event passes through: each active ability whose trigger condition the
  * event fulfils enters standby, once per match (10.6.2, 10.6.2.1). Returns the new entries.
  */
+/**
+ * #693: whether a once-per-turn ability of `master`'s has resolved this turn, or waits in standby
+ * (just entered for this event or earlier). The turn's log starts at its `beginTurn` entry.
+ */
+function usedThisTurn(
+  state: GameState,
+  entered: readonly StandbyAbility[],
+  abilityId: string,
+  master: PlayerId,
+): boolean {
+  const waiting = (a: StandbyAbility) =>
+    a.abilityId === abilityId && a.master === master;
+  if (entered.some(waiting) || state.standby.some(waiting)) return true;
+  for (let i = state.log.length - 1; i >= 0; i--) {
+    const entry = state.log[i];
+    if (!entry || entry.type === "beginTurn") break;
+    if (
+      entry.type === "resolveAbility" &&
+      entry.player === master &&
+      entry.payload["abilityId"] === abilityId
+    )
+      return true;
+  }
+  return false;
+}
+
 export function fireTriggers(
   state: GameState,
   event: LogEntry,
@@ -194,8 +220,17 @@ export function fireTriggers(
   for (const { card, master } of activeCards(state)) {
     // Card ability data: the trigger matches and the gates are open (format.md, Q7, Q9).
     const number = state.cards[card.cardId]?.deckCardNumber ?? "";
-    for (const ability of dataTriggers(state, event, card, master))
-      enter(card, master, dataAbilityId(number, ability.id));
+    for (const ability of dataTriggers(state, event, card, master)) {
+      const abilityId = dataAbilityId(number, ability.id);
+      // #693: "activates only once per turn" (EBP05-013).
+      if (
+        ability.kind === "triggered" &&
+        ability.oncePerTurn &&
+        usedThisTurn(state, entered, abilityId, master)
+      )
+        continue;
+      enter(card, master, abilityId);
+    }
     // A manual card (no ability data): queue a manual override window instead (format.md 10).
     const reason = manualReason(state, event, card, master);
     if (reason) queueManual(state, card, master, reason);

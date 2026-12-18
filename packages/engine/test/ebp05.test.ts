@@ -1143,3 +1143,19 @@ describe("EBP05 batch 6: [overlord] (official glossary, Dec 17, 2026)", () => {
     expect(getCounterPower(after, stack!.at(-1)!)).toBe(14000);
   });
 });
+
+describe("#693 gaps: once per turn", () => {
+  it("EBP05-013 3.4, 5.7.3: when its rage is increased it mills 2, only once per turn", () => {
+    const { state, me } = setup(1);
+    monster(state, me, real("EBP05-013"), 1);
+    const deck = self(state, me).deck.length;
+    // Both in hand first: legal actions are worked out once per state.
+    const first = inHand(state, me, monsterCard(2));
+    const second = inHand(state, me, monsterCard(2));
+    let s = settle(gainRage(state, me, first));
+    expect(self(s, me).deck.length).toBe(deck - 2);
+    // A second increase the same turn: no more.
+    s = settle(gainRage(s, me, second));
+    expect(self(s, me).deck.length).toBe(deck - 2);
+  });
+});

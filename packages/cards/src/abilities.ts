@@ -1289,6 +1289,11 @@ export const AbilitySchema = z.discriminatedUnion("kind", [
     condition: ConditionSchema.optional(),
     optional: z.boolean().optional(),
     cost: CostSchema.optional(),
+    /**
+     * #693: "This ability activates only once per turn" (EBP05-013): it doesn't trigger again
+     * once it has resolved this turn, or while it waits in standby.
+     */
+    oncePerTurn: z.literal(true).optional(),
     effects: z.array(EffectSchema).min(1),
   }),
   z.strictObject({
