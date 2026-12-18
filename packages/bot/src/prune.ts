@@ -158,3 +158,42 @@ export function deadKeys(
   const alive = actions.filter((a) => !dead.has(keyOf(a)));
   return alive.length > 0 ? dead : new Set();
 }
+
+/** What an invasion paid with no invasion icon logs when it does nothing but discard (1.3.2.2). */
+const ZERO_INVADE_LOGS = new Set([
+  ...QUIET_LOGS,
+  "discard",
+  "invade",
+  "invasionDone",
+]);
+
+/**
+ * `zeroInvade` (Monarch, Dec 17): the keys of invasions paid with a card that has no invasion
+ * icon and that do nothing but discard it: the monster advances 0 zones (1.3.2.2), nothing
+ * triggers, and no choice opens. Empty when that would leave only conceding.
+ */
+export function zeroInvadeKeys(
+  state: GameState,
+  actions: readonly Action[],
+  player: PlayerId,
+  keyOf: (action: Action) => string,
+): Set<string> {
+  const zero = new Set<string>();
+  const me = state.players.find((p) => p.id === player);
+  for (const action of actions) {
+    if (action.type !== "invade") continue;
+    const card = me?.hand.find((c) => c.instanceId === action.cardInstanceId);
+    const data = card ? state.cards[card.cardId] : undefined;
+    if (!data || (data.invadeZones ?? 0) > 0) continue;
+    const after = advanceToDecision(applyAction(state, action));
+    if (after.result !== null) continue;
+    if (after.pendingChoice && after.pendingChoice.player === player) continue;
+    const logs = after.log.slice(state.log.length);
+    if (logs.some((e) => !ZERO_INVADE_LOGS.has(e.type))) continue;
+    zero.add(keyOf(action));
+  }
+  const left = actions.filter(
+    (a) => a.type !== "concede" && !zero.has(keyOf(a)),
+  );
+  return left.length > 0 ? zero : new Set();
+}

@@ -710,6 +710,12 @@ Default 1 · built · from Nov 15
 
 Version 2.3 of the Wrangler plan (from a tester's review of the Wrangler play guide): discard every monster card except Godzilla (2004) for rage; a push needs the counter that same turn; and against Monster X, dig until you have 2 battle cards in hand. 0 uses version 2.2.
 
+### `zeroInvade`
+
+Default 1 · built · from Monarch, Dec 17 (Set 5)
+
+At the root, at every level, an invasion paid with a card with no invasion icon (an [overlord] monster card back in hand) is left out when it does nothing else: it advances 0 zones (1.3.2.2) and only discards the card. It stays when it triggers anything, or when it's the only move besides conceding.
+
 ## Adding a switch
 
 1. Add its file in `src/switches/` (`defineSwitch`: name, default (on), group, what it turns on, where it came from, status **built**), then run `pnpm switches` to update the index and this list. Its group's code reads it: a card rule from `CardRuleOptions`, a plan from its options object, the search from `IsmctsSettings`.
