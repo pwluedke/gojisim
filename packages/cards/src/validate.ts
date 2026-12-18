@@ -268,6 +268,22 @@ export function validateDeck(deck: Deck, asOf: Date): DeckValidation {
       );
   }
 
+  // [overlord] (official glossary, Dec 17, 2026): "can only be put in your monster deck". The
+  // keyword in its data, or the printed icon for a card without data yet.
+  const overlord = (card: Card) =>
+    getCardAbilities(card.deckCardNumber).abilities.some(
+      (a) => a.kind === "keyword" && a.keyword.name === "overlord",
+    ) || card.text.toLowerCase().includes("[overlord]");
+  const misplaced = mainDeck.filter(overlord);
+  if (misplaced.length > 0)
+    fail(
+      "Overlord",
+      `[overlord] cards can only be in the monster deck: ${unique(misplaced).map(label).join(", ")}`,
+      unique(misplaced).map(
+        (c) => `${named(c)}: [overlord], monster deck only`,
+      ),
+    );
+
   // Cards whose abilities aren't in the game yet (a new set, before its ability entries).
   for (const number of copies.keys()) {
     if (isAbilitiesPending(number))

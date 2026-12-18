@@ -89,6 +89,9 @@ function copyLimit(card: Card, asOf: Date): number {
 interface Candidates {
   /** The cards a deck with this rank I monster may hold on that date. */
   all: Card[];
+  /** `all` without [overlord] cards, which go only in the monster deck (glossary). */
+  main: Card[];
+  /** Main deck candidates by type. */
   byType: Map<string, Card[]>;
   monstersByRank: Map<number, Card[]>;
   /** Copy limit by deck card number (restriction list included). */
@@ -177,7 +180,29 @@ function candidatesFor(rankOne: Card | undefined, asOf: Date): Candidates {
   for (const { deckCardNumbers } of getChoiceRestrictions(asOf))
     for (const n of deckCardNumbers)
       groups.set(n, [...(groups.get(n) ?? []), deckCardNumbers]);
-  const result = { all, byType, monstersByRank, limit, traits, onto, groups };
+  // [overlord] cards go only in the monster deck (glossary): never drawn for the main deck.
+  const main = all.filter(
+    (card) =>
+      !getCardAbilities(card.deckCardNumber).abilities.some(
+        (a) => a.kind === "keyword" && a.keyword.name === "overlord",
+      ),
+  );
+  const mainByType = new Map(
+    [...byType].map(([type, cards]) => [
+      type,
+      cards.filter((card) => main.includes(card)),
+    ]),
+  );
+  const result = {
+    all,
+    main,
+    byType: mainByType,
+    monstersByRank,
+    limit,
+    traits,
+    onto,
+    groups,
+  };
   cache.set(key, result);
   return result;
 }
@@ -287,7 +312,7 @@ export function guessHidden(
         for (let i = 0; i < need; i++)
           draw(c.byType.get(condition.cards) ?? []);
       }
-  while (main.length < info.hiddenMain) draw(c.all);
+  while (main.length < info.hiddenMain) draw(c.main);
   // The archetype's cards went in first; shuffle so the hand isn't drawn from them alone.
   if (bias.length > 0)
     for (let i = main.length - 1; i > 0; i--) {

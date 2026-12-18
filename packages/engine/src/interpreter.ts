@@ -2217,7 +2217,7 @@ function pickDestroyTargets(
   }
 }
 
-/** Takes a card out of a hand, deck, discard pile or monster deck. */
+/** Takes a card out of a hand, deck, discard pile, monster deck, strategy zone or a stack. */
 function takeCard(found: Located): CardInstance {
   const { player, area, card } = found;
   // A strategy card leaves its strategy zone (E21: placed under a card instead of discarded).
@@ -2232,6 +2232,22 @@ function takeCard(found: Located): CardInstance {
         (p) => p.card.instanceId !== card.instanceId,
       ) ?? [];
     return card;
+  }
+  // A card under another card (3.2): out of its stack, in a zone or under the invading monster
+  // (EBP05-035: "discard all of them"). The top card stays where it is.
+  if (area === "under") {
+    const stacks = [
+      player.invadingMonsterZone,
+      ...ZONE_NUMBERS.flatMap((z) => player.zones[z]),
+    ];
+    for (const stack of stacks) {
+      const index = stack.findIndex((c) => c.instanceId === card.instanceId);
+      if (index >= 0 && index < stack.length - 1) {
+        stack.splice(index, 1);
+        return card;
+      }
+    }
+    throw new Error(`Card ${card.instanceId} is not under a card`);
   }
   const list =
     area === "hand"
@@ -3598,7 +3614,8 @@ function perform(state: GameState, effect: Effect): Outcome {
       // its zone (4.7.2); [enter] fires; it isn't the 8.5 action, so it doesn't use it up.
       const me = getPlayer(state, ctx.master);
       const top = topOf(me.invadingMonsterZone);
-      if (!top) return "done";
+      // [overlord] (glossary): no monster card is played onto it, by an effect either.
+      if (!top || hasKeyword(state, top, "overlord")) return "done";
       const rank = getRank(state, top);
       const traits = getCardTraits(cardOf(state, top));
       const candidates = select(ctx, {

@@ -1263,6 +1263,11 @@ export const KeywordAbilitySchema = z.discriminatedUnion("name", [
     name: z.literal("buddy"),
     traits: z.array(z.string().min(1)).min(1).optional(),
   }),
+  /**
+   * [overlord] (official glossary, Dec 17, 2026): "no further monster cards can be played as your
+   * invading monster" while this card is it. The printed icon counts for cards without data.
+   */
+  z.strictObject({ name: z.literal("overlord") }),
   z.strictObject({
     name: z.literal("resonance"),
     colors: z.array(z.enum(["Red", "Blue", "Green", "White"])).min(2),

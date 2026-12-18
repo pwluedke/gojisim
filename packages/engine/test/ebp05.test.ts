@@ -2,6 +2,7 @@ import { type Card, getCardAbilities } from "@gojisim/cards";
 import { describe, expect, it } from "vitest";
 import {
   advanceToDecision,
+  applyAction,
   type CardInstance,
   counterPowerOf,
   type GameState,
@@ -1031,5 +1032,114 @@ describe("EBP05 batch 5", () => {
         .flat()
         .map((s) => s.at(-1)?.cardId),
     ).toEqual([975208]);
+  });
+});
+
+describe("EBP05 batch 6: [overlord] (official glossary, Dec 17, 2026)", () => {
+  it("glossary [overlord], 8.5.1: no monster card can be played onto an [overlord] invading monster, from the hand or by Burst", () => {
+    const { state, me } = setup(4);
+    monster(state, me, real("EBP05-019"), 4);
+    const same = inHand(
+      state,
+      me,
+      monsterCard(4, { traits: ["King Ghidorah"], colors: ["Green"] }),
+    );
+    expect(
+      getLegalActions(state, me.id).some(
+        (a) => a.type === "playMonster" && a.cardInstanceId === same.instanceId,
+      ),
+    ).toBe(false);
+    // The same card onto an ordinary rank IV King Ghidorah: allowed (8.5.1).
+    const { state: s2, me: m2 } = setup(4);
+    monster(s2, m2, monsterCard(4, { traits: ["King Ghidorah"] }), 4);
+    const other = inHand(
+      s2,
+      m2,
+      monsterCard(4, { traits: ["King Ghidorah"], colors: ["Green"] }),
+    );
+    expect(
+      getLegalActions(s2, m2.id).some(
+        (a) =>
+          a.type === "playMonster" && a.cardInstanceId === other.instanceId,
+      ),
+    ).toBe(true);
+  });
+
+  it("glossary [overlord]: the printed icon counts for a card without data yet (EBP05-005)", () => {
+    const { state, me } = setup(4);
+    monster(state, me, real("EBP05-005"), 4);
+    const same = inHand(state, me, monsterCard(4, { traits: ["Godzilla"] }));
+    expect(
+      getLegalActions(state, me.id).some(
+        (a) => a.type === "playMonster" && a.cardInstanceId === same.instanceId,
+      ),
+    ).toBe(false);
+  });
+
+  it("glossary [overlord] 1.3.2.2: an [overlord] card in hand can still pay for an invasion, which advances 0 zones", () => {
+    const { state, me } = setup(3);
+    const before = self(state, me).monsterPosition;
+    const after = settle(
+      invade(state, me, inHand(state, me, real("EBP05-005"))),
+    );
+    expect(self(after, me).monsterPosition).toBe(before);
+    expect(
+      self(after, me).discard.map((c) => after.cards[c.cardId]?.deckCardNumber),
+    ).toContain("EBP05-005");
+  });
+
+  it("EBP05-019 Q2, Q4: invading, you may put 3 [minus-zero] cards from your discard pile under it to destroy 3 opponent battle cards, mill 3 and play up to 3 King Ghidorah battle cards from your discard pile", () => {
+    const run = (minusZero: number) => {
+      const { state, me, opp } = setup(3);
+      opp.monsterPosition = 8;
+      monster(state, me, real("EBP05-019"), 3);
+      for (let i = 0; i < minusZero; i++)
+        inDiscard(state, me, battleCard({ traits: ["Minus Zero"] }));
+      inDiscard(state, me, kgBattle(3, 975901));
+      for (const zone of [1, 2, 3, 5] as const)
+        place(state, opp, battleCard(), zone);
+      const after = settle(invade(state, me, invader(state, me)));
+      return {
+        under: self(after, me).invadingMonsterZone.length - 1,
+        theirs: Object.values(opponentOf(after, me).zones).flat().length,
+        played: Object.values(self(after, me).zones)
+          .flat()
+          .some((s) => s.at(-1)?.cardId === 975901),
+      };
+    };
+    expect(run(3)).toEqual({ under: 3, theirs: 1, played: true });
+    // Only 2: the cost can't be paid, so nothing happens.
+    expect(run(2)).toEqual({ under: 0, theirs: 4, played: false });
+  });
+
+  it("EBP05-035 3.2, 10.5.4: on enter you may put an Operation Freezing Maser! from your hand under it; at the beginning of your counter phase you may discard it to reduce the opponent's rage by 3", () => {
+    const { state, me, opp } = setup();
+    opp.rage = 4;
+    inHand(state, me, real("EBP05-057"));
+    const played = settle(
+      play(state, me, inHand(state, me, real("EBP05-035")), 1),
+    );
+    expect(self(played, me).zones[1][0]).toHaveLength(2);
+    const counter = settleUntil(played, "7.4.3");
+    expect(opponentOf(counter, me).rage).toBe(1);
+    expect(self(counter, me).zones[1][0]).toHaveLength(1);
+  });
+
+  it("EBP05-048 8.2.1, 3.2.5: 2 ranks lower when played on top of your Godzilla or [minus-zero] battle card; +5,000 with a Godzilla battle card under it", () => {
+    const { state, me, opp } = setup(3);
+    opp.monsterPosition = 6;
+    place(state, me, battleCard({ id: 975902, traits: ["Godzilla"] }), 2);
+    const card = inHand(state, me, real("EBP05-048"));
+    const plays = getLegalActions(state, me.id).filter(
+      (a) => a.type === "playBattle" && a.cardInstanceId === card.instanceId,
+    );
+    // Rank 8: only the play on top (8 - 2 = 6) fits the opponent's monster in zone 6.
+    expect(plays.map((a) => a.type === "playBattle" && a.onTop)).toEqual([
+      true,
+    ]);
+    const after = settle(applyAction(state, plays[0]!));
+    const stack = self(after, me).zones[2][0];
+    expect(stack?.map((c) => c.cardId)).toEqual([975902, real("EBP05-048").id]);
+    expect(getCounterPower(after, stack!.at(-1)!)).toBe(14000);
   });
 });
