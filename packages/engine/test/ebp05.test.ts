@@ -1558,3 +1558,41 @@ describe("#693 gaps: Godzilla Tower", () => {
     expect(getCounterPower(state, theirs)).toBe(1000);
   });
 });
+
+describe("#693 gaps: draws by a battle card's effect", () => {
+  it("EBP05-046 5.4, 3.4: in zone 8, +1 rage for each card the opponent draws by a battle card's effect; not by a strategy card's", () => {
+    const run = (type: "Battle" | "Strategy", zone: 8 | 7) => {
+      const { state, me, opp } = opponentsTurn();
+      place(state, me, real("EBP05-046"), zone);
+      me.rage = 0;
+      const source =
+        type === "Battle" ? battleCard({ rank: 1 }) : strategyCard({ rank: 1 });
+      setTestAbilities(source.deckCardNumber, {
+        deckCardNumber: source.deckCardNumber,
+        status: "implemented",
+        abilities: [
+          {
+            kind: "triggered",
+            id: "draw-two",
+            trigger:
+              type === "Battle"
+                ? { on: "enter" }
+                : { on: "placedInStrategyZone" },
+            effects: [{ effect: "draw", player: "you", count: 2 }],
+          },
+        ],
+      });
+      onTestFinished(() => setTestAbilities(source.deckCardNumber, null));
+      const card = inHand(state, opp, source);
+      const after =
+        type === "Battle"
+          ? settle(play(state, opp, card, 2))
+          : settle(activate(state, opp, card));
+      return self(after, me).rage;
+    };
+    // The card's reminder: they draw 2, so +2.
+    expect(run("Battle", 8)).toBe(2);
+    expect(run("Strategy", 8)).toBe(0);
+    expect(run("Battle", 7)).toBe(0);
+  });
+});

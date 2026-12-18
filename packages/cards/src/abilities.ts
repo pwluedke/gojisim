@@ -351,6 +351,16 @@ export const TriggerSchema = z.discriminatedUnion("on", [
     whose: PlayerRefSchema,
   }),
   /**
+   * #693 (EBP05-046): that player draws one or more cards by an effect, of a card of `bySourceType`
+   * when given; `countAs` binds how many were drawn (a number, for `boundCount`).
+   */
+  z.strictObject({
+    on: z.literal("drew"),
+    whose: PlayerRefSchema,
+    bySourceType: z.enum(["Monster", "Battle", "Strategy"]).optional(),
+    countAs: z.string().min(1).optional(),
+  }),
+  /**
    * The cards a custom handler linked (EBP04-067 and its token) are no longer all in the zones
    * they were linked in. Only the link puts this ability into standby, never an event.
    */

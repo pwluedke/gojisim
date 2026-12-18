@@ -715,6 +715,7 @@ export function amountOf(ctx: Context, amount: Amount): number {
     );
   if ("boundCount" in amount) {
     const binding = ctx.bindings[amount.boundCount];
+    if (binding?.kind === "count") return binding.n;
     return binding?.kind === "cards" ? binding.cards.length : 0;
   }
   if ("colorsAmong" in amount) {
@@ -1131,6 +1132,20 @@ function triggerMatches(
         event.payload["rule"] !== "11.5" &&
         event.payload["discardInstanceId"] === source.instanceId
       );
+    case "drew": {
+      // #693 (EBP05-046): a draw by an effect (the log names its ability), of a card of
+      // `bySourceType` when given: the type of the card the ability id names.
+      if (event.type !== "draw" || event.player === null) return false;
+      if (Number(event.payload["count"] ?? 0) <= 0) return false;
+      if (!isPlayer(trigger.whose, event.player, master)) return false;
+      if (!trigger.bySourceType) return true;
+      const abilityId = String(event.payload["abilityId"] ?? "");
+      const number = abilityId.includes("#") ? abilityId.split("#")[0] : null;
+      const source =
+        number &&
+        Object.values(state.cards).find((c) => c?.deckCardNumber === number);
+      return !!source && source.type === trigger.bySourceType;
+    }
     case "returnedToHand":
       // A card that player owns went from their discard pile to their hand (EBP04-073).
       return (
@@ -1872,6 +1887,14 @@ function bindTriggerCard(
   event: LogEntry,
 ): void {
   const r = state.resolution;
+  // #693 (EBP05-046): how many cards were drawn, bound as a number.
+  if (r && trigger.on === "drew" && trigger.countAs) {
+    r.bindings[trigger.countAs] = {
+      kind: "count",
+      n: Number(event.payload["count"] ?? 0),
+    };
+    return;
+  }
   // The zone a countered monster was in (5.15.1.1), bound as a zone.
   if (r && trigger.on === "countered" && trigger.zoneAs) {
     const zone = Number(event.payload["zone"]);

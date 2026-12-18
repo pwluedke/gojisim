@@ -1032,3 +1032,11 @@ type Modifier = /* … */ | { flag: "cannotMove"; target: Selector };  // effect
 ```
 
 - **EBP05-044 Godzilla Tower**: "This card does not move" is `cannotMove`: `moveBattle` and `swap` leave it out, and it can still be destroyed. "+3,000 in the same column as your opponent's monster card" uses existing pieces. "[your-turn] Add the counter power of the closest opponent's battle card in the same column" is the amount `closestColumnCounterPower`: of the opponent's two zones in the column (4.4.5.4), the higher-numbered one is by the centre line (4.4.5.5.1) and comes first, the other only when it is empty (rulings to confirm Q46). A read inside another read gives 0, so two such cards can't loop.
+### #693 gaps: draws by a card's effect (Dec 18, 2026)
+
+```ts
+type Trigger = /* … */ | { on: "drew"; whose: PlayerRef; bySourceType?: "Monster" | "Battle" | "Strategy"; countAs?: string };
+type Binding = /* … */ | { kind: "count"; n: number };  // read by the `boundCount` amount
+```
+
+- **EBP05-046 King Ghidorah (2026)**: "If this card is in zone 8, whenever your opponent draws cards by a battle card's effect, increase your monster card's [rage] by 1" per card drawn. The trigger matches a `draw` log entry of that player made by an effect whose ability id names a card of `bySourceType`; `countAs` binds how many were drawn, and the `rage` effect's `boundCount` reads it. A draw with no ability (the draw phase) never matches.
