@@ -58,3 +58,23 @@ describe("cards whose abilities aren't in the game yet (Set 5, Dec 17, 2026)", (
     expect(result.failures.map((f) => f.rule)).toContain("Not playable yet");
   });
 });
+
+describe("[overlord] (official glossary, Dec 17, 2026)", () => {
+  it('6.1, glossary: an [overlord] card can only be in the monster deck; in the main deck the deck fails "Overlord"', () => {
+    const legal = cards.filter((c) => c.set === "ESD01" && !c.isParallel);
+    const monsters = legal.filter((c) => c.type === "Monster").slice(0, 4);
+    const others = legal.filter((c) => c.type !== "Monster");
+    const main: Card[] = [];
+    for (const c of others)
+      for (let i = 0; i < 4 && main.length < 49; i++) main.push(c);
+    const day = new Date("2026-12-20T00:00:00Z");
+    const rules = (deck: Card[]) =>
+      validateDeck({ mainDeck: deck, monsterDeck: monsters }, day).failures.map(
+        (f) => f.rule,
+      );
+    expect(rules(main)).not.toContain("Overlord");
+    // With data (EBP05-019) or by its printed icon (EBP05-005, still pending).
+    expect(rules([...main, base("EBP05-019")])).toContain("Overlord");
+    expect(rules([...main, base("EBP05-005")])).toContain("Overlord");
+  });
+});
