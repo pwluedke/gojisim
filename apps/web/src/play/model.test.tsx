@@ -20,6 +20,7 @@ import {
   mechaCheckText,
 } from "./model";
 import { Preview } from "./Preview";
+import { stackCards } from "./StackViewer";
 
 function official(file: string): Omit<PlayerSetup, "id"> {
   const url = new URL(
@@ -546,5 +547,51 @@ describe("discard pile counts in hand (#182)", () => {
     expect(discardNeededText({ needed: 0, type: "Monster" })).toBe(
       "Ready to play.",
     );
+  });
+});
+
+describe("#693 (EBP05-058): cards under a strategy card on the board", () => {
+  const prisonState = () => {
+    const state = game();
+    const p1 = state.players[0];
+    const prison = getAllCards().find(
+      (c) => c.deckCardNumber === "EBP05-058" && c.parentId === null,
+    );
+    if (!prison) throw new Error("Crystal Prison");
+    const battle = p1.deck.slice(0, 3);
+    p1.deck = p1.deck.slice(3);
+    state.cards = { ...state.cards, [prison.id]: prison };
+    p1.strategyZones[0] = [
+      {
+        card: { instanceId: "c990010", cardId: prison.id, owner: "P1" },
+        placedOnTurn: state.turn,
+        under: [[battle[0]!, battle[1]!], [battle[2]!]],
+      },
+    ];
+    return { state, battle };
+  };
+
+  it("3.2.4: the strategy card shows a ×4 stack badge (itself and the 3 cards under it)", () => {
+    const { state } = prisonState();
+    const html = renderToStaticMarkup(
+      <BoardView model={boardModel(state, "P1")} prompt={null} />,
+    );
+    const cell = html.slice(html.indexOf('data-testid="strategy-P1-1"'));
+    const end = cell.indexOf('data-testid="strategy-P1-2"');
+    expect(cell.slice(0, end)).toContain("×4");
+  });
+
+  it("3.2.4: the stack viewer lists the stacks under it to either player (public), newest stack first, each top card first", () => {
+    const { state, battle } = prisonState();
+    const view = boardModel(state, "P2").view;
+    const groups = stackCards(view, {
+      player: "P1",
+      area: "strategy",
+      index: 1,
+    });
+    expect(groups.map((g) => g.map((c) => c.instanceId))).toEqual([
+      [battle[2]!.instanceId],
+      [battle[1]!.instanceId, battle[0]!.instanceId],
+    ]);
   });
 });
