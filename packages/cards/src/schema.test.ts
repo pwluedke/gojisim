@@ -52,11 +52,20 @@ describe("cards.json", () => {
     expect(summary.total).toBe(cards.length);
   });
 
-  it("2.8: every Monster, Battle and Strategy card has an invasion icon of 1 or 2 (#450)", () => {
+  it("2.8: every Monster, Battle and Strategy card has an invasion icon of 1 or 2 (#450), except [overlord] monsters, printed without one (EBP05-005, EBP05-019)", () => {
+    const overlord = (cards as Card[]).filter(
+      (c) => c.type === "Monster" && c.text.startsWith("[overlord]"),
+    );
+    expect(overlord.every((c) => c.invadeZones === null)).toBe(true);
+    expect([...new Set(overlord.map((c) => c.deckCardNumber))]).toEqual([
+      "EBP05-005",
+      "EBP05-019",
+    ]);
     const missing = (cards as Card[])
       .filter(
         (c) =>
           ["Monster", "Battle", "Strategy"].includes(c.type) &&
+          !overlord.includes(c) &&
           c.invadeZones !== 1 &&
           c.invadeZones !== 2,
       )

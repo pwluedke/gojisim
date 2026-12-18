@@ -1,0 +1,81 @@
+Card: EBP05-057 Operation Freezing Maser!, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-057 (C): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1130
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1130
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-057ol.png
+  EBP05-057+ (P): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1131
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1131
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-057_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-057 official English text (verbatim, icons as on the card list):
+Choose one of the following:
+・Choose 1 of your opponent's zones. ⁅破壊＠⁆ all of your opponent's rank 4 or lower battle cards in that zone and zones adjacent to it.
+・⁅破壊＠⁆ 1 of your opponent's ⁅《デストロイア》＠⁆ battle cards in their zones.
+As entered (icons mapped to our tokens):
+Choose one of the following:
+●Choose 1 of your opponent's zones. [destroy] all of your opponent's rank 4 or lower battle cards in that zone and zones adjacent to it.
+●[destroy] 1 of your opponent's [destoroyah] battle cards in their zones.
+
+EBP05-057+ official English text (verbatim, icons as on the card list):
+Choose one of the following:
+・Choose 1 of your opponent's zones. ⁅破壊＠⁆ all of your opponent's rank 4 or lower battle cards in that zone and zones adjacent to it.
+・⁅破壊＠⁆ 1 of your opponent's ⁅《デストロイア》＠⁆ battle cards in their zones.
+As entered (icons mapped to our tokens):
+Choose one of the following:
+●Choose 1 of your opponent's zones. [destroy] all of your opponent's rank 4 or lower battle cards in that zone and zones adjacent to it.
+●[destroy] 1 of your opponent's [destoroyah] battle cards in their zones.
+
+Official card data (fields as served):
+{
+  "id": 1130,
+  "card_number": "EBP05-057",
+  "card_name": "Operation Freezing Maser!",
+  "card_kind": "Strategy",
+  "rare": "C",
+  "color": "Blue",
+  "grade": "3",
+  "treat_1": "",
+  "treat_2": "",
+  "quality_1": "",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "Choose one of the following:\n・Choose 1 of your opponent's zones. ⁅破壊＠⁆ all of your opponent's rank 4 or lower battle cards in that zone and zones adjacent to it.\n・⁅破壊＠⁆ 1 of your opponent's ⁅《デストロイア》＠⁆ battle cards in their zones.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-057ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Destoroyah(1995)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1131,
+  "card_number": "EBP05-057+",
+  "card_name": "Operation Freezing Maser!",
+  "card_kind": "Strategy",
+  "rare": "P",
+  "color": "Blue",
+  "grade": "3",
+  "treat_1": "",
+  "treat_2": "",
+  "quality_1": "",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "Choose one of the following:\n・Choose 1 of your opponent's zones. ⁅破壊＠⁆ all of your opponent's rank 4 or lower battle cards in that zone and zones adjacent to it.\n・⁅破壊＠⁆ 1 of your opponent's ⁅《デストロイア》＠⁆ battle cards in their zones.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-057_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Destoroyah(1995)",
+  "card_relation": "",
+  "note": ""
+}

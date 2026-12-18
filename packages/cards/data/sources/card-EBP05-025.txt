@@ -1,0 +1,77 @@
+Card: EBP05-025 Godzilla (1972), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-025 (R): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1065
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1065
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-025ol.png
+  EBP05-025+ (P): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1066
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1066
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-025_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-025 official English text (verbatim, icons as on the card list):
+At the beginning of your counter phase, you may send the top card of your deck to your discard pile. If a card with ⁅足２＠⁆ is discarded this way, place it under this card.
+If there is a card under this card, this card gains +5000 counter power.
+As entered (icons mapped to our tokens):
+At the beginning of your counter phase, you may send the top card of your deck to your discard pile. If a card with [invade-2] is discarded this way, place it under this card.
+If there is a card under this card, this card gains +5000 counter power.
+
+EBP05-025+ official English text (verbatim, icons as on the card list):
+At the beginning of your counter phase, you may send the top card of your deck to your discard pile. If a card with ⁅足２＠⁆ is discarded this way, place it under this card.
+If there is a card under this card, this card gains +5000 counter power.
+As entered (icons mapped to our tokens):
+At the beginning of your counter phase, you may send the top card of your deck to your discard pile. If a card with [invade-2] is discarded this way, place it under this card.
+If there is a card under this card, this card gains +5000 counter power.
+
+Official card data (fields as served):
+{
+  "id": 1065,
+  "card_number": "EBP05-025",
+  "card_name": "Godzilla(1972)",
+  "card_kind": "Battle",
+  "rare": "R",
+  "color": "Red",
+  "grade": "④",
+  "treat_1": "3000",
+  "treat_2": "+",
+  "quality_1": "《Godzilla》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "At the beginning of your counter phase, you may send the top card of your deck to your discard pile. If a card with ⁅足２＠⁆ is discarded this way, place it under this card.\nIf there is a card under this card, this card gains +5000 counter power.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-025ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Gigan(1972)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1066,
+  "card_number": "EBP05-025+",
+  "card_name": "Godzilla(1972)",
+  "card_kind": "Battle",
+  "rare": "P",
+  "color": "Red",
+  "grade": "④",
+  "treat_1": "3000",
+  "treat_2": "+",
+  "quality_1": "《Godzilla》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "At the beginning of your counter phase, you may send the top card of your deck to your discard pile. If a card with ⁅足２＠⁆ is discarded this way, place it under this card.\nIf there is a card under this card, this card gains +5000 counter power.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-025_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Gigan(1972)",
+  "card_relation": "",
+  "note": ""
+}

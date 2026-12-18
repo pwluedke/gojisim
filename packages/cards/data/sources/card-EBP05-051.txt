@@ -1,0 +1,73 @@
+Card: EBP05-051 Investigate the Anomaly!, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-051 (C): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1117
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1117
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-051ol.png
+  EBP05-051+ (P): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1118
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1118
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-051_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-051 official English text (verbatim, icons as on the card list):
+Send the top card of your deck to your discard pile. If it is a battle card with a rank equal to or lower than the number of the zone your monster card occupies, play it.
+As entered (icons mapped to our tokens):
+Send the top card of your deck to your discard pile. If it is a battle card with a rank equal to or lower than the number of the zone your monster card occupies, play it.
+
+EBP05-051+ official English text (verbatim, icons as on the card list):
+Send the top card of your deck to your discard pile. If it is a battle card with a rank equal to or lower than the number of the zone your monster card occupies, play it.
+As entered (icons mapped to our tokens):
+Send the top card of your deck to your discard pile. If it is a battle card with a rank equal to or lower than the number of the zone your monster card occupies, play it.
+
+Official card data (fields as served):
+{
+  "id": 1117,
+  "card_number": "EBP05-051",
+  "card_name": "Investigate the Anomaly!",
+  "card_kind": "Strategy",
+  "rare": "C",
+  "color": "Red",
+  "grade": "1",
+  "treat_1": "",
+  "treat_2": "",
+  "quality_1": "",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "Send the top card of your deck to your discard pile. If it is a battle card with a rank equal to or lower than the number of the zone your monster card occupies, play it.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-051ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Gigan(1972)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1118,
+  "card_number": "EBP05-051+",
+  "card_name": "Investigate the Anomaly!",
+  "card_kind": "Strategy",
+  "rare": "P",
+  "color": "Red",
+  "grade": "1",
+  "treat_1": "",
+  "treat_2": "",
+  "quality_1": "",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "Send the top card of your deck to your discard pile. If it is a battle card with a rank equal to or lower than the number of the zone your monster card occupies, play it.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-051_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Gigan(1972)",
+  "card_relation": "",
+  "note": ""
+}

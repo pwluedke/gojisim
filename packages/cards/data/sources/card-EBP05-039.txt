@@ -1,0 +1,77 @@
+Card: EBP05-039 Godzilla Jr., entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-039 (SR): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1093
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1093
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-039ol.png
+  EBP05-039+ (SP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1094
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1094
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-039_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-039 official English text (verbatim, icons as on the card list):
+If your opponent has no strategy cards in play, this card gains +5000 counter power.
+⁅出現時＠⁆ ⁅破壊＠⁆ 1 of your opponent's strategy cards. If there is a card under this card, ⁅破壊＠⁆ all of your opponent's strategy cards instead.
+As entered (icons mapped to our tokens):
+If your opponent has no strategy cards in play, this card gains +5000 counter power.
+[enter] [destroy] 1 of your opponent's strategy cards. If there is a card under this card, [destroy] all of your opponent's strategy cards instead.
+
+EBP05-039+ official English text (verbatim, icons as on the card list):
+If your opponent has no strategy cards in play, this card gains +5000 counter power.
+⁅出現時＠⁆ ⁅破壊＠⁆ 1 of your opponent's strategy cards. If there is a card under this card, ⁅破壊＠⁆ all of your opponent's strategy cards instead.
+As entered (icons mapped to our tokens):
+If your opponent has no strategy cards in play, this card gains +5000 counter power.
+[enter] [destroy] 1 of your opponent's strategy cards. If there is a card under this card, [destroy] all of your opponent's strategy cards instead.
+
+Official card data (fields as served):
+{
+  "id": 1093,
+  "card_number": "EBP05-039",
+  "card_name": "Godzilla Jr.",
+  "card_kind": "Battle",
+  "rare": "SR",
+  "color": "Blue",
+  "grade": "⑦",
+  "treat_1": "5000",
+  "treat_2": "+",
+  "quality_1": "《Godzilla Jr.》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "If your opponent has no strategy cards in play, this card gains +5000 counter power.\n⁅出現時＠⁆ ⁅破壊＠⁆ 1 of your opponent's strategy cards. If there is a card under this card, ⁅破壊＠⁆ all of your opponent's strategy cards instead.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-039ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Destoroyah(1995)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1094,
+  "card_number": "EBP05-039+",
+  "card_name": "Godzilla Jr.",
+  "card_kind": "Battle",
+  "rare": "SP",
+  "color": "Blue",
+  "grade": "⑦",
+  "treat_1": "5000",
+  "treat_2": "+",
+  "quality_1": "《Godzilla Jr.》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "If your opponent has no strategy cards in play, this card gains +5000 counter power.\n⁅出現時＠⁆ ⁅破壊＠⁆ 1 of your opponent's strategy cards. If there is a card under this card, ⁅破壊＠⁆ all of your opponent's strategy cards instead.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-039_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Destoroyah(1995)",
+  "card_relation": "",
+  "note": ""
+}

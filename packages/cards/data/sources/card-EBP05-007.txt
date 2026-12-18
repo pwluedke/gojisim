@@ -1,0 +1,73 @@
+Card: EBP05-007 Godzilla (1993), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-007 (C): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1028
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1028
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-007ol.png
+  EBP05-007+ (SP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1029
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1029
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-007_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-007 official English text (verbatim, icons as on the card list):
+⁅あなたのターン中＠⁆ When this card advances to an even-numbered zone, draw 2 cards, then discard 2 cards. (Zones 2, 4, 6, 8 are even-numbered zones.)
+As entered (icons mapped to our tokens):
+[your-turn] When this card advances to an even-numbered zone, draw 2 cards, then discard 2 cards. (Zones 2, 4, 6, 8 are even-numbered zones.)
+
+EBP05-007+ official English text (verbatim, icons as on the card list):
+⁅あなたのターン中＠⁆ When this card advances to an even-numbered zone, draw 2 cards, then discard 2 cards.
+As entered (icons mapped to our tokens):
+[your-turn] When this card advances to an even-numbered zone, draw 2 cards, then discard 2 cards.
+
+Official card data (fields as served):
+{
+  "id": 1028,
+  "card_number": "EBP05-007",
+  "card_name": "Godzilla(1993)",
+  "card_kind": "Monster",
+  "rare": "C",
+  "color": "Blue",
+  "grade": "Ⅰ",
+  "treat_1": "5000",
+  "treat_2": "",
+  "quality_1": "《Godzilla》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "⁅あなたのターン中＠⁆ When this card advances to an even-numbered zone, draw 2 cards, then discard 2 cards. (Zones 2, 4, 6, 8 are even-numbered zones.)",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-007ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Mechagodzilla Ⅱ(1993)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1029,
+  "card_number": "EBP05-007+",
+  "card_name": "Godzilla(1993)",
+  "card_kind": "Monster",
+  "rare": "SP",
+  "color": "Blue",
+  "grade": "Ⅰ",
+  "treat_1": "5000",
+  "treat_2": "",
+  "quality_1": "《Godzilla》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "⁅あなたのターン中＠⁆ When this card advances to an even-numbered zone, draw 2 cards, then discard 2 cards.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-007_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Mechagodzilla Ⅱ(1993)",
+  "card_relation": "",
+  "note": ""
+}

@@ -1,0 +1,55 @@
+import { readFileSync } from "node:fs";
+import { describe, expect, it } from "vitest";
+import { getCardAbilities } from "./abilities";
+import { ABILITIES_PENDING, isAbilitiesPending } from "./abilitiesPending";
+import { getNotYetLegal } from "./releaseDates";
+import type { Card } from "./schema";
+import { validateDeck } from "./validate";
+
+const cards = JSON.parse(
+  readFileSync(new URL("../data/cards.json", import.meta.url), "utf8"),
+) as Card[];
+const base = (n: string) =>
+  cards.find((c) => c.deckCardNumber === n && !c.isParallel) as Card;
+
+describe("cards whose abilities aren't in the game yet (Set 5, Dec 17, 2026)", () => {
+  it("the list is exactly the deck cards with no implemented ability entry (Rage cards aren't deck cards)", () => {
+    const missing = new Set(
+      cards
+        .filter(
+          (c) =>
+            c.type !== "Rage" &&
+            getCardAbilities(c.deckCardNumber).status !== "implemented",
+        )
+        .map((c) => c.deckCardNumber),
+    );
+    expect([...ABILITIES_PENDING].sort()).toEqual([...missing].sort());
+  });
+
+  it("every Set 5 deck card is pending until its entry lands; older cards aren't", () => {
+    const set5 = cards.filter((c) => c.set === "EBP05" && !c.isParallel);
+    expect(set5.length).toBeGreaterThan(0);
+    for (const c of set5)
+      expect(isAbilitiesPending(c.deckCardNumber)).toBe(true);
+    expect(isAbilitiesPending("ESD01-001")).toBe(false);
+    expect(isAbilitiesPending("EBP04-001")).toBe(false);
+  });
+
+  it('6.1 deck legality: a deck holding a pending card fails "Not playable yet", even once the set is legal', () => {
+    const pending = [...ABILITIES_PENDING]
+      .map(base)
+      .filter((c) => c.type !== "Monster")[0];
+    expect(pending).toBeDefined();
+    const legal = cards.filter((c) => c.set === "ESD01" && !c.isParallel);
+    const monsters = legal.filter((c) => c.type === "Monster").slice(0, 4);
+    const others = legal.filter((c) => c.type !== "Monster");
+    const main: Card[] = [];
+    for (const c of others)
+      for (let i = 0; i < 4 && main.length < 46; i++) main.push(c);
+    for (let i = 0; i < 4; i++) main.push(pending as Card);
+    const day = new Date("2026-12-20T00:00:00Z");
+    expect(getNotYetLegal(pending!.deckCardNumber, day)).toBeNull();
+    const result = validateDeck({ mainDeck: main, monsterDeck: monsters }, day);
+    expect(result.failures.map((f) => f.rule)).toContain("Not playable yet");
+  });
+});

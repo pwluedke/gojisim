@@ -1,0 +1,73 @@
+Card: EBP05-022 RESTRICTED ZONE GINZA, TOKYO, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-022 (C): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1059
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1059
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-022ol.png
+  EBP05-022+ (P): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1060
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1060
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-022_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-022 official English text (verbatim, icons as on the card list):
+If you have a strategy card with a trait in play, increase your total counter power by +4,000.
+As entered (icons mapped to our tokens):
+If you have a strategy card with a trait in play, increase your total counter power by +4,000.
+
+EBP05-022+ official English text (verbatim, icons as on the card list):
+If you have a strategy card with a trait in play, increase your total counter power by +4,000.
+As entered (icons mapped to our tokens):
+If you have a strategy card with a trait in play, increase your total counter power by +4,000.
+
+Official card data (fields as served):
+{
+  "id": 1059,
+  "card_number": "EBP05-022",
+  "card_name": "RESTRICTED ZONE GINZA, TOKYO",
+  "card_kind": "Battle",
+  "rare": "C",
+  "color": "Red",
+  "grade": "②",
+  "treat_1": "0",
+  "treat_2": "+",
+  "quality_1": "《City》",
+  "quality_2": "《MINUS ZERO》",
+  "quality_3": "",
+  "text": "If you have a strategy card with a trait in play, increase your total counter power by +4,000.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-022ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1060,
+  "card_number": "EBP05-022+",
+  "card_name": "RESTRICTED ZONE GINZA, TOKYO",
+  "card_kind": "Battle",
+  "rare": "P",
+  "color": "Red",
+  "grade": "②",
+  "treat_1": "0",
+  "treat_2": "+",
+  "quality_1": "《City》",
+  "quality_2": "《MINUS ZERO》",
+  "quality_3": "",
+  "text": "If you have a strategy card with a trait in play, increase your total counter power by +4,000.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-022_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}

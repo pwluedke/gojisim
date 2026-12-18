@@ -30,6 +30,7 @@ import {
   type InvasionFilter,
   movieOf,
   NO_FILTER,
+  SPOILER_SETS,
   type PoolEntry,
   setOf,
 } from "./cardPool";
@@ -339,6 +340,12 @@ export function Deckbuilder() {
                     onChange={() => set({ sets: toggle(filter.sets, s) })}
                   />{" "}
                   {s}
+                  {SPOILER_SETS.includes(s) && (
+                    <span title="Hidden unless ticked (new set)">
+                      {" "}
+                      (new, hidden unless ticked)
+                    </span>
+                  )}
                 </label>
               ))}
             </div>

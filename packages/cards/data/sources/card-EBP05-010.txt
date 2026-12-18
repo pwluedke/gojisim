@@ -1,0 +1,81 @@
+Card: EBP05-010 Godzilla (1995), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-010 (SR): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1034
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1034
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-010ol.png
+  EBP05-010+ (SP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1035
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1035
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-010_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-010 official English text (verbatim, icons as on the card list):
+If this card is in zones 6-8, this card loses -30,000 threat level.
+If this card is in an odd-numbered zone, all of your ⁅《ベビーゴジラ》＠⁆, ⁅《リトルゴジラ》＠⁆, or ⁅《ゴジラジュニア》＠⁆ battle cards in zones adjacent to this card gain +5000 counter power.
+⁅出現時＠⁆ If this card is in an even-numbered zone, reduce your opponent's ⁅怒り＠⁆ by 1 for each blue battle card in your zones.
+As entered (icons mapped to our tokens):
+If this card is in zones 6-8, this card loses -30,000 threat level.
+If this card is in an odd-numbered zone, all of your [baby-godzilla], [little-godzilla], or [godzilla-junior] battle cards in zones adjacent to this card gain +5000 counter power.
+[enter] If this card is in an even-numbered zone, reduce your opponent's [rage] by 1 for each blue battle card in your zones.
+
+EBP05-010+ official English text (verbatim, icons as on the card list):
+If this card is in zones 6-8, this card loses -30,000 threat level.
+If this card is in an odd-numbered zone, all of your ⁅《ベビーゴジラ》＠⁆, ⁅《リトルゴジラ》＠⁆, or ⁅《ゴジラジュニア》＠⁆ battle cards in zones adjacent to this card gain +5000 counter power.
+⁅出現時＠⁆ If this card is in an even-numbered zone, reduce your opponent's ⁅怒り＠⁆ by 1 for each blue battle card in your zones.
+As entered (icons mapped to our tokens):
+If this card is in zones 6-8, this card loses -30,000 threat level.
+If this card is in an odd-numbered zone, all of your [baby-godzilla], [little-godzilla], or [godzilla-junior] battle cards in zones adjacent to this card gain +5000 counter power.
+[enter] If this card is in an even-numbered zone, reduce your opponent's [rage] by 1 for each blue battle card in your zones.
+
+Official card data (fields as served):
+{
+  "id": 1034,
+  "card_number": "EBP05-010",
+  "card_name": "Godzilla(1995)",
+  "card_kind": "Monster",
+  "rare": "SR",
+  "color": "Blue",
+  "grade": "Ⅳ",
+  "treat_1": "50000",
+  "treat_2": "",
+  "quality_1": "《Godzilla》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "If this card is in zones 6-8, this card loses -30,000 threat level.\nIf this card is in an odd-numbered zone, all of your ⁅《ベビーゴジラ》＠⁆, ⁅《リトルゴジラ》＠⁆, or ⁅《ゴジラジュニア》＠⁆ battle cards in zones adjacent to this card gain +5000 counter power.\n⁅出現時＠⁆ If this card is in an even-numbered zone, reduce your opponent's ⁅怒り＠⁆ by 1 for each blue battle card in your zones.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-010ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Destoroyah(1995)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1035,
+  "card_number": "EBP05-010+",
+  "card_name": "Godzilla(1995)",
+  "card_kind": "Monster",
+  "rare": "SP",
+  "color": "Blue",
+  "grade": "Ⅳ",
+  "treat_1": "50000",
+  "treat_2": "",
+  "quality_1": "《Godzilla》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "If this card is in zones 6-8, this card loses -30,000 threat level.\nIf this card is in an odd-numbered zone, all of your ⁅《ベビーゴジラ》＠⁆, ⁅《リトルゴジラ》＠⁆, or ⁅《ゴジラジュニア》＠⁆ battle cards in zones adjacent to this card gain +5000 counter power.\n⁅出現時＠⁆ If this card is in an even-numbered zone, reduce your opponent's ⁅怒り＠⁆ by 1 for each blue battle card in your zones.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-010_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Destoroyah(1995)",
+  "card_relation": "",
+  "note": ""
+}
