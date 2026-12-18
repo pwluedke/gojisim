@@ -1023,3 +1023,12 @@ type Selector = { /* … */ hasTrait?: true };  // the card has at least one tra
 ```
 
 - **EBP05-062 Gravity Beam**: "Your opponent's [rage] becomes half its current value, rounded up": 8 becomes 4, 3 becomes 2. A rage its opponent's effects can't reduce stays (1.3.3), as with any `setRage` that lowers it.
+
+### #693 gaps: Godzilla Tower (Dec 18, 2026)
+
+```ts
+type AmountRead = /* … */ | { closestColumnCounterPower: true };  // the closest opponent battle card in this card's column
+type Modifier = /* … */ | { flag: "cannotMove"; target: Selector };  // effects can't move or swap it
+```
+
+- **EBP05-044 Godzilla Tower**: "This card does not move" is `cannotMove`: `moveBattle` and `swap` leave it out, and it can still be destroyed. "+3,000 in the same column as your opponent's monster card" uses existing pieces. "[your-turn] Add the counter power of the closest opponent's battle card in the same column" is the amount `closestColumnCounterPower`: of the opponent's two zones in the column (4.4.5.4), the higher-numbered one is by the centre line (4.4.5.5.1) and comes first, the other only when it is empty (rulings to confirm Q46). A read inside another read gives 0, so two such cards can't loop.

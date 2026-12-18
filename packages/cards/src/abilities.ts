@@ -196,6 +196,12 @@ const AmountReadSchema = z.union([
    */
   /** EBP05-061: "the number of the zone your monster card occupies" (`yourMonster`). */
   z.strictObject({ zoneOf: z.enum(["this", "yourMonster"]) }),
+  /**
+   * #693 (EBP05-044): the counter power of the closest opponent's battle card in this card's
+   * column: of the two opponent zones in the column (4.4.5.4), the higher-numbered one, next to
+   * the centre line (4.4.5.5.1), else the other; 0 with neither. Rulings to confirm Q46.
+   */
+  z.strictObject({ closestColumnCounterPower: z.literal(true) }),
   /** Per zone of a player's with no card, not counting the zone their monster occupies. */
   z.strictObject({
     unoccupiedZonesOf: PlayerRefSchema,
@@ -1273,6 +1279,11 @@ export const ModifierSchema = z.union([
     target: SelectorSchema,
     what: SelectorSchema,
   }),
+  /**
+   * #693: the target battle card doesn't move: effects that move or swap battle cards leave it
+   * where it is; it can still be destroyed (EBP05-044).
+   */
+  z.strictObject({ flag: z.literal("cannotMove"), target: SelectorSchema }),
   /** M1: the target monster can't be moved by its opponent's effects; a counter still moves it. */
   z.strictObject({
     flag: z.literal("cannotBeMovedByOpponent"),

@@ -627,6 +627,11 @@ function FLAG_CHANGES(flag: FlagModifier): Omit<CardChange, "kind"> {
         detail:
           "Some hand cards can be played on top of it, ignoring their rank (3.2.5)",
       };
+    case "cannotMove":
+      return {
+        label: "Doesn't move",
+        detail: "Effects can't move or swap it; it can still be destroyed",
+      };
     case "cannotBeAdvancedByOpponent":
       return {
         label: "Can't be advanced",

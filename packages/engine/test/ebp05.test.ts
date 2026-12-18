@@ -1490,3 +1490,71 @@ describe("#693 gaps", () => {
     expect([8, 3, 1, 0].map(run)).toEqual([4, 2, 1, 0]);
   });
 });
+
+describe("#693 gaps: Godzilla Tower", () => {
+  it("EBP05-044 4.4.5.4, 4.4.5.5.1 (Q46): on your turn it adds the counter power of the closest opponent battle card in its column: their higher-numbered zone of the pair, else the other", () => {
+    const { state, me, opp } = setup(4);
+    opp.monsterPosition = 2;
+    // Your zone 1 faces their 5 and 6; 6 is next to the centre line.
+    const tower = place(state, me, real("EBP05-044"), 1);
+    const near = place(state, opp, battleCard({ counterOrThreat: 4000 }), 6);
+    place(state, opp, battleCard({ counterOrThreat: 7000 }), 5);
+    expect(getCounterPower(state, tower)).toBe(4000);
+    // Zone 6 empty: the back-row card counts.
+    opp.zones[6] = [];
+    expect(getCounterPower(state, tower)).toBe(7000);
+    expect(near).toBeDefined();
+  });
+
+  it("EBP05-044 Q9: nothing added on the opponent's turn; +3,000 in their monster's column (4.4.5.4)", () => {
+    const { state, me, opp } = opponentsTurn();
+    opp.monsterPosition = 5;
+    const tower = place(state, me, real("EBP05-044"), 1);
+    place(state, opp, battleCard({ counterOrThreat: 4000 }), 6);
+    // Their monster in zone 5, in your zone 1's column: +3,000 only.
+    expect(getCounterPower(state, tower)).toBe(3000);
+  });
+
+  it("EBP05-044 5.6: it doesn't move: a swap of your battle cards can't take it", () => {
+    const { state, me } = setup(3);
+    place(state, me, real("EBP05-044"), 1);
+    place(state, me, battleCard({ id: 975441 }), 2);
+    const after = settle(
+      play(state, me, inHand(state, me, real("EBP01-057")), 4),
+    );
+    expect(self(after, me).zones[1][0]?.at(-1)?.cardId).toBe(
+      real("EBP05-044").id,
+    );
+  });
+
+  it("EBP05-044 (recursion guard): two cards that read each other's counter power settle; a read inside another read gives 0", () => {
+    const { state, me, opp } = setup(4);
+    opp.monsterPosition = 2;
+    // A made-up card of theirs that reads like the Tower, with no turn gate, in their zone 6.
+    const mirror = battleCard({ counterOrThreat: 1000 });
+    setTestAbilities(mirror.deckCardNumber, {
+      deckCardNumber: mirror.deckCardNumber,
+      status: "implemented",
+      abilities: [
+        {
+          kind: "continuous",
+          id: "read",
+          modifiers: [
+            {
+              stat: "counterPower",
+              target: { owner: "you", area: "zones", this: true },
+              amount: { closestColumnCounterPower: true },
+            },
+          ],
+        },
+      ],
+    });
+    onTestFinished(() => setTestAbilities(mirror.deckCardNumber, null));
+    const tower = place(state, me, real("EBP05-044"), 1);
+    const theirs = place(state, opp, mirror, 6);
+    // A read inside another read gives 0: the Tower adds theirs' own 1,000, and theirs adds the
+    // Tower's own 0, so both settle at 1,000 with no loop.
+    expect(getCounterPower(state, tower)).toBe(1000);
+    expect(getCounterPower(state, theirs)).toBe(1000);
+  });
+});
