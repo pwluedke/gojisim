@@ -6,5 +6,6 @@ export * from "./restrictions";
 export * from "./schema";
 export * from "./validate";
 export * from "./abilities";
+export * from "./abilitiesPending";
 export * from "./combos";
 export * from "./tokens";

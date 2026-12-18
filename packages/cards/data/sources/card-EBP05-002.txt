@@ -1,0 +1,73 @@
+Card: EBP05-002 Godzilla (2026), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-002 (R): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1017
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1017
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-002ol.png
+  EBP05-002+ (SP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1018
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1018
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-002_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-002 official English text (verbatim, icons as on the card list):
+⁅進攻時＠⁆ If this card advanced to zone 6, reveal the top 5 cards of your deck, add 1 ⁅《－0.0》＠⁆ card from among them to your hand, then return the rest to your deck and shuffle. (Also activates if it advanced 2 zones from zone 5.)
+As entered (icons mapped to our tokens):
+[invading] If this card advanced to zone 6, reveal the top 5 cards of your deck, add 1 [minus-zero] card from among them to your hand, then return the rest to your deck and shuffle. (Also activates if it advanced 2 zones from zone 5.)
+
+EBP05-002+ official English text (verbatim, icons as on the card list):
+⁅進攻時＠⁆ If this card advanced to zone 6, reveal the top 5 cards of your deck, add 1 ⁅《－0.0》＠⁆ card from among them to your hand, then return the rest to your deck and shuffle.
+As entered (icons mapped to our tokens):
+[invading] If this card advanced to zone 6, reveal the top 5 cards of your deck, add 1 [minus-zero] card from among them to your hand, then return the rest to your deck and shuffle.
+
+Official card data (fields as served):
+{
+  "id": 1017,
+  "card_number": "EBP05-002",
+  "card_name": "Godzilla(2026)",
+  "card_kind": "Monster",
+  "rare": "R",
+  "color": "Red",
+  "grade": "Ⅱ",
+  "treat_1": "13000",
+  "treat_2": "",
+  "quality_1": "《Godzilla》",
+  "quality_2": "《MINUS ZERO》",
+  "quality_3": "",
+  "text": "⁅進攻時＠⁆ If this card advanced to zone 6, reveal the top 5 cards of your deck, add 1 ⁅《－0.0》＠⁆ card from among them to your hand, then return the rest to your deck and shuffle. (Also activates if it advanced 2 zones from zone 5.)",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-002ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1018,
+  "card_number": "EBP05-002+",
+  "card_name": "Godzilla(2026)",
+  "card_kind": "Monster",
+  "rare": "SP",
+  "color": "Red",
+  "grade": "Ⅱ",
+  "treat_1": "13000",
+  "treat_2": "",
+  "quality_1": "《Godzilla》",
+  "quality_2": "《MINUS ZERO》",
+  "quality_3": "",
+  "text": "⁅進攻時＠⁆ If this card advanced to zone 6, reveal the top 5 cards of your deck, add 1 ⁅《－0.0》＠⁆ card from among them to your hand, then return the rest to your deck and shuffle.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-002_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}

@@ -1,0 +1,77 @@
+Card: EBP05-038 Fire Rodan, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-038 (C): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1091
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1091
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-038ol.png
+  EBP05-038+ (P): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1092
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1092
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-038_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-038 official English text (verbatim, icons as on the card list):
+When this card is discarded from your hand by your opponent's effect, if your opponent's monster card is in zones 4-8, you may play this card.
+If you have a ⁅《ベビーゴジラ》＠⁆, ⁅《リトルゴジラ》＠⁆, or ⁅《ゴジラジュニア》＠⁆ battle card in your discard pile, this card gains +5000 counter power.
+As entered (icons mapped to our tokens):
+When this card is discarded from your hand by your opponent's effect, if your opponent's monster card is in zones 4-8, you may play this card.
+If you have a [baby-godzilla], [little-godzilla], or [godzilla-junior] battle card in your discard pile, this card gains +5000 counter power.
+
+EBP05-038+ official English text (verbatim, icons as on the card list):
+When this card is discarded from your hand by your opponent's effect, if your opponent's monster card is in zones 4-8, you may play this card.
+If you have a ⁅《ベビーゴジラ》＠⁆, ⁅《リトルゴジラ》＠⁆, or ⁅《ゴジラジュニア》＠⁆ battle card in your discard pile, this card gains +5000 counter power.
+As entered (icons mapped to our tokens):
+When this card is discarded from your hand by your opponent's effect, if your opponent's monster card is in zones 4-8, you may play this card.
+If you have a [baby-godzilla], [little-godzilla], or [godzilla-junior] battle card in your discard pile, this card gains +5000 counter power.
+
+Official card data (fields as served):
+{
+  "id": 1091,
+  "card_number": "EBP05-038",
+  "card_name": "Fire Rodan",
+  "card_kind": "Battle",
+  "rare": "C",
+  "color": "Blue",
+  "grade": "⑥",
+  "treat_1": "4000",
+  "treat_2": "+",
+  "quality_1": "《Rodan》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "When this card is discarded from your hand by your opponent's effect, if your opponent's monster card is in zones 4-8, you may play this card.\nIf you have a ⁅《ベビーゴジラ》＠⁆, ⁅《リトルゴジラ》＠⁆, or ⁅《ゴジラジュニア》＠⁆ battle card in your discard pile, this card gains +5000 counter power.",
+  "step_icon": "2",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-038ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Mechagodzilla Ⅱ(1993)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1092,
+  "card_number": "EBP05-038+",
+  "card_name": "Fire Rodan",
+  "card_kind": "Battle",
+  "rare": "P",
+  "color": "Blue",
+  "grade": "⑥",
+  "treat_1": "4000",
+  "treat_2": "+",
+  "quality_1": "《Rodan》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "When this card is discarded from your hand by your opponent's effect, if your opponent's monster card is in zones 4-8, you may play this card.\nIf you have a ⁅《ベビーゴジラ》＠⁆, ⁅《リトルゴジラ》＠⁆, or ⁅《ゴジラジュニア》＠⁆ battle card in your discard pile, this card gains +5000 counter power.",
+  "step_icon": "2",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-038_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Mechagodzilla Ⅱ(1993)",
+  "card_relation": "",
+  "note": ""
+}

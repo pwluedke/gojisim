@@ -1,0 +1,1145 @@
+import { type Card, getCardAbilities } from "@gojisim/cards";
+import { describe, expect, it } from "vitest";
+import {
+  advanceToDecision,
+  applyAction,
+  type CardInstance,
+  counterPowerOf,
+  type GameState,
+  getCounterPower,
+  getLegalActions,
+  getThreat,
+  handPlayRankOver,
+  type PlayerState,
+} from "../src";
+import {
+  inDiscard,
+  inHand,
+  monster,
+  onDeck,
+  place,
+  real,
+} from "./fixtures/real";
+import {
+  activate,
+  choose,
+  gainRage,
+  godzilla,
+  invade,
+  invader,
+  opponentOf,
+  opponentsTurn,
+  play,
+  playMonster,
+  self,
+  settle,
+  settleUntil,
+  setup,
+} from "./fixtures/play";
+import { battleCard, monsterCard, strategyCard } from "./fixtures/state";
+
+// Dec 18, 2026: Set 5 (EBP05 "Overlord Zero"), batch 1: the cards that fit the archetypes testers
+// play (KG 23dorah, Red Rage / Red Counter, Gigan). One test or more per card, named with its rules.
+
+const kgBattle = (rank: number, id?: number) =>
+  battleCard({
+    ...(id ? { id } : {}),
+    rank,
+    traits: ["King Ghidorah"],
+    colors: ["Green"],
+  });
+
+const canPlay = (state: GameState, player: PlayerState, card: CardInstance) =>
+  getLegalActions(state, player.id).some(
+    (a) => a.type === "playBattle" && a.cardInstanceId === card.instanceId,
+  );
+
+const canActivate = (
+  state: GameState,
+  player: PlayerState,
+  card: CardInstance,
+) =>
+  getLegalActions(state, player.id).some(
+    (a) =>
+      a.type === "activateStrategy" && a.cardInstanceId === card.instanceId,
+  );
+
+const zoneIds = (player: PlayerState, state: GameState) =>
+  Object.values(player.zones)
+    .flat()
+    .map((stack) => state.cards[stack.at(-1)?.cardId ?? -1]?.deckCardNumber);
+
+describe("EBP05 batch 1: KG 23dorah", () => {
+  it("EBP05-049 8.2.1: 2 ranks lower per non-rank 23 King Ghidorah card in your discard pile", () => {
+    const { state, me, opp } = setup();
+    opp.monsterPosition = 3;
+    const card = inHand(state, me, real("EBP05-049"));
+    // Rank 23, none in the discard pile: 20 over zone 3.
+    expect(handPlayRankOver(state, me.id, card.instanceId)).toBe(20);
+    for (let i = 0; i < 9; i++) inDiscard(state, me, kgBattle(4));
+    expect(handPlayRankOver(state, me.id, card.instanceId)).toBe(2);
+    expect(canPlay(state, me, card)).toBe(false);
+    // A rank 23 King Ghidorah card doesn't count.
+    inDiscard(state, me, monsterCard(23, { traits: ["King Ghidorah"] }));
+    expect(handPlayRankOver(state, me.id, card.instanceId)).toBe(2);
+    inDiscard(state, me, kgBattle(2));
+    expect(canPlay(state, me, card)).toBe(true);
+  });
+
+  it("EBP05-049 12.4 (Awakening 6): +5,000 counter power while your monster is in zone 6 or beyond", () => {
+    const counter = (position: 5 | 6) => {
+      const { state, me } = setup(position);
+      return getCounterPower(state, place(state, me, real("EBP05-049"), 1));
+    };
+    expect(counter(5)).toBe(7000);
+    expect(counter(6)).toBe(12000);
+  });
+
+  it("EBP05-061 5.11.1: plays a King Ghidorah battle card from your discard pile whose rank is at most your monster's zone number", () => {
+    const run = (ranks: number[]) => {
+      const { state, me } = setup(4);
+      for (const r of ranks) inDiscard(state, me, kgBattle(r, 975100 + r));
+      const after = settle(
+        activate(state, me, inHand(state, me, real("EBP05-061"))),
+      );
+      return Object.values(self(after, me).zones)
+        .flat()
+        .map((stack) => stack.at(-1)?.cardId);
+    };
+    // Rank 4 with your monster in zone 4: played. Rank 5: not.
+    expect(run([5, 4])).toEqual([975104]);
+    expect(run([5])).toEqual([]);
+  });
+
+  it("EBP05-041 12.4 (Awakening 4), 4.4.5.2: your green battle cards in zones adjacent to it get +3,000", () => {
+    const run = (position: 3 | 4) => {
+      const { state, me } = setup(position);
+      place(state, me, real("EBP05-041"), 7);
+      // Zone 7's adjacent zones are 4, 6 and 8 (4.4.5.2).
+      const green6 = place(state, me, kgBattle(2), 6);
+      const red8 = place(state, me, battleCard({ colors: ["Red"] }), 8);
+      const green1 = place(state, me, kgBattle(2), 1);
+      return [green6, red8, green1].map((c) => getCounterPower(state, c));
+    };
+    expect(run(3)).toEqual([1000, 1000, 1000]);
+    expect(run(4)).toEqual([4000, 1000, 1000]);
+  });
+
+  it("EBP05-042 12.7 (Revenge): destroyed by an effect, another [23rd-century] battle card returns from your discard pile to your hand, not this one", () => {
+    const { state, me } = setup(3);
+    // ESD03-002 (on enter, both players' rank 3 or lower battle cards are destroyed) stacked on
+    // a rank II red Godzilla (8.5.1).
+    monster(state, me, godzilla(2), 3);
+    place(state, me, real("EBP05-042"), 1);
+    inDiscard(state, me, real("EBP05-041"));
+    const after = settle(
+      playMonster(state, me, inHand(state, me, real("ESD03-002"))),
+    );
+    const hand = self(after, me).hand.map(
+      (c) => after.cards[c.cardId]?.deckCardNumber,
+    );
+    expect(hand).toContain("EBP05-041");
+    expect(hand).not.toContain("EBP05-042");
+    expect(
+      self(after, me).discard.map((c) => after.cards[c.cardId]?.deckCardNumber),
+    ).toContain("EBP05-042");
+  });
+
+  it("EBP05-042 Dominate (decision 896): +3,000 while your monster is level with or ahead of theirs", () => {
+    const counter = (mine: 4 | 5) => {
+      const { state, me, opp } = setup(mine);
+      opp.monsterPosition = 5;
+      return getCounterPower(state, place(state, me, real("EBP05-042"), 1));
+    };
+    expect(counter(4)).toBe(0);
+    expect(counter(5)).toBe(3000);
+  });
+
+  it("EBP05-021 3.2, 3.4: when its rage is increased, you may put a King Ghidorah monster card from your discard pile under it", () => {
+    const run = (withKg: boolean) => {
+      const { state, me } = setup(3);
+      monster(state, me, real("EBP05-021"), 3);
+      if (withKg)
+        inDiscard(state, me, monsterCard(2, { traits: ["King Ghidorah"] }));
+      inDiscard(state, me, monsterCard(2, { traits: ["Godzilla"] }));
+      const after = settle(
+        gainRage(state, me, inHand(state, me, monsterCard(2))),
+      );
+      return self(after, me).invadingMonsterZone.map(
+        (c) => after.cards[c.cardId]?.traits[0],
+      );
+    };
+    // Under it (bottom first), then the monster itself.
+    expect(run(true)).toEqual(["King Ghidorah", "King Ghidorah"]);
+    // No King Ghidorah monster card in the discard pile: nothing goes under it.
+    expect(run(false)).toEqual(["King Ghidorah"]);
+  });
+});
+
+describe("EBP05 batch 1: Red Rage / Red Counter", () => {
+  it("EBP05-028 12.4 (Awakening 6) and Dominate: +3,000 each, and they stack", () => {
+    const counter = (mine: 3 | 5 | 6 | 7, theirs: 2 | 7) => {
+      const { state, me, opp } = setup(mine);
+      opp.monsterPosition = theirs;
+      return getCounterPower(state, place(state, me, real("EBP05-028"), 1));
+    };
+    expect(counter(5, 7)).toBe(3000);
+    expect(counter(6, 7)).toBe(6000);
+    expect(counter(3, 2)).toBe(6000);
+    expect(counter(7, 7)).toBe(9000);
+  });
+
+  it("EBP05-027 12.2, 5.13.3: on enter, +1 rage if your monster invaded this turn", () => {
+    const run = (invaded: boolean) => {
+      const { state, me } = setup(4);
+      // In the hand before the invasion: legal actions are worked out once per state.
+      const card = inHand(state, me, real("EBP05-027"));
+      const s = invaded ? settle(invade(state, me, invader(state, me))) : state;
+      const before = self(s, me).rage;
+      const zone = getLegalActions(s, me.id).find(
+        (a) => a.type === "playBattle" && a.cardInstanceId === card.instanceId,
+      );
+      if (zone?.type !== "playBattle") throw new Error("not playable");
+      const after = settle(play(s, me, card, zone.zone));
+      return self(after, me).rage - before;
+    };
+    expect(run(true)).toBe(1);
+    expect(run(false)).toBe(0);
+  });
+
+  it("EBP05-030 10.8: +10,000 counter power with no cards in your hand", () => {
+    const { state, me } = setup();
+    const card = place(state, me, real("EBP05-030"), 1);
+    expect(getCounterPower(state, card)).toBe(6000);
+    me.hand = [];
+    expect(getCounterPower(state, card)).toBe(16000);
+  });
+
+  it("EBP05-030 8.2.1, Dominate: 1 rank lower from your hand while your monster is level with or ahead of theirs", () => {
+    const playable = (mine: 5 | 6) => {
+      const { state, me, opp } = setup(mine);
+      // Their monster in zone 6: rank 6 battle cards can be played (8.2.1), not rank 7.
+      opp.monsterPosition = 6;
+      return canPlay(state, me, inHand(state, me, real("EBP05-030")));
+    };
+    expect(playable(6)).toBe(true);
+    expect(playable(5)).toBe(false);
+  });
+
+  it("EBP05-066 4.4.5.4, 5.12: destroys the opponent's battle cards in your monster's column; +1 rage when 2 are destroyed", () => {
+    const run = (cards: Card[]) => {
+      const { state, me, opp } = setup(3);
+      opp.monsterPosition = 1;
+      // Zones 3 and 8 are in the column of your monster's zone 3 (4.4.5.4).
+      place(state, opp, cards[0] as Card, 3);
+      if (cards[1]) place(state, opp, cards[1], 8);
+      place(state, opp, battleCard({ id: 975204 }), 4);
+      const before = self(state, me).rage;
+      const after = settle(
+        activate(state, me, inHand(state, me, real("EBP05-066"))),
+      );
+      return {
+        left: zoneIds(opponentOf(after, me), after),
+        rage: self(after, me).rage - before,
+        bottom:
+          after.cards[opponentOf(after, me).deck.at(-1)?.cardId ?? -1]
+            ?.deckCardNumber,
+      };
+    };
+    const two = run([battleCard(), battleCard()]);
+    expect(two.left).toHaveLength(1);
+    expect(two.rage).toBe(1);
+    expect(run([battleCard()]).rage).toBe(0);
+    // EBP05-030 goes to the bottom of its owner's deck instead (10.9), so only 1 is destroyed.
+    const replaced = run([real("EBP05-030"), battleCard()]);
+    expect(replaced.left).toHaveLength(1);
+    expect(replaced.bottom).toBe("EBP05-030");
+    expect(replaced.rage).toBe(0);
+  });
+});
+
+describe("EBP05 batch 1: Gigan", () => {
+  it("EBP05-045 10.8: +3,000 with a card named Godzilla Tower in your zones", () => {
+    const { state, me } = setup();
+    const gigan = place(state, me, real("EBP05-045"), 1);
+    expect(getCounterPower(state, gigan)).toBe(3000);
+    place(state, me, real("EBP05-044"), 2);
+    expect(getCounterPower(state, gigan)).toBe(6000);
+  });
+
+  it("EBP05-045 8.3.1, Q32: on your opponent's turn, with no strategy card in play they can't play strategy cards whose original rank equals this card's zone number", () => {
+    const run = (theirStrategy: boolean) => {
+      const { state, me, opp } = opponentsTurn();
+      place(state, me, real("EBP05-045"), 3);
+      if (theirStrategy)
+        opp.strategyZones[0].push({
+          card: inHand(state, opp, strategyCard({ rank: 1 })),
+          placedOnTurn: state.turn,
+        });
+      if (theirStrategy) opp.hand.pop();
+      const three = inHand(state, opp, strategyCard({ rank: 3 }));
+      const four = inHand(state, opp, strategyCard({ rank: 4 }));
+      return [canActivate(state, opp, three), canActivate(state, opp, four)];
+    };
+    expect(run(false)).toEqual([false, true]);
+    // With a strategy card of theirs in play, the lock is off.
+    expect(run(true)).toEqual([true, true]);
+  });
+
+  it("EBP05-045 Q9: on your own turn the lock is off", () => {
+    const { state, me } = setup(5);
+    place(state, me, real("EBP05-045"), 3);
+    const three = inHand(state, me, strategyCard({ rank: 3 }));
+    expect(canActivate(state, me, three)).toBe(true);
+  });
+});
+
+describe("EBP05 batch 2: Destoroyah", () => {
+  const destoroyahBattle = () =>
+    battleCard({ traits: ["Destoroyah"], colors: ["Blue"], rank: 4 });
+
+  it("EBP05-011 5.9: on enter, with 1 or fewer strategy cards in play, a Godzilla vs. Destoroyah from your discard pile is played and activated", () => {
+    const run = (strategies: number) => {
+      const { state, me } = setup(2);
+      monster(
+        state,
+        me,
+        monsterCard(2, { traits: ["Destoroyah"], colors: ["Blue"] }),
+        2,
+      );
+      for (let i = 0; i < strategies; i++)
+        me.strategyZones[i]?.push({
+          card: inHand(state, me, strategyCard()),
+          placedOnTurn: state.turn,
+        });
+      me.hand = [];
+      inDiscard(state, me, real("EBP01-062"));
+      const after = settle(
+        playMonster(state, me, inHand(state, me, real("EBP05-011"))),
+      );
+      return self(after, me)
+        .strategyZones.flat()
+        .map((s) => after.cards[s.card.cardId]?.deckCardNumber);
+    };
+    expect(run(1)).toContain("EBP01-062");
+    expect(run(2)).not.toContain("EBP01-062");
+  });
+
+  it("EBP05-034 10.6.4.1.2, 5.8: destroyed by the opponent's effect, a battle card with its name is played from your deck into zones 1-5", () => {
+    const { state, me, opp } = setup(3);
+    opp.monsterPosition = 1;
+    // The opponent's EBP05-034 in zone 3, in the column of our monster's zone 3 (4.4.5.4): our
+    // Heat Ray destroys it, an effect of its opponent's. Another copy waits in their deck.
+    place(state, opp, real("EBP05-034"), 3);
+    onDeck(state, opp, real("EBP05-034"));
+    const after = settle(
+      activate(state, me, inHand(state, me, real("EBP05-066"))),
+    );
+    const theirs = opponentOf(after, me);
+    const placed = ([1, 2, 3, 4, 5] as const).flatMap((z) =>
+      theirs.zones[z].map(
+        (stack) => after.cards[stack.at(-1)?.cardId ?? -1]?.deckCardNumber,
+      ),
+    );
+    expect(placed).toEqual(["EBP05-034"]);
+    expect(
+      theirs.deck.some(
+        (c) => after.cards[c.cardId]?.deckCardNumber === "EBP05-034",
+      ),
+    ).toBe(false);
+  });
+
+  it("EBP05-037 10.8: +3,000 with another Destoroyah battle card in your zones", () => {
+    const { state, me } = setup();
+    const card = place(state, me, real("EBP05-037"), 1);
+    expect(getCounterPower(state, card)).toBe(5000);
+    place(state, me, destoroyahBattle(), 2);
+    expect(getCounterPower(state, card)).toBe(8000);
+  });
+
+  it("EBP05-057 10.5.2.2.1, 4.4.5.2: either destroys rank 4 or lower in a zone and its adjacent zones, or 1 Destoroyah battle card", () => {
+    const { state, me, opp } = setup(3);
+    opp.monsterPosition = 1;
+    // Zone 7's adjacent zones are 4, 6 and 8 (4.4.5.2).
+    place(state, opp, battleCard({ id: 975301, rank: 4 }), 7);
+    place(state, opp, battleCard({ id: 975302, rank: 3 }), 6);
+    place(state, opp, battleCard({ id: 975303, rank: 5 }), 8);
+    place(state, opp, battleCard({ id: 975304, rank: 2 }), 2);
+    let s = advanceToDecision(
+      activate(state, me, inHand(state, me, real("EBP05-057"))),
+    );
+    // Option 0 (a zone and its adjacent zones), then their zone 7.
+    s = advanceToDecision(choose(s, (id) => id === "0"));
+    s = choose(s, (id) => id.endsWith(":7"));
+    const left = settle(s);
+    expect(
+      Object.values(opponentOf(left, me).zones)
+        .flat()
+        .map((stack) => stack.at(-1)?.cardId)
+        .sort(),
+    ).toEqual([975303, 975304]);
+  });
+
+  it("EBP05-059 Q9, Q10, 10.3.4: on your opponent's turn, a Destoroyah battle card they make you discard from your hand may be played", () => {
+    const { state, me, opp } = opponentsTurn();
+    me.strategyZones[0].push({
+      card: inHand(state, me, real("EBP05-059")),
+      placedOnTurn: state.turn,
+    });
+    me.hand = [];
+    for (let i = 0; i < 4; i++) inHand(state, me, real("EBP05-037"));
+    // EBP01-079: their strategy card makes you discard down to 3.
+    const after = settle(
+      activate(state, opp, inHand(state, opp, real("EBP01-079"))),
+    );
+    const mine = self(after, me);
+    expect(mine.hand).toHaveLength(3);
+    expect(
+      Object.values(mine.zones)
+        .flat()
+        .map(
+          (stack) => after.cards[stack.at(-1)?.cardId ?? -1]?.deckCardNumber,
+        ),
+    ).toEqual(["EBP05-037"]);
+  });
+});
+
+describe("EBP05 batch 2: King Ghidorah and Godzilla", () => {
+  it("EBP05-014 5.8: on enter, a King Ghidorah card from your deck goes to your discard pile", () => {
+    const { state, me } = setup(2);
+    monster(
+      state,
+      me,
+      monsterCard(2, { traits: ["King Ghidorah"], colors: ["Green"] }),
+      2,
+    );
+    const kg = inHand(state, me, kgBattle(4, 975401));
+    me.hand.pop();
+    me.deck.push(kg);
+    const after = settle(
+      playMonster(state, me, inHand(state, me, real("EBP05-014"))),
+    );
+    expect(self(after, me).discard.map((c) => c.cardId)).toContain(975401);
+  });
+
+  it("EBP05-016 5.11.1, 4.4.5.2: on enter, a battle card with [revenge] from your discard pile is played into a zone adjacent to it", () => {
+    const { state, me } = setup(7);
+    monster(
+      state,
+      me,
+      monsterCard(3, { traits: ["King Ghidorah"], colors: ["Green"] }),
+      7,
+    );
+    inDiscard(state, me, real("EBP05-042"));
+    const after = settle(
+      playMonster(state, me, inHand(state, me, real("EBP05-016"))),
+    );
+    const zones = self(after, me).zones;
+    // Zone 7's adjacent zones are 4, 6 and 8.
+    const at = ([1, 2, 3, 4, 5, 6, 7, 8] as const).filter((z) =>
+      zones[z].some(
+        (s) =>
+          after.cards[s.at(-1)?.cardId ?? -1]?.deckCardNumber === "EBP05-042",
+      ),
+    );
+    expect(at).toHaveLength(1);
+    expect([4, 6, 8]).toContain(at[0]);
+  });
+
+  it("EBP05-009 3.2.3.1, 10.8: +5,000 threat in an odd zone, +5,000 total counter power in an even zone; on enter in zones 1-5, the opponent's rage -1", () => {
+    const at = (zone: 3 | 4 | 6) => {
+      const { state, me, opp } = setup(zone);
+      opp.rage = 2;
+      monster(state, me, godzilla(3, ["Blue"]), zone);
+      const after = settle(
+        playMonster(state, me, inHand(state, me, real("EBP05-009"))),
+      );
+      return {
+        threat: getThreat(after, me.id),
+        total: counterPowerOf(after, self(after, me)),
+        rage: opponentOf(after, me).rage,
+      };
+    };
+    const z3 = at(3);
+    const z4 = at(4);
+    const z6 = at(6);
+    expect(z3.threat - z4.threat).toBe(5000);
+    expect(z4.total - z3.total).toBe(5000);
+    expect([z3.rage, z4.rage, z6.rage]).toEqual([1, 1, 2]);
+  });
+
+  it("EBP05-026 and EBP05-029 5.16.1: without a [mothra] battle card in your zones they can't engage", () => {
+    for (const number of ["EBP05-026", "EBP05-029"]) {
+      const total = (mothra: boolean) => {
+        const { state, me } = setup();
+        place(state, me, real(number), 1);
+        if (mothra)
+          place(
+            state,
+            me,
+            battleCard({ traits: ["Mothra"], counterOrThreat: 0 }),
+            2,
+          );
+        return counterPowerOf(state, self(state, me));
+      };
+      expect(total(true) - total(false)).toBe(
+        real(number).counterOrThreat ?? 0,
+      );
+    }
+  });
+});
+
+describe("EBP05 batch 2: the other option", () => {
+  it("EBP05-057 10.5.2.2.1: the second option destroys 1 of the opponent's Destoroyah battle cards", () => {
+    const { state, me, opp } = setup(3);
+    opp.monsterPosition = 1;
+    place(
+      state,
+      opp,
+      battleCard({ id: 975311, rank: 8, traits: ["Destoroyah"] }),
+      7,
+    );
+    place(state, opp, battleCard({ id: 975312, rank: 2 }), 2);
+    let s = advanceToDecision(
+      activate(state, me, inHand(state, me, real("EBP05-057"))),
+    );
+    s = settle(choose(s, (id) => id === "1"));
+    expect(
+      Object.values(opponentOf(s, me).zones)
+        .flat()
+        .map((stack) => stack.at(-1)?.cardId),
+    ).toEqual([975312]);
+  });
+});
+
+describe("EBP05 batch 3", () => {
+  const minusZero = () =>
+    battleCard({ traits: ["Minus Zero"], colors: ["Green"], rank: 3 });
+
+  it("EBP05-004 5.13.1: on enter, with a [minus-zero] card in your discard pile, it advances to zone 5", () => {
+    const run = (withMinusZero: boolean) => {
+      const { state, me } = setup(2);
+      monster(state, me, godzilla(4), 2);
+      if (withMinusZero) inDiscard(state, me, minusZero());
+      const after = settle(
+        playMonster(state, me, inHand(state, me, real("EBP05-004"))),
+      );
+      return self(after, me).monsterPosition;
+    };
+    expect(run(true)).toBe(5);
+    expect(run(false)).toBe(2);
+  });
+
+  it("EBP05-015 Q4, 8.6.1.1: invading after discarding a [minus-zero] card, 1 of the opponent's rank 6 or lower battle cards is destroyed per zone advanced", () => {
+    const run = (paid: Card) => {
+      const { state, me, opp } = setup(1);
+      opp.monsterPosition = 8;
+      monster(state, me, real("EBP05-015"), 1);
+      place(state, opp, battleCard({ rank: 6 }), 3);
+      place(state, opp, battleCard({ rank: 5 }), 4);
+      place(state, opp, battleCard({ rank: 7 }), 6);
+      const after = settle(invade(state, me, inHand(state, me, paid)));
+      return Object.values(opponentOf(after, me).zones).flat().length;
+    };
+    // One zone: 1 destroyed. Two zones (an [invade-2] card): 2. Not [minus-zero]: none.
+    expect(run(battleCard({ traits: ["Minus Zero"], invadeZones: 1 }))).toBe(2);
+    expect(run(battleCard({ traits: ["Minus Zero"], invadeZones: 2 }))).toBe(1);
+    expect(run(battleCard({ invadeZones: 1 }))).toBe(3);
+  });
+
+  it("EBP05-017 Q4, 8.6.1.1: invading after discarding a [minus-zero] card, the opponent's rage -1 per zone advanced", () => {
+    const run = (paid: Card) => {
+      const { state, me, opp } = setup(1);
+      opp.rage = 3;
+      monster(state, me, real("EBP05-017"), 1);
+      const after = settle(invade(state, me, inHand(state, me, paid)));
+      return opponentOf(after, me).rage;
+    };
+    expect(run(battleCard({ traits: ["Minus Zero"], invadeZones: 2 }))).toBe(1);
+    expect(run(battleCard({ invadeZones: 2 }))).toBe(3);
+  });
+
+  it("EBP05-018 5.7.2: on enter, with 5 or more [minus-zero] cards in your discard pile, the opponent discards down to 2", () => {
+    const run = (count: number) => {
+      const { state, me, opp } = setup(4);
+      monster(
+        state,
+        me,
+        monsterCard(4, { traits: ["King Ghidorah"], colors: ["Green"] }),
+        4,
+      );
+      for (let i = 0; i < count; i++) inDiscard(state, me, minusZero());
+      const before = opp.hand.length;
+      const after = settle(
+        playMonster(state, me, inHand(state, me, real("EBP05-018"))),
+      );
+      return [before, opponentOf(after, me).hand.length];
+    };
+    expect(run(5)[1]).toBe(2);
+    const [before, after] = run(4);
+    expect(after).toBe(before);
+  });
+
+  it("EBP05-023 8.2.1, M2: your red Godzilla and Rodan battle cards in hand are played 1 rank lower", () => {
+    const playable = (larva: boolean, card: Card) => {
+      const { state, me, opp } = setup();
+      opp.monsterPosition = 4;
+      if (larva) place(state, me, real("EBP05-023"), 1);
+      return canPlay(state, me, inHand(state, me, card));
+    };
+    const redGodzilla = battleCard({
+      rank: 5,
+      traits: ["Godzilla"],
+      colors: ["Red"],
+    });
+    const blueGodzilla = battleCard({
+      rank: 5,
+      traits: ["Godzilla"],
+      colors: ["Blue"],
+    });
+    const redRodan = battleCard({
+      rank: 5,
+      traits: ["Rodan"],
+      colors: ["Red"],
+    });
+    expect(playable(false, redGodzilla)).toBe(false);
+    expect(playable(true, redGodzilla)).toBe(true);
+    expect(playable(true, redRodan)).toBe(true);
+    expect(playable(true, blueGodzilla)).toBe(false);
+  });
+
+  it("EBP05-032 12.2: on enter, with a Baby Godzilla, Little Godzilla or Godzilla Jr. battle card in your zones, the opponent's rage -1", () => {
+    const run = (withKid: boolean) => {
+      const { state, me, opp } = setup();
+      opp.rage = 2;
+      if (withKid)
+        place(state, me, battleCard({ traits: ["Little Godzilla"] }), 2);
+      const after = settle(
+        play(state, me, inHand(state, me, real("EBP05-032")), 1),
+      );
+      return opponentOf(after, me).rage;
+    };
+    expect(run(true)).toBe(1);
+    expect(run(false)).toBe(2);
+  });
+
+  it("EBP05-055 4.4.5.3.1, 5.12: destroys the opponent's battle cards in zones numbered up to your monster's zone", () => {
+    // Both monsters in zone 7: Dominate, so the rank 8 card is activated as rank 6.
+    const { state, me, opp } = setup(7);
+    opp.monsterPosition = 7;
+    for (const zone of [2, 5, 6, 8] as const)
+      place(state, opp, battleCard({ id: 975500 + zone }), zone);
+    const after = settle(
+      activate(state, me, inHand(state, me, real("EBP05-055"))),
+    );
+    expect(
+      Object.values(opponentOf(after, me).zones)
+        .flat()
+        .map((s) => s.at(-1)?.cardId),
+    ).toEqual([975508]);
+  });
+
+  it("EBP05-055 8.3.1, Dominate: rank 8, activated 2 ranks lower while your monster is level with or ahead of theirs", () => {
+    const can = (mine: 5 | 6, theirs: 6 | 7) => {
+      const { state, me, opp } = setup(mine);
+      opp.monsterPosition = theirs;
+      return canActivate(state, me, inHand(state, me, real("EBP05-055")));
+    };
+    // Zone 6, theirs in 6: Dominate, so rank 6 fits zone 6.
+    expect(can(6, 6)).toBe(true);
+    // Zone 6, theirs in 7: no Dominate, rank 8 doesn't fit.
+    expect(can(6, 7)).toBe(false);
+  });
+
+  it("EBP05-063 X, Q33: destroys 1 of the opponent's lowest ranked battle cards", () => {
+    const { state, me, opp } = setup(4);
+    opp.monsterPosition = 1;
+    place(state, opp, battleCard({ id: 975631, rank: 3 }), 2);
+    place(state, opp, battleCard({ id: 975632, rank: 2 }), 3);
+    place(state, opp, battleCard({ id: 975633, rank: 5 }), 4);
+    const after = settle(
+      activate(state, me, inHand(state, me, real("EBP05-063"))),
+    );
+    expect(
+      Object.values(opponentOf(after, me).zones)
+        .flat()
+        .map((s) => s.at(-1)?.cardId)
+        .sort(),
+    ).toEqual([975631, 975633]);
+  });
+
+  it("EBP05-064 Q10, C2: on placement, +2 rage if your monster invaded this turn; on your turn, +5,000 total counter power with a Ghidorah or King Ghidorah monster", () => {
+    const { state, me } = setup(5);
+    monster(state, me, monsterCard(2, { traits: ["King Ghidorah"] }), 5);
+    const card = inHand(state, me, real("EBP05-064"));
+    const invaded = settle(invade(state, me, invader(state, me)));
+    const before = self(invaded, me).rage;
+    const total = counterPowerOf(invaded, self(invaded, me));
+    const after = settle(activate(invaded, me, card));
+    expect(self(after, me).rage - before).toBe(2);
+    expect(counterPowerOf(after, self(after, me)) - total).toBe(5000);
+  });
+
+  it("EBP05-065 8.2.1, M3: on your opponent's turn, their battle cards in hand are 1 rank higher", () => {
+    const { state, me, opp } = opponentsTurn();
+    me.strategyZones[0].push({
+      card: inHand(state, me, real("EBP05-065")),
+      placedOnTurn: state.turn,
+    });
+    me.monsterPosition = 5;
+    // Their rank 5 battle card fits my monster's zone 5 (8.2.1) until it is rank 6.
+    const five = inHand(state, opp, battleCard({ rank: 5 }));
+    const four = inHand(state, opp, battleCard({ rank: 4 }));
+    expect(canPlay(state, opp, five)).toBe(false);
+    expect(canPlay(state, opp, four)).toBe(true);
+  });
+});
+
+describe("EBP05 batch 4", () => {
+  const cardsIn = (state: GameState, player: PlayerState) =>
+    Object.values(player.zones)
+      .flat()
+      .map((s) => state.cards[s.at(-1)?.cardId ?? -1]?.deckCardNumber);
+
+  it("EBP05-024 5.5, E3: whenever your Godzilla battle card is played, look at the top 3 of your deck", () => {
+    const { state, me } = setup();
+    place(state, me, real("EBP05-024"), 1);
+    for (let i = 0; i < 3; i++) onDeck(state, me, battleCard());
+    const card = inHand(
+      state,
+      me,
+      battleCard({ traits: ["Godzilla"], colors: ["Red"] }),
+    );
+    const s = advanceToDecision(play(state, me, card, 2));
+    expect(s.pendingChoice?.options[0]?.abilityId).toBe(
+      "EBP05-024#godzilla-look",
+    );
+  });
+
+  it("EBP05-025 3.2, 5.7.3: at the beginning of your counter phase you may mill 1; an [invade-2] card goes under it for +5,000", () => {
+    const run = (icon: 1 | 2) => {
+      const { state, me } = setup();
+      const card = place(state, me, real("EBP05-025"), 1);
+      onDeck(state, me, battleCard({ invadeZones: icon }));
+      const after = settleUntil(state, "7.4.3");
+      return {
+        under: (self(after, me).zones[1][0]?.length ?? 1) - 1,
+        counter: getCounterPower(after, card),
+      };
+    };
+    expect(run(2)).toEqual({ under: 1, counter: 8000 });
+    expect(run(1)).toEqual({ under: 0, counter: 3000 });
+  });
+
+  it("EBP05-033 12.6.1: Evolution rank 7, trait Godzilla Jr.", () => {
+    expect(getCardAbilities("EBP05-033").abilities).toContainEqual({
+      kind: "keyword",
+      keyword: { name: "evolution", rank: 7, trait: "Godzilla Jr." },
+    });
+  });
+
+  it("EBP05-036 Dominate, 10.8.1: +5,000 while Dominate is active; destroyed at the beginning of your end phase with 5,000 or more counter power", () => {
+    const run = (mine: 5 | 6) => {
+      const { state, me, opp } = setup(mine);
+      opp.monsterPosition = 6;
+      const card = place(state, me, real("EBP05-036"), 1);
+      const counter = getCounterPower(state, card);
+      const after = settleUntil(state, "7.5.1");
+      const end = settleUntil(after, "7.5.3");
+      return { counter, left: cardsIn(end, self(end, me)) };
+    };
+    // Dominate: 9,000, so it destroys itself in the end phase.
+    expect(run(6)).toEqual({ counter: 9000, left: [] });
+    expect(run(5)).toEqual({ counter: 4000, left: ["EBP05-036"] });
+  });
+
+  it("EBP05-038 10.3.4, T3: discarded from your hand by the opponent's effect while their monster is in zones 4-8, you may play it; +5,000 with a Baby Godzilla, Little Godzilla or Godzilla Jr. battle card in your discard pile", () => {
+    const { state, me, opp } = opponentsTurn();
+    me.hand = [];
+    for (let i = 0; i < 4; i++) inHand(state, me, real("EBP05-038"));
+    const after = settle(
+      activate(state, opp, inHand(state, opp, real("EBP01-079"))),
+    );
+    expect(cardsIn(after, self(after, me))).toEqual(["EBP05-038"]);
+    const { state: s2, me: me2 } = setup();
+    const card = place(s2, me2, real("EBP05-038"), 1);
+    expect(getCounterPower(s2, card)).toBe(4000);
+    inDiscard(s2, me2, battleCard({ traits: ["Baby Godzilla"] }));
+    expect(getCounterPower(s2, card)).toBe(9000);
+  });
+
+  it("EBP05-039 5.12, 10.8: on enter it destroys 1 of the opponent's strategy cards (all with a card under it); +5,000 while they have none", () => {
+    const { state, me, opp } = setup();
+    for (let i = 0; i < 2; i++)
+      opp.strategyZones[i]?.push({
+        card: inHand(state, opp, strategyCard()),
+        placedOnTurn: state.turn,
+      });
+    opp.hand.splice(-2);
+    const after = settle(
+      play(state, me, inHand(state, me, real("EBP05-039")), 1),
+    );
+    expect(opponentOf(after, me).strategyZones.flat()).toHaveLength(1);
+    const { state: s2, me: me2 } = setup();
+    const card = place(s2, me2, real("EBP05-039"), 1);
+    expect(getCounterPower(s2, card)).toBe(10000);
+  });
+
+  it("EBP05-047 3.2: +10,000 with 7 or more cards under your monster card", () => {
+    const { state, me } = setup();
+    const card = place(state, me, real("EBP05-047"), 1);
+    monster(state, me, godzilla(3), 6);
+    for (let i = 0; i < 6; i++)
+      me.invadingMonsterZone.unshift(inHand(state, me, monsterCard(1)));
+    me.hand.splice(-6);
+    expect(getCounterPower(state, card)).toBe(6000);
+    me.invadingMonsterZone.unshift(inHand(state, me, monsterCard(1)));
+    me.hand.pop();
+    expect(getCounterPower(state, card)).toBe(16000);
+  });
+
+  it("EBP05-050 10.8: +5,000 per Heat Ray in your strategy zones; with Dominate and 5 [minus-zero] cards in your discard pile, 2 ranks lower from your hand", () => {
+    const { state, me, opp } = setup(6);
+    opp.monsterPosition = 6;
+    const card = place(state, me, real("EBP05-050"), 1);
+    expect(getCounterPower(state, card)).toBe(10000);
+    me.strategyZones[0].push({
+      card: inHand(state, me, real("EBP05-066")),
+      placedOnTurn: state.turn,
+    });
+    me.hand.pop();
+    expect(getCounterPower(state, card)).toBe(15000);
+    const playable = (minusZero: number) => {
+      const { state: s, me: m, opp: o } = setup(6);
+      o.monsterPosition = 6;
+      for (let i = 0; i < minusZero; i++)
+        inDiscard(s, m, battleCard({ traits: ["Minus Zero"] }));
+      return canPlay(s, m, inHand(s, m, real("EBP05-050")));
+    };
+    expect(playable(5)).toBe(true);
+    expect(playable(4)).toBe(false);
+  });
+
+  it("EBP05-052 5.16.1, Q9: on your opponent's turn, with 2 or more of your battle cards in your zones, their rank 6 or lower battle cards don't engage", () => {
+    const run = (mine: number) => {
+      const { state, me, opp } = opponentsTurn();
+      me.strategyZones[0].push({
+        card: inHand(state, me, real("EBP05-052")),
+        placedOnTurn: state.turn,
+      });
+      me.hand.pop();
+      for (let i = 0; i < mine; i++)
+        place(state, me, battleCard(), (i + 1) as 1);
+      place(state, opp, battleCard({ rank: 6, counterOrThreat: 4000 }), 2);
+      place(state, opp, battleCard({ rank: 7, counterOrThreat: 3000 }), 3);
+      return counterPowerOf(state, opp);
+    };
+    expect(run(2)).toBe(3000);
+    expect(run(1)).toBe(7000);
+  });
+
+  it("EBP05-067 5.13.1: your opponent's monster advances to zone 8", () => {
+    const { state, me, opp } = setup(8);
+    opp.monsterPosition = 3;
+    const after = settle(
+      activate(state, me, inHand(state, me, real("EBP05-067"))),
+    );
+    expect(opponentOf(after, me).monsterPosition).toBe(8);
+  });
+});
+
+describe("EBP05 batch 5", () => {
+  const minusZero = (id?: number) =>
+    battleCard({
+      ...(id ? { id } : {}),
+      traits: ["Minus Zero"],
+      colors: ["Green"],
+    });
+  const cardsIn = (state: GameState, player: PlayerState) =>
+    Object.values(player.zones)
+      .flat()
+      .map((s) => state.cards[s.at(-1)?.cardId ?? -1]?.deckCardNumber);
+
+  it("EBP05-001 Dominate, 10.5.4.1: at the beginning of your end phase, after it invaded, you may pay 1 rage to advance the opponent's monster 1 zone", () => {
+    const run = (rage: number) => {
+      const { state, me, opp } = setup(4);
+      opp.monsterPosition = 4;
+      monster(state, me, real("EBP05-001"), 4);
+      me.rage = rage;
+      const invaded = settle(invade(state, me, invader(state, me)));
+      const end = settleUntil(invaded, "7.5.3");
+      return {
+        theirs: opponentOf(end, me).monsterPosition,
+        rage: self(end, me).rage,
+      };
+    };
+    expect(run(1)).toEqual({ theirs: 5, rage: 0 });
+    // No rage to pay: nothing happens.
+    expect(run(0).theirs).toBe(4);
+  });
+
+  it("EBP05-002 Q4, 5.10: invading into zone 6, a [minus-zero] card from the top 5 goes to your hand and the rest are shuffled back", () => {
+    const run = (from: 4 | 5) => {
+      const { state, me } = setup(from);
+      monster(state, me, real("EBP05-002"), from);
+      onDeck(state, me, minusZero(975201));
+      const after = settle(invade(state, me, invader(state, me)));
+      return self(after, me).hand.some((c) => c.cardId === 975201);
+    };
+    expect(run(5)).toBe(true);
+    // Into zone 5: no.
+    expect(run(4)).toBe(false);
+  });
+
+  it("EBP05-003 10.5.4, 5.10: on enter you may reveal as many cards as its zone number; with the reveal, an [invade-2] card goes to your hand and your battle cards are destroyed", () => {
+    const { state, me } = setup(3);
+    monster(state, me, godzilla(3), 3);
+    place(state, me, battleCard(), 1);
+    onDeck(state, me, battleCard({ id: 975202, invadeZones: 2 }));
+    const after = settle(
+      playMonster(state, me, inHand(state, me, real("EBP05-003"))),
+    );
+    expect(self(after, me).hand.some((c) => c.cardId === 975202)).toBe(true);
+    expect(cardsIn(after, self(after, me))).toEqual([]);
+  });
+
+  it("EBP05-003 12.4 (Awakening 6): +5,000 threat", () => {
+    const threat = (zone: 5 | 6) => {
+      const { state, me } = setup(zone);
+      monster(state, me, real("EBP05-003"), zone);
+      return getThreat(state, me.id);
+    };
+    expect(threat(6) - threat(5)).toBe(5000);
+  });
+
+  it("EBP05-006 12.5.1, 3.4: Burst II; at the beginning of your counter phase, with 2 or more rage, +1 rage", () => {
+    expect(getCardAbilities("EBP05-006").abilities).toContainEqual({
+      kind: "keyword",
+      keyword: { name: "burst", rank: 2 },
+    });
+    const run = (rage: number) => {
+      const { state, me } = setup();
+      monster(state, me, real("EBP05-006"), 6);
+      me.rage = rage;
+      return self(settleUntil(state, "7.4.3"), me).rage;
+    };
+    expect(run(2)).toBe(3);
+    expect(run(1)).toBe(1);
+  });
+
+  it("EBP05-007 Q9, T5: on your turn, advancing into an even-numbered zone draws 2 and discards 2", () => {
+    const run = (from: 1 | 2) => {
+      const { state, me } = setup(from);
+      monster(state, me, real("EBP05-007"), from);
+      const before = state.log.length;
+      const invaded = settle(invade(state, me, invader(state, me)));
+      return invaded.log
+        .slice(before)
+        .filter((e) => e.type === "draw" && e.player === me.id).length;
+    };
+    // Zone 1 to 2: even, 2 drawn. Zone 2 to 3: odd, none.
+    expect(run(1)).toBeGreaterThan(0);
+    expect(run(2)).toBe(0);
+  });
+
+  it("EBP05-008 5.11.1: on enter in an odd-numbered zone, a Baby or Little Godzilla battle card with [evolution] is played from your discard pile", () => {
+    const run = (zone: 2 | 3) => {
+      const { state, me } = setup(zone);
+      monster(state, me, godzilla(2, ["Blue"]), zone);
+      inDiscard(state, me, real("EBP05-033"));
+      const after = settle(
+        playMonster(state, me, inHand(state, me, real("EBP05-008"))),
+      );
+      return cardsIn(after, self(after, me));
+    };
+    expect(run(3)).toEqual(["EBP05-033"]);
+    expect(run(2)).toEqual([]);
+  });
+
+  it("EBP05-010 10.8: -30,000 threat in zones 6-8; in an odd zone your Baby, Little Godzilla and Godzilla Jr. battle cards adjacent to it get +5,000; on enter in an even zone, -1 opponent rage per blue battle card", () => {
+    const threat = (zone: 5 | 6) => {
+      const { state, me } = setup(zone);
+      monster(state, me, real("EBP05-010"), zone);
+      return getThreat(state, me.id);
+    };
+    expect(threat(5) - threat(6)).toBeGreaterThanOrEqual(30000);
+    const { state, me } = setup(7);
+    monster(state, me, real("EBP05-010"), 7);
+    const kid = place(
+      state,
+      me,
+      battleCard({ traits: ["Little Godzilla"] }),
+      6,
+    );
+    expect(getCounterPower(state, kid)).toBe(6000);
+    const run = (zone: 3 | 4) => {
+      const { state: s, me: m, opp } = setup(zone);
+      opp.rage = 3;
+      monster(s, m, godzilla(4, ["Blue"]), zone);
+      place(s, m, battleCard({ colors: ["Blue"] }), 1);
+      place(s, m, battleCard({ colors: ["Blue"] }), 2);
+      const after = settle(playMonster(s, m, inHand(s, m, real("EBP05-010"))));
+      return opponentOf(after, m).rage;
+    };
+    expect(run(4)).toBe(1);
+    expect(run(3)).toBe(3);
+  });
+
+  it("EBP05-043 12.7 (Revenge), Q2: destroyed by an effect, you may discard 1 to return another green [minus-zero] card from your discard pile", () => {
+    const { state, me } = setup(3);
+    monster(state, me, godzilla(2), 3);
+    place(state, me, real("EBP05-043"), 1);
+    inDiscard(state, me, minusZero(975203));
+    inHand(state, me, battleCard({ id: 975204 }));
+    const after = settle(
+      playMonster(state, me, inHand(state, me, real("ESD03-002"))),
+    );
+    const hand = self(after, me).hand.map((c) => c.cardId);
+    expect(hand).toContain(975203);
+    expect(
+      self(after, me).discard.map((c) => after.cards[c.cardId]?.deckCardNumber),
+    ).toContain("EBP05-043");
+  });
+
+  it("EBP05-051 5.7.3, 5.11.1: mills 1; a battle card of rank up to your monster's zone number is played", () => {
+    const run = (rank: number) => {
+      const { state, me } = setup(4);
+      onDeck(state, me, battleCard({ id: 975205, rank }));
+      const after = settle(
+        activate(state, me, inHand(state, me, real("EBP05-051"))),
+      );
+      return Object.values(self(after, me).zones)
+        .flat()
+        .map((s) => s.at(-1)?.cardId);
+    };
+    expect(run(4)).toEqual([975205]);
+    expect(run(5)).toEqual([]);
+  });
+
+  it("EBP05-056 4.4.5.4: destroys the opponent's battle cards in the column of the Rodan battle card you choose", () => {
+    const { state, me, opp } = setup(5);
+    opp.monsterPosition = 1;
+    // Our Rodan in zone 3: the opponent's zones 3 and 8 are in its column (as the Heat Ray test).
+    place(state, me, battleCard({ traits: ["Rodan"] }), 3);
+    place(state, opp, battleCard({ id: 975206 }), 3);
+    place(state, opp, battleCard({ id: 975207 }), 8);
+    place(state, opp, battleCard({ id: 975208 }), 4);
+    const after = settle(
+      activate(state, me, inHand(state, me, real("EBP05-056"))),
+    );
+    expect(
+      Object.values(opponentOf(after, me).zones)
+        .flat()
+        .map((s) => s.at(-1)?.cardId),
+    ).toEqual([975208]);
+  });
+});
+
+describe("EBP05 batch 6: [overlord] (official glossary, Dec 17, 2026)", () => {
+  it("glossary [overlord], 8.5.1: no monster card can be played onto an [overlord] invading monster, from the hand or by Burst", () => {
+    const { state, me } = setup(4);
+    monster(state, me, real("EBP05-019"), 4);
+    const same = inHand(
+      state,
+      me,
+      monsterCard(4, { traits: ["King Ghidorah"], colors: ["Green"] }),
+    );
+    expect(
+      getLegalActions(state, me.id).some(
+        (a) => a.type === "playMonster" && a.cardInstanceId === same.instanceId,
+      ),
+    ).toBe(false);
+    // The same card onto an ordinary rank IV King Ghidorah: allowed (8.5.1).
+    const { state: s2, me: m2 } = setup(4);
+    monster(s2, m2, monsterCard(4, { traits: ["King Ghidorah"] }), 4);
+    const other = inHand(
+      s2,
+      m2,
+      monsterCard(4, { traits: ["King Ghidorah"], colors: ["Green"] }),
+    );
+    expect(
+      getLegalActions(s2, m2.id).some(
+        (a) =>
+          a.type === "playMonster" && a.cardInstanceId === other.instanceId,
+      ),
+    ).toBe(true);
+  });
+
+  it("glossary [overlord]: the printed icon counts for a card without data yet (EBP05-005)", () => {
+    const { state, me } = setup(4);
+    monster(state, me, real("EBP05-005"), 4);
+    const same = inHand(state, me, monsterCard(4, { traits: ["Godzilla"] }));
+    expect(
+      getLegalActions(state, me.id).some(
+        (a) => a.type === "playMonster" && a.cardInstanceId === same.instanceId,
+      ),
+    ).toBe(false);
+  });
+
+  it("glossary [overlord] 1.3.2.2: an [overlord] card in hand can still pay for an invasion, which advances 0 zones", () => {
+    const { state, me } = setup(3);
+    const before = self(state, me).monsterPosition;
+    const after = settle(
+      invade(state, me, inHand(state, me, real("EBP05-005"))),
+    );
+    expect(self(after, me).monsterPosition).toBe(before);
+    expect(
+      self(after, me).discard.map((c) => after.cards[c.cardId]?.deckCardNumber),
+    ).toContain("EBP05-005");
+  });
+
+  it("EBP05-019 Q2, Q4: invading, you may put 3 [minus-zero] cards from your discard pile under it to destroy 3 opponent battle cards, mill 3 and play up to 3 King Ghidorah battle cards from your discard pile", () => {
+    const run = (minusZero: number) => {
+      const { state, me, opp } = setup(3);
+      opp.monsterPosition = 8;
+      monster(state, me, real("EBP05-019"), 3);
+      for (let i = 0; i < minusZero; i++)
+        inDiscard(state, me, battleCard({ traits: ["Minus Zero"] }));
+      inDiscard(state, me, kgBattle(3, 975901));
+      for (const zone of [1, 2, 3, 5] as const)
+        place(state, opp, battleCard(), zone);
+      const after = settle(invade(state, me, invader(state, me)));
+      return {
+        under: self(after, me).invadingMonsterZone.length - 1,
+        theirs: Object.values(opponentOf(after, me).zones).flat().length,
+        played: Object.values(self(after, me).zones)
+          .flat()
+          .some((s) => s.at(-1)?.cardId === 975901),
+      };
+    };
+    expect(run(3)).toEqual({ under: 3, theirs: 1, played: true });
+    // Only 2: the cost can't be paid, so nothing happens.
+    expect(run(2)).toEqual({ under: 0, theirs: 4, played: false });
+  });
+
+  it("EBP05-035 3.2, 10.5.4: on enter you may put an Operation Freezing Maser! from your hand under it; at the beginning of your counter phase you may discard it to reduce the opponent's rage by 3", () => {
+    const { state, me, opp } = setup();
+    opp.rage = 4;
+    inHand(state, me, real("EBP05-057"));
+    const played = settle(
+      play(state, me, inHand(state, me, real("EBP05-035")), 1),
+    );
+    expect(self(played, me).zones[1][0]).toHaveLength(2);
+    const counter = settleUntil(played, "7.4.3");
+    expect(opponentOf(counter, me).rage).toBe(1);
+    expect(self(counter, me).zones[1][0]).toHaveLength(1);
+  });
+
+  it("EBP05-048 8.2.1, 3.2.5: 2 ranks lower when played on top of your Godzilla or [minus-zero] battle card; +5,000 with a Godzilla battle card under it", () => {
+    const { state, me, opp } = setup(3);
+    opp.monsterPosition = 6;
+    place(state, me, battleCard({ id: 975902, traits: ["Godzilla"] }), 2);
+    const card = inHand(state, me, real("EBP05-048"));
+    const plays = getLegalActions(state, me.id).filter(
+      (a) => a.type === "playBattle" && a.cardInstanceId === card.instanceId,
+    );
+    // Rank 8: only the play on top (8 - 2 = 6) fits the opponent's monster in zone 6.
+    expect(plays.map((a) => a.type === "playBattle" && a.onTop)).toEqual([
+      true,
+    ]);
+    const after = settle(applyAction(state, plays[0]!));
+    const stack = self(after, me).zones[2][0];
+    expect(stack?.map((c) => c.cardId)).toEqual([975902, real("EBP05-048").id]);
+    expect(getCounterPower(after, stack!.at(-1)!)).toBe(14000);
+  });
+});

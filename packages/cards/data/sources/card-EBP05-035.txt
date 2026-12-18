@@ -1,0 +1,77 @@
+Card: EBP05-035 Super X3, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-035 (C): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1085
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1085
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-035ol.png
+  EBP05-035+ (P): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1086
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1086
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-035_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-035 official English text (verbatim, icons as on the card list):
+⁅出現時＠⁆ You may place 1 card named “Operation Freezing Maser!” from your hand under this card.
+At the beginning of your counter phase, if there is a card under this card, you may discard all of them. If you do, reduce your opponent's ⁅怒り＠⁆ by 3.
+As entered (icons mapped to our tokens):
+[enter] You may place 1 card named “Operation Freezing Maser!” from your hand under this card.
+At the beginning of your counter phase, if there is a card under this card, you may discard all of them. If you do, reduce your opponent's [rage] by 3.
+
+EBP05-035+ official English text (verbatim, icons as on the card list):
+⁅出現時＠⁆ You may place 1 card named "Operation Freezing Maser!" from your hand under this card.
+At the beginning of your counter phase, if there is a card under this card, you may discard all of them. If you do, reduce your opponent's ⁅怒り＠⁆ by 3.
+As entered (icons mapped to our tokens):
+[enter] You may place 1 card named "Operation Freezing Maser!" from your hand under this card.
+At the beginning of your counter phase, if there is a card under this card, you may discard all of them. If you do, reduce your opponent's [rage] by 3.
+
+Official card data (fields as served):
+{
+  "id": 1085,
+  "card_number": "EBP05-035",
+  "card_name": "Super X3",
+  "card_kind": "Battle",
+  "rare": "C",
+  "color": "Blue",
+  "grade": "⑤",
+  "treat_1": "4000",
+  "treat_2": "",
+  "quality_1": "《Super X》",
+  "quality_2": "《Weapon》",
+  "quality_3": "",
+  "text": "⁅出現時＠⁆ You may place 1 card named “Operation Freezing Maser!” from your hand under this card.\nAt the beginning of your counter phase, if there is a card under this card, you may discard all of them. If you do, reduce your opponent's ⁅怒り＠⁆ by 3.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-035ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Destoroyah(1995)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1086,
+  "card_number": "EBP05-035+",
+  "card_name": "Super X3",
+  "card_kind": "Battle",
+  "rare": "P",
+  "color": "Blue",
+  "grade": "⑤",
+  "treat_1": "4000",
+  "treat_2": "",
+  "quality_1": "《Super X》",
+  "quality_2": "《Weapon》",
+  "quality_3": "",
+  "text": "⁅出現時＠⁆ You may place 1 card named \"Operation Freezing Maser!\" from your hand under this card.\nAt the beginning of your counter phase, if there is a card under this card, you may discard all of them. If you do, reduce your opponent's ⁅怒り＠⁆ by 3.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-035_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Destoroyah(1995)",
+  "card_relation": "",
+  "note": ""
+}

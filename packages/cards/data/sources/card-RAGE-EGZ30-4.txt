@@ -1,0 +1,107 @@
+Card: RAGE-EGZ30-4 RAGE-EGZ30-4, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  RAGE-EGZ30-4 (rage): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1177
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1177
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ30-4ol.png
+  RAGE-EGZ30-4+ (RP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1178
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1178
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ30-4_2.png
+  RAGE-EGZ30-4++ (PP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1179
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1179
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/Rage-EGZ30-4_3.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+RAGE-EGZ30-4 official English text (verbatim, icons as on the card list):
+(none)
+As entered (icons mapped to our tokens):
+(none)
+
+RAGE-EGZ30-4+ official English text (verbatim, icons as on the card list):
+(none)
+As entered (icons mapped to our tokens):
+(none)
+
+RAGE-EGZ30-4++ official English text (verbatim, icons as on the card list):
+(none)
+As entered (icons mapped to our tokens):
+(none)
+
+Official card data (fields as served):
+{
+  "id": 1177,
+  "card_number": "Rage-EGZ30-4",
+  "card_name": "Rage-EGZ30-4",
+  "card_kind": "Rage",
+  "rare": "",
+  "color": "",
+  "grade": "",
+  "treat_1": "",
+  "treat_2": "",
+  "quality_1": "",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "",
+  "step_icon": "",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/Rage-EGZ30-4ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1178,
+  "card_number": "Rage-EGZ30-4+",
+  "card_name": "Rage-EGZ30-4+",
+  "card_kind": "Rage",
+  "rare": "RP",
+  "color": "",
+  "grade": "",
+  "treat_1": "",
+  "treat_2": "",
+  "quality_1": "",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "",
+  "step_icon": "",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/Rage-EGZ30-4_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1179,
+  "card_number": "Rage-EGZ30-4++",
+  "card_name": "Rage-EGZ30-4++",
+  "card_kind": "Rage",
+  "rare": "PP",
+  "color": "",
+  "grade": "",
+  "treat_1": "",
+  "treat_2": "",
+  "quality_1": "",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "",
+  "step_icon": "",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/Rage-EGZ30-4_3.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "",
+  "card_relation": "",
+  "note": ""
+}

@@ -40,6 +40,7 @@ export {
   advance,
   advanceToDecision,
   cloneState,
+  cloneStateGeneric,
   END_PHASE_HAND_SIZE,
   isAtPlayTiming,
   isWaiting,
@@ -78,7 +79,7 @@ export {
   type ClassroomTurn,
 } from "./record";
 export { canUndo, type UndoBoundary, undoBoundary, undoLast } from "./undo";
-export { isFreezeGuardOn, setFreezeGuard } from "./freeze";
+export { freezeShared, isFreezeGuardOn, setFreezeGuard } from "./freeze";
 export { normalizeSeed } from "./rng";
 export { reseedHidden } from "./reseed";
 export {

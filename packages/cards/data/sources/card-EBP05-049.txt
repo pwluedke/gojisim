@@ -1,0 +1,77 @@
+Card: EBP05-049 Mecha-King Ghidorah, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-049 (C): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1113
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1113
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-049ol.png
+  EBP05-049+ (P): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1114
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1114
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-049_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-049 official English text (verbatim, icons as on the card list):
+You can play this card from your hand with its rank reduced by 2 for each non-rank 23 ⁅《キングギドラ》＠⁆ card in your discard pile. (After being played, this card is rank 23.)
+⁅覚醒６＠⁆ This card gains +5000 counter power. (Active if your monster card is in zone 6 or beyond.)
+As entered (icons mapped to our tokens):
+You can play this card from your hand with its rank reduced by 2 for each non-rank 23 [king-ghidorah] card in your discard pile. (After being played, this card is rank 23.)
+[awakening-6] This card gains +5000 counter power. (Active if your monster card is in zone 6 or beyond.)
+
+EBP05-049+ official English text (verbatim, icons as on the card list):
+You can play this card from your hand with its rank reduced by 2 for each non-rank 23 ⁅《キングギドラ》＠⁆ card in your discard pile.
+⁅覚醒６＠⁆ This card gains +5000 counter power.
+As entered (icons mapped to our tokens):
+You can play this card from your hand with its rank reduced by 2 for each non-rank 23 [king-ghidorah] card in your discard pile.
+[awakening-6] This card gains +5000 counter power.
+
+Official card data (fields as served):
+{
+  "id": 1113,
+  "card_number": "EBP05-049",
+  "card_name": "Mecha-King Ghidorah",
+  "card_kind": "Battle",
+  "rare": "C",
+  "color": "Green",
+  "grade": "㉓",
+  "treat_1": "7000",
+  "treat_2": "+",
+  "quality_1": "《King Ghidorah》",
+  "quality_2": "《23rd century》",
+  "quality_3": "",
+  "text": "You can play this card from your hand with its rank reduced by 2 for each non-rank 23 ⁅《キングギドラ》＠⁆ card in your discard pile. (After being played, this card is rank 23.)\n⁅覚醒６＠⁆ This card gains +5000 counter power. (Active if your monster card is in zone 6 or beyond.)",
+  "step_icon": "2",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-049ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. King Ghidorah(1991)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1114,
+  "card_number": "EBP05-049+",
+  "card_name": "Mecha-King Ghidorah",
+  "card_kind": "Battle",
+  "rare": "P",
+  "color": "Green",
+  "grade": "㉓",
+  "treat_1": "7000",
+  "treat_2": "+",
+  "quality_1": "《King Ghidorah》",
+  "quality_2": "《23rd century》",
+  "quality_3": "",
+  "text": "You can play this card from your hand with its rank reduced by 2 for each non-rank 23 ⁅《キングギドラ》＠⁆ card in your discard pile.\n⁅覚醒６＠⁆ This card gains +5000 counter power.",
+  "step_icon": "2",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-049_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. King Ghidorah(1991)",
+  "card_relation": "",
+  "note": ""
+}

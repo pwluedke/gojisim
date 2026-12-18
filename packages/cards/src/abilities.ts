@@ -3,6 +3,7 @@ import ebp01 from "../data/abilities/EBP01.json";
 import ebp02 from "../data/abilities/EBP02.json";
 import ebp03 from "../data/abilities/EBP03.json";
 import ebp04 from "../data/abilities/EBP04.json";
+import ebp05 from "../data/abilities/EBP05.json";
 import esc01 from "../data/abilities/ESC01.json";
 import fc01 from "../data/abilities/FC01.json";
 import esd01 from "../data/abilities/ESD01.json";
@@ -133,7 +134,15 @@ export const SelectorSchema = z.strictObject({
   rank: z
     .strictObject({
       op: OpSchema,
-      value: z.union([z.number().int(), ValueRefSchema]),
+      /** A number, a bound card's value, or a zone number (EBP05-045: "equal to the number of
+       * the zone this card occupies"). */
+      value: z.union([
+        z.number().int(),
+        ValueRefSchema,
+        z.strictObject({ zoneOf: z.enum(["this", "yourMonster"]) }),
+      ]),
+      /** Compare the printed ("original") rank, not the modified one (EBP05-045, 10.8.1). */
+      printed: z.literal(true).optional(),
     })
     .optional(),
   zones: ZoneSetSchema.optional(),
@@ -181,7 +190,8 @@ const AmountReadSchema = z.union([
    * The number of the zone this card occupies (ESD03-004, ESD05-001): its zone on the field, or
    * the zone its master's monster occupies for an invading monster card (3.2.3.1).
    */
-  z.strictObject({ zoneOf: z.literal("this") }),
+  /** EBP05-061: "the number of the zone your monster card occupies" (`yourMonster`). */
+  z.strictObject({ zoneOf: z.enum(["this", "yourMonster"]) }),
   /** Per zone of a player's with no card, not counting the zone their monster occupies. */
   z.strictObject({
     unoccupiedZonesOf: PlayerRefSchema,
@@ -1253,6 +1263,11 @@ export const KeywordAbilitySchema = z.discriminatedUnion("name", [
     name: z.literal("buddy"),
     traits: z.array(z.string().min(1)).min(1).optional(),
   }),
+  /**
+   * [overlord] (official glossary, Dec 17, 2026): "no further monster cards can be played as your
+   * invading monster" while this card is it. The printed icon counts for cards without data.
+   */
+  z.strictObject({ name: z.literal("overlord") }),
   z.strictObject({
     name: z.literal("resonance"),
     colors: z.array(z.enum(["Red", "Blue", "Green", "White"])).min(2),
@@ -1439,6 +1454,7 @@ export const ABILITY_FILES: Record<string, unknown> = {
   FC01: fc01,
   PR: pr,
   ESD05: esd05,
+  EBP05: ebp05,
 };
 
 let loaded: Map<string, CardAbilities> | null = null;
@@ -1482,11 +1498,17 @@ export function registerAbilities(raw: unknown): number {
 
 /** A card's abilities by `deckCardNumber`. A card with no entry is `manual` with no abilities. */
 export function getCardAbilities(deckCardNumber: string): CardAbilities {
-  return (
-    loadAbilities().get(deckCardNumber) ?? {
-      deckCardNumber,
-      status: "manual",
-      abilities: [],
-    }
-  );
+  const map = loadAbilities();
+  const found = map.get(deckCardNumber);
+  if (found) return found;
+  // A card with no ability entry: one empty entry per number (the search asks for it often).
+  let empty = manualEntries.get(deckCardNumber);
+  if (!empty) {
+    empty = { deckCardNumber, status: "manual", abilities: [] };
+    manualEntries.set(deckCardNumber, empty);
+  }
+  return empty;
 }
+
+/** The empty entries `getCardAbilities` hands out for cards with no ability entry, by number. */
+const manualEntries = new Map<string, CardAbilities>();

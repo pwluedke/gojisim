@@ -9,6 +9,7 @@ import {
   loadAbilities,
   TOKENS,
 } from "../src";
+import { ABILITIES_PENDING } from "../src/abilitiesPending";
 import { getAllCards } from "../src/allCards";
 import { CardSchema } from "../src/schema";
 import { MANUAL_TEST_CARD } from "../src/testDecks";
@@ -71,9 +72,12 @@ describe("ability data (format.md)", () => {
       (n) => getCardAbilities(n).status !== "implemented",
     );
     // Dec 4, 2026: ESD03–ESD05's cards came in as data first, then their abilities (#579 and
-    // this PR); none is left for players to resolve by hand.
-    expect(notDone).toEqual([]);
-    expect(withText.size).toBe(394 + 18);
+    // this PR); none is left for players to resolve by hand. Dec 17, 2026: Set 5 (EBP05) came in
+    // as data only; its cards are listed as pending (not playable) until their entries land.
+    expect(notDone.filter((n) => !ABILITIES_PENDING.has(n))).toEqual([]);
+    expect(notDone.sort()).toEqual([...ABILITIES_PENDING].sort());
+    // Dec 18: Set 5 batches 1 to 6, 53 EBP05 cards implemented.
+    expect(withText.size - ABILITIES_PENDING.size).toBe(394 + 18 + 53);
     expect(
       getAllCards().every((c) => c.type !== "Rage" || c.text.trim() === ""),
     ).toBe(true);

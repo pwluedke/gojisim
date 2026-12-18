@@ -138,7 +138,16 @@ export const NO_FILTER: CardFilter = {
 export const setOf = (entry: PoolEntry) =>
   entry.deckCardNumber.split("-")[0] ?? "";
 
-/** The entries every filter accepts (they combine; an empty filter accepts everything). */
+/**
+ * Sets hidden until someone ticks them in the Set filter (spoilers): with no set ticked, their
+ * cards aren't listed. Ticking one shows it, and `?set=EBP05` shares that view.
+ */
+export const SPOILER_SETS: readonly string[] = ["EBP05"];
+
+/**
+ * The entries every filter accepts (they combine; an empty filter accepts everything except the
+ * spoiler sets' cards).
+ */
 export function applyFilter(
   pool: readonly PoolEntry[],
   f: CardFilter,
@@ -153,6 +162,7 @@ export function applyFilter(
     const c = e.card;
     if (words.some((w) => !e.search.includes(w))) return false;
     if (f.sets.length > 0 && !f.sets.includes(setOf(e))) return false;
+    if (f.sets.length === 0 && SPOILER_SETS.includes(setOf(e))) return false;
     if (
       f.colors.length > 0 &&
       !c.colors.some((color) => f.colors.includes(color))

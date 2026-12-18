@@ -1,0 +1,73 @@
+Card: EBP05-061 King Ghidorah Emerges, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-061 (C): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1138
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1138
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-061ol.png
+  EBP05-061+ (SP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1139
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1139
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-061_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-061 official English text (verbatim, icons as on the card list):
+Play 1 ⁅《キングギドラ》＠⁆ battle card from your discard pile whose rank is equal to or lower than the number of the zone your monster card occupies.
+As entered (icons mapped to our tokens):
+Play 1 [king-ghidorah] battle card from your discard pile whose rank is equal to or lower than the number of the zone your monster card occupies.
+
+EBP05-061+ official English text (verbatim, icons as on the card list):
+Play 1 ⁅《キングギドラ》＠⁆ battle card from your discard pile whose rank is equal to or lower than the number of the zone your monster card occupies.
+As entered (icons mapped to our tokens):
+Play 1 [king-ghidorah] battle card from your discard pile whose rank is equal to or lower than the number of the zone your monster card occupies.
+
+Official card data (fields as served):
+{
+  "id": 1138,
+  "card_number": "EBP05-061",
+  "card_name": "King Ghidorah Emerges",
+  "card_kind": "Strategy",
+  "rare": "C",
+  "color": "Green",
+  "grade": "3",
+  "treat_1": "",
+  "treat_2": "",
+  "quality_1": "《Fest》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "Play 1 ⁅《キングギドラ》＠⁆ battle card from your discard pile whose rank is equal to or lower than the number of the zone your monster card occupies.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-061ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Fest Godzilla 4 Operation Jet Jaguar (2023)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1139,
+  "card_number": "EBP05-061+",
+  "card_name": "King Ghidorah Emerges",
+  "card_kind": "Strategy",
+  "rare": "SP",
+  "color": "Green",
+  "grade": "3",
+  "treat_1": "",
+  "treat_2": "",
+  "quality_1": "《Fest》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "Play 1 ⁅《キングギドラ》＠⁆ battle card from your discard pile whose rank is equal to or lower than the number of the zone your monster card occupies.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-061_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Fest Godzilla 4 Operation Jet Jaguar (2023)",
+  "card_relation": "",
+  "note": ""
+}

@@ -1,0 +1,73 @@
+Card: EBP05-059 Relentless Menace, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-059 (C): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1134
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1134
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-059ol.png
+  EBP05-059+ (P): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1135
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1135
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-059_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-059 official English text (verbatim, icons as on the card list):
+⁅相手のターン中＠⁆ When you discard a ⁅《デストロイア》＠⁆ battle card from your hand by your opponent's effect, you may play it. (Rank can be ignored.)
+As entered (icons mapped to our tokens):
+[opponent-turn] When you discard a [destoroyah] battle card from your hand by your opponent's effect, you may play it. (Rank can be ignored.)
+
+EBP05-059+ official English text (verbatim, icons as on the card list):
+⁅相手のターン中＠⁆ When you discard a ⁅《デストロイア》＠⁆ battle card from your hand by your opponent's effect, you may play it.
+As entered (icons mapped to our tokens):
+[opponent-turn] When you discard a [destoroyah] battle card from your hand by your opponent's effect, you may play it.
+
+Official card data (fields as served):
+{
+  "id": 1134,
+  "card_number": "EBP05-059",
+  "card_name": "Relentless Menace",
+  "card_kind": "Strategy",
+  "rare": "C",
+  "color": "Blue",
+  "grade": "5",
+  "treat_1": "",
+  "treat_2": "",
+  "quality_1": "",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "⁅相手のターン中＠⁆ When you discard a ⁅《デストロイア》＠⁆ battle card from your hand by your opponent's effect, you may play it. (Rank can be ignored.)",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-059ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Destoroyah(1995)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1135,
+  "card_number": "EBP05-059+",
+  "card_name": "Relentless Menace",
+  "card_kind": "Strategy",
+  "rare": "P",
+  "color": "Blue",
+  "grade": "5",
+  "treat_1": "",
+  "treat_2": "",
+  "quality_1": "",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "⁅相手のターン中＠⁆ When you discard a ⁅《デストロイア》＠⁆ battle card from your hand by your opponent's effect, you may play it.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-059_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Destoroyah(1995)",
+  "card_relation": "",
+  "note": ""
+}

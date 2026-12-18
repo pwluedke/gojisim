@@ -1,0 +1,73 @@
+Card: EBP05-032 Rodan (1993), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-032 (C): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1079
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1079
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-032ol.png
+  EBP05-032+ (P): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1080
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1080
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-032_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-032 official English text (verbatim, icons as on the card list):
+⁅出現時＠⁆ If there is a ⁅《ベビーゴジラ》＠⁆, ⁅《リトルゴジラ》＠⁆, or ⁅《ゴジラジュニア》＠⁆ battle card in your zones, reduce your opponent's ⁅怒り＠⁆ by 1.
+As entered (icons mapped to our tokens):
+[enter] If there is a [baby-godzilla], [little-godzilla], or [godzilla-junior] battle card in your zones, reduce your opponent's [rage] by 1.
+
+EBP05-032+ official English text (verbatim, icons as on the card list):
+⁅出現時＠⁆ If there is a ⁅《ベビーゴジラ》＠⁆, ⁅《リトルゴジラ》＠⁆, or ⁅《ゴジラジュニア》＠⁆ battle card in your zones, reduce your opponent's ⁅怒り＠⁆ by 1.
+As entered (icons mapped to our tokens):
+[enter] If there is a [baby-godzilla], [little-godzilla], or [godzilla-junior] battle card in your zones, reduce your opponent's [rage] by 1.
+
+Official card data (fields as served):
+{
+  "id": 1079,
+  "card_number": "EBP05-032",
+  "card_name": "Rodan(1993)",
+  "card_kind": "Battle",
+  "rare": "C",
+  "color": "Blue",
+  "grade": "③",
+  "treat_1": "2000",
+  "treat_2": "",
+  "quality_1": "《Rodan》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "⁅出現時＠⁆ If there is a ⁅《ベビーゴジラ》＠⁆, ⁅《リトルゴジラ》＠⁆, or ⁅《ゴジラジュニア》＠⁆ battle card in your zones, reduce your opponent's ⁅怒り＠⁆ by 1.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-032ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Mechagodzilla Ⅱ(1993)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1080,
+  "card_number": "EBP05-032+",
+  "card_name": "Rodan(1993)",
+  "card_kind": "Battle",
+  "rare": "P",
+  "color": "Blue",
+  "grade": "③",
+  "treat_1": "2000",
+  "treat_2": "",
+  "quality_1": "《Rodan》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "⁅出現時＠⁆ If there is a ⁅《ベビーゴジラ》＠⁆, ⁅《リトルゴジラ》＠⁆, or ⁅《ゴジラジュニア》＠⁆ battle card in your zones, reduce your opponent's ⁅怒り＠⁆ by 1.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-032_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Mechagodzilla Ⅱ(1993)",
+  "card_relation": "",
+  "note": ""
+}

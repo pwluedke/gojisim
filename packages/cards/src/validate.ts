@@ -1,4 +1,5 @@
 import { getCardAbilities } from "./abilities";
+import { isAbilitiesPending } from "./abilitiesPending";
 import { getCardTraits } from "./errata";
 import { getNotYetLegal } from "./releaseDates";
 import { getChoiceRestrictions, getRestriction } from "./restrictions";
@@ -264,6 +265,34 @@ export function validateDeck(deck: Deck, asOf: Date): DeckValidation {
         "Release date",
         `${number} isn't tournament-legal until ${legalFrom}`,
         [`${nameOf(number)}: tournament-legal from ${longDate(legalFrom)}`],
+      );
+  }
+
+  // [overlord] (official glossary, Dec 17, 2026): "can only be put in your monster deck". The
+  // keyword in its data, or the printed icon for a card without data yet.
+  const overlord = (card: Card) =>
+    getCardAbilities(card.deckCardNumber).abilities.some(
+      (a) => a.kind === "keyword" && a.keyword.name === "overlord",
+    ) || card.text.toLowerCase().includes("[overlord]");
+  const misplaced = mainDeck.filter(overlord);
+  if (misplaced.length > 0)
+    fail(
+      "Overlord",
+      `[overlord] cards can only be in the monster deck: ${unique(misplaced).map(label).join(", ")}`,
+      unique(misplaced).map(
+        (c) => `${named(c)}: [overlord], monster deck only`,
+      ),
+    );
+
+  // Cards whose abilities aren't in the game yet (a new set, before its ability entries).
+  for (const number of copies.keys()) {
+    if (isAbilitiesPending(number))
+      fail(
+        "Not playable yet",
+        `${number} has no ability data yet, so the game can't play it`,
+        [
+          `${nameOf(number)}: can't be played yet (its abilities aren't in the game)`,
+        ],
       );
   }
 

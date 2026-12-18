@@ -120,6 +120,7 @@ import wranglerTagOut from "./wranglerTagOut";
 import wranglerV21 from "./wranglerV21";
 import wranglerV22 from "./wranglerV22";
 import wranglerV23 from "./wranglerV23";
+import zeroInvade from "./zeroInvade";
 
 export const SWITCHES = [
   activeInvading,
@@ -242,4 +243,5 @@ export const SWITCHES = [
   wranglerV21,
   wranglerV22,
   wranglerV23,
+  zeroInvade,
 ] as const;

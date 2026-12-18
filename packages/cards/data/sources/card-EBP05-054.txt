@@ -1,0 +1,73 @@
+Card: EBP05-054 Gaze of Godzilla, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-054 (R): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1124
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1124
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-054ol.png
+  EBP05-054+ (SP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1125
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1125
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-054_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-054 official English text (verbatim, icons as on the card list):
+Each player returns all the cards in their hand to their deck and shuffles. Then, your opponent draws cards until they have 3 cards in their hand.
+As entered (icons mapped to our tokens):
+Each player returns all the cards in their hand to their deck and shuffles. Then, your opponent draws cards until they have 3 cards in their hand.
+
+EBP05-054+ official English text (verbatim, icons as on the card list):
+Each player returns all the cards in their hand to their deck and shuffles. Then, your opponent draws cards until they have 3 cards in their hand.
+As entered (icons mapped to our tokens):
+Each player returns all the cards in their hand to their deck and shuffles. Then, your opponent draws cards until they have 3 cards in their hand.
+
+Official card data (fields as served):
+{
+  "id": 1124,
+  "card_number": "EBP05-054",
+  "card_name": "Gaze of Godzilla",
+  "card_kind": "Strategy",
+  "rare": "R",
+  "color": "Red",
+  "grade": "5",
+  "treat_1": "",
+  "treat_2": "",
+  "quality_1": "《MINUS ZERO》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "Each player returns all the cards in their hand to their deck and shuffles. Then, your opponent draws cards until they have 3 cards in their hand.",
+  "step_icon": "2",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-054ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1125,
+  "card_number": "EBP05-054+",
+  "card_name": "Gaze of Godzilla",
+  "card_kind": "Strategy",
+  "rare": "SP",
+  "color": "Red",
+  "grade": "5",
+  "treat_1": "",
+  "treat_2": "",
+  "quality_1": "《MINUS ZERO》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "Each player returns all the cards in their hand to their deck and shuffles. Then, your opponent draws cards until they have 3 cards in their hand.",
+  "step_icon": "2",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-054_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}

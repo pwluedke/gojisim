@@ -1,0 +1,73 @@
+Card: EBP05-014 King Ghidorah (2026), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-014 (R): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1042
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1042
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-014ol.png
+  EBP05-014+ (P): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1043
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1043
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-014_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-014 official English text (verbatim, icons as on the card list):
+⁅出現時＠⁆ Search your deck for up to 1 ⁅《キングギドラ》＠⁆ card, send it to your discard pile, then shuffle your deck.
+As entered (icons mapped to our tokens):
+[enter] Search your deck for up to 1 [king-ghidorah] card, send it to your discard pile, then shuffle your deck.
+
+EBP05-014+ official English text (verbatim, icons as on the card list):
+⁅出現時＠⁆ Search your deck for up to 1 ⁅《キングギドラ》＠⁆ card, send it to your discard pile, then shuffle your deck.
+As entered (icons mapped to our tokens):
+[enter] Search your deck for up to 1 [king-ghidorah] card, send it to your discard pile, then shuffle your deck.
+
+Official card data (fields as served):
+{
+  "id": 1042,
+  "card_number": "EBP05-014",
+  "card_name": "King Ghidorah(2026)",
+  "card_kind": "Monster",
+  "rare": "R",
+  "color": "Green",
+  "grade": "Ⅱ",
+  "treat_1": "14000",
+  "treat_2": "",
+  "quality_1": "《King Ghidorah》",
+  "quality_2": "《MINUS ZERO》",
+  "quality_3": "",
+  "text": "⁅出現時＠⁆ Search your deck for up to 1 ⁅《キングギドラ》＠⁆ card, send it to your discard pile, then shuffle your deck.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-014ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1043,
+  "card_number": "EBP05-014+",
+  "card_name": "King Ghidorah(2026)",
+  "card_kind": "Monster",
+  "rare": "P",
+  "color": "Green",
+  "grade": "Ⅱ",
+  "treat_1": "14000",
+  "treat_2": "",
+  "quality_1": "《King Ghidorah》",
+  "quality_2": "《MINUS ZERO》",
+  "quality_3": "",
+  "text": "⁅出現時＠⁆ Search your deck for up to 1 ⁅《キングギドラ》＠⁆ card, send it to your discard pile, then shuffle your deck.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-014_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}

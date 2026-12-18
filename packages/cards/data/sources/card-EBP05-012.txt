@@ -1,0 +1,77 @@
+Card: EBP05-012 Destoroyah Perfect Form, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-012 (R): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1038
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1038
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-012ol.png
+  EBP05-012+ (SP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1039
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1039
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-012_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-012 official English text (verbatim, icons as on the card list):
+This card does not advance by your opponent's effects.
+For each strategy card you have in play, this card gains +5000 threat level.
+As entered (icons mapped to our tokens):
+This card does not advance by your opponent's effects.
+For each strategy card you have in play, this card gains +5000 threat level.
+
+EBP05-012+ official English text (verbatim, icons as on the card list):
+This card does not advance by your opponent's effects.
+For each strategy card you have in play, this card gains +5000 threat level.
+As entered (icons mapped to our tokens):
+This card does not advance by your opponent's effects.
+For each strategy card you have in play, this card gains +5000 threat level.
+
+Official card data (fields as served):
+{
+  "id": 1038,
+  "card_number": "EBP05-012",
+  "card_name": "Destoroyah Perfect Form",
+  "card_kind": "Monster",
+  "rare": "R",
+  "color": "Blue",
+  "grade": "Ⅳ",
+  "treat_1": "34000",
+  "treat_2": "+",
+  "quality_1": "《Destoroyah》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "This card does not advance by your opponent's effects.\nFor each strategy card you have in play, this card gains +5000 threat level.",
+  "step_icon": "2",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-012ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Destoroyah(1995)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1039,
+  "card_number": "EBP05-012+",
+  "card_name": "Destoroyah Perfect Form",
+  "card_kind": "Monster",
+  "rare": "SP",
+  "color": "Blue",
+  "grade": "Ⅳ",
+  "treat_1": "34000",
+  "treat_2": "+",
+  "quality_1": "《Destoroyah》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "This card does not advance by your opponent's effects.\nFor each strategy card you have in play, this card gains +5000 threat level.",
+  "step_icon": "2",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-012_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "Godzilla vs. Destoroyah(1995)",
+  "card_relation": "",
+  "note": ""
+}

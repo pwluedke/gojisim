@@ -44,7 +44,7 @@ import {
   evaluate,
   type Weights,
 } from "./evaluate";
-import { deadKeys } from "./prune";
+import { deadKeys, zeroInvadeKeys } from "./prune";
 import {
   type CardRulesOptions,
   cardRulesDead,
@@ -364,6 +364,16 @@ export function passOverride(
   return best;
 }
 
+/** Every search's iterations so far in this process, for the bot tools' logs (a running total). */
+let totalIterations = 0;
+/**
+ * The searches (iterations) run so far in this process; read-only. A caller takes the difference
+ * across a decision, which counts 0 for a decision with no search.
+ */
+export function searchIterationsTotal(): number {
+  return totalIterations;
+}
+
 /**
  * The root actions the Monster X plan favors, by key: the moves it doesn't argue against, while it
  * argues against some and leaves a move that isn't conceding. `version` 2 is v2, 1 is v1.
@@ -627,6 +637,12 @@ export function search(input: BotInput, settings: IsmctsSettings) {
         dead = deadKeys(first, input.legalActions, me, (a) =>
           actionKey(first, a),
         );
+      // Monarch, Dec 17: an invasion that only throws a card away (1.3.2.2), at every level.
+      if (Number(settings.zeroInvade) > 0)
+        for (const key of zeroInvadeKeys(first, input.legalActions, me, (a) =>
+          actionKey(first, a),
+        ))
+          dead.add(key);
       if (settings.rules > 0) {
         const verdict = applyRules(
           first,
@@ -1379,6 +1395,7 @@ function decideUntraced(input: BotInput): Decision {
     };
   }
   const result = search(input, settings);
+  totalIterations += result.iterations;
   const { root, rootKeys, avoid } = result;
   // An avoided action has no visits of its own; its key's visits go to a copy that isn't.
   const visits = rootKeys.map((key, i) =>

@@ -1,0 +1,73 @@
+Card: EBP05-066 Heat Ray, entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-066 (C): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1149
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1149
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-066ol.png
+  EBP05-066+ (SP): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1150
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1150
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-066_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-066 official English text (verbatim, icons as on the card list):
+⁅破壊＠⁆ all of your opponent's battle cards in the same column as your monster card. If you ⁅破壊＠⁆ 2 cards this way, increase your monster card's ⁅怒り＠⁆ by 1.
+As entered (icons mapped to our tokens):
+[destroy] all of your opponent's battle cards in the same column as your monster card. If you [destroy] 2 cards this way, increase your monster card's [rage] by 1.
+
+EBP05-066+ official English text (verbatim, icons as on the card list):
+⁅破壊＠⁆ all of your opponent's battle cards in the same column as your monster card. If you ⁅破壊＠⁆ 2 cards this way, increase your monster card's ⁅怒り＠⁆ by 1.
+As entered (icons mapped to our tokens):
+[destroy] all of your opponent's battle cards in the same column as your monster card. If you [destroy] 2 cards this way, increase your monster card's [rage] by 1.
+
+Official card data (fields as served):
+{
+  "id": 1149,
+  "card_number": "EBP05-066",
+  "card_name": "Heat Ray",
+  "card_kind": "Strategy",
+  "rare": "C",
+  "color": "White",
+  "grade": "2",
+  "treat_1": "",
+  "treat_2": "",
+  "quality_1": "《MINUS ZERO》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "⁅破壊＠⁆ all of your opponent's battle cards in the same column as your monster card. If you ⁅破壊＠⁆ 2 cards this way, increase your monster card's ⁅怒り＠⁆ by 1.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-066ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1150,
+  "card_number": "EBP05-066+",
+  "card_name": "Heat Ray",
+  "card_kind": "Strategy",
+  "rare": "SP",
+  "color": "White",
+  "grade": "2",
+  "treat_1": "",
+  "treat_2": "",
+  "quality_1": "《MINUS ZERO》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "⁅破壊＠⁆ all of your opponent's battle cards in the same column as your monster card. If you ⁅破壊＠⁆ 2 cards this way, increase your monster card's ⁅怒り＠⁆ by 1.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-066_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}

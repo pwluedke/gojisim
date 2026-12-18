@@ -925,3 +925,28 @@ type Selector = { /* … */ notBound?: string[] };  // not a card bound under th
 - **ESD03-008** ("each player chooses 1 battle card … and [destroy] all other battle cards. First, you declare …") is `chooseCards` for you, then for the opponent, then a `destroy` of every battle card `notBound` to either, all at once.
 - **ESD03-004** ("Reveal … equal to the number of the zone this card occupies. Add up to 1 … then return the rest to your deck and shuffle") is `revealTop` with `count: { zoneOf: "this" }` and `rest: "shuffleIntoDeck"`: the cards not taken go back into the deck, hidden again, and the deck is shuffled (5.3).
 - **ESD03-006**'s "your opponent's rank Ⅰ monster card's [rage]" is read as a condition: only while their monster card is rank I.
+
+### EBP05 batch 1 (Dec 18, 2026): zone numbers in amounts and rank filters, printed rank
+
+```ts
+type AmountRead = /* … */ | { zoneOf: "this" | "yourMonster" };  // "the zone your monster card occupies" (EBP05-061)
+type Selector = { /* … */
+  rank?: { op: Op; value: number | ValueRef | { zoneOf: "this" | "yourMonster" };
+           printed?: true };  // "original rank": the printed rank, before 10.8.1's other layers (EBP05-045)
+};
+```
+
+- **EBP05-061** ("whose rank is equal to or lower than the number of the zone your monster card occupies") reads the zone number when the play's filter is checked.
+- **EBP05-045**'s lock is `cannotPlay` (Q32) on the opponent's hand strategy cards whose printed rank equals this card's zone number, during their turn while they have no strategy card in play.
+- **EBP05-066** counts the cards its destroy bound (`boundCount`), which are only those actually destroyed: EBP05-030 sent to the bottom of its deck instead (10.9) isn't one of them.
+
+### EBP05 batches 2–6 (Dec 18, 2026): [overlord], cards from under a stack
+
+```ts
+type KeywordAbility = /* … */ | { name: "overlord" };  // official glossary: no further monster card is played as your invading monster
+// sendToDiscard (and any effect that moves cards) can take a card from under another card: area "under" (EBP05-035).
+```
+
+- **[overlord]** (EBP05-005, -019), from the official glossary until the Comprehensive Rules add it. While an [overlord] card is the invading monster, no monster card is played onto it: neither the 8.5 hand plays (rank, Burst or a card's own rule) nor an effect's `playMonster`. A deck with an [overlord] card in its main deck fails "Overlord" ("can only be put in your monster deck"). The printed icon counts for a card without data yet. Its missing invasion icon only means that, in a hand, it pays for an invasion that advances 0 zones (1.3.2.2).
+- A counter needs no Overlord rule: the next monster is one rank higher (5.15.1.2), and Overlord cards are rank IV.
+- The bot's deck guess draws [overlord] cards only for the monster deck.

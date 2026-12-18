@@ -1,3 +1,4 @@
+import { freezeShared } from "./freeze";
 import {
   getTokenCard,
   type Ability,
@@ -509,11 +510,15 @@ export function selectAmong(
     // C4: "non-red" (EBP04-039).
     if (selector.notColors?.some((c) => data.colors.includes(c))) return false;
     if (selector.rank) {
-      const rank = getRank(state, card);
+      // EBP05-045: "original rank" is the printed one (10.8.1's first layer).
+      const rank = selector.rank.printed ? data.rank : getRank(state, card);
+      const v = selector.rank.value;
       const value =
-        typeof selector.rank.value === "number"
-          ? selector.rank.value
-          : boundValue(ctx, selector.rank.value);
+        typeof v === "number"
+          ? v
+          : "zoneOf" in v
+            ? amountOf(ctx, v)
+            : boundValue(ctx, v);
       if (rank === null || !compare(rank, selector.rank.op, value))
         return false;
     }
@@ -682,7 +687,10 @@ export function amountOf(ctx: Context, amount: Amount): number {
           isPlayer(amount.invasionAdvancesThisTurn, e.player, ctx.master),
       )
       .reduce((total, e) => total + Number(e.payload["advances"] ?? 0), 0);
-  if ("zoneOf" in amount) return zoneOfSource(ctx) ?? 0;
+  if ("zoneOf" in amount)
+    return amount.zoneOf === "yourMonster"
+      ? (getPlayer(ctx.state, ctx.master).monsterPosition ?? 0)
+      : (zoneOfSource(ctx) ?? 0);
   if ("unoccupiedZonesOf" in amount)
     return (
       sum(
@@ -1190,9 +1198,8 @@ export function dataTriggers(
 ): Extract<Ability, { kind: "triggered" }>[] {
   const data = abilitiesOf(state, source);
   if (data.status === "manual") return [];
-  return withKeywords(data.abilities).filter(
-    (a): a is Extract<Ability, { kind: "triggered" }> =>
-      a.kind === "triggered" &&
+  return triggeredOf(data.abilities).filter(
+    (a) =>
       // Outside the field only abilities that say so are active (10.3.4, T3).
       (area === "field" || (a.activeIn?.includes(area) ?? false)) &&
       triggerMatches(state, a.trigger, event, source, master) &&
@@ -1296,10 +1303,9 @@ function findAbility(
       getCardAbilities(card.deckCardNumber));
   const found =
     data &&
-    [
-      ...withKeywords(data.abilities),
-      ...delayedAbilitiesOf(data.abilities),
-    ].find((a) => "id" in a && a.id === id);
+    [...keywordsOf(data.abilities), ...delayedAbilitiesOf(data.abilities)].find(
+      (a) => "id" in a && a.id === id,
+    );
   // A replacement that needs a choice runs its `instead` effects as a resolution (E21,
   // EBP04-010): the same stages, with no trigger, cost or "use this ability?" of its own.
   const ability =
@@ -1327,6 +1333,39 @@ function findAbility(
  * whose `evolve` effect searches by this card's rank and trait. Burst is handled by the play
  * action and a timed trigger (12.5).
  */
+/**
+ * `withKeywords` for a card's ability data, built once per data array (the data never changes;
+ * the search asks on every event). Under the freeze guard the result is deep-frozen.
+ */
+const keywordCache = new WeakMap<Ability[], Ability[]>();
+export function keywordsOf(abilities: Ability[]): Ability[] {
+  let found = keywordCache.get(abilities);
+  if (!found) {
+    found = freezeShared(withKeywords(abilities));
+    keywordCache.set(abilities, found);
+  }
+  return found;
+}
+
+/** The triggered abilities of `keywordsOf`, in order, built once per data array. */
+const triggeredCache = new WeakMap<
+  Ability[],
+  Extract<Ability, { kind: "triggered" }>[]
+>();
+function triggeredOf(
+  abilities: Ability[],
+): Extract<Ability, { kind: "triggered" }>[] {
+  let found = triggeredCache.get(abilities);
+  if (!found) {
+    found = keywordsOf(abilities).filter(
+      (a): a is Extract<Ability, { kind: "triggered" }> =>
+        a.kind === "triggered",
+    );
+    triggeredCache.set(abilities, found);
+  }
+  return found;
+}
+
 export function withKeywords(abilities: Ability[]): Ability[] {
   return abilities.flatMap((ability): Ability[] => {
     // Revenge (12.7.2, T2): a trigger checked from the discard pile once the card is there.
@@ -2178,7 +2217,7 @@ function pickDestroyTargets(
   }
 }
 
-/** Takes a card out of a hand, deck, discard pile or monster deck. */
+/** Takes a card out of a hand, deck, discard pile, monster deck, strategy zone or a stack. */
 function takeCard(found: Located): CardInstance {
   const { player, area, card } = found;
   // A strategy card leaves its strategy zone (E21: placed under a card instead of discarded).
@@ -2193,6 +2232,22 @@ function takeCard(found: Located): CardInstance {
         (p) => p.card.instanceId !== card.instanceId,
       ) ?? [];
     return card;
+  }
+  // A card under another card (3.2): out of its stack, in a zone or under the invading monster
+  // (EBP05-035: "discard all of them"). The top card stays where it is.
+  if (area === "under") {
+    const stacks = [
+      player.invadingMonsterZone,
+      ...ZONE_NUMBERS.flatMap((z) => player.zones[z]),
+    ];
+    for (const stack of stacks) {
+      const index = stack.findIndex((c) => c.instanceId === card.instanceId);
+      if (index >= 0 && index < stack.length - 1) {
+        stack.splice(index, 1);
+        return card;
+      }
+    }
+    throw new Error(`Card ${card.instanceId} is not under a card`);
   }
   const list =
     area === "hand"
@@ -3559,7 +3614,8 @@ function perform(state: GameState, effect: Effect): Outcome {
       // its zone (4.7.2); [enter] fires; it isn't the 8.5 action, so it doesn't use it up.
       const me = getPlayer(state, ctx.master);
       const top = topOf(me.invadingMonsterZone);
-      if (!top) return "done";
+      // [overlord] (glossary): no monster card is played onto it, by an effect either.
+      if (!top || hasKeyword(state, top, "overlord")) return "done";
       const rank = getRank(state, top);
       const traits = getCardTraits(cardOf(state, top));
       const candidates = select(ctx, {
@@ -3612,7 +3668,7 @@ function perform(state: GameState, effect: Effect): Outcome {
           abilityId,
         });
         const number = cardOf(state, found.card).deckCardNumber;
-        for (const ability of withKeywords(data.abilities))
+        for (const ability of keywordsOf(data.abilities))
           if (
             ability.kind === "triggered" &&
             ability.trigger.on === "enter" &&

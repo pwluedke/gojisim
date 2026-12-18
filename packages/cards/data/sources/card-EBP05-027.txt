@@ -1,0 +1,73 @@
+Card: EBP05-027 Godzilla (2026), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-027 (C): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1069
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1069
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-027ol.png
+  EBP05-027+ (P): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1070
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1070
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-027_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-027 official English text (verbatim, icons as on the card list):
+⁅出現時＠⁆ If your monster card invaded this turn, increase your monster card's ⁅怒り＠⁆ by 1.
+As entered (icons mapped to our tokens):
+[enter] If your monster card invaded this turn, increase your monster card's [rage] by 1.
+
+EBP05-027+ official English text (verbatim, icons as on the card list):
+⁅出現時＠⁆ If your monster card invaded this turn, increase your monster card's ⁅怒り＠⁆ by 1.
+As entered (icons mapped to our tokens):
+[enter] If your monster card invaded this turn, increase your monster card's [rage] by 1.
+
+Official card data (fields as served):
+{
+  "id": 1069,
+  "card_number": "EBP05-027",
+  "card_name": "Godzilla(2026)",
+  "card_kind": "Battle",
+  "rare": "C",
+  "color": "Red",
+  "grade": "⑤",
+  "treat_1": "3000",
+  "treat_2": "",
+  "quality_1": "《Godzilla》",
+  "quality_2": "《MINUS ZERO》",
+  "quality_3": "",
+  "text": "⁅出現時＠⁆ If your monster card invaded this turn, increase your monster card's ⁅怒り＠⁆ by 1.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-027ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1070,
+  "card_number": "EBP05-027+",
+  "card_name": "Godzilla(2026)",
+  "card_kind": "Battle",
+  "rare": "P",
+  "color": "Red",
+  "grade": "⑤",
+  "treat_1": "3000",
+  "treat_2": "",
+  "quality_1": "《Godzilla》",
+  "quality_2": "《MINUS ZERO》",
+  "quality_3": "",
+  "text": "⁅出現時＠⁆ If your monster card invaded this turn, increase your monster card's ⁅怒り＠⁆ by 1.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-027_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ZERO(2026)",
+  "card_relation": "",
+  "note": ""
+}

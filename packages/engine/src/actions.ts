@@ -7,6 +7,7 @@ import {
   hasAbilityData,
   invasionCostReplacement,
   costPlays,
+  hasKeyword,
   monsterRulePlay,
   onTopPlays,
   playRuleOf,
@@ -72,6 +73,8 @@ function monsterPlay(
   const active = activeMonster(state, player);
   const data = cardOf(state, card);
   if (!top || !active || data.type !== "Monster") return null;
+  // [overlord] (glossary): no monster card is played onto it, by any of the 8.5 plays.
+  if (hasKeyword(state, top, "overlord")) return null;
   const activeTraits = new Set(traitsOf(state, top));
   if (traitsOf(state, card).some((trait) => activeTraits.has(trait))) {
     if (data.rank === active.rank) return "normal";

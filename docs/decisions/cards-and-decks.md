@@ -130,3 +130,11 @@ Accepted by Monarch in the deck tags review (PR #226).
 847. The bots tool's top-tier set is the decks tagged Meta in `local-decks/decks.txt`. A tagged file gives its Meta decks; a file with no tags at all gives every deck. `local-decks/meta.txt` stays the default while `decks.txt` doesn't exist.
 848. A deck spec whose file or name is gone resolves through a `# was: <file>#<name>` line in `decks.txt` (paths compared relative to the repo). A spec whose old file still has the deck reads that file, as before.
 849. Decisions 422 and 425 (a deck's folder from its name; file decks hiding browser decks) no longer apply: names are flat, and there are no file decks in the app.
+
+Accepted by Monarch in the Set 5 review (PR #690).
+
+899. New sets that godzillatcgdb.com doesn't list yet come from the official card list's JSON (`/manage/card-list-user/list?title=<set>` and `/detail/?id=`), politely, as manual cards. Official icons map to our tokens; an icon with no token gets a new kebab-case token named after its official English name.
+900. A reprint whose card number we already have isn't added again; its new-set art waits for godzillatcgdb.
+901. `data/abilities-pending.json` lists the deck cards whose abilities aren't in the game. A deck holding one fails "Not playable yet", and the bot's deck guess leaves them out. The list must equal the deck cards with no implemented entry (tested).
+902. `SPOILER_SETS` (EBP05) are hidden in the Deckbuilder while no set is ticked; ticking one shows it, and the URL carries it.
+903. A second art under the same official number is an `(Alt)` print of the first, like EBP01-073+ (Alt).

@@ -280,13 +280,13 @@ Card rule 21: don't play a battle card into the next two zones your own monster 
 
 ### `passOverrideHold2001`
 
-Default 1 · built · from #682
+Default 0 · measured · from #682
 
 After the search: if the bot's pick sits on a move the Wrangler plan's hold on Godzilla (2001) (kept out of rage while their GAM can reset rage) argued against, and that move's search value beats the pick's by 0.10 or more with 30 visits or more, the bot plays it instead. The plan's head start for the other moves stays (the Wrangler plan needs it, #681). From the misplay study 2 (g13-vs-g14/game-11 --at 93: pass -0.67 vs the 2001's rage discard -0.51).
 
 ### `passOverrideLine1`
 
-Default 1 · built · from #682
+Default 0 · measured · from #682
 
 After the search: if the bot's pick sits on a move the Wrangler plan's Line 1 (it doesn't race: it argues against an invasion that doesn't win) argued against, and that move's search value beats the pick's by 0.10 or more with 30 visits or more, the bot plays it instead. The plan's head start for the other moves stays (the Wrangler plan needs it, #681). From the misplay study 2 (g08-vs-g09/game-0 --at 116: pass -0.20 vs invade -0.02).
 
@@ -727,6 +727,12 @@ Version 2.2 of the Wrangler plan: when you have no battle card in hand, dig (pla
 Default 1 · built · from Nov 15
 
 Version 2.3 of the Wrangler plan (from a tester's review of the Wrangler play guide): discard every monster card except Godzilla (2004) for rage; a push needs the counter that same turn; and against Monster X, dig until you have 2 battle cards in hand. 0 uses version 2.2.
+
+### `zeroInvade`
+
+Default 1 · built · from Monarch, Dec 17 (Set 5)
+
+At the root, at every level, an invasion paid with a card with no invasion icon (an [overlord] monster card back in hand) is left out when it does nothing else: it advances 0 zones (1.3.2.2) and only discards the card. It stays when it triggers anything, or when it's the only move besides conceding.
 
 ## Adding a switch
 

@@ -1,0 +1,77 @@
+Card: EBP05-006 Godzilla (2023), entered by hand (godzillatcgdb.com doesn't list it yet).
+Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
+  EBP05-006 (C): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1026
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1026
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-006ol.png
+  EBP05-006+ (P): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1027
+    Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1027
+    Image: https://en.godzilla-cardgame.com/wordpress/wp-content/images/cardlist/EBP05/EBP05-006_2.png
+Released: Booster Set #5 "Overlord Zero" (EBP05), Dec 18, 2026.
+
+EBP05-006 official English text (verbatim, icons as on the card list):
+⁅強襲Ⅱ＠⁆ (You can play this card from rank II. If you do, send this card to your discard pile at the beginning of that turn's end phase.)
+At the beginning of your counter phase, if this card has 2 or more ⁅怒り＠⁆, increase this card's ⁅怒り＠⁆ by 1.
+As entered (icons mapped to our tokens):
+[burst-2] (You can play this card from rank II. If you do, send this card to your discard pile at the beginning of that turn's end phase.)
+At the beginning of your counter phase, if this card has 2 or more [rage], increase this card's [rage] by 1.
+
+EBP05-006+ official English text (verbatim, icons as on the card list):
+⁅強襲Ⅱ＠⁆
+At the beginning of your counter phase, if this card has 2 or more ⁅怒り＠⁆, increase this card's ⁅怒り＠⁆ by 1.
+As entered (icons mapped to our tokens):
+[burst-2]
+At the beginning of your counter phase, if this card has 2 or more [rage], increase this card's [rage] by 1.
+
+Official card data (fields as served):
+{
+  "id": 1026,
+  "card_number": "EBP05-006",
+  "card_name": "Godzilla(2023)",
+  "card_kind": "Monster",
+  "rare": "C",
+  "color": "Red",
+  "grade": "Ⅲ",
+  "treat_1": "22000",
+  "treat_2": "",
+  "quality_1": "《Godzilla》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "⁅強襲Ⅱ＠⁆ (You can play this card from rank II. If you do, send this card to your discard pile at the beginning of that turn's end phase.)\nAt the beginning of your counter phase, if this card has 2 or more ⁅怒り＠⁆, increase this card's ⁅怒り＠⁆ by 1.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-006ol.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ONE(2023)",
+  "card_relation": "",
+  "note": ""
+}
+{
+  "id": 1027,
+  "card_number": "EBP05-006+",
+  "card_name": "Godzilla(2023)",
+  "card_kind": "Monster",
+  "rare": "P",
+  "color": "Red",
+  "grade": "Ⅲ",
+  "treat_1": "22000",
+  "treat_2": "",
+  "quality_1": "《Godzilla》",
+  "quality_2": "",
+  "quality_3": "",
+  "text": "⁅強襲Ⅱ＠⁆\nAt the beginning of your counter phase, if this card has 2 or more ⁅怒り＠⁆, increase this card's ⁅怒り＠⁆ by 1.",
+  "step_icon": "1",
+  "term_1": "",
+  "term_2": "",
+  "term_3": "",
+  "term_4": "",
+  "picture": "EBP05/EBP05-006_2.png",
+  "expansion": "EBP05",
+  "expansion_name": "Booster Set #5 \"Overlord Zero\"",
+  "copyright": "GODZILLA MINUS ONE(2023)",
+  "card_relation": "",
+  "note": ""
+}
