@@ -846,3 +846,190 @@ describe("EBP05 batch 4", () => {
     expect(opponentOf(after, me).monsterPosition).toBe(8);
   });
 });
+
+describe("EBP05 batch 5", () => {
+  const minusZero = (id?: number) =>
+    battleCard({
+      ...(id ? { id } : {}),
+      traits: ["Minus Zero"],
+      colors: ["Green"],
+    });
+  const cardsIn = (state: GameState, player: PlayerState) =>
+    Object.values(player.zones)
+      .flat()
+      .map((s) => state.cards[s.at(-1)?.cardId ?? -1]?.deckCardNumber);
+
+  it("EBP05-001 Dominate, 10.5.4.1: at the beginning of your end phase, after it invaded, you may pay 1 rage to advance the opponent's monster 1 zone", () => {
+    const run = (rage: number) => {
+      const { state, me, opp } = setup(4);
+      opp.monsterPosition = 4;
+      monster(state, me, real("EBP05-001"), 4);
+      me.rage = rage;
+      const invaded = settle(invade(state, me, invader(state, me)));
+      const end = settleUntil(invaded, "7.5.3");
+      return {
+        theirs: opponentOf(end, me).monsterPosition,
+        rage: self(end, me).rage,
+      };
+    };
+    expect(run(1)).toEqual({ theirs: 5, rage: 0 });
+    // No rage to pay: nothing happens.
+    expect(run(0).theirs).toBe(4);
+  });
+
+  it("EBP05-002 Q4, 5.10: invading into zone 6, a [minus-zero] card from the top 5 goes to your hand and the rest are shuffled back", () => {
+    const run = (from: 4 | 5) => {
+      const { state, me } = setup(from);
+      monster(state, me, real("EBP05-002"), from);
+      onDeck(state, me, minusZero(975201));
+      const after = settle(invade(state, me, invader(state, me)));
+      return self(after, me).hand.some((c) => c.cardId === 975201);
+    };
+    expect(run(5)).toBe(true);
+    // Into zone 5: no.
+    expect(run(4)).toBe(false);
+  });
+
+  it("EBP05-003 10.5.4, 5.10: on enter you may reveal as many cards as its zone number; with the reveal, an [invade-2] card goes to your hand and your battle cards are destroyed", () => {
+    const { state, me } = setup(3);
+    monster(state, me, godzilla(3), 3);
+    place(state, me, battleCard(), 1);
+    onDeck(state, me, battleCard({ id: 975202, invadeZones: 2 }));
+    const after = settle(
+      playMonster(state, me, inHand(state, me, real("EBP05-003"))),
+    );
+    expect(self(after, me).hand.some((c) => c.cardId === 975202)).toBe(true);
+    expect(cardsIn(after, self(after, me))).toEqual([]);
+  });
+
+  it("EBP05-003 12.4 (Awakening 6): +5,000 threat", () => {
+    const threat = (zone: 5 | 6) => {
+      const { state, me } = setup(zone);
+      monster(state, me, real("EBP05-003"), zone);
+      return getThreat(state, me.id);
+    };
+    expect(threat(6) - threat(5)).toBe(5000);
+  });
+
+  it("EBP05-006 12.5.1, 3.4: Burst II; at the beginning of your counter phase, with 2 or more rage, +1 rage", () => {
+    expect(getCardAbilities("EBP05-006").abilities).toContainEqual({
+      kind: "keyword",
+      keyword: { name: "burst", rank: 2 },
+    });
+    const run = (rage: number) => {
+      const { state, me } = setup();
+      monster(state, me, real("EBP05-006"), 6);
+      me.rage = rage;
+      return self(settleUntil(state, "7.4.3"), me).rage;
+    };
+    expect(run(2)).toBe(3);
+    expect(run(1)).toBe(1);
+  });
+
+  it("EBP05-007 Q9, T5: on your turn, advancing into an even-numbered zone draws 2 and discards 2", () => {
+    const run = (from: 1 | 2) => {
+      const { state, me } = setup(from);
+      monster(state, me, real("EBP05-007"), from);
+      const before = state.log.length;
+      const invaded = settle(invade(state, me, invader(state, me)));
+      return invaded.log
+        .slice(before)
+        .filter((e) => e.type === "draw" && e.player === me.id).length;
+    };
+    // Zone 1 to 2: even, 2 drawn. Zone 2 to 3: odd, none.
+    expect(run(1)).toBeGreaterThan(0);
+    expect(run(2)).toBe(0);
+  });
+
+  it("EBP05-008 5.11.1: on enter in an odd-numbered zone, a Baby or Little Godzilla battle card with [evolution] is played from your discard pile", () => {
+    const run = (zone: 2 | 3) => {
+      const { state, me } = setup(zone);
+      monster(state, me, godzilla(2, ["Blue"]), zone);
+      inDiscard(state, me, real("EBP05-033"));
+      const after = settle(
+        playMonster(state, me, inHand(state, me, real("EBP05-008"))),
+      );
+      return cardsIn(after, self(after, me));
+    };
+    expect(run(3)).toEqual(["EBP05-033"]);
+    expect(run(2)).toEqual([]);
+  });
+
+  it("EBP05-010 10.8: -30,000 threat in zones 6-8; in an odd zone your Baby, Little Godzilla and Godzilla Jr. battle cards adjacent to it get +5,000; on enter in an even zone, -1 opponent rage per blue battle card", () => {
+    const threat = (zone: 5 | 6) => {
+      const { state, me } = setup(zone);
+      monster(state, me, real("EBP05-010"), zone);
+      return getThreat(state, me.id);
+    };
+    expect(threat(5) - threat(6)).toBeGreaterThanOrEqual(30000);
+    const { state, me } = setup(7);
+    monster(state, me, real("EBP05-010"), 7);
+    const kid = place(
+      state,
+      me,
+      battleCard({ traits: ["Little Godzilla"] }),
+      6,
+    );
+    expect(getCounterPower(state, kid)).toBe(6000);
+    const run = (zone: 3 | 4) => {
+      const { state: s, me: m, opp } = setup(zone);
+      opp.rage = 3;
+      monster(s, m, godzilla(4, ["Blue"]), zone);
+      place(s, m, battleCard({ colors: ["Blue"] }), 1);
+      place(s, m, battleCard({ colors: ["Blue"] }), 2);
+      const after = settle(playMonster(s, m, inHand(s, m, real("EBP05-010"))));
+      return opponentOf(after, m).rage;
+    };
+    expect(run(4)).toBe(1);
+    expect(run(3)).toBe(3);
+  });
+
+  it("EBP05-043 12.7 (Revenge), Q2: destroyed by an effect, you may discard 1 to return another green [minus-zero] card from your discard pile", () => {
+    const { state, me } = setup(3);
+    monster(state, me, godzilla(2), 3);
+    place(state, me, real("EBP05-043"), 1);
+    inDiscard(state, me, minusZero(975203));
+    inHand(state, me, battleCard({ id: 975204 }));
+    const after = settle(
+      playMonster(state, me, inHand(state, me, real("ESD03-002"))),
+    );
+    const hand = self(after, me).hand.map((c) => c.cardId);
+    expect(hand).toContain(975203);
+    expect(
+      self(after, me).discard.map((c) => after.cards[c.cardId]?.deckCardNumber),
+    ).toContain("EBP05-043");
+  });
+
+  it("EBP05-051 5.7.3, 5.11.1: mills 1; a battle card of rank up to your monster's zone number is played", () => {
+    const run = (rank: number) => {
+      const { state, me } = setup(4);
+      onDeck(state, me, battleCard({ id: 975205, rank }));
+      const after = settle(
+        activate(state, me, inHand(state, me, real("EBP05-051"))),
+      );
+      return Object.values(self(after, me).zones)
+        .flat()
+        .map((s) => s.at(-1)?.cardId);
+    };
+    expect(run(4)).toEqual([975205]);
+    expect(run(5)).toEqual([]);
+  });
+
+  it("EBP05-056 4.4.5.4: destroys the opponent's battle cards in the column of the Rodan battle card you choose", () => {
+    const { state, me, opp } = setup(5);
+    opp.monsterPosition = 1;
+    // Our Rodan in zone 3: the opponent's zones 3 and 8 are in its column (as the Heat Ray test).
+    place(state, me, battleCard({ traits: ["Rodan"] }), 3);
+    place(state, opp, battleCard({ id: 975206 }), 3);
+    place(state, opp, battleCard({ id: 975207 }), 8);
+    place(state, opp, battleCard({ id: 975208 }), 4);
+    const after = settle(
+      activate(state, me, inHand(state, me, real("EBP05-056"))),
+    );
+    expect(
+      Object.values(opponentOf(after, me).zones)
+        .flat()
+        .map((s) => s.at(-1)?.cardId),
+    ).toEqual([975208]);
+  });
+});
