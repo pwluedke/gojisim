@@ -2249,15 +2249,28 @@ function fizzlingStrategies(
  * Rule 23: plays on top of your own battle card while an empty zone off your path is legal. With
  * `token` (rule 23b), when no such zone is, plays on top of it while a play over your own token is.
  */
-/** Rule 22b: a strategy whose abilities are all one-shot (no continuous one keeps it working). */
+/**
+ * Rule 22b: a strategy whose abilities are all one-shot (no continuous one keeps it working). With
+ * `lasting` (`lastingTriggers`, Dec 18), a triggered ability that fires later, not on being placed
+ * (a phase, a card played, rage changing, leaving the zone: Crystal Prison EBP05-058), keeps it
+ * working too.
+ */
 function oneShotStrategy(
   card: GameState["cards"][number] | undefined,
+  lasting = false,
 ): boolean {
   if (card?.type !== "Strategy") return false;
   const abilities = getCardAbilities(card.deckCardNumber).abilities;
   return (
     abilities.length > 0 &&
-    abilities.every((a) => (a as unknown as Json)["kind"] !== "continuous")
+    abilities.every((a) => (a as unknown as Json)["kind"] !== "continuous") &&
+    !(
+      lasting &&
+      abilities.some(
+        (a) =>
+          a.kind === "triggered" && a.trigger.on !== "placedInStrategyZone",
+      )
+    )
   );
 }
 
@@ -2294,6 +2307,7 @@ function idleStrategies(
   state: GameState,
   actions: readonly Action[],
   me: PlayerId,
+  lasting = false,
 ): Action[] {
   if (state.pendingChoice || state.turnPlayer !== me) return [];
   const player = state.players.find((p) => p.id === me);
@@ -2309,7 +2323,7 @@ function idleStrategies(
     if (a.type !== "activateStrategy") return false;
     const c = player.hand.find((h) => h.instanceId === a.cardInstanceId);
     const card = c ? state.cards[c.cardId] : undefined;
-    if (!c || !oneShotStrategy(card)) return false;
+    if (!c || !oneShotStrategy(card, lasting)) return false;
     // The exception: a spare copy may go as the turn's hand-cycling play.
     if (player.hand.filter((h) => h.cardId === c.cardId).length >= 2)
       return false;
@@ -2844,7 +2858,12 @@ export function cardRulesDead(
   if (options.targetAll !== false)
     add(
       "card rule 22b",
-      idleStrategies(state, actions, me).filter((a) => !fuel(a)),
+      idleStrategies(
+        state,
+        actions,
+        me,
+        options.lastingTriggers !== false,
+      ).filter((a) => !fuel(a)),
     );
   if (options.targetCheck !== false)
     add(

@@ -1866,6 +1866,29 @@ describe(
       for (const a of plays) expect(on.has(a)).toBe(off.has(a));
     });
 
+    it("rule 22b with `lastingTriggers` (Set 5 play check, Dec 18): Crystal Prison EBP05-058 changes nothing when placed, but its end-phase and leaving triggers fire later, so it isn't ruled out; with the switch off it is, as before", () => {
+      const { state, p1 } = withGodzilla1995();
+      // No battle card of rank 4 or lower in P1's zones: nothing for the Prison to take yet.
+      for (const z of [1, 2, 3, 4, 5, 6, 7, 8] as const) p1.zones[z] = [];
+      const prison = add(state, { ...real("EBP05-058"), rank: 1 }, "P1");
+      p1.hand = [prison];
+      const legal = getLegalActions(state, "P1");
+      const plays = legal.filter(
+        (a) =>
+          a.type === "activateStrategy" &&
+          a.cardInstanceId === prison.instanceId,
+      );
+      expect(plays.length).toBeGreaterThan(0);
+      const on = cardRulesDead(state, legal, "P1");
+      const off = cardRulesDead(state, legal, "P1", undefined, {
+        lastingTriggers: false,
+      });
+      for (const a of plays) {
+        expect(on.has(a)).toBe(false);
+        expect(off.has(a)).toBe(true);
+      }
+    });
+
     it("rule 23 (#345): a King isn't played over your own Kings in zones 1 and 2 while zones 3 and 4 are open", () => {
       const { state, p1 } = withGodzilla1995();
       // Your monster in zone 6 (its path is 7 and 8). Rank 1 Kings, playable anywhere (8.2.1).
