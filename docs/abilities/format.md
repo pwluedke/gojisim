@@ -951,6 +951,13 @@ type KeywordAbility = /* … */ | { name: "overlord" };  // official glossary: n
 - A counter needs no Overlord rule: the next monster is one rank higher (5.15.1.2), and Overlord cards are rank IV.
 - The bot's deck guess draws [overlord] cards only for the monster deck.
 
+### #693 gaps: any trait (Dec 18, 2026)
+
+```ts
+type Selector = { /* … */ hasTrait?: true };  // the card has at least one trait, after errata (EBP05-022)
+```
+
+- **EBP05-022 RESTRICTED ZONE GINZA, TOKYO**: "If you have a strategy card with a trait in play" counts your strategy cards with `hasTrait`.
 ### #693 gaps: half the rage (Dec 18, 2026)
 
 ```ts

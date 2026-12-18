@@ -1144,6 +1144,24 @@ describe("EBP05 batch 6: [overlord] (official glossary, Dec 17, 2026)", () => {
   });
 });
 
+describe("#693 gaps: a trait of any kind", () => {
+  it("EBP05-022 10.8, 7.4.2: +4,000 total counter power while you have a strategy card with a trait in play", () => {
+    const total = (traits: string[] | null) => {
+      const { state, me } = setup();
+      place(state, me, real("EBP05-022"), 1);
+      if (traits)
+        me.strategyZones[0].push({
+          card: inHand(state, me, strategyCard({ traits })),
+          placedOnTurn: state.turn,
+        });
+      return counterPowerOf(state, self(state, me));
+    };
+    expect(total(["Minus Zero"]) - total(null)).toBe(4000);
+    // A strategy card with no trait: nothing.
+    expect(total([])).toBe(total(null));
+  });
+});
+
 describe("#693 gaps", () => {
   it("EBP05-062 3.4, E8: the opponent's rage becomes half its current value, rounded up", () => {
     const run = (rage: number) => {
