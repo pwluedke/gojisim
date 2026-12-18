@@ -1040,3 +1040,13 @@ type Binding = /* … */ | { kind: "count"; n: number };  // read by the `boundC
 ```
 
 - **EBP05-046 King Ghidorah (2026)**: "If this card is in zone 8, whenever your opponent draws cards by a battle card's effect, increase your monster card's [rage] by 1" per card drawn. The trigger matches a `draw` log entry of that player made by an effect whose ability id names a card of `bySourceType`; `countAs` binds how many were drawn, and the `rage` effect's `boundCount` reads it. A draw with no ability (the draw phase) never matches.
+
+### #693 gaps: losing abilities (Dec 18, 2026)
+
+```ts
+type Modifier = /* … */ | { flag: "losesAbilities"; target: Selector };  // EBP05-060
+```
+
+- **EBP05-060 Bonds of Kinship**: "[opponent-turn] Your [godzilla] monster cards lose their abilities". `abilitiesOf` gives a target card no abilities while the flag is in force: keywords included, and `hasKeyword` no longer falls back to its printed icons.
+- **The hot path stays cheap:** whether the game's card catalog holds a `losesAbilities` card is worked out once per catalog object (the catalog is only ever replaced, decision 168), and the last catalog's answer is kept, so most calls cost one comparison. Only when it does is the removal set worked out: once per state until its log grows, from the cards in play, with gates, conditions and targets read with the printed abilities (a reentrancy guard, so no loop). Nothing is kept on the state.
+- Its other texts are a play rule ("ignoring its rank" with a rank IV [godzilla] monster) and +10,000 total counter power with a Baby Godzilla, Little Godzilla or Godzilla Jr. battle card.
