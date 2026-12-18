@@ -1145,6 +1145,64 @@ describe("EBP05 batch 6: [overlord] (official glossary, Dec 17, 2026)", () => {
   });
 });
 
+describe("#693 gaps: once per turn", () => {
+  it("EBP05-013 3.4, 5.7.3: when its rage is increased it mills 2, only once per turn", () => {
+    const { state, me } = setup(1);
+    monster(state, me, real("EBP05-013"), 1);
+    const deck = self(state, me).deck.length;
+    // Both in hand first: legal actions are worked out once per state.
+    const first = inHand(state, me, monsterCard(2));
+    const second = inHand(state, me, monsterCard(2));
+    let s = settle(gainRage(state, me, first));
+    expect(self(s, me).deck.length).toBe(deck - 2);
+    // A second increase the same turn: no more.
+    s = settle(gainRage(s, me, second));
+    expect(self(s, me).deck.length).toBe(deck - 2);
+  });
+});
+
+describe("#693 gaps: not advanced by the opponent", () => {
+  it("EBP05-012 5.13.1, 1.3.3: the opponent's effects can't advance it; +5,000 threat per strategy card you have in play", () => {
+    const run = (card: Card) => {
+      const { state, me, opp } = setup(8);
+      monster(state, opp, card, 3);
+      // EBP05-067 Operation Yahata: advance the opponent's monster to zone 8.
+      const after = settle(
+        activate(state, me, inHand(state, me, real("EBP05-067"))),
+      );
+      return opponentOf(after, me).monsterPosition;
+    };
+    expect(run(real("EBP05-012"))).toBe(3);
+    expect(run(monsterCard(4, { traits: ["Destoroyah"] }))).toBe(8);
+    const { state, opp } = opponentsTurn();
+    monster(state, opp, real("EBP05-012"), 3);
+    const before = getThreat(state, opp.id);
+    opp.strategyZones[0].push({
+      card: inHand(state, opp, strategyCard()),
+      placedOnTurn: state.turn,
+    });
+    expect(getThreat(state, opp.id) - before).toBe(5000);
+  });
+});
+
+describe("#693 gaps: a trait of any kind", () => {
+  it("EBP05-022 10.8, 7.4.2: +4,000 total counter power while you have a strategy card with a trait in play", () => {
+    const total = (traits: string[] | null) => {
+      const { state, me } = setup();
+      place(state, me, real("EBP05-022"), 1);
+      if (traits)
+        me.strategyZones[0].push({
+          card: inHand(state, me, strategyCard({ traits })),
+          placedOnTurn: state.turn,
+        });
+      return counterPowerOf(state, self(state, me));
+    };
+    expect(total(["Minus Zero"]) - total(null)).toBe(4000);
+    // A strategy card with no trait: nothing.
+    expect(total([])).toBe(total(null));
+  });
+});
+
 describe("#693 gaps", () => {
   it("EBP05-062 3.4, E8: the opponent's rage becomes half its current value, rounded up", () => {
     const run = (rage: number) => {

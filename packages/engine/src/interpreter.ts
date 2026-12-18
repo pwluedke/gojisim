@@ -477,6 +477,8 @@ export function selectAmong(
       const traits = getCardTraits(data);
       if (!selector.anyTraits.some((t) => traits.includes(t))) return false;
     }
+    // #693: any trait at all (EBP05-022), after errata.
+    if (selector.hasTrait && getCardTraits(data).length === 0) return false;
     if (
       selector.invadeIcon !== undefined &&
       (data.invadeZones ?? 0) !== selector.invadeIcon
@@ -591,12 +593,17 @@ function moveProtected(
   state: GameState,
   player: PlayerState,
   by: PlayerId,
+  /** #693: an advance, which `cannotBeAdvancedByOpponent` also stops (EBP05-012). */
+  advancing = false,
 ): boolean {
   const top = topOf(player.invadingMonsterZone);
   if (
     by === player.id ||
     !top ||
-    !hasFlag(state, top, "cannotBeMovedByOpponent")
+    !(
+      hasFlag(state, top, "cannotBeMovedByOpponent") ||
+      (advancing && hasFlag(state, top, "cannotBeAdvancedByOpponent"))
+    )
   )
     return false;
   appendLog(state, "moveProtected", player.id, { rule: "1.3.3", by });
@@ -3042,7 +3049,10 @@ function perform(state: GameState, effect: Effect): Outcome {
           )
         )
           continue;
-        if (moveProtected(state, player, ctx.master)) continue;
+        if (
+          moveProtected(state, player, ctx.master, effect.effect === "advance")
+        )
+          continue;
         // "By" can be an amount ("1 additional zone for each Crystals", E15).
         const by = effect.by === undefined ? 1 : amountOf(ctx, effect.by);
         if (effect.effect === "advance") {

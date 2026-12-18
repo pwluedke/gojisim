@@ -156,6 +156,8 @@ export const SelectorSchema = z.strictObject({
   nameIncludes: z.string().min(1).optional(),
   /** At least one listed trait must be present ("[gigan] or [megalon]"). */
   anyTraits: z.array(z.string().min(1)).min(1).optional(),
+  /** #693: the card has at least one trait, whatever it is ("a strategy card with a trait"). */
+  hasTrait: z.literal(true).optional(),
   /** The number on the card's invasion icon ("a card with [invade-2]"). */
   invadeIcon: z.number().int().nonnegative().optional(),
   /** With `area: "under"`: only cards in the stack of this card ("under this card", E4). */
@@ -1212,6 +1214,14 @@ export const ModifierSchema = z.union([
     flag: z.literal("cannotBeMovedByOpponent"),
     target: SelectorSchema,
   }),
+  /**
+   * #693: the target monster doesn't advance by its opponent's effects (EBP05-012); it can still
+   * retreat or be moved behind, and its own invasions and end phase advance are unchanged.
+   */
+  z.strictObject({
+    flag: z.literal("cannotBeAdvancedByOpponent"),
+    target: SelectorSchema,
+  }),
   /** M1: the target strategy card isn't sent to the discard pile at 7.2.3 (EBP04-089, like Base). */
   z.strictObject({
     flag: z.literal("staysInStrategyZone"),
@@ -1306,6 +1316,11 @@ export const AbilitySchema = z.discriminatedUnion("kind", [
     condition: ConditionSchema.optional(),
     optional: z.boolean().optional(),
     cost: CostSchema.optional(),
+    /**
+     * #693: "This ability activates only once per turn" (EBP05-013): it doesn't trigger again
+     * once it has resolved this turn, or while it waits in standby.
+     */
+    oncePerTurn: z.literal(true).optional(),
     effects: z.array(EffectSchema).min(1),
   }),
   z.strictObject({
