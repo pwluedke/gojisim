@@ -582,6 +582,11 @@ function FLAG_CHANGES(flag: FlagModifier): Omit<CardChange, "kind"> {
         detail:
           "Cannot be moved by the opponent's effects; a counter still moves it (5.13, 5.15.1.1)",
       };
+    case "cannotMove":
+      return {
+        label: "Doesn't move",
+        detail: "Effects can't move or swap it; it can still be destroyed",
+      };
     case "staysInStrategyZone":
       return {
         label: "Stays",

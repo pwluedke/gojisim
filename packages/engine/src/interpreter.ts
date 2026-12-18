@@ -644,6 +644,41 @@ function zoneOfSource(ctx: Context): number | null {
   return null;
 }
 
+/**
+ * A column read in progress (#693 EBP05-044): a read nested inside another gives 0, so a card
+ * that reads another reader adds only that card's own counter power, and two readers can't loop.
+ */
+let readingColumn = false;
+
+/**
+ * #693 (EBP05-044): the counter power of the closest opponent's battle card in the source's column
+ * (4.4.5.4): the opponent's higher-numbered zone of the pair is the one by the centre line
+ * (4.4.5.5.1), so it comes first; the other only when it has no battle card. 0 with none, or
+ * inside another column read (no loop).
+ */
+function closestColumnCounterPower(ctx: Context): number {
+  const zone = zoneOfSource(ctx);
+  if (zone === null || readingColumn) return 0;
+  const opponent = getOpponent(ctx.state, ctx.master);
+  const mine: ZoneRef = { player: ctx.master, zone: zone as ZoneNumber };
+  const zones = ZONE_NUMBERS.filter((z) =>
+    sameColumn(mine, { player: opponent.id, zone: z }),
+  ).sort((a, b) => b - a);
+  for (const z of zones) {
+    const top = opponent.zones[z]
+      .map((stack) => topOf(stack))
+      .find((c) => c && typeOf(cardOf(ctx.state, c)) === "Battle");
+    if (!top) continue;
+    readingColumn = true;
+    try {
+      return getCounterPower(ctx.state, top);
+    } finally {
+      readingColumn = false;
+    }
+  }
+  return 0;
+}
+
 export function amountOf(ctx: Context, amount: Amount): number {
   if (typeof amount === "number") return amount;
   if ("per" in amount)
@@ -687,6 +722,8 @@ export function amountOf(ctx: Context, amount: Amount): number {
           isPlayer(amount.invasionAdvancesThisTurn, e.player, ctx.master),
       )
       .reduce((total, e) => total + Number(e.payload["advances"] ?? 0), 0);
+  if ("closestColumnCounterPower" in amount)
+    return closestColumnCounterPower(ctx);
   if ("zoneOf" in amount)
     return amount.zoneOf === "yourMonster"
       ? (getPlayer(ctx.state, ctx.master).monsterPosition ?? 0)
@@ -2875,8 +2912,9 @@ function perform(state: GameState, effect: Effect): Outcome {
       return "done";
     }
     case "moveBattle": {
+      // #693 (EBP05-044): a card that doesn't move isn't moved.
       const targets = select(ctx, effect.target).filter(
-        (t) => t.zone !== undefined,
+        (t) => t.zone !== undefined && !hasFlag(state, t.card, "cannotMove"),
       );
       // Several cards: the effect's player picks the one to move first (E10); with `optional`
       // they may pick none.
@@ -3197,7 +3235,7 @@ function perform(state: GameState, effect: Effect): Outcome {
         owner: effect.owner,
         area: "zones",
         type: "Battle",
-      });
+      }).filter((l) => !hasFlag(state, l.card, "cannotMove"));
       const picked = pickCards(
         ctx,
         candidates,
