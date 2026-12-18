@@ -1213,6 +1213,14 @@ export const ModifierSchema = z.union([
     flag: z.literal("cannotBeMovedByOpponent"),
     target: SelectorSchema,
   }),
+  /**
+   * #693: the target monster doesn't advance by its opponent's effects (EBP05-012); it can still
+   * retreat or be moved behind, and its own invasions and end phase advance are unchanged.
+   */
+  z.strictObject({
+    flag: z.literal("cannotBeAdvancedByOpponent"),
+    target: SelectorSchema,
+  }),
   /** M1: the target strategy card isn't sent to the discard pile at 7.2.3 (EBP04-089, like Base). */
   z.strictObject({
     flag: z.literal("staysInStrategyZone"),

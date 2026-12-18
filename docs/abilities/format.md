@@ -958,6 +958,13 @@ type Modifier = /* … */ | { flag: "hostsOnTopPlay"; target: Selector; what: Se
 ```
 
 - **EBP05-031 Baby Godzilla**: "You can play [little-godzilla] battle cards from your hand by ignoring their rank and placing them on top of this card." The host carries the flag; `onTopPlays` offers each hand card its `what` picks a play on top of the host (3.2.5), with the rank ignored. The card being played needs no data of its own.
+### #693 gaps: not advanced by the opponent (Dec 18, 2026)
+
+```ts
+type Modifier = /* … */ | { flag: "cannotBeAdvancedByOpponent"; target: Selector };  // EBP05-012
+```
+
+- **EBP05-012 Destoroyah Perfect Form**: "does not advance by your opponent's effects". It's like `cannotBeMovedByOpponent`, but only an advance effect is stopped (1.3.3): it can still retreat or be moved behind, and its own invasions and end phase advance are as usual.
 ### #693 gaps: any trait (Dec 18, 2026)
 
 ```ts

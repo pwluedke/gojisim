@@ -588,6 +588,12 @@ function FLAG_CHANGES(flag: FlagModifier): Omit<CardChange, "kind"> {
         detail:
           "Some hand cards can be played on top of it, ignoring their rank (3.2.5)",
       };
+    case "cannotBeAdvancedByOpponent":
+      return {
+        label: "Can't be advanced",
+        detail:
+          "Does not advance by the opponent's effects; it can still retreat, and its own invasions and end phase advance are as usual (5.13.1)",
+      };
     case "staysInStrategyZone":
       return {
         label: "Stays",
