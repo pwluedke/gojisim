@@ -3,7 +3,9 @@ import { parseArgs } from "node:util";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { parseDeckList } from "@gojisim/cards/deck-lists";
+import { setLeakCheck } from "@gojisim/engine";
 import {
+  allTestDeckSets,
   type DeckSource,
   type GameOutcome,
   PAIRINGS,
@@ -13,6 +15,9 @@ import {
   TURN_CAP,
 } from "./stress";
 
+// Dec 18: a public choice offering hidden cards fails the game (the view-leak check).
+setLeakCheck(true);
+
 const { values } = parseArgs({
   options: {
     games: { type: "string", default: "100" },
@@ -21,7 +26,8 @@ const { values } = parseArgs({
     policy: { type: "string", default: "uniform" },
     // random: buildTestDeck per game; official: the ESD01 and ESD02 starter lists.
     decks: { type: "string", default: "random" },
-    // Random test decks of these sets, each against each (M12), e.g. `--sets EBP01`.
+    // Random test decks of these sets, each against each (M12), e.g. `--sets EBP01`; `all`: every
+    // set a test deck can be built from.
     sets: { type: "string" },
     // Decks from a deck list file (M12: `local-decks/paul-decks.txt`); implies `--decks file`.
     "deck-file": { type: "string" },
@@ -47,7 +53,11 @@ if (
   throw new Error(`--decks must be random or official, got ${values.decks}`);
 }
 const pairings = values.sets
-  ? pairingsFor(values.sets.split(",").map((s) => s.trim()))
+  ? pairingsFor(
+      values.sets === "all"
+        ? allTestDeckSets()
+        : values.sets.split(",").map((s) => s.trim()),
+    )
   : PAIRINGS;
 // Deck names and contents stay out of the output: a deck file may hold other people's decks.
 const fileDecks = values["deck-file"]
