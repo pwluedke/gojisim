@@ -587,6 +587,12 @@ function FLAG_CHANGES(flag: FlagModifier): Omit<CardChange, "kind"> {
         label: "Doesn't move",
         detail: "Effects can't move or swap it; it can still be destroyed",
       };
+    case "cannotBeAdvancedByOpponent":
+      return {
+        label: "Can't be advanced",
+        detail:
+          "Does not advance by the opponent's effects; it can still retreat, and its own invasions and end phase advance are as usual (5.13.1)",
+      };
     case "staysInStrategyZone":
       return {
         label: "Stays",
