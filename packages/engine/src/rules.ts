@@ -10,7 +10,13 @@ import { guardLoop } from "./loop";
 import { openManualWindow } from "./manual";
 import { requireChoice } from "./choices";
 import { resolveLosses } from "./losses";
-import { appendLog, getPlayer, isToken, toDiscard } from "./state";
+import {
+  appendLog,
+  getPlayer,
+  isToken,
+  releaseUnder,
+  toDiscard,
+} from "./state";
 import { flagsOn, getRank, hasFlag, sourceTypeOf } from "./stats";
 import type {
   CardInstance,
@@ -200,10 +206,15 @@ export function destroyCards(
       p.some((x) => x.card.instanceId === card.instanceId),
     );
     if (index < 0) continue;
+    const leaving = player.strategyZones[index]?.find(
+      (p) => p.card.instanceId === card.instanceId,
+    );
     player.strategyZones[index] =
       player.strategyZones[index]?.filter(
         (p) => p.card.instanceId !== card.instanceId,
       ) ?? [];
+    // #693 (EBP05-058): the stacks under it leave with it.
+    if (leaving) releaseUnder(state, player, leaving);
     removed.push({
       player,
       zone: null,
@@ -360,6 +371,7 @@ function pendingRuleActions(state: GameState): RuleActions {
           remove: () => {
             player.strategyZones[index] =
               player.strategyZones[index]?.filter((p) => p !== placement) ?? [];
+            releaseUnder(state, player, placement);
             return [placement.card];
           },
         });
@@ -377,6 +389,7 @@ function pendingRuleActions(state: GameState): RuleActions {
             player.strategyZones[index] =
               player.strategyZones[index]?.filter((p) => !losers.includes(p)) ??
               [];
+            for (const loser of losers) releaseUnder(state, player, loser);
             return losers.map((p) => [p.card]);
           },
         });

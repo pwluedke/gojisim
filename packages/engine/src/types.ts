@@ -40,6 +40,19 @@ export type CardStack = CardInstance[];
 export interface StrategyPlacement {
   card: CardInstance;
   placedOnTurn: number;
+  /** #693 (EBP05-058): whole battle card stacks under this card, oldest first (3.2.4). */
+  under?: CardStack[];
+}
+
+/**
+ * #693 (EBP05-058): the stacks that were under a strategy card when it left. The cards are in their
+ * owner's discard pile (3.2.4: they moved with it; Monarch, Dec 18), and this names them, by
+ * instance id, oldest stack and bottom card first, until its ability plays them.
+ */
+export interface WaitingStacks {
+  /** The instance id the strategy card had in its strategy zone. */
+  source: string;
+  stacks: string[][];
 }
 
 export interface PlayerState {
@@ -53,6 +66,8 @@ export interface PlayerState {
     StrategyPlacement[],
     ...StrategyPlacement[][],
   ];
+  /** #693 (EBP05-058): stacks waiting for a strategy card's "when this card leaves" ability. */
+  waitingStacks?: WaitingStacks[];
   /** Monster cards not yet played (4.6). Hidden from the opponent. */
   monsterDeck: CardInstance[];
   /** The invading monster stack (4.7); the top card is the active monster (3.2.3.1). */

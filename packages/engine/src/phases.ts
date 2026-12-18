@@ -26,6 +26,7 @@ import {
   getOpponent,
   getPlayer,
   newInstance,
+  releaseUnder,
   setRage,
   toDiscard,
 } from "./state";
@@ -93,6 +94,7 @@ const PLAYER_KEYS = new Set([
   "hand",
   "discard",
   "rage",
+  "waitingStacks",
 ]);
 const CARD_KEYS = new Set([
   "instanceId",
@@ -412,6 +414,7 @@ const STEP_RUNNERS: Record<Step, (state: GameState) => void> = {
           placedOnTurn: placement.placedOnTurn,
           instanceId: discarded.instanceId,
         });
+        releaseUnder(state, player, placement);
       }
       return placements.filter(stays);
     }) as PlayerState["strategyZones"];

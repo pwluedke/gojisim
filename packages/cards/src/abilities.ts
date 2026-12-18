@@ -370,6 +370,11 @@ export const TriggerSchema = z.discriminatedUnion("on", [
    * (duplicate card processing, Q17). Written as the `revenge` keyword in data.
    */
   z.strictObject({ on: z.literal("revenge") }),
+  /**
+   * #693 (EBP05-058): this strategy card left its strategy zone with cards under it. Fires from
+   * every way out (discard at 7.2.3, destroy, check timing, an effect moving it).
+   */
+  z.strictObject({ on: z.literal("leftStrategyZone") }),
 ]);
 export type Trigger = z.infer<typeof TriggerSchema>;
 
@@ -533,6 +538,8 @@ export type Effect =
       count: Amount;
       as?: string | undefined;
     }
+  | { effect: "placeStacksUnder"; target: Selector }
+  | { effect: "playStacksFromUnder" }
   | {
       effect: "returnHandToDeck";
       player: EffectPlayer;
@@ -862,6 +869,20 @@ export const EffectSchema: z.ZodType<Effect> = z.lazy(() =>
      * #693: every card in the player's hand goes into their deck, which is then shuffled (5.3).
      * The cards stay hidden: only how many is logged (EBP05-054).
      */
+    /**
+     * #693 (EBP05-058): the target battle cards' whole stacks go under this strategy card, in
+     * order (3.2.2, 3.2.4), as new cards (4.1.4); a battle token disappears (9.1.4.2).
+     */
+    z.strictObject({
+      effect: z.literal("placeStacksUnder"),
+      target: SelectorSchema,
+    }),
+    /**
+     * #693 (EBP05-058): each stack that was under this strategy card when it left is played, as
+     * it is, in a zone of its owner's choosing (5.11.1); the top card's [enter] triggers, and an
+     * occupied zone overloads (11.5.1).
+     */
+    z.strictObject({ effect: z.literal("playStacksFromUnder") }),
     z.strictObject({
       effect: z.literal("returnHandToDeck"),
       player: EffectPlayerSchema,

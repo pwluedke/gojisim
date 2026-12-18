@@ -10,6 +10,8 @@ export const ENGINE_DEPENDENCIES: readonly string[] = [CARDS_PACKAGE];
 export { applyAction, getLegalActions, handPlayRankOver } from "./actions";
 // A token counts as a battle card (Q39, 9.1.4.1).
 export { isBattle } from "./rules";
+// #693 (EBP05-058): every card in a strategy area, including stacks under a strategy card.
+export { strategyAreaCards } from "./state";
 export {
   type AdvanceOptions,
   advanceMonster,

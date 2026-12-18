@@ -43,6 +43,7 @@ import {
   getPlayer,
   moved,
   isToken,
+  releaseUnder,
   newInstance,
   setRage,
   toDiscard,
@@ -1279,6 +1280,9 @@ function triggerMatches(
       }
       return true;
     }
+    case "leftStrategyZone":
+      // #693 (EBP05-058): this card left its strategy zone with cards under it (3.2.4).
+      return event.type === "leftStrategyZone" && own;
     case "revenge":
       // T2 (12.7.2): this card was destroyed from the field (an effect, or crush and destroy,
       // 11.3), not by overload (duplicate card processing, Q17), and is now in the discard pile.
@@ -2481,7 +2485,7 @@ function pickDestroyTargets(
 }
 
 /** Takes a card out of a hand, deck, discard pile, monster deck, strategy zone or a stack. */
-function takeCard(found: Located): CardInstance {
+function takeCard(found: Located, state: GameState): CardInstance {
   const { player, area, card } = found;
   // A strategy card leaves its strategy zone (E21: placed under a card instead of discarded).
   if (area === "strategy") {
@@ -2490,10 +2494,15 @@ function takeCard(found: Located): CardInstance {
     );
     if (index < 0)
       throw new Error(`Card ${card.instanceId} is not in a strategy zone`);
+    const leaving = player.strategyZones[index]?.find(
+      (p) => p.card.instanceId === card.instanceId,
+    );
     player.strategyZones[index] =
       player.strategyZones[index]?.filter(
         (p) => p.card.instanceId !== card.instanceId,
       ) ?? [];
+    // #693 (EBP05-058): the stacks under it leave with it.
+    if (leaving) releaseUnder(state, player, leaving);
     return card;
   }
   // A card under another card (3.2): out of its stack, in a zone or under the invading monster
@@ -2549,7 +2558,7 @@ function discardCards(
   const r = ctx.state.resolution as NonNullable<GameState["resolution"]>;
   const discarded: CardInstance[] = [];
   for (const found of cards) {
-    const card = toDiscard(ctx.state, takeCard(found));
+    const card = toDiscard(ctx.state, takeCard(found, ctx.state));
     discarded.push(card);
     appendLog(ctx.state, "discard", found.player.id, {
       rule,
@@ -2861,7 +2870,7 @@ function perform(state: GameState, effect: Effect): Outcome {
           bindCards(ctx, effect.as, []);
           return "done";
         }
-        const card = moved(state, takeCard(found));
+        const card = moved(state, takeCard(found, state));
         card.playedVia = "effect";
         stack.push(card);
         appendLog(state, "place", me.id, {
@@ -2925,7 +2934,7 @@ function perform(state: GameState, effect: Effect): Outcome {
       cards.forEach((found, i) => {
         const zone = zones[i];
         if (zone === null || zone === undefined) return;
-        const card = moved(state, takeCard(found));
+        const card = moved(state, takeCard(found, state));
         card.playedVia = "effect";
         me.zones[zone].push([card]);
         placed.push(card);
@@ -2959,7 +2968,7 @@ function perform(state: GameState, effect: Effect): Outcome {
         const wasPublic =
           found.area === "discard" ||
           state.revealed.includes(found.card.instanceId);
-        const card = moved(state, takeCard(found));
+        const card = moved(state, takeCard(found, state));
         found.player.hand.push(card);
         appendLog(state, "addToHand", found.player.id, {
           rule: "4.9",
@@ -3025,6 +3034,127 @@ function perform(state: GameState, effect: Effect): Outcome {
           abilityId,
         });
       }
+      return "done";
+    }
+    case "placeStacksUnder": {
+      // #693 (EBP05-058): whole stacks under this strategy card, in order (3.2.2, 3.2.4). They
+      // are new cards there (4.1.4): nothing from the field (an Evolution's play) comes along. A
+      // battle token disappears (9.1.4.2).
+      const host = state.players
+        .flatMap((p) => p.strategyZones.flat())
+        .find((p) => p.card.instanceId === ctx.sourceInstanceId);
+      if (!host) return "done";
+      for (const found of select(ctx, effect.target)) {
+        if (found.zone === undefined) continue;
+        const zone = found.zone;
+        const stack = found.player.zones[zone].find(
+          (s) => topOf(s)?.instanceId === found.card.instanceId,
+        );
+        if (!stack) continue;
+        found.player.zones[zone] = found.player.zones[zone].filter(
+          (s) => s !== stack,
+        );
+        const kept: CardInstance[] = [];
+        for (const card of stack) {
+          if (isToken(state, card)) {
+            appendLog(state, "tokenGone", card.owner, {
+              rule: "9.1.4.2",
+              cardId: card.cardId,
+            });
+            continue;
+          }
+          kept.push(moved(state, card));
+        }
+        if (kept.length > 0) (host.under ??= []).push(kept);
+        appendLog(state, "placeStackUnder", found.player.id, {
+          rule: "3.2.4",
+          cardIds: kept.map((c) => c.cardId),
+          from: `zone ${zone}`,
+          under: host.card.cardId,
+          abilityId,
+        });
+      }
+      return "done";
+    }
+    case "playStacksFromUnder": {
+      // #693 (EBP05-058): each stack that was under this card, now in the discard pile (3.2.4), is
+      // played as it is (5.11.1), in a zone its owner picks; an occupied zone overloads at check
+      // timing (11.5.1). A card no longer in the discard pile isn't played; a stack with no zone
+      // it can be played in stays there (1.3.2: nothing happens). The top card is played fresh
+      // (4.1.4), so its [enter] can trigger.
+      const me = getPlayer(state, ctx.master);
+      const waiting = me.waitingStacks?.find(
+        (w) => w.source === ctx.sourceInstanceId,
+      );
+      if (!waiting) return "done";
+      const found = waiting.stacks
+        .map((ids) =>
+          ids
+            .map((id) => me.discard.find((c) => c.instanceId === id))
+            .filter((c): c is CardInstance => c !== undefined),
+        )
+        .filter((stack) => stack.length > 0);
+      const zones: (ZoneNumber | null)[] = [];
+      for (const [i, stack] of found.entries()) {
+        const picked = r.zonePicks[i];
+        if (picked !== undefined) {
+          zones.push(
+            picked === "none"
+              ? null
+              : (Number(picked.split(":")[1]) as ZoneNumber),
+          );
+          continue;
+        }
+        const top = topOf(stack) as CardInstance;
+        const legal = ZONE_NUMBERS.filter(
+          (z) => z !== me.monsterPosition && playAllowed(state, me, top, z),
+        );
+        if (legal.length === 0) {
+          zones.push(null);
+          r.zonePicks.push("none");
+        } else if (
+          legal.length === 1 &&
+          !confirmsSingleOption(state, me.id, "other")
+        ) {
+          zones.push(legal[0] as ZoneNumber);
+          r.zonePicks.push(`${me.id}:${legal[0]}`);
+        } else {
+          requireChoice(
+            state,
+            me.id,
+            "zone",
+            "5.11.1",
+            legal.map((zone) => ({
+              id: `${me.id}:${zone}`,
+              cardId: null,
+              abilityId,
+            })),
+          );
+          if (state.pendingChoice) state.pendingChoice.placing = top.cardId;
+          return "paused";
+        }
+      }
+      me.waitingStacks = (me.waitingStacks ?? []).filter((w) => w !== waiting);
+      if (me.waitingStacks.length === 0) delete me.waitingStacks;
+      found.forEach((stack, i) => {
+        const zone = zones[i];
+        if (zone === null || zone === undefined) return;
+        me.discard = me.discard.filter((c) => !stack.includes(c));
+        const fresh = stack.map((c) => moved(state, c));
+        const top = topOf(fresh) as CardInstance;
+        top.playedVia = "effect";
+        me.zones[zone].push(fresh);
+        appendLog(state, "place", me.id, {
+          rule: "5.11.1",
+          cardId: top.cardId,
+          instanceId: top.instanceId,
+          from: "discard",
+          to: `zone ${zone}`,
+          played: true,
+          stacked: fresh.length - 1,
+          abilityId,
+        });
+      });
       return "done";
     }
     case "returnHandToDeck": {
@@ -3492,7 +3622,7 @@ function perform(state: GameState, effect: Effect): Outcome {
               (st) => st !== from,
             );
           taken = found.card;
-        } else taken = takeCard(found);
+        } else taken = takeCard(found, state);
         const card = moved(state, taken);
         // Read after the move, so the host's stack is current.
         const stack = stackOf(under) as CardInstance[];
@@ -3588,7 +3718,7 @@ function perform(state: GameState, effect: Effect): Outcome {
         if (index < 0) break;
         // "Cannot play strategy cards" stops effects that put them into play too (Q32).
         if (!playAllowed(state, me, found.card)) continue;
-        const card = moved(state, takeCard(found));
+        const card = moved(state, takeCard(found, state));
         me.strategyZones[index]?.push({ card, placedOnTurn: state.turn });
         appendLog(state, "place", me.id, {
           rule: "5.9",
@@ -3719,7 +3849,7 @@ function perform(state: GameState, effect: Effect): Outcome {
     case "sendToDiscard": {
       // Cards a search found go to their owner's discard pile (public), not a discard (5.7).
       const sent = select(ctx, effect.target).map((l) =>
-        toDiscard(state, takeCard(l)),
+        toDiscard(state, takeCard(l, state)),
       );
       if (sent.length > 0)
         appendLog(state, "mill", ctx.master, {
@@ -3987,7 +4117,7 @@ function perform(state: GameState, effect: Effect): Outcome {
       if (picked === "paused") return "paused";
       const [found] = picked;
       if (!found) return "done";
-      const card = moved(state, takeCard(found));
+      const card = moved(state, takeCard(found, state));
       card.playedVia = "effect";
       me.invadingMonsterZone.push(card);
       appendLog(state, "place", me.id, {
@@ -4099,7 +4229,7 @@ function evolveSubject(
       (s) => topOf(s)?.instanceId === target.card.instanceId,
     );
     if (stack) {
-      const evolved = moved(state, takeCard(card));
+      const evolved = moved(state, takeCard(card, state));
       evolved.playedVia = "evolution";
       stack.push(evolved);
       appendLog(state, "place", me.id, {
@@ -4145,7 +4275,7 @@ function takeFromAnywhere(state: GameState, found: Located): CardInstance {
     for (const under of stack.slice(0, -1)) toDiscard(state, under);
     return card;
   }
-  return takeCard(found);
+  return takeCard(found, state);
 }
 
 // ---------------------------------------------------------------------------------------------

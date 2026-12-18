@@ -6,6 +6,7 @@ import {
   type PlayerId,
   type PlayerState,
   type PlayerView,
+  strategyAreaCards,
   ZONE_NUMBERS,
 } from "@gojisim/engine";
 import { guessHidden } from "./deckGuess";
@@ -127,10 +128,11 @@ export function determinize(
       hand: shown(pv.hand),
       discard: shown(pv.discard),
       rage: pv.rage,
+      ...(pv.waitingStacks ? { waitingStacks: clone(pv.waitingStacks) } : {}),
     };
     for (const c of [
       ...ZONE_NUMBERS.flatMap((z) => player.zones[z].flat()),
-      ...player.strategyZones.flat().map((p) => p.card),
+      ...strategyAreaCards(player),
       ...player.monsterDeck,
       ...player.invadingMonsterZone,
       ...player.hand,
@@ -190,7 +192,7 @@ export function determinize(
     const isToken = (cardId: number) => cards[cardId]?.type === "Token";
     const seenIds = [
       ...ZONE_NUMBERS.flatMap((z) => player.zones[z].flat()),
-      ...player.strategyZones.flat().map((p) => p.card),
+      ...strategyAreaCards(player),
       ...player.invadingMonsterZone,
       ...player.discard,
       ...(view.resolutionArea.cards ?? []).filter((c) => c.owner === player.id),
@@ -230,7 +232,7 @@ export function determinize(
         revealed.has(c.instanceId);
       const publicSeen = [
         ...ZONE_NUMBERS.flatMap((z) => player.zones[z].flat()),
-        ...player.strategyZones.flat().map((p) => p.card),
+        ...strategyAreaCards(player),
         ...player.invadingMonsterZone,
         ...player.discard,
         ...(view.resolutionArea.cards ?? []).filter(
@@ -319,7 +321,7 @@ export function determinize(
     // Main-deck cards still hidden: the presented main deck minus every visible main-deck card.
     const shownCards = [
       ...ZONE_NUMBERS.flatMap((z) => player.zones[z].flat()),
-      ...player.strategyZones.flat().map((p) => p.card),
+      ...strategyAreaCards(player),
       ...player.invadingMonsterZone,
       ...player.discard,
       ...(view.resolutionArea.cards ?? []).filter((c) => c.owner === player.id),

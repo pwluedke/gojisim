@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import { getCardAbilities } from "./abilities";
 import { ABILITIES_PENDING, isAbilitiesPending } from "./abilitiesPending";
 import { getNotYetLegal } from "./releaseDates";
@@ -33,18 +33,24 @@ describe("cards whose abilities aren't in the game yet (Set 5, Dec 17, 2026)", (
       expect(isAbilitiesPending(c.deckCardNumber)).toBe(
         getCardAbilities(c.deckCardNumber).status !== "implemented",
       );
-    // Batch 1 (Dec 18) left the list; the rest of the set is still pending.
+    // Dec 18: every Set 5 deck card has its entry; none is pending.
     expect(isAbilitiesPending("EBP05-049")).toBe(false);
-    expect(isAbilitiesPending("EBP05-058")).toBe(true);
+    expect(isAbilitiesPending("EBP05-058")).toBe(false);
     expect(isAbilitiesPending("ESD01-001")).toBe(false);
     expect(isAbilitiesPending("EBP04-001")).toBe(false);
   });
 
   it('6.1 deck legality: a deck holding a pending card fails "Not playable yet", even once the set is legal', () => {
-    const pending = [...ABILITIES_PENDING]
-      .map(base)
-      .filter((c) => c.type !== "Monster")[0];
+    // Every Set 5 card has its entry now (Dec 18): a Set 5 card stands in as pending for the test.
+    const pending = cards.find(
+      (c) => c.set === "EBP05" && !c.isParallel && c.type !== "Monster",
+    );
     expect(pending).toBeDefined();
+    const list = ABILITIES_PENDING as Set<string>;
+    list.add(pending!.deckCardNumber);
+    onTestFinished(() => {
+      list.delete(pending!.deckCardNumber);
+    });
     const legal = cards.filter((c) => c.set === "ESD01" && !c.isParallel);
     const monsters = legal.filter((c) => c.type === "Monster").slice(0, 4);
     const others = legal.filter((c) => c.type !== "Monster");

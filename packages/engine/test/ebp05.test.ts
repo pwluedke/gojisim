@@ -1,6 +1,7 @@
 import { type Card, getCardAbilities } from "@gojisim/cards";
 import { describe, expect, it, onTestFinished } from "vitest";
 import {
+  advance,
   advanceToDecision,
   applyAction,
   type CardInstance,
@@ -40,6 +41,7 @@ import {
   addCard,
   battleCard,
   monsterCard,
+  runTo,
   strategyCard,
 } from "./fixtures/state";
 import {
@@ -1716,5 +1718,178 @@ describe("#693 gaps: Bonds of Kinship (losing abilities)", () => {
       }
     }
     expect(checked).toBeGreaterThan(50);
+  });
+});
+
+describe("#693: Crystal Prison (stacks under a strategy card)", () => {
+  /** My Crystal Prison in strategy zone 1, placed this turn; battle cards in zones 1 to 4. */
+  const prison = () => {
+    const { state, me, opp } = setup(6);
+    const card = inHand(state, me, real("EBP05-058"));
+    me.hand.pop();
+    me.strategyZones[0].push({ card, placedOnTurn: state.turn });
+    // Zone 1: an evolution-style stack (rank 2 under rank 3, played by an effect).
+    const low = place(state, me, battleCard({ rank: 2 }), 1);
+    const top = addCard(state, battleCard({ rank: 3 }), me.id);
+    top.playedVia = "effect";
+    me.zones[1][0]!.push(top);
+    place(state, me, battleCard({ rank: 4 }), 2);
+    place(state, me, battleCard({ rank: 5 }), 3);
+    place(state, me, battleCard({ type: "Token", rank: 1 }), 4);
+    return { state, me, opp, card, low, top };
+  };
+  const prisonOf = (state: GameState, player: PlayerState) =>
+    self(state, player).strategyZones[0][0];
+  const allIds = (state: GameState) =>
+    state.players
+      .flatMap((p) => [
+        ...Object.values(p.zones).flat(2),
+        ...p.hand,
+        ...p.deck,
+        ...p.discard,
+        ...p.monsterDeck,
+        ...p.invadingMonsterZone,
+        ...p.strategyZones
+          .flat()
+          .flatMap((s) => [s.card, ...(s.under ?? []).flat()]),
+      ])
+      .map((c) => c.instanceId);
+
+  it("EBP05-058 3.2.2, 3.2.4, 4.1.4, 9.1.4.2: at the beginning of your end phase, your rank 4 or lower battle cards' stacks go under it in order, as new cards; a battle token disappears", () => {
+    const { state, me } = prison();
+    const ended = runTo(state, "7.5.3");
+    const under = prisonOf(ended, me)?.under ?? [];
+    const ranks = under.map((stack) =>
+      stack.map((c) => ended.cards[c.cardId]?.rank),
+    );
+    expect(ranks).toEqual([[2, 3], [4]]);
+    // New cards (4.1.4): nothing from the field comes along.
+    expect(under.flat().some((c) => c.playedVia !== undefined)).toBe(false);
+    // The rank 5 stays; the token is gone (9.1.4.2), the zones it left are empty.
+    expect(self(ended, me).zones[3]).toHaveLength(1);
+    expect([1, 2, 4].map((z) => self(ended, me).zones[z as 1].length)).toEqual([
+      0, 0, 0,
+    ]);
+    expect(ended.log.some((e) => e.type === "tokenGone")).toBe(true);
+    expect(new Set(allIds(ended)).size).toBe(allIds(ended).length);
+  });
+
+  it("EBP05-058 5.11.1, 3.2.4, 11.5.1: when it leaves (destroyed), the stacks are in the discard pile until its ability resolves; each stack is played as it is in a zone its owner picks (a play, so [enter] can trigger); an occupied zone overloads", () => {
+    const { state, me, opp } = prison();
+    const ended = runTo(state, "7.5.3");
+    // A destroy effect of the opponent's (5.12) on the Prison, on the next turn.
+    const theirs = settle(runTo(advance(ended), "7.3.2"));
+    expect(theirs.turnPlayer).toBe(opp.id);
+    const source = strategyCard({ rank: 1 });
+    setTestAbilities(source.deckCardNumber, {
+      deckCardNumber: source.deckCardNumber,
+      status: "implemented",
+      abilities: [
+        {
+          kind: "triggered",
+          id: "smash",
+          trigger: { on: "placedInStrategyZone" },
+          effects: [
+            {
+              effect: "destroy",
+              target: {
+                select: { owner: "opponent", area: "strategy" },
+                count: "all",
+                chooser: "you",
+              },
+            },
+          ],
+        },
+      ],
+    });
+    onTestFinished(() => setTestAbilities(source.deckCardNumber, null));
+    const smash = inHand(theirs, self(theirs, opp), source);
+    let s = activate(theirs, opp, smash);
+    // 3.2.4 (Monarch, Dec 18): until its ability resolves, the stacks are in my discard pile with
+    // it, where anything reading the pile sees them (a count, a Revenge).
+    for (let i = 0; i < 40 && s.pendingChoice?.kind !== "zone"; i++)
+      s = advanceToDecision(choose(s, (id) => id === "yes" || id !== "done"));
+    expect(s.pendingChoice?.player).toBe(me.id);
+    const waitingIds = self(s, me).waitingStacks?.flatMap((w) =>
+      w.stacks.flat(),
+    );
+    const discardRanks = self(s, me)
+      .discard.filter((c) => waitingIds?.includes(c.instanceId))
+      .map((c) => s.cards[c.cardId]?.rank);
+    expect(discardRanks).toEqual([2, 3, 4]);
+    expect(
+      self(s, me).discard.some(
+        (c) => s.cards[c.cardId]?.deckCardNumber === "EBP05-058",
+      ),
+    ).toBe(true);
+    // My picks: the first stack to zone 3 (holding the rank 5: overload), the second to zone 1.
+    const picks = [3, 1];
+    for (let i = 0; i < 40 && s.pendingChoice; i++) {
+      const choice = s.pendingChoice;
+      if (choice.kind === "zone" && choice.player === me.id) {
+        const zone = picks.shift() as number;
+        s = choose(s, (id) => id === `${me.id}:${zone}`);
+      } else s = choose(s, (id) => id === "yes" || id !== "done");
+      s = advanceToDecision(s);
+    }
+    s = settle(s);
+    expect(self(s, me).strategyZones[0]).toHaveLength(0);
+    expect(self(s, me).waitingStacks).toBeUndefined();
+    const ranksIn = (z: number) =>
+      self(s, me).zones[z as 1].map((stack) =>
+        stack.map((c) => s.cards[c.cardId]?.rank),
+      );
+    // Zone 1: the rank 4 alone. Zone 3: overload (11.5.1), only the last placed stays.
+    expect(ranksIn(1)).toEqual([[4]]);
+    expect(ranksIn(3)).toEqual([[2, 3]]);
+    const played = s.log.filter(
+      (e) =>
+        e.type === "place" && e.payload["abilityId"] === "EBP05-058#release",
+    );
+    expect(played.map((e) => e.payload["to"])).toEqual(["zone 3", "zone 1"]);
+    expect(played.every((e) => e.payload["played"] === true)).toBe(true);
+    expect(
+      s.log.some((e) => e.type === "destroy" && e.payload["rule"] === "11.5"),
+    ).toBe(true);
+    expect(new Set(allIds(s)).size).toBe(allIds(s).length);
+  });
+
+  it("EBP05-058 7.2.3: discarded at the start of your next turn, the stacks come back too; nothing under it, nothing happens", () => {
+    const { state, me } = prison();
+    const ended = runTo(state, "7.5.3");
+    // On to my next turn's main phase, answering every choice with its first option.
+    let s = ended;
+    for (
+      let i = 0;
+      i < 400 &&
+      !(
+        s.turnPlayer === me.id &&
+        s.step === "7.3.2" &&
+        s.turn > state.turn + 1
+      );
+      i++
+    )
+      s = s.pendingChoice
+        ? advanceToDecision(choose(s, (id) => id !== "done"))
+        : s.step === "7.3.2"
+          ? applyAction(s, { type: "pass", player: s.turnPlayer })
+          : advance(s);
+    expect(s.log.some((e) => e.type === "leftStrategyZone")).toBe(true);
+    expect(self(s, me).waitingStacks).toBeUndefined();
+    const replayed = s.log.filter(
+      (e) =>
+        e.type === "place" && e.payload["abilityId"] === "EBP05-058#release",
+    );
+    expect(replayed).toHaveLength(2);
+    // An empty Prison logs nothing when it leaves.
+    const empty = setup(6);
+    const card = inHand(empty.state, empty.me, real("EBP05-058"));
+    empty.me.hand.pop();
+    empty.me.strategyZones[0].push({
+      card,
+      placedOnTurn: empty.state.turn - 2,
+    });
+    const next = runTo(advance(runTo(empty.state, "7.5.3")), "7.3.2", 400);
+    expect(next.log.some((e) => e.type === "leftStrategyZone")).toBe(false);
   });
 });
