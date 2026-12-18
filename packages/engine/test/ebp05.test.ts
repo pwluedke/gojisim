@@ -1178,3 +1178,36 @@ describe("#693 gaps: a play granted by the host", () => {
     ]);
   });
 });
+
+describe("#693 gaps: a trait of any kind", () => {
+  it("EBP05-022 10.8, 7.4.2: +4,000 total counter power while you have a strategy card with a trait in play", () => {
+    const total = (traits: string[] | null) => {
+      const { state, me } = setup();
+      place(state, me, real("EBP05-022"), 1);
+      if (traits)
+        me.strategyZones[0].push({
+          card: inHand(state, me, strategyCard({ traits })),
+          placedOnTurn: state.turn,
+        });
+      return counterPowerOf(state, self(state, me));
+    };
+    expect(total(["Minus Zero"]) - total(null)).toBe(4000);
+    // A strategy card with no trait: nothing.
+    expect(total([])).toBe(total(null));
+  });
+});
+
+describe("#693 gaps", () => {
+  it("EBP05-062 3.4, E8: the opponent's rage becomes half its current value, rounded up", () => {
+    const run = (rage: number) => {
+      const { state, me, opp } = setup(4);
+      opp.rage = rage;
+      const after = settle(
+        activate(state, me, inHand(state, me, real("EBP05-062"))),
+      );
+      return opponentOf(after, me).rage;
+    };
+    // The card's own examples: 8 becomes 4, 3 becomes 2. And 1 stays 1, 0 stays 0.
+    expect([8, 3, 1, 0].map(run)).toEqual([4, 2, 1, 0]);
+  });
+});
