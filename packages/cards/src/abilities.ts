@@ -156,6 +156,8 @@ export const SelectorSchema = z.strictObject({
   nameIncludes: z.string().min(1).optional(),
   /** At least one listed trait must be present ("[gigan] or [megalon]"). */
   anyTraits: z.array(z.string().min(1)).min(1).optional(),
+  /** #693: none of the listed traits ("battle cards that do not have [godzilla]", EBP05-005). */
+  notTraits: z.array(z.string().min(1)).min(1).optional(),
   /** #693: the card has at least one trait, whatever it is ("a strategy card with a trait"). */
   hasTrait: z.literal(true).optional(),
   /** The number on the card's invasion icon ("a card with [invade-2]"). */
@@ -194,6 +196,12 @@ const AmountReadSchema = z.union([
    */
   /** EBP05-061: "the number of the zone your monster card occupies" (`yourMonster`). */
   z.strictObject({ zoneOf: z.enum(["this", "yourMonster"]) }),
+  /**
+   * #693 (EBP05-044): the counter power of the closest opponent's battle card in this card's
+   * column: of the two opponent zones in the column (4.4.5.4), the higher-numbered one, next to
+   * the centre line (4.4.5.5.1), else the other; 0 with neither. Rulings to confirm Q46.
+   */
+  z.strictObject({ closestColumnCounterPower: z.literal(true) }),
   /** Per zone of a player's with no card, not counting the zone their monster occupies. */
   z.strictObject({
     unoccupiedZonesOf: PlayerRefSchema,
@@ -341,6 +349,16 @@ export const TriggerSchema = z.discriminatedUnion("on", [
   z.strictObject({
     on: z.literal("returnedToHand"),
     whose: PlayerRefSchema,
+  }),
+  /**
+   * #693 (EBP05-046): that player draws one or more cards by an effect, of a card of `bySourceType`
+   * when given; `countAs` binds how many were drawn (a number, for `boundCount`).
+   */
+  z.strictObject({
+    on: z.literal("drew"),
+    whose: PlayerRefSchema,
+    bySourceType: z.enum(["Monster", "Battle", "Strategy"]).optional(),
+    countAs: z.string().min(1).optional(),
   }),
   /**
    * The cards a custom handler linked (EBP04-067 and its token) are no longer all in the zones
@@ -513,6 +531,22 @@ export type Effect =
       effect: "draw";
       player: EffectPlayer;
       count: Amount;
+      as?: string | undefined;
+    }
+  | {
+      effect: "returnHandToDeck";
+      player: EffectPlayer;
+      as?: string | undefined;
+    }
+  | {
+      effect: "drawUpTo";
+      player: EffectPlayer;
+      size: number;
+      as?: string | undefined;
+    }
+  | {
+      effect: "revealMonsterDeck";
+      rank: number;
       as?: string | undefined;
     }
   | {
@@ -822,6 +856,31 @@ export const EffectSchema: z.ZodType<Effect> = z.lazy(() =>
       effect: z.literal("draw"),
       player: EffectPlayerSchema,
       count: AmountSchema,
+      ...asField,
+    }),
+    /**
+     * #693: every card in the player's hand goes into their deck, which is then shuffled (5.3).
+     * The cards stay hidden: only how many is logged (EBP05-054).
+     */
+    z.strictObject({
+      effect: z.literal("returnHandToDeck"),
+      player: EffectPlayerSchema,
+      ...asField,
+    }),
+    /** #693: "draws cards until they have N cards in their hand" (5.4.2, EBP05-054). */
+    z.strictObject({
+      effect: z.literal("drawUpTo"),
+      player: EffectPlayerSchema,
+      size: z.number().int().positive(),
+      ...asField,
+    }),
+    /**
+     * #693: reveal the card of this rank in your monster deck to both players (5.10) and bind it
+     * with `as` (EBP05-053: "Reveal the rank IV card in your monster deck. If it has ...").
+     */
+    z.strictObject({
+      effect: z.literal("revealMonsterDeck"),
+      rank: z.number().int().min(1).max(4),
       ...asField,
     }),
     z.strictObject({
@@ -1171,10 +1230,23 @@ export const ModifierSchema = z.union([
   }),
   /** M1: the target's counter power is not added in the counter phase (5.16.1). */
   z.strictObject({ flag: z.literal("cannotEngage"), target: SelectorSchema }),
-  /** M1: the target cannot be destroyed by the opponent's effects (5.12). */
+  /**
+   * M1: the target cannot be destroyed by the opponent's effects (5.12). #693: with `bySourceType`,
+   * only by the effects of the opponent's cards of that type ("monster card's effects", EBP05-040).
+   */
   z.strictObject({
     flag: z.literal("cannotBeDestroyedByOpponent"),
     target: SelectorSchema,
+    bySourceType: z.enum(["Monster", "Battle", "Strategy"]).optional(),
+  }),
+  /**
+   * #693: `player`'s discard pile can't be returned to their deck by their opponent's effects
+   * (of cards of `bySourceType`): such an effect only shuffles (EBP05-020).
+   */
+  z.strictObject({
+    flag: z.literal("discardStays"),
+    player: PlayerRefSchema,
+    bySourceType: z.enum(["Monster", "Battle", "Strategy"]).optional(),
   }),
   /**
    * E13: a monster that cannot be countered by `atOrBelow` or lower counter power (7.4.3); with
@@ -1199,6 +1271,29 @@ export const ModifierSchema = z.union([
     player: PlayerRefSchema,
     phase: PhaseSchema,
   }),
+  /**
+   * #693: the target monster's [rage] cannot be reduced below `value` (EBP05-005): an effect that
+   * would lower it further leaves it at `value` (1.3.3).
+   */
+  z.strictObject({
+    flag: z.literal("rageFloor"),
+    target: SelectorSchema,
+    value: z.number().int().positive(),
+  }),
+  /**
+   * #693: hand cards `what` picks may be played on top of the target battle card (3.2.5),
+   * ignoring their rank, from the main phase play (8.2): the host grants the play (EBP05-031).
+   */
+  z.strictObject({
+    flag: z.literal("hostsOnTopPlay"),
+    target: SelectorSchema,
+    what: SelectorSchema,
+  }),
+  /**
+   * #693: the target battle card doesn't move: effects that move or swap battle cards leave it
+   * where it is; it can still be destroyed (EBP05-044).
+   */
+  z.strictObject({ flag: z.literal("cannotMove"), target: SelectorSchema }),
   /** M1: the target monster can't be moved by its opponent's effects; a counter still moves it. */
   z.strictObject({
     flag: z.literal("cannotBeMovedByOpponent"),

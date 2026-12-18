@@ -1,5 +1,5 @@
 import { type Card, getCardAbilities } from "@gojisim/cards";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 import {
   advanceToDecision,
   applyAction,
@@ -36,7 +36,13 @@ import {
   settleUntil,
   setup,
 } from "./fixtures/play";
-import { battleCard, monsterCard, strategyCard } from "./fixtures/state";
+import {
+  addCard,
+  battleCard,
+  monsterCard,
+  strategyCard,
+} from "./fixtures/state";
+import { setTestAbilities } from "../src/testing";
 
 // Dec 18, 2026: Set 5 (EBP05 "Overlord Zero"), batch 1: the cards that fit the archetypes testers
 // play (KG 23dorah, Red Rage / Red Counter, Gigan). One test or more per card, named with its rules.
@@ -1065,9 +1071,22 @@ describe("EBP05 batch 6: [overlord] (official glossary, Dec 17, 2026)", () => {
     ).toBe(true);
   });
 
-  it("glossary [overlord]: the printed icon counts for a card without data yet (EBP05-005)", () => {
+  it("glossary [overlord]: the printed icon counts for a card without data yet", () => {
     const { state, me } = setup(4);
-    monster(state, me, real("EBP05-005"), 4);
+    // A made-up rank IV monster with the printed icon and no ability data.
+    monster(
+      state,
+      me,
+      monsterCard(4, {
+        id: 975990,
+        deckCardNumber: "ZZZ-OVERLORD",
+        cardNumber: "ZZZ-OVERLORD",
+        baseCardNumber: "ZZZ-OVERLORD",
+        traits: ["Godzilla"],
+        text: "[overlord] (Can only be put in your monster deck.)",
+      }),
+      4,
+    );
     const same = inHand(state, me, monsterCard(4, { traits: ["Godzilla"] }));
     expect(
       getLegalActions(state, me.id).some(
@@ -1160,6 +1179,261 @@ describe("#693 gaps: once per turn", () => {
   });
 });
 
+describe("#693 gaps: EBP05-005 (notTraits, rageFloor)", () => {
+  it("EBP05-005 5.12, 3.4: at the beginning of your counter phase with an empty hand, every battle card without [godzilla] is destroyed and it gains 3 rage", () => {
+    const run = (emptyHand: boolean) => {
+      const { state, me, opp } = setup(4);
+      opp.monsterPosition = 8;
+      monster(state, me, real("EBP05-005"), 4);
+      place(state, me, battleCard({ id: 975951, traits: ["Godzilla"] }), 1);
+      place(state, me, battleCard({ id: 975952, traits: ["Rodan"] }), 2);
+      place(state, opp, battleCard({ id: 975953, traits: ["Mothra"] }), 3);
+      place(state, opp, battleCard({ id: 975954, traits: ["Godzilla"] }), 5);
+      if (emptyHand) me.hand = [];
+      const before = self(state, me).rage;
+      const after = settleUntil(state, "7.4.3");
+      const ids = [self(after, me), opponentOf(after, me)].flatMap((p) =>
+        Object.values(p.zones)
+          .flat()
+          .map((st) => st.at(-1)?.cardId),
+      );
+      return { ids: ids.sort(), rage: self(after, me).rage - before };
+    };
+    expect(run(true)).toEqual({ ids: [975951, 975954], rage: 3 });
+    expect(run(false)).toEqual({
+      ids: [975951, 975952, 975953, 975954],
+      rage: 0,
+    });
+  });
+
+  it("EBP05-005 1.3.3, Dominate: on the opponent's turn its rage can't be reduced below 3", () => {
+    const run = (mine: 5 | 6) => {
+      const { state, me, opp } = opponentsTurn();
+      // A made-up strategy card of theirs: on placement, reduce their opponent's rage by 3.
+      const source = strategyCard({ rank: 1 });
+      setTestAbilities(source.deckCardNumber, {
+        deckCardNumber: source.deckCardNumber,
+        status: "implemented",
+        abilities: [
+          {
+            kind: "triggered",
+            id: "rage-down",
+            trigger: { on: "placedInStrategyZone" },
+            effects: [{ effect: "rage", player: "opponent", delta: -3 }],
+          },
+        ],
+      });
+      onTestFinished(() => setTestAbilities(source.deckCardNumber, null));
+      monster(state, me, real("EBP05-005"), mine);
+      opp.monsterPosition = 6;
+      me.rage = 4;
+      const after = settle(activate(state, opp, inHand(state, opp, source)));
+      return self(after, me).rage;
+    };
+    // Zone 6, theirs in 6: Dominate, so 4 goes down only to 3.
+    expect(run(6)).toBe(3);
+    // Zone 5: no Dominate, so 4 goes to 1.
+    expect(run(5)).toBe(1);
+  });
+});
+
+describe("#693 gaps: hands to decks, draw up to", () => {
+  it("EBP05-054 5.3, 5.4.2: both hands go into their decks, shuffled, then the opponent draws up to 3; the returned cards stay hidden in the log", () => {
+    const { state, me, opp } = setup(5);
+    const myHand = me.hand.length + 0;
+    const oppDeck = opp.deck.length;
+    const oppHand = opp.hand.length;
+    const card = inHand(state, me, real("EBP05-054"));
+    const handIds = new Set(opp.hand.map((c) => c.cardId));
+    const before = state.log.length;
+    const after = settle(activate(state, me, card));
+    const mine = self(after, me);
+    const theirs = opponentOf(after, me);
+    expect(mine.hand).toHaveLength(0);
+    expect(theirs.hand).toHaveLength(3);
+    expect(theirs.deck.length).toBe(oppDeck + oppHand - 3);
+    expect(mine.deck.length).toBeGreaterThanOrEqual(myHand);
+    const logs = after.log.slice(before);
+    expect(logs.filter((e) => e.type === "handToDeck")).toHaveLength(2);
+    // No entry of the move names a card from their hand.
+    for (const e of logs.filter((x) => x.type === "handToDeck"))
+      expect(handIds.has(Number(e.payload["cardId"]))).toBe(false);
+  });
+});
+
+describe("#693 gaps: reveal from the monster deck", () => {
+  it("EBP05-053 5.10, 5.4: reveals your rank IV monster deck card; with [invade-2] or [overlord] on it, you draw 1", () => {
+    const run = (rankFour: Card) => {
+      const { state, me } = setup(5);
+      me.monsterDeck = me.monsterDeck.filter(
+        (c) => state.cards[c.cardId]?.rank !== 4,
+      );
+      me.monsterDeck.push(addCard(state, rankFour, me.id));
+      const card = inHand(state, me, real("EBP05-053"));
+      const hand = me.hand.length;
+      const before = state.log.length;
+      const after = settle(activate(state, me, card));
+      return {
+        drew: self(after, me).hand.length - (hand - 1),
+        revealed: after.log
+          .slice(before)
+          .some(
+            (e) => e.type === "reveal" && e.payload["cardId"] === rankFour.id,
+          ),
+      };
+    };
+    expect(run(monsterCard(4, { id: 975531, invadeZones: 2 }))).toEqual({
+      drew: 1,
+      revealed: true,
+    });
+    expect(run(real("EBP05-019"))).toEqual({ drew: 1, revealed: true });
+    expect(run(monsterCard(4, { id: 975532, invadeZones: 1 }))).toEqual({
+      drew: 0,
+      revealed: true,
+    });
+  });
+
+  it("EBP05-053 Q9, Q10: at the beginning of the counter phase on your opponent's turn, with your rank III+ [minus-zero] monster at 3 rage or more, 1 of their battle cards is destroyed", () => {
+    const run = (rage: number) => {
+      const { state, me, opp } = opponentsTurn();
+      me.strategyZones[0].push({
+        card: inHand(state, me, real("EBP05-053")),
+        placedOnTurn: state.turn,
+      });
+      me.hand.pop();
+      monster(state, me, monsterCard(3, { traits: ["Minus Zero"] }), 3);
+      me.rage = rage;
+      place(state, opp, battleCard(), 2);
+      const after = settleUntil(state, "7.4.3");
+      return Object.values(opponentOf(after, me).zones).flat().length;
+    };
+    expect(run(3)).toBe(0);
+    expect(run(2)).toBe(1);
+  });
+});
+
+describe("#693 gaps: by the source card's type", () => {
+  /** A made-up card of `type` whose effect, on placement or entry, runs `effects`. */
+  const madeUp = (
+    type: "Monster" | "Battle" | "Strategy",
+    effects: unknown[],
+  ) => {
+    const card =
+      type === "Strategy"
+        ? strategyCard({ rank: 1 })
+        : type === "Battle"
+          ? battleCard({ rank: 1 })
+          : monsterCard(1);
+    setTestAbilities(card.deckCardNumber, {
+      deckCardNumber: card.deckCardNumber,
+      status: "implemented",
+      abilities: [
+        {
+          kind: "triggered",
+          id: "effect",
+          trigger:
+            type === "Strategy"
+              ? { on: "placedInStrategyZone" }
+              : { on: "enter" },
+          effects,
+        },
+      ] as never,
+    });
+    onTestFinished(() => setTestAbilities(card.deckCardNumber, null));
+    return card;
+  };
+  const destroyAll = [
+    {
+      effect: "destroy",
+      target: {
+        select: { owner: "opponent", area: "zones", type: "Battle" },
+        count: "all",
+        chooser: "you",
+      },
+    },
+  ];
+
+  it("EBP05-040 5.12, 1.3.3: with Awakening 6 the opponent's monster cards' effects can't destroy it, their strategy cards' can; with Awakening 8, none of their effects can", () => {
+    const survives = (mine: 6 | 8, type: "Monster" | "Strategy") => {
+      const { state, me, opp } = opponentsTurn();
+      me.monsterPosition = mine;
+      place(state, me, real("EBP05-040"), 1);
+      // A plain battle card beside it, which the effect always destroys (so it did run).
+      place(state, me, battleCard({ id: 975401 }), 2);
+      const source = madeUp(type, destroyAll);
+      let after: GameState;
+      if (type === "Strategy")
+        after = settle(activate(state, opp, inHand(state, opp, source)));
+      else {
+        // Their rank I monster card, played onto their rank I monster (8.5.1).
+        monster(state, opp, monsterCard(1, { traits: source.traits }), 5);
+        after = settle(playMonster(state, opp, inHand(state, opp, source)));
+      }
+      const left = Object.values(self(after, me).zones)
+        .flat()
+        .map((st) => after.cards[st.at(-1)?.cardId ?? -1]?.deckCardNumber);
+      expect(left).not.toContain(after.cards[975401]?.deckCardNumber);
+      return left.includes("EBP05-040");
+    };
+    expect(survives(6, "Monster")).toBe(true);
+    expect(survives(6, "Strategy")).toBe(false);
+    expect(survives(8, "Strategy")).toBe(true);
+  });
+
+  it("EBP05-020 5.3: the opponent's battle cards' effects can't return your discard pile to your deck (only the shuffle happens); other effects still can", () => {
+    const run = (type: "Battle" | "Strategy") => {
+      const { state, me, opp } = opponentsTurn();
+      monster(state, me, real("EBP05-020"), 3);
+      for (let i = 0; i < 3; i++) inDiscard(state, me, battleCard());
+      const source = madeUp(type, [
+        { effect: "returnDiscardToDeck", player: "opponent" },
+      ]);
+      const after =
+        type === "Strategy"
+          ? settle(activate(state, opp, inHand(state, opp, source)))
+          : settle(play(state, opp, inHand(state, opp, source), 2));
+      return self(after, me).discard.length;
+    };
+    expect(run("Battle")).toBe(3);
+    expect(run("Strategy")).toBe(0);
+  });
+});
+
+describe("#693 gaps: a play granted by the host", () => {
+  it("EBP05-031 3.2.5, 8.2: your Little Godzilla battle cards in hand can be played on top of it, ignoring their rank; other cards can't", () => {
+    const { state, me, opp } = setup(3);
+    // Their monster in zone 1: only rank 1 battle cards fit the normal play (8.2.1).
+    opp.monsterPosition = 1;
+    place(state, me, real("EBP05-031"), 2);
+    const little = inHand(
+      state,
+      me,
+      battleCard({ id: 975311, rank: 4, traits: ["Little Godzilla"] }),
+    );
+    const other = inHand(
+      state,
+      me,
+      battleCard({ id: 975312, rank: 4, traits: ["Godzilla"] }),
+    );
+    const onTop = (c: CardInstance) =>
+      getLegalActions(state, me.id).filter(
+        (a) =>
+          a.type === "playBattle" &&
+          a.cardInstanceId === c.instanceId &&
+          a.onTop,
+      );
+    expect(onTop(little).map((a) => a.type === "playBattle" && a.zone)).toEqual(
+      [2],
+    );
+    expect(onTop(other)).toEqual([]);
+    const after = settle(applyAction(state, onTop(little)[0]!));
+    expect(self(after, me).zones[2][0]?.map((c) => c.cardId)).toEqual([
+      real("EBP05-031").id,
+      975311,
+    ]);
+  });
+});
+
 describe("#693 gaps: not advanced by the opponent", () => {
   it("EBP05-012 5.13.1, 1.3.3: the opponent's effects can't advance it; +5,000 threat per strategy card you have in play", () => {
     const run = (card: Card) => {
@@ -1214,5 +1488,111 @@ describe("#693 gaps", () => {
     };
     // The card's own examples: 8 becomes 4, 3 becomes 2. And 1 stays 1, 0 stays 0.
     expect([8, 3, 1, 0].map(run)).toEqual([4, 2, 1, 0]);
+  });
+});
+
+describe("#693 gaps: Godzilla Tower", () => {
+  it("EBP05-044 4.4.5.4, 4.4.5.5.1 (Q46): on your turn it adds the counter power of the closest opponent battle card in its column: their higher-numbered zone of the pair, else the other", () => {
+    const { state, me, opp } = setup(4);
+    opp.monsterPosition = 2;
+    // Your zone 1 faces their 5 and 6; 6 is next to the centre line.
+    const tower = place(state, me, real("EBP05-044"), 1);
+    const near = place(state, opp, battleCard({ counterOrThreat: 4000 }), 6);
+    place(state, opp, battleCard({ counterOrThreat: 7000 }), 5);
+    expect(getCounterPower(state, tower)).toBe(4000);
+    // Zone 6 empty: the back-row card counts.
+    opp.zones[6] = [];
+    expect(getCounterPower(state, tower)).toBe(7000);
+    expect(near).toBeDefined();
+  });
+
+  it("EBP05-044 Q9: nothing added on the opponent's turn; +3,000 in their monster's column (4.4.5.4)", () => {
+    const { state, me, opp } = opponentsTurn();
+    opp.monsterPosition = 5;
+    const tower = place(state, me, real("EBP05-044"), 1);
+    place(state, opp, battleCard({ counterOrThreat: 4000 }), 6);
+    // Their monster in zone 5, in your zone 1's column: +3,000 only.
+    expect(getCounterPower(state, tower)).toBe(3000);
+  });
+
+  it("EBP05-044 5.6: it doesn't move: a swap of your battle cards can't take it", () => {
+    const { state, me } = setup(3);
+    place(state, me, real("EBP05-044"), 1);
+    place(state, me, battleCard({ id: 975441 }), 2);
+    const after = settle(
+      play(state, me, inHand(state, me, real("EBP01-057")), 4),
+    );
+    expect(self(after, me).zones[1][0]?.at(-1)?.cardId).toBe(
+      real("EBP05-044").id,
+    );
+  });
+
+  it("EBP05-044 (recursion guard): two cards that read each other's counter power settle; a read inside another read gives 0", () => {
+    const { state, me, opp } = setup(4);
+    opp.monsterPosition = 2;
+    // A made-up card of theirs that reads like the Tower, with no turn gate, in their zone 6.
+    const mirror = battleCard({ counterOrThreat: 1000 });
+    setTestAbilities(mirror.deckCardNumber, {
+      deckCardNumber: mirror.deckCardNumber,
+      status: "implemented",
+      abilities: [
+        {
+          kind: "continuous",
+          id: "read",
+          modifiers: [
+            {
+              stat: "counterPower",
+              target: { owner: "you", area: "zones", this: true },
+              amount: { closestColumnCounterPower: true },
+            },
+          ],
+        },
+      ],
+    });
+    onTestFinished(() => setTestAbilities(mirror.deckCardNumber, null));
+    const tower = place(state, me, real("EBP05-044"), 1);
+    const theirs = place(state, opp, mirror, 6);
+    // A read inside another read gives 0: the Tower adds theirs' own 1,000, and theirs adds the
+    // Tower's own 0, so both settle at 1,000 with no loop.
+    expect(getCounterPower(state, tower)).toBe(1000);
+    expect(getCounterPower(state, theirs)).toBe(1000);
+  });
+});
+
+describe("#693 gaps: draws by a battle card's effect", () => {
+  it("EBP05-046 5.4, 3.4: in zone 8, +1 rage for each card the opponent draws by a battle card's effect; not by a strategy card's", () => {
+    const run = (type: "Battle" | "Strategy", zone: 8 | 7) => {
+      const { state, me, opp } = opponentsTurn();
+      place(state, me, real("EBP05-046"), zone);
+      me.rage = 0;
+      const source =
+        type === "Battle" ? battleCard({ rank: 1 }) : strategyCard({ rank: 1 });
+      setTestAbilities(source.deckCardNumber, {
+        deckCardNumber: source.deckCardNumber,
+        status: "implemented",
+        abilities: [
+          {
+            kind: "triggered",
+            id: "draw-two",
+            trigger:
+              type === "Battle"
+                ? { on: "enter" }
+                : { on: "placedInStrategyZone" },
+            effects: [{ effect: "draw", player: "you", count: 2 }],
+          },
+        ],
+      });
+      onTestFinished(() => setTestAbilities(source.deckCardNumber, null));
+      const card = inHand(state, opp, source);
+      const after =
+        type === "Battle"
+          ? settle(play(state, opp, card, 2))
+          : settle(activate(state, opp, card));
+      return self(after, me).rage;
+    };
+    // The card's reminder: they draw 2, so +2.
+    expect(run("Battle", 8)).toBe(2);
+    expect(run("Strategy", 8)).toBe(0);
+    expect(run("Battle", 7)).toBe(0);
   });
 });

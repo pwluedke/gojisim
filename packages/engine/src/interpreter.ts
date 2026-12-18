@@ -53,6 +53,9 @@ import {
   getRank,
   getThreat,
   cannotDraw,
+  flagsOn,
+  discardStays,
+  flagSourcesOn,
   hasFlag,
   playAllowed,
   playRankReduction,
@@ -477,6 +480,11 @@ export function selectAmong(
       const traits = getCardTraits(data);
       if (!selector.anyTraits.some((t) => traits.includes(t))) return false;
     }
+    // #693: "that do not have [godzilla]" (EBP05-005).
+    if (selector.notTraits) {
+      const traits = getCardTraits(data);
+      if (selector.notTraits.some((t) => traits.includes(t))) return false;
+    }
     // #693: any trait at all (EBP05-022), after errata.
     if (selector.hasTrait && getCardTraits(data).length === 0) return false;
     if (
@@ -569,6 +577,18 @@ function thisTurnLog(state: GameState): LogEntry[] {
  * cannot be reduced by your opponent's effects" protects its master's rage), logged as no change
  * (1.3.3).
  */
+/**
+ * #693: the lowest `player`'s rage can go now (`rageFloor` on their monster, EBP05-005), or 0.
+ */
+function rageFloor(state: GameState, player: PlayerState): number {
+  const top = topOf(player.invadingMonsterZone);
+  if (!top) return 0;
+  let floor = 0;
+  for (const flag of flagsOn(state, top))
+    if (flag.flag === "rageFloor") floor = Math.max(floor, flag.value);
+  return floor;
+}
+
 function rageProtected(
   state: GameState,
   player: PlayerState,
@@ -651,6 +671,41 @@ function zoneOfSource(ctx: Context): number | null {
   return null;
 }
 
+/**
+ * A column read in progress (#693 EBP05-044): a read nested inside another gives 0, so a card
+ * that reads another reader adds only that card's own counter power, and two readers can't loop.
+ */
+let readingColumn = false;
+
+/**
+ * #693 (EBP05-044): the counter power of the closest opponent's battle card in the source's column
+ * (4.4.5.4): the opponent's higher-numbered zone of the pair is the one by the centre line
+ * (4.4.5.5.1), so it comes first; the other only when it has no battle card. 0 with none, or
+ * inside another column read (no loop).
+ */
+function closestColumnCounterPower(ctx: Context): number {
+  const zone = zoneOfSource(ctx);
+  if (zone === null || readingColumn) return 0;
+  const opponent = getOpponent(ctx.state, ctx.master);
+  const mine: ZoneRef = { player: ctx.master, zone: zone as ZoneNumber };
+  const zones = ZONE_NUMBERS.filter((z) =>
+    sameColumn(mine, { player: opponent.id, zone: z }),
+  ).sort((a, b) => b - a);
+  for (const z of zones) {
+    const top = opponent.zones[z]
+      .map((stack) => topOf(stack))
+      .find((c) => c && typeOf(cardOf(ctx.state, c)) === "Battle");
+    if (!top) continue;
+    readingColumn = true;
+    try {
+      return getCounterPower(ctx.state, top);
+    } finally {
+      readingColumn = false;
+    }
+  }
+  return 0;
+}
+
 export function amountOf(ctx: Context, amount: Amount): number {
   if (typeof amount === "number") return amount;
   if ("per" in amount)
@@ -660,6 +715,7 @@ export function amountOf(ctx: Context, amount: Amount): number {
     );
   if ("boundCount" in amount) {
     const binding = ctx.bindings[amount.boundCount];
+    if (binding?.kind === "count") return binding.n;
     return binding?.kind === "cards" ? binding.cards.length : 0;
   }
   if ("colorsAmong" in amount) {
@@ -694,6 +750,8 @@ export function amountOf(ctx: Context, amount: Amount): number {
           isPlayer(amount.invasionAdvancesThisTurn, e.player, ctx.master),
       )
       .reduce((total, e) => total + Number(e.payload["advances"] ?? 0), 0);
+  if ("closestColumnCounterPower" in amount)
+    return closestColumnCounterPower(ctx);
   if ("zoneOf" in amount)
     return amount.zoneOf === "yourMonster"
       ? (getPlayer(ctx.state, ctx.master).monsterPosition ?? 0)
@@ -1074,6 +1132,20 @@ function triggerMatches(
         event.payload["rule"] !== "11.5" &&
         event.payload["discardInstanceId"] === source.instanceId
       );
+    case "drew": {
+      // #693 (EBP05-046): a draw by an effect (the log names its ability), of a card of
+      // `bySourceType` when given: the type of the card the ability id names.
+      if (event.type !== "draw" || event.player === null) return false;
+      if (Number(event.payload["count"] ?? 0) <= 0) return false;
+      if (!isPlayer(trigger.whose, event.player, master)) return false;
+      if (!trigger.bySourceType) return true;
+      const abilityId = String(event.payload["abilityId"] ?? "");
+      const number = abilityId.includes("#") ? abilityId.split("#")[0] : null;
+      const source =
+        number &&
+        Object.values(state.cards).find((c) => c?.deckCardNumber === number);
+      return !!source && source.type === trigger.bySourceType;
+    }
     case "returnedToHand":
       // A card that player owns went from their discard pile to their hand (EBP04-073).
       return (
@@ -1476,7 +1548,6 @@ export function onTopPlays(
   master: PlayerId,
 ): { zone: ZoneNumber; reduction: number }[] {
   const data = abilitiesOf(state, card);
-  if (data.status === "manual") return [];
   const ctx: Context = {
     state,
     master,
@@ -1484,7 +1555,8 @@ export function onTopPlays(
     bindings: {},
   };
   const plays: { zone: ZoneNumber; reduction: number }[] = [];
-  for (const ability of data.abilities) {
+  // The card's own play rules (a manual card has none); a host's grant below needs no data.
+  for (const ability of data.status === "manual" ? [] : data.abilities) {
     if (ability.kind !== "playRule" || !ability.onTopOf) continue;
     if (!gatesOpen(state, master, ability.gates)) continue;
     if (ability.condition && !conditionHolds(ctx, ability.condition)) continue;
@@ -1496,6 +1568,29 @@ export function onTopPlays(
       if (host.zone !== undefined && host.player.id === master)
         plays.push({ zone: host.zone, reduction });
   }
+  // #693 (EBP05-031): a battle card of the master's that grants the play (`hostsOnTopPlay`) to
+  // hand cards its `what` picks, ignoring their rank.
+  const player = getPlayer(state, master);
+  for (const zone of ZONE_NUMBERS)
+    for (const stack of player.zones[zone]) {
+      const host = topOf(stack);
+      if (!host) continue;
+      for (const { modifier, sourceInstanceId } of flagSourcesOn(state, host)) {
+        if (modifier.flag !== "hostsOnTopPlay" || !sourceInstanceId) continue;
+        const grant: Context = {
+          state,
+          master,
+          sourceInstanceId,
+          bindings: {},
+        };
+        if (
+          select(grant, { ...modifier.what, area: "hand" }).some(
+            (l) => l.card.instanceId === card.instanceId,
+          )
+        )
+          plays.push({ zone, reduction: Number.POSITIVE_INFINITY });
+      }
+    }
   return plays;
 }
 
@@ -1792,6 +1887,14 @@ function bindTriggerCard(
   event: LogEntry,
 ): void {
   const r = state.resolution;
+  // #693 (EBP05-046): how many cards were drawn, bound as a number.
+  if (r && trigger.on === "drew" && trigger.countAs) {
+    r.bindings[trigger.countAs] = {
+      kind: "count",
+      n: Number(event.payload["count"] ?? 0),
+    };
+    return;
+  }
   // The zone a countered monster was in (5.15.1.1), bound as a zone.
   if (r && trigger.on === "countered" && trigger.zoneAs) {
     const zone = Number(event.payload["zone"]);
@@ -2736,8 +2839,21 @@ function perform(state: GameState, effect: Effect): Outcome {
       const changes = step === 0 ? 0 : Math.max(0, Math.round(delta / step));
       for (const player of players(ctx, effect.player)) {
         if (step < 0 && rageProtected(state, player, ctx.master)) continue;
-        for (let i = 0; i < changes; i++)
+        for (let i = 0; i < changes; i++) {
+          // #693: not below a rage floor (EBP05-005); a change that would cross it stops there.
+          const floor = step < 0 ? rageFloor(state, player) : 0;
+          if (step < 0 && floor > 0 && player.rage + step < floor) {
+            if (player.rage > floor)
+              setRage(state, player, floor, "3.4.1", { abilityId });
+            appendLog(state, "rageProtected", player.id, {
+              rule: "1.3.3",
+              by: ctx.master,
+              floor,
+            });
+            break;
+          }
           setRage(state, player, player.rage + step, "3.4.1", { abilityId });
+        }
       }
       return "done";
     }
@@ -2756,6 +2872,61 @@ function perform(state: GameState, effect: Effect): Outcome {
           abilityId,
         });
       }
+      return "done";
+    }
+    case "returnHandToDeck": {
+      // #693 (EBP05-054): the hand into the deck, then a shuffle (5.3). Only the count is logged,
+      // so the hand's cards stay hidden.
+      for (const player of players(ctx, effect.player)) {
+        const hand = player.hand.splice(0);
+        for (const card of hand) player.deck.push(moved(state, card));
+        appendLog(state, "handToDeck", player.id, {
+          rule: "5.2.1",
+          count: hand.length,
+          abilityId,
+        });
+        shuffleInPlace(state, player.deck);
+        appendLog(state, "shuffleDeck", player.id, {
+          rule: "5.3.1",
+          abilityId,
+        });
+      }
+      return "done";
+    }
+    case "drawUpTo": {
+      // #693 (EBP05-054): "until they have N cards in their hand" (5.4.2).
+      for (const player of players(ctx, effect.player)) {
+        const count = Math.max(0, effect.size - player.hand.length);
+        if (count === 0) continue;
+        if (cannotDraw(state, player)) {
+          appendLog(state, "noDraw", player.id, { rule: "1.3.3", abilityId });
+          continue;
+        }
+        const drawn = drawCards(state, player, count);
+        appendLog(state, "draw", player.id, {
+          rule: "5.4.2",
+          count: drawn,
+          abilityId,
+        });
+      }
+      return "done";
+    }
+    case "revealMonsterDeck": {
+      // #693 (EBP05-053): the monster deck card of that rank, revealed to both players until the
+      // effect ends (5.10, 5.10.1.1), and bound for what follows.
+      const me = getPlayer(state, ctx.master);
+      const shown = me.monsterDeck.filter(
+        (c) => cardOf(state, c).rank === effect.rank,
+      );
+      for (const card of shown) {
+        state.revealed.push(card.instanceId);
+        appendLog(state, "reveal", me.id, {
+          rule: "5.10.1",
+          cardId: card.cardId,
+          abilityId,
+        });
+      }
+      bindCards(ctx, effect.as, shown);
       return "done";
     }
     case "chooseZone": {
@@ -2882,8 +3053,9 @@ function perform(state: GameState, effect: Effect): Outcome {
       return "done";
     }
     case "moveBattle": {
+      // #693 (EBP05-044): a card that doesn't move isn't moved.
       const targets = select(ctx, effect.target).filter(
-        (t) => t.zone !== undefined,
+        (t) => t.zone !== undefined && !hasFlag(state, t.card, "cannotMove"),
       );
       // Several cards: the effect's player picks the one to move first (E10); with `optional`
       // they may pick none.
@@ -3187,9 +3359,13 @@ function perform(state: GameState, effect: Effect): Outcome {
     case "returnDiscardToDeck": {
       // E5: the whole discard pile into the deck, then shuffle (5.3).
       for (const player of players(ctx, effect.player)) {
-        const count = player.discard.length;
-        player.deck.push(...player.discard.map((card) => moved(state, card)));
-        player.discard = [];
+        // #693 (EBP05-020): a protected discard pile stays; only the shuffle happens.
+        const stays = discardStays(state, player, ctx.master, abilityId);
+        const count = stays ? 0 : player.discard.length;
+        if (!stays) {
+          player.deck.push(...player.discard.map((card) => moved(state, card)));
+          player.discard = [];
+        }
         shuffleInPlace(state, player.deck);
         appendLog(state, "returnDiscardToDeck", player.id, {
           rule: "5.3.1",
@@ -3207,7 +3383,7 @@ function perform(state: GameState, effect: Effect): Outcome {
         owner: effect.owner,
         area: "zones",
         type: "Battle",
-      });
+      }).filter((l) => !hasFlag(state, l.card, "cannotMove"));
       const picked = pickCards(
         ctx,
         candidates,
@@ -3547,7 +3723,16 @@ function perform(state: GameState, effect: Effect): Outcome {
             : Math.ceil(player.rage / 2);
         if (value < player.rage && rageProtected(state, player, ctx.master))
           continue;
-        setRage(state, player, value, "3.4", { abilityId });
+        // #693: not below a rage floor (EBP05-005).
+        setRage(
+          state,
+          player,
+          value < player.rage
+            ? Math.max(value, Math.min(player.rage, rageFloor(state, player)))
+            : value,
+          "3.4",
+          { abilityId },
+        );
       }
       return "done";
     }

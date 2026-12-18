@@ -35,7 +35,7 @@ describe("cards whose abilities aren't in the game yet (Set 5, Dec 17, 2026)", (
       );
     // Batch 1 (Dec 18) left the list; the rest of the set is still pending.
     expect(isAbilitiesPending("EBP05-049")).toBe(false);
-    expect(isAbilitiesPending("EBP05-005")).toBe(true);
+    expect(isAbilitiesPending("EBP05-058")).toBe(true);
     expect(isAbilitiesPending("ESD01-001")).toBe(false);
     expect(isAbilitiesPending("EBP04-001")).toBe(false);
   });
@@ -73,7 +73,7 @@ describe("[overlord] (official glossary, Dec 17, 2026)", () => {
         (f) => f.rule,
       );
     expect(rules(main)).not.toContain("Overlord");
-    // With data (EBP05-019) or by its printed icon (EBP05-005, still pending).
+    // Both Overlord monsters (EBP05-019 and EBP05-005) have the keyword in their data.
     expect(rules([...main, base("EBP05-019")])).toContain("Overlord");
     expect(rules([...main, base("EBP05-005")])).toContain("Overlord");
   });
