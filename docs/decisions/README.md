@@ -161,4 +161,4 @@ Decisions 668–892 were added together after the fact (Nov 11, 2026), for the r
 | 898     | Kaizer Ghidorah: no hand play (PR for #617)                                                                                    | [engine.md](engine.md)                           |
 | 899–903 | Set 5 (EBP05) card data (PR #690)                                                                                              | [cards-and-decks.md](cards-and-decks.md)         |
 | 904     | Public card images (Slack, Dec 17)                                                                                             | [server-and-feedback.md](server-and-feedback.md) |
-| 905     | Eight rules leave shadow mode (Paul, Dec 19)                                                                                   | [bot.md](bot.md)                                 |
+| 905–906 | Eight rules leave shadow mode; shadow mode has no end date (Paul, Dec 19)                                                      | [bot.md](bot.md)                                 |
