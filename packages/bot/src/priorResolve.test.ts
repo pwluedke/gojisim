@@ -28,7 +28,11 @@ const DECKS: [PlayerSetup, PlayerSetup] = [
 ];
 
 /** A main-phase play in a starter game that stops at its own player's choice in its effect. */
-function spot(): { state: GameState; action: Action; after: GameState } {
+function spot(fits: (after: GameState) => boolean = () => true): {
+  state: GameState;
+  action: Action;
+  after: GameState;
+} {
   for (const seed of ["pr1", "pr2", "pr3", "pr4"]) {
     let s = advanceToDecision(startGame({ seed, decks: DECKS }));
     for (let i = 0; i < 300 && s.result === null; i++) {
@@ -39,7 +43,11 @@ function spot(): { state: GameState; action: Action; after: GameState } {
           if (a.type !== "activateStrategy" && a.type !== "playBattle")
             continue;
           const after = advanceToDecision(applyAction(s, a));
-          if (after.pendingChoice?.player === who && after.resolution)
+          if (
+            after.pendingChoice?.player === who &&
+            after.resolution &&
+            fits(after)
+          )
             return { state: s, action: a, after };
         }
       const pass = legal.find((a) => a.type === "pass");
@@ -70,6 +78,42 @@ describe(
     it("a state that isn't at the mover's own choice comes back as it is", () => {
       const { state } = spot();
       expect(settleOwnChoices(state, state.turnPlayer)).toBe(state);
+    });
+
+    it("priorResolveBest (Dec 18): a choice of up to 6 options takes the option the value function rates best", () => {
+      const { after, action } = spot();
+      const mover = action.player;
+      const choice = after.pendingChoice!;
+      const cap = choice.options.length;
+      const reached = choice.options.flatMap((o) => {
+        try {
+          return [
+            advanceToDecision(
+              applyAction(after, {
+                type: "choose",
+                player: mover,
+                choiceId: choice.id,
+                optionId: o.id,
+              }),
+            ),
+          ];
+        } catch {
+          return [];
+        }
+      });
+      expect(reached.length).toBeGreaterThan(1);
+      // Rate only the last option's path well; the quick pick would take an earlier one.
+      const target = reached[reached.length - 1]!;
+      const onPath = (s: GameState) =>
+        JSON.stringify(s.log.slice(0, target.log.length)) ===
+        JSON.stringify(target.log);
+      const rate = (s: GameState) => (onPath(s) ? 1 : 0);
+      // Within the cap the best-rated option is taken; the quick pick takes another one.
+      expect(onPath(settleOwnChoices(after, mover, rate, cap))).toBe(true);
+      expect(onPath(settleOwnChoices(after, mover))).toBe(false);
+      // Above the cap (6 by default; this choice has more) the quick pick stays.
+      if (cap > 6)
+        expect(onPath(settleOwnChoices(after, mover, rate))).toBe(false);
     });
   },
 );

@@ -1091,7 +1091,21 @@ export function search(input: BotInput, settings: IsmctsSettings) {
           // the move's effect, so a card isn't valued with its effect still to come.
           const v = evaluate(
             Number(settings.priorResolve) > 0
-              ? settleOwnChoices(state, who)
+              ? settleOwnChoices(
+                  state,
+                  who,
+                  Number(settings.priorResolveBest) > 0
+                    ? (s) => {
+                        const v = evaluate(
+                          s,
+                          me,
+                          weightsOf(settings),
+                          evalOptionsOf(settings),
+                        );
+                        return who === me ? v : -v;
+                      }
+                    : undefined,
+                )
               : state,
             me,
             weightsOf(settings),
@@ -1222,31 +1236,65 @@ const PRIOR_RESOLVE_CHOICES = 3;
  * option was 6% slower; this costs one move per choice. A state that isn't at such a choice comes
  * back as it is.
  */
-export function settleOwnChoices(state: GameState, mover: PlayerId): GameState {
+export function settleOwnChoices(
+  state: GameState,
+  mover: PlayerId,
+  /**
+   * `priorResolveBest` (Dec 18): the mover's static value of a state; with it, a choice of up to
+   * `PRIOR_BEST_OPTIONS` options takes the option it rates best instead of the quick pick.
+   */
+  valueFor?: (state: GameState) => number,
+  /** The most options a choice may have for the static-best pick (tests set it). */
+  maxOptions = PRIOR_BEST_OPTIONS,
+): GameState {
   let s = state;
   for (let n = 0; n < PRIOR_RESOLVE_CHOICES; n++) {
     const choice = s.pendingChoice;
     if (!choice || choice.player !== mover || !s.resolution) break;
+    const step = (optionId: string): GameState | null => {
+      try {
+        return advanceToDecision(
+          applyAction(s, {
+            type: "choose",
+            player: mover,
+            choiceId: choice.id,
+            optionId,
+          }),
+        );
+      } catch {
+        return null;
+      }
+    };
+    if (valueFor && choice.options.length <= maxOptions) {
+      let best: GameState | null = null;
+      let bestValue = -Infinity;
+      for (const o of choice.options) {
+        const next = step(o.id);
+        if (!next) continue;
+        const v = valueFor(next);
+        if (v > bestValue) {
+          bestValue = v;
+          best = next;
+        }
+      }
+      if (!best) break;
+      s = best;
+      continue;
+    }
     const option =
       choice.options.find((o) => o.id === "yes") ??
       choice.options.find((o) => o.id !== "done" && o.id !== "no") ??
       choice.options[0];
     if (!option) break;
-    try {
-      s = advanceToDecision(
-        applyAction(s, {
-          type: "choose",
-          player: mover,
-          choiceId: choice.id,
-          optionId: option.id,
-        }),
-      );
-    } catch {
-      break;
-    }
+    const next = step(option.id);
+    if (!next) break;
+    s = next;
   }
   return s;
 }
+
+/** `priorResolveBest`: choices with at most this many options take the static-best one. */
+const PRIOR_BEST_OPTIONS = 6;
 
 /** #402: the card rules' switches from the settings (the switch files of group `cardRules`). */
 export function cardRuleOptions(settings: SwitchSettings): CardRulesOptions {
