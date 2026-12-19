@@ -83,6 +83,9 @@ import { ZONE_NUMBERS } from "./types";
 // ---------------------------------------------------------------------------------------------
 // Ability data lookup
 
+/** `abilitiesOf`'s answers by card data object (speed round 4); cleared when test data changes. */
+let abilityCache = new WeakMap<object, CardAbilities>();
+
 /** Test-only ability data, keyed by `deckCardNumber`, consulted before the set files. */
 const testAbilities = new Map<string, CardAbilities>();
 
@@ -92,6 +95,7 @@ export function setTestAbilities(
 ): void {
   if (data === null) testAbilities.delete(deckCardNumber);
   else testAbilities.set(deckCardNumber, data);
+  abilityCache = new WeakMap();
   // Test data can make a card a `losesAbilities` card: check every catalog again.
   catalogRemovers = new WeakMap();
   lastCatalog = null;
@@ -242,8 +246,15 @@ export function abilitiesOf(
   state: GameState,
   card: CardInstance,
 ): CardAbilities {
-  const number = cardOf(state, card).deckCardNumber;
-  const data = testAbilities.get(number) ?? getCardAbilities(number);
+  const printed = cardOf(state, card);
+  // Speed round 4: one lookup per card data object. Entries with ability data only: a card with
+  // none may get some later (`registerAbilities`), so that answer isn't kept.
+  let data = abilityCache.get(printed);
+  if (!data) {
+    const number = printed.deckCardNumber;
+    data = testAbilities.get(number) ?? getCardAbilities(number);
+    if (data.status !== "manual") abilityCache.set(printed, data);
+  }
   // The common case first, inline: no catalog card can remove abilities.
   if (state.cards === lastCatalog && !lastCatalogHasRemover) return data;
   if (!abilitiesRemoved(state, card)) return data;
