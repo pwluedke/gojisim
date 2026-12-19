@@ -1,4 +1,5 @@
 import { ismctsBot } from "./ismcts";
+import { SWITCH_DEFAULTS } from "./switches/settings";
 import type { Bot, BotSettings } from "./types";
 
 /** Iterations at difficulty 100 (the full search), tuned so `hard` stays under 1 s per decision. */
@@ -9,6 +10,14 @@ export const FULL_ITERATIONS = 1000;
  * Hard at matched search counts and Flying Form fixed; not trialed at Medium, worse at Easy.
  */
 export const HARD_PRIOR_VISITS = 20;
+
+/**
+ * #658 (Paul, Dec 14, option a; switch `hardSearch`): Hard (Level 90) only, this many times the
+ * searches and `HARD_MAX_MS` per decision; Level 100 keeps its time-limited search (Monarch, Dec 18). 3,000 searches beat 1,000 by 100 to 85 of 168 (fixed counts).
+ */
+export const HARD_SEARCH_FACTOR = 3;
+/** #658: Hard's time cap per decision, in ms (the others keep 1 s). */
+export const HARD_MAX_MS = 3000;
 
 /** Difficulty presets (M6c). */
 export const PRESETS = { easy: 20, medium: 55, hard: 90 } as const;
@@ -24,7 +33,11 @@ export const PRESETS = { easy: 20, medium: 55, hard: 90 } as const;
  * toward a recognized archetype (`recognizer.ts`). Nov 12: from Medium up, the card-play rules
  * (`cardRules.ts`), without the rest of the play rules.
  */
-export function difficultySettings(difficulty: number): {
+export function difficultySettings(
+  difficulty: number,
+  /** The bot's settings, for the `hardSearch` switch (its default where unset). */
+  switches: Readonly<Record<string, unknown>> = {},
+): {
   iterations: number;
   temperature: number;
   blunder: number;
@@ -37,11 +50,15 @@ export function difficultySettings(difficulty: number): {
 } {
   const t = Math.max(0, Math.min(100, difficulty)) / 100;
   const round = (x: number) => Math.round(x * 1000) / 1000;
+  const hard =
+    difficulty === PRESETS.hard &&
+    Number(switches["hardSearch"] ?? SWITCH_DEFAULTS.hardSearch) > 0;
+  const iterations = Math.round(4 + (FULL_ITERATIONS - 4) * t * t);
   return {
-    iterations: Math.round(4 + (FULL_ITERATIONS - 4) * t * t),
+    iterations: hard ? iterations * HARD_SEARCH_FACTOR : iterations,
     temperature: round(1 - t),
     blunder: round(0.6 * (1 - t) * (1 - t)),
-    maxMs: 1000,
+    maxMs: hard ? HARD_MAX_MS : 1000,
     prune: difficulty >= PRESETS.medium ? 1 : 0,
     priorVisits: difficulty >= PRESETS.hard ? HARD_PRIOR_VISITS : 0,
     rules: difficulty >= PRESETS.hard ? 1 : 0,
@@ -58,7 +75,7 @@ export function difficultyBot(name: string, difficulty: number): Bot {
     chooseAction: (input) => {
       const level = Number(input.settings["difficulty"] ?? difficulty);
       const settings: BotSettings = {
-        ...difficultySettings(level),
+        ...difficultySettings(level, input.settings),
         ...input.settings,
       };
       return ismctsBot.chooseAction({ ...input, settings });

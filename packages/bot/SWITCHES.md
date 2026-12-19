@@ -122,6 +122,11 @@ Default 1 · built · from #533
 
 Card rule 36: when the opponent's monster deck is empty, countering their monster this turn wins the game. The bot then looks further for a way to get enough counter power (up to 9 of its own plays and invasions, such as two Godzilla Landings, rage discards, an invasion and the battle cards it opens up), and takes the first play of the way it finds before anything else.
 
+### `hardSearch`
+
+Default 1 · built · from #658
+
+Hard's search (#658): Hard (Level 90) only, three times the searches (2,433 instead of 811) and a 3 s cap per decision instead of 1 s; Level 100 keeps its time-limited search (Monarch, Dec 18). In a fixed-count check 3,000 beat 1,000 by 100 to 85 of 168; on a desktop a decision then stops at about 1,700 searches (the cap), so a bot turn thinks about 9–12 s. Easy and Medium don't change.
 ### `heatRayHold`
 
 Default 1 · built · from #672

@@ -35,6 +35,7 @@ worker.onmessage = (event) => {
         settings: {
           ...difficultySettings(
             Number(input.settings["difficulty"] ?? difficulty),
+            input.settings,
           ),
           ...input.settings,
         },
