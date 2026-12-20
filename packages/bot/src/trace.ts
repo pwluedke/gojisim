@@ -124,6 +124,7 @@ const RULE_SWITCH: Record<string, string> = {
   "card rule 29": "tanglerEarly",
   "card rule 30": "modeBest",
   "Tangler plan 1": "tanglerFear",
+  "Tangler plan 1 (strict)": "tanglerFearStrict",
   "Tangler plan 3": "tanglerDiscard",
   "Tangler plan 5": "tanglerStop",
   "Tangler plan 6a": "tanglerSave",

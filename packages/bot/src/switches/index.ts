@@ -93,6 +93,7 @@ import tanglerDiscard from "./tanglerDiscard";
 import tanglerEarly from "./tanglerEarly";
 import tanglerEvolveCounter from "./tanglerEvolveCounter";
 import tanglerFear from "./tanglerFear";
+import tanglerFearStrict from "./tanglerFearStrict";
 import tanglerGigan from "./tanglerGigan";
 import tanglerHighRank from "./tanglerHighRank";
 import tanglerPlan from "./tanglerPlan";
@@ -223,6 +224,7 @@ export const SWITCHES = [
   tanglerEarly,
   tanglerEvolveCounter,
   tanglerFear,
+  tanglerFearStrict,
   tanglerGigan,
   tanglerHighRank,
   tanglerPlan,

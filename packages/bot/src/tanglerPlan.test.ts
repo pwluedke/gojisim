@@ -22,6 +22,7 @@ import { counters } from "./rules";
 import {
   isTanglerDeck,
   type TanglerOptions,
+  tanglerFearStrictPasses,
   tanglerVerdict,
 } from "./tanglerPlan";
 import type { Decklist } from "./types";
@@ -139,6 +140,37 @@ describe("the Tangler plan (#403)", () => {
     const off = verdict(state, { fear: false });
     for (const a of off.legal)
       if (a.type === "pass") expect(off.against.has(a)).toBe(false);
+  });
+
+  it("rule 1 strict (`tanglerFearStrict`, Dec 20): with Entangling Fear playable and none in force, the pass is ruled out, not just argued against; with Fear in force, or in a list that isn't a Tangler's, it isn't", () => {
+    const { state, p1 } = position([ENTANGLING_FEAR, PERFECT_FORM], 3, 2);
+    const legal = getLegalActions(state, "P1");
+    const passes = legal.filter((a) => a.type === "pass");
+    expect(passes.length).toBeGreaterThan(0);
+    expect(tanglerFearStrictPasses(state, legal, "P1", TANGLER)).toEqual(
+      passes,
+    );
+    // Not a Tangler list: nothing.
+    expect(
+      tanglerFearStrictPasses(state, legal, "P1", {
+        ...TANGLER,
+        mainDeck: [real(EGG)],
+      } as Decklist),
+    ).toEqual([]);
+    // One already in force (in a strategy zone): passing is allowed.
+    const fear = p1.hand.find(
+      (c) => state.cards[c.cardId]?.deckCardNumber === ENTANGLING_FEAR,
+    )!;
+    p1.hand = p1.hand.filter((c) => c !== fear);
+    p1.strategyZones[0] = [{ card: fear, placedTurn: state.turn } as never];
+    expect(
+      tanglerFearStrictPasses(
+        state,
+        getLegalActions(state, "P1"),
+        "P1",
+        TANGLER,
+      ),
+    ).toEqual([]);
   });
 
   it("rule 1: spare Entangling Fears are kept: none pays for an invasion while fewer than 3 are in hand", () => {

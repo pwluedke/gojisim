@@ -566,6 +566,12 @@ Default 1 · built · from #403
 
 The Tangler plan's rule 1 (#369): play one Entangling Fear EBP04-081 every turn it can be played and none is in force, and don't end the turn before it. Keep the spare copies: while you have fewer than 3 in hand, don't discard them, discard them for rage, or pay a cost with them. This needs the Tangler plan (`tanglerPlan`).
 
+### `tanglerFearStrict`
+
+Default 1 · built · from Card-stats follow-up, Dec 20
+
+The Tangler plan's rule 1 says not to end the turn before Entangling Fear EBP04-081 when one can be played and none is in force. As a lean, the search still passed on some seeds (4 of 9 at a card-stats spot; 9 passes in about 416 games with a Tangler seat). With this on, that pass is ruled out instead (only while another move is left). Needs the Tangler plan (`tanglerPlan`) and its rule 1 (`tanglerFear`).
+
 ### `tanglerGigan`
 
 Default 1 · built · from #444
