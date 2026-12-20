@@ -37,6 +37,7 @@ The generated half of the system knowledge base (#219): what the code itself say
 | `bots` | `pnpm --filter @gojisim/bots bots` |
 | `bots-plan` | `pnpm --filter @gojisim/bots bots-plan` |
 | `build` | `pnpm -r build` |
+| `card-stats` | `pnpm --filter @gojisim/bots card-stats` |
 | `counter-scale` | `pnpm --filter @gojisim/bots counter-scale` |
 | `discord-digest` | `pnpm --filter @gojisim/discord-notes discord-digest` |
 | `discord-notes` | `pnpm --filter @gojisim/discord-notes discord-notes` |
@@ -86,6 +87,7 @@ The generated half of the system knowledge base (#219): what the code itself say
 | `bot-positions` | `GOJISIM_FREEZE=1 tsx src/positions.ts` |
 | `bots` | `GOJISIM_FREEZE=1 tsx src/main.ts` |
 | `bots-plan` | `GOJISIM_FREEZE=1 tsx src/plan.ts` |
+| `card-stats` | `GOJISIM_FREEZE=1 tsx src/cardStatsReport.ts` |
 | `counter-scale` | `GOJISIM_FREEZE=1 tsx src/counterScale.ts` |
 | `feedback` | `GOJISIM_FREEZE=1 tsx src/feedbackCmd.ts` |
 | `results` | `GOJISIM_FREEZE=1 tsx src/resultsCmd.ts` |
@@ -262,7 +264,7 @@ Every variable the code reads (tests left out), by name only, and the files that
 | `GOJISIM_UPLOADS_PER_MINUTE` | `apps/server/src/games.ts` |
 | `H2H_CLAIM_MS` | `apps/web/vite.config.ts` |
 | `H2H_ROOMS_DIR` | `apps/web/vite.config.ts` |
-| `INIT_CWD` | `tools/bots/src/explain.ts`, `tools/bots/src/feedback.ts`, `tools/bots/src/feedbackCmd.ts`, `tools/bots/src/main.ts`, `tools/bots/src/plan.ts`, `tools/bots/src/positions.ts`, `tools/bots/src/resultsCmd.ts`, `tools/bots/src/testDecksCmd.ts`, `tools/discord-notes/src/digestMain.ts`, `tools/discord-notes/src/main.ts`, `tools/release-notes/src/main.ts`, `tools/release-notes/src/rollbackMain.ts`, `tools/release-notes/src/smokeMain.ts`, `tools/scraper/src/images.ts`, `tools/stress/src/main.ts` |
+| `INIT_CWD` | `tools/bots/src/cardStatsReport.ts`, `tools/bots/src/explain.ts`, `tools/bots/src/feedback.ts`, `tools/bots/src/feedbackCmd.ts`, `tools/bots/src/main.ts`, `tools/bots/src/plan.ts`, `tools/bots/src/positions.ts`, `tools/bots/src/resultsCmd.ts`, `tools/bots/src/testDecksCmd.ts`, `tools/discord-notes/src/digestMain.ts`, `tools/discord-notes/src/main.ts`, `tools/release-notes/src/main.ts`, `tools/release-notes/src/rollbackMain.ts`, `tools/release-notes/src/smokeMain.ts`, `tools/scraper/src/images.ts`, `tools/stress/src/main.ts` |
 | `NODE_ENV` | `apps/web/devSignIn.ts` |
 | `PORT` | `apps/server/src/index.ts` |
 | `PRIVATE_SET_DIR` | `apps/server/src/index.ts` |
