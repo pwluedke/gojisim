@@ -69,29 +69,55 @@ export function epoch(
 export function agreement(
   w: Float64Array,
   data: Example[],
-): { model: number; hard: number; mass: number } {
+): {
+  model: number;
+  hard: number;
+  mass: number;
+  random: number;
+  whereHardMisses: number;
+  misses: number;
+} {
   let model = 0;
   let hard = 0;
   let mass = 0;
+  let random = 0;
+  let fixes = 0;
+  let misses = 0;
   for (const ex of data) {
     const s = ex.feats.map((f) => score(w, f));
     const best = s.indexOf(Math.max(...s));
     if (best === ex.deep) model++;
     if (ex.hard === ex.deep) hard++;
+    else {
+      misses++;
+      if (best === ex.deep) fixes++;
+    }
     mass += softmax(s)[ex.deep]!;
+    random += 1 / ex.feats.length;
   }
   const n = Math.max(data.length, 1);
-  return { model: model / n, hard: hard / n, mass: mass / n };
+  return {
+    model: model / n,
+    hard: hard / n,
+    mass: mass / n,
+    random: random / n,
+    whereHardMisses: fixes / Math.max(misses, 1),
+    misses,
+  };
 }
 
 function main(): void {
   const root = process.env["INIT_CWD"] ?? process.cwd();
-  const [dirArg, labelsArg, outArg, epochsArg] = process.argv.slice(2);
+  const [dirArg, labelsArg, outArg, epochsArg] = process.argv
+    .slice(2)
+    .filter((a) => a !== "--cards");
   if (!dirArg || !labelsArg || !outArg)
     throw new Error(
       "Usage: teacher-train <records dir> <labels.jsonl> <weights.json> [epochs]",
     );
   const dir = resolve(root, dirArg);
+  // `--cards`: card-number features too (stays on the Mac: the weights would show the decks).
+  const withCards = process.argv.includes("--cards");
   const labels = readFileSync(resolve(root, labelsArg), "utf8")
     .split("\n")
     .filter(Boolean)
@@ -111,7 +137,7 @@ function main(): void {
     examples.push({
       file: l.file,
       feats: moves.map((m) =>
-        featuresOf(state, l.player as PlayerId, m.key, context),
+        featuresOf(state, l.player as PlayerId, m.key, context, withCards),
       ),
       target: shares.map((x) => x / total),
       deep,
@@ -129,7 +155,7 @@ function main(): void {
     if (e % 5 === 4 || e === epochs - 1) {
       const a = agreement(w, test);
       console.log(
-        `epoch ${e + 1}: held-out top-1 with deep ${(100 * a.model).toFixed(1)}% (Hard ${(100 * a.hard).toFixed(1)}%), mass on deep's move ${(100 * a.mass).toFixed(1)}%`,
+        `epoch ${e + 1}: held-out top-1 with deep ${(100 * a.model).toFixed(1)}% (Hard ${(100 * a.hard).toFixed(1)}%, a random pick ${(100 * a.random).toFixed(1)}%), mass on deep's move ${(100 * a.mass).toFixed(1)}%; where Hard misses the deep move (${a.misses}), the model finds it ${(100 * a.whereHardMisses).toFixed(1)}%`,
       );
     }
   }
