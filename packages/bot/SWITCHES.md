@@ -128,6 +128,12 @@ Default 1 · built · from #672
 
 Play rule 8: a strategy card that only destroys the opponent's battle cards in your monster's column (Heat Ray ESD01-016) gets a prior penalty (a lean against, not a removal) while this turn's invasion can't win (your monster's zone plus the best invasion icon in your hand doesn't pass zone 8). The path it clears is blocked again by one battle card in their zone 8 next turn. From a tester's Bad Bot! report (Level 100 Ghidorat, Heat Ray toward an invasion from zone 7) and the misplay study's Heat Ray spots.
 
+### `idleAsksOpponent`
+
+Default 1 · built · from Card-stats check, Dec 20
+
+Card rule 22b (a one-shot strategy whose activation changes nothing) follows the effect through the opponent's choices as well as the bot's own: the activation is idle only if no way either player can answer changes the board. Before, a choice of the opponent's ended the search as "no change". Humanity's Crime and Punishment ESD03-008 has the opponent pick the battle card they keep before anything is destroyed, so 22b left it out even with 7 of their battle cards to destroy (found by the card-stats dead-rate check).
+
 ### `invadeDisrupts`
 
 Default 1 · built · from #448
