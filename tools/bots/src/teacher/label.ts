@@ -44,12 +44,15 @@ export function label(dir: string, s: Screened): Label {
     deepPick: run.rows.find((r) => r.chosen)?.key ?? "",
     hardPick: s.hardPick,
     x3Pick: s.x3Pick,
-    moves: run.rows.map((r) => ({
-      key: r.key,
-      label: r.label,
-      visits: r.visits,
-      mean: r.mean,
-    })),
+    // Moves that share a key (copies of one card) share one search node: one row each.
+    moves: run.rows
+      .filter((r, i) => run.rows.findIndex((o) => o.key === r.key) === i)
+      .map((r) => ({
+        key: r.key,
+        label: r.label,
+        visits: r.visits,
+        mean: r.mean,
+      })),
   };
 }
 
