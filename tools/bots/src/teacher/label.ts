@@ -25,14 +25,18 @@ export interface Label {
   moves: { key: string; label: string; visits: number; mean: number | null }[];
 }
 
-export function label(dir: string, s: Screened): Label {
+/**
+ * A label's deep search. `seedTag` gives another seed (the 3-seed relabel, Dec 20: one seed's
+ * top move reproduced only about 60% of the time); empty is the first labels' seed.
+ */
+export function label(dir: string, s: Screened, seedTag = ""): Label {
   const record = JSON.parse(
     readFileSync(join(dir, s.file), "utf8"),
   ) as GameRecord;
   const start = performance.now();
   const run = runDecision(record, s.at, {
     difficulty: 90,
-    seed: `teacher-deep-${s.file}-${s.at}`,
+    seed: `teacher-deep-${s.file}-${s.at}${seedTag ? `-${seedTag}` : ""}`,
     settings: { iterations: DEEP_SEARCHES, maxMs: Number.POSITIVE_INFINITY },
   });
   const ms = Math.round(performance.now() - start);
@@ -58,10 +62,15 @@ export function label(dir: string, s: Screened): Label {
 
 function main(): void {
   const root = process.env["INIT_CWD"] ?? process.cwd();
-  const [dirArg, inArg, outArg, shardArg] = process.argv.slice(2);
+  // `--seed <tag>`: another seed for the same decisions (the 3-seed relabel).
+  const args = process.argv.slice(2);
+  const at = args.indexOf("--seed");
+  const seedTag = at >= 0 ? (args[at + 1] ?? "") : "";
+  if (at >= 0) args.splice(at, 2);
+  const [dirArg, inArg, outArg, shardArg] = args;
   if (!dirArg || !inArg || !outArg)
     throw new Error(
-      "Usage: teacher-label <records dir> <screened.jsonl> <out.jsonl> [shard/of]",
+      "Usage: teacher-label <records dir> <screened.jsonl> <out.jsonl> [shard/of] [--seed <tag>]",
     );
   const dir = resolve(root, dirArg);
   const out = resolve(root, outArg);
@@ -76,7 +85,7 @@ function main(): void {
     .filter((_, i) => i % of === shard);
   for (const s of items) {
     try {
-      appendFileSync(out, `${JSON.stringify(label(dir, s))}\n`);
+      appendFileSync(out, `${JSON.stringify(label(dir, s, seedTag))}\n`);
     } catch (e) {
       console.error(`${s.file} --at ${s.at}: ${String(e).slice(0, 120)}`);
     }

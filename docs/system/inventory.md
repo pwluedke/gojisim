@@ -63,6 +63,7 @@ The generated half of the system knowledge base (#219): what the code itself say
 | `teacher-sample` | `pnpm --filter @gojisim/bots teacher-sample` |
 | `teacher-select` | `pnpm --filter @gojisim/bots teacher-select` |
 | `teacher-train` | `pnpm --filter @gojisim/bots teacher-train` |
+| `teacher-vote` | `pnpm --filter @gojisim/bots teacher-vote` |
 | `test` | `GOJISIM_FREEZE=1 vitest run` |
 | `test-decks` | `pnpm --filter @gojisim/bots test-decks` |
 | `typecheck` | `pnpm -r typecheck` |
@@ -101,6 +102,7 @@ The generated half of the system knowledge base (#219): what the code itself say
 | `teacher-sample` | `GOJISIM_FREEZE=1 tsx src/teacher/sample.ts` |
 | `teacher-select` | `GOJISIM_FREEZE=1 tsx src/teacher/select.ts` |
 | `teacher-train` | `GOJISIM_FREEZE=1 tsx src/teacher/train.ts` |
+| `teacher-vote` | `GOJISIM_FREEZE=1 tsx src/teacher/vote.ts` |
 | `test-decks` | `tsx src/testDecksCmd.ts` |
 | `typecheck` | `tsc -b` |
 
