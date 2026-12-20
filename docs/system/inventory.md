@@ -62,6 +62,7 @@ The generated half of the system knowledge base (#219): what the code itself say
 | `teacher-label` | `pnpm --filter @gojisim/bots teacher-label` |
 | `teacher-sample` | `pnpm --filter @gojisim/bots teacher-sample` |
 | `teacher-select` | `pnpm --filter @gojisim/bots teacher-select` |
+| `teacher-train` | `pnpm --filter @gojisim/bots teacher-train` |
 | `test` | `GOJISIM_FREEZE=1 vitest run` |
 | `test-decks` | `pnpm --filter @gojisim/bots test-decks` |
 | `typecheck` | `pnpm -r typecheck` |
@@ -99,6 +100,7 @@ The generated half of the system knowledge base (#219): what the code itself say
 | `teacher-label` | `GOJISIM_FREEZE=1 tsx src/teacher/label.ts` |
 | `teacher-sample` | `GOJISIM_FREEZE=1 tsx src/teacher/sample.ts` |
 | `teacher-select` | `GOJISIM_FREEZE=1 tsx src/teacher/select.ts` |
+| `teacher-train` | `GOJISIM_FREEZE=1 tsx src/teacher/train.ts` |
 | `test-decks` | `tsx src/testDecksCmd.ts` |
 | `typecheck` | `tsc -b` |
 
@@ -270,7 +272,7 @@ Every variable the code reads (tests left out), by name only, and the files that
 | `GOJISIM_UPLOADS_PER_MINUTE` | `apps/server/src/games.ts` |
 | `H2H_CLAIM_MS` | `apps/web/vite.config.ts` |
 | `H2H_ROOMS_DIR` | `apps/web/vite.config.ts` |
-| `INIT_CWD` | `tools/bots/src/cardStatsReport.ts`, `tools/bots/src/explain.ts`, `tools/bots/src/feedback.ts`, `tools/bots/src/feedbackCmd.ts`, `tools/bots/src/main.ts`, `tools/bots/src/plan.ts`, `tools/bots/src/positions.ts`, `tools/bots/src/resultsCmd.ts`, `tools/bots/src/teacher/label.ts`, `tools/bots/src/teacher/sample.ts`, `tools/bots/src/teacher/select.ts`, `tools/bots/src/testDecksCmd.ts`, `tools/discord-notes/src/digestMain.ts`, `tools/discord-notes/src/main.ts`, `tools/release-notes/src/main.ts`, `tools/release-notes/src/rollbackMain.ts`, `tools/release-notes/src/smokeMain.ts`, `tools/scraper/src/images.ts`, `tools/stress/src/main.ts` |
+| `INIT_CWD` | `tools/bots/src/cardStatsReport.ts`, `tools/bots/src/explain.ts`, `tools/bots/src/feedback.ts`, `tools/bots/src/feedbackCmd.ts`, `tools/bots/src/main.ts`, `tools/bots/src/plan.ts`, `tools/bots/src/positions.ts`, `tools/bots/src/resultsCmd.ts`, `tools/bots/src/teacher/label.ts`, `tools/bots/src/teacher/sample.ts`, `tools/bots/src/teacher/select.ts`, `tools/bots/src/teacher/train.ts`, `tools/bots/src/testDecksCmd.ts`, `tools/discord-notes/src/digestMain.ts`, `tools/discord-notes/src/main.ts`, `tools/release-notes/src/main.ts`, `tools/release-notes/src/rollbackMain.ts`, `tools/release-notes/src/smokeMain.ts`, `tools/scraper/src/images.ts`, `tools/stress/src/main.ts` |
 | `NODE_ENV` | `apps/web/devSignIn.ts` |
 | `PORT` | `apps/server/src/index.ts` |
 | `PRIVATE_SET_DIR` | `apps/server/src/index.ts` |
