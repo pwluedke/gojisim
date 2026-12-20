@@ -1,5 +1,6 @@
 import { registeredSwitches } from "./registry/switches";
 import { keepPayoffDead } from "./keepPayoff";
+import { pushNotFodderDead } from "./pushNotFodder";
 import {
   type Action,
   advanceToDecision,
@@ -278,6 +279,12 @@ function planDead(
   const keepPayoff =
     settings.keepPayoff > 0 ? keepPayoffDead(state, actions, me, own) : [];
   report("card rule 43", "removed", keepPayoff);
+  // R-91, #733 (`pushNotFodder`): every deck keeps its push strategies out of invasion costs.
+  const pushNotFodder =
+    Number(settings.pushNotFodder) > 0
+      ? pushNotFodderDead(state, actions, me)
+      : [];
+  report("card rule 48", "removed", pushNotFodder);
   // The SpaceG plan's rules 6 and 7 (#497): costs paid with monster cards first.
   const spaceg = groupOptions(settings, "spaceg") as SpaceGOptions;
   const costs =
@@ -296,6 +303,7 @@ function planDead(
     ...finalWars,
     ...keepGod,
     ...keepPayoff,
+    ...pushNotFodder,
     ...costs.invasions,
     ...costs.crystals,
   ]);
@@ -807,7 +815,17 @@ export function search(input: BotInput, settings: IsmctsSettings) {
               theirs,
             ),
           );
-      const { against, rescued } = verdict;
+      const { against } = verdict;
+      // R-91 (#733): the plan frees the invasion, not a payment card 48 keeps out, so a push
+      // strategy stays out of the invasion's cost while another freed payer is there.
+      const keepPush = new Set<Action>(
+        Number(settings.pushNotFodder) > 0
+          ? pushNotFodderDead(first, input.legalActions, me)
+          : [],
+      );
+      const rescued = new Set(
+        [...verdict.rescued].filter((a) => !keepPush.has(a)),
+      );
       for (const a of rescued) dead.delete(actionKey(first, a));
       // wranglerBioHard: its prunes join the root's dead keys (pass comes back if they'd leave none).
       const pruned = "pruned" in verdict ? verdict.pruned : undefined;

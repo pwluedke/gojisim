@@ -54,6 +54,7 @@ import placeByJob from "./placeByJob";
 import priorResolve from "./priorResolve";
 import priorResolveBest from "./priorResolveBest";
 import pushCounterOnly from "./pushCounterOnly";
+import pushNotFodder from "./pushNotFodder";
 import rageHoldLoose from "./rageHoldLoose";
 import rageOrStack from "./rageOrStack";
 import recognizer from "./recognizer";
@@ -181,6 +182,7 @@ export const SWITCHES = [
   priorResolve,
   priorResolveBest,
   pushCounterOnly,
+  pushNotFodder,
   rageHoldLoose,
   rageOrStack,
   recognizer,

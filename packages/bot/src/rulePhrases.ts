@@ -216,6 +216,11 @@ export const RULE_PHRASES: Record<string, RulePhrases> = {
     leftOut:
       "it would spend a payoff card (a counter-only strategy, or the last copy of the card one needs) on a cost another card can pay",
   },
+  "card rule 48": {
+    chose: "your push strategy is kept for its push",
+    leftOut:
+      "it would pay for an invasion with a push strategy (as Godzilla Landing) while another card can pay",
+  },
   "card rule 36": {
     chose:
       "their monster deck is empty, so this turn's counter wins the game, and this play starts a way to it",

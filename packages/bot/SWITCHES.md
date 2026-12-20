@@ -332,6 +332,12 @@ Default 1 · built · from #503
 
 Card rule 42, push only when the counter comes the same turn (every deck): a push strategy (from the card data: placed in a strategy zone, it moves the opponent's monster, as Godzilla Landing EBP01-030 or The Slithering Disaster EBP04-078) is favored when, played out, this turn's counter follows (made at once, or a way to it left this turn), and gets a small prior penalty (on itself only) when it doesn't. Both are leans, not removals. With their monster in zone 8 a push can't move it, so it doesn't apply. Generalizes card rule 34 (Landing only) and the Monster X plan's Landing rule (#334).
 
+### `pushNotFodder`
+
+Default 1 · built · from #733
+
+Card rule 48, a push strategy isn't invasion fodder (every deck): a push strategy (placed in a strategy zone, it moves the opponent's monster, as Godzilla Landing EBP01-030 or The Slithering Disaster EBP04-078, read from the card data) isn't paid for an invasion while another card can pay, unless that invasion wins now. The invasion itself stays; only that payment goes. From a tester's report on Level 100 Wrangler (#733).
+
 ### `rageHoldLoose`
 
 Default 1 · kept · from #478
