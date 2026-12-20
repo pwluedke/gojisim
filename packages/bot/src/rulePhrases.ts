@@ -383,6 +383,12 @@ export const RULE_PHRASES: Record<string, RulePhrases> = {
     leftOut:
       "Entangling Fear or a low evolution card can still be played first, and the spare Entangling Fears stay in hand",
   },
+  "Tangler plan 1 (strict)": {
+    chose:
+      "the Tangler doesn't end its turn before Entangling Fear while one can be played and none is in force",
+    leftOut:
+      "it would end the turn with Entangling Fear in hand and none in force",
+  },
   "Tangler plan 3": {
     chose:
       "with your monster lowering their rage, discarding a battle card that's worth little on the board takes their threat down",

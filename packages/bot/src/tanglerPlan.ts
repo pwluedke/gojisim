@@ -440,3 +440,37 @@ export function tanglerVerdict(
     options,
   );
 }
+
+/**
+ * `tanglerFearStrict` (Dec 20, our own change on the 809 path): rule 1's "don't end the turn
+ * before it" as a removal, not a lean. In a Tangler deck, on your own turn with no choice open,
+ * while an Entangling Fear EBP04-081 can be activated and none is in force, the pass is ruled
+ * out. Rule 1 alone only argued against it, and a search could still pass (the card-stats
+ * games: 9 such passes in about 416 games with a Tangler seat).
+ */
+export function tanglerFearStrictPasses(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+  own: Decklist | undefined,
+): Action[] {
+  if (!isTanglerDeck(own) || state.pendingChoice || state.turnPlayer !== me)
+    return [];
+  const player = state.players.find((p) => p.id === me);
+  if (!player) return [];
+  const feared = player.strategyZones
+    .flat()
+    .some((x) => cardData(state, x.card)?.deckCardNumber === ENTANGLING_FEAR);
+  if (feared) return [];
+  const numberOf = (id: string) =>
+    cardData(
+      state,
+      player.hand.find((c) => c.instanceId === id),
+    )?.deckCardNumber;
+  const canFear = actions.some(
+    (a) =>
+      a.type === "activateStrategy" &&
+      numberOf(a.cardInstanceId) === ENTANGLING_FEAR,
+  );
+  return canFear ? actions.filter((a) => a.type === "pass") : [];
+}

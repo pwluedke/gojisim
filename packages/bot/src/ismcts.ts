@@ -66,7 +66,11 @@ import {
   spacegKeepGodDead,
   spacegVerdict,
 } from "./spacegPlan";
-import { type TanglerOptions, tanglerVerdict } from "./tanglerPlan";
+import {
+  type TanglerOptions,
+  tanglerFearStrictPasses,
+  tanglerVerdict,
+} from "./tanglerPlan";
 import { wranglerVerdict } from "./wranglerPlan";
 import { type WranglerOptions, wranglerV2Verdict } from "./wranglerPlanV2";
 import {
@@ -947,6 +951,35 @@ export function search(input: BotInput, settings: IsmctsSettings) {
           groupOptions(settings, "tangler") as TanglerOptions,
         ),
       );
+      // `tanglerFearStrict` (Dec 20): rule 1's "no passing before Fear" as a removal.
+      if (
+        settings.tanglerFearStrict > 0 &&
+        (groupOptions(settings, "tangler") as TanglerOptions).fear !== false
+      ) {
+        const strict = tanglerFearStrictPasses(
+          first,
+          input.legalActions,
+          me,
+          input.knowledge.decks[me],
+        );
+        const keys = new Set(strict.map((a) => actionKey(first, a)));
+        const left = input.legalActions.some(
+          (a) =>
+            a.type !== "concede" &&
+            !keys.has(actionKey(first, a)) &&
+            !dead.has(actionKey(first, a)),
+        );
+        if (strict.length > 0 && left) {
+          for (const k of keys) dead.add(k);
+          avoid = new Set([
+            ...avoid,
+            ...input.legalActions.flatMap((a, i) =>
+              strict.includes(a) ? [i] : [],
+            ),
+          ]);
+          input.trace?.rule("Tangler plan 1 (strict)", "removed", strict);
+        }
+      }
       if (against.size > 0)
         for (const a of input.legalActions)
           if (a.type !== "concede" && !against.has(a))
