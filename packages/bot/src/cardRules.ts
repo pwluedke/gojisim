@@ -2308,6 +2308,7 @@ function idleStrategies(
   actions: readonly Action[],
   me: PlayerId,
   lasting = false,
+  asksOpponent = false,
 ): Action[] {
   if (state.pendingChoice || state.turnPlayer !== me) return [];
   const player = state.players.find((p) => p.id === me);
@@ -2333,8 +2334,14 @@ function idleStrategies(
     const changes = (s: GameState | null): boolean => {
       if (!s || budget-- <= 0) return budget <= 0;
       if (publicPosition(s, c.cardId) !== before) return true;
-      if (s.pendingChoice?.player !== me) return false;
-      return getLegalActions(s, me)
+      // `idleAsksOpponent` (Dec 20): the effect is followed through the opponent's choices too,
+      // since it can wait on one before changing anything (Humanity's Crime and Punishment
+      // ESD03-008 asks which battle card they keep before it destroys the rest). Without it, a
+      // choice of theirs ends the search as "no change", as before.
+      const chooser = s.pendingChoice?.player;
+      if (chooser === undefined || (chooser !== me && !asksOpponent))
+        return false;
+      return getLegalActions(s, chooser)
         .filter((x) => x.type === "choose")
         .some((x) => changes(step(s, x)));
     };
@@ -2863,6 +2870,7 @@ export function cardRulesDead(
         actions,
         me,
         options.lastingTriggers !== false,
+        options.idleAsksOpponent !== false,
       ).filter((a) => !fuel(a)),
     );
   if (options.targetCheck !== false)

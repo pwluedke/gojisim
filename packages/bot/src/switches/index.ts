@@ -20,6 +20,7 @@ import festRankTwoPush from "./festRankTwoPush";
 import festWall from "./festWall";
 import finalCounter from "./finalCounter";
 import heatRayHold from "./heatRayHold";
+import idleAsksOpponent from "./idleAsksOpponent";
 import invadeDisrupts from "./invadeDisrupts";
 import keepLowRank from "./keepLowRank";
 import keepPayoff from "./keepPayoff";
@@ -147,6 +148,7 @@ export const SWITCHES = [
   festWall,
   finalCounter,
   heatRayHold,
+  idleAsksOpponent,
   invadeDisrupts,
   keepLowRank,
   keepPayoff,
