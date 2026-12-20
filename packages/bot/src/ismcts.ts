@@ -1,3 +1,5 @@
+import { contextOf } from "./learned/features";
+import { learnedLift, learnedScore } from "./learned/prior";
 import { registeredSwitches } from "./registry/switches";
 import { keepPayoffDead } from "./keepPayoff";
 import {
@@ -504,6 +506,51 @@ interface Node {
   available: number;
   value: number;
   children: Map<string, Node>;
+  /** `learnedPriors`: the mean learned score of the moves open here, once worked out. */
+  learnedMean?: number;
+}
+
+/** `learnedPriors`: the learned lift for a newly expanded move at `node` (0 with the switch off). */
+function learnedLiftFor(
+  node: Node,
+  state: GameState,
+  mover: PlayerId,
+  key: string,
+  keyed: readonly { key: string }[],
+  settings: IsmctsSettings,
+): number {
+  const scale = Number(settings.learnedPriors);
+  if (!(scale > 0)) return 0;
+  const context = contextOf(state, mover);
+  if (node.learnedMean === undefined) {
+    let sum = 0;
+    for (const k of keyed) sum += learnedScore(state, mover, k.key, context);
+    node.learnedMean = sum / Math.max(keyed.length, 1);
+  }
+  return learnedLift(
+    learnedScore(state, mover, key, context),
+    node.learnedMean,
+    scale,
+  );
+}
+
+/** `learnedOrder`: the untried move with the best learned score (the first on a tie). */
+function bestLearned<T extends { key: string }>(
+  state: GameState,
+  mover: PlayerId,
+  untried: readonly T[],
+): T | undefined {
+  const context = contextOf(state, mover);
+  let best: T | undefined;
+  let top = Number.NEGATIVE_INFINITY;
+  for (const u of untried) {
+    const s = learnedScore(state, mover, u.key, context);
+    if (s > top) {
+      top = s;
+      best = u;
+    }
+  }
+  return best;
 }
 
 const newNode = (player: PlayerId | null): Node => ({
@@ -1110,13 +1157,21 @@ export function search(input: BotInput, settings: IsmctsSettings) {
       const untried = first.length > 0 ? first : fresh;
       let next: { action: Action; key: string };
       if (untried.length > 0) {
-        next = untried[Math.floor(rng() * untried.length)] as {
+        const roll = rng();
+        // `learnedOrder` (bot-learning 4B, option b): the learned prior picks which untried move is
+        // expanded first, its best-scored one, instead of a random one. Values are unchanged.
+        next = (
+          Number(settings.learnedOrder) > 0 && untried.length > 1
+            ? bestLearned(state, decider(state), untried)
+            : untried[Math.floor(roll * untried.length)]
+        ) as {
           action: Action;
           key: string;
         };
         const child = newNode(who);
         child.available = 1;
         node.children.set(next.key, child);
+        const before = state;
         state = advanceToDecision(applyAction(state, next.action));
         if (settings.priorVisits > 0) {
           // Its static value from the side of the player who chose it, as visits store it. With
@@ -1149,8 +1204,18 @@ export function search(input: BotInput, settings: IsmctsSettings) {
             node === root
               ? (bonus.get(next.key) ?? 0) + (favored.get(next.key) ?? 0)
               : 0;
+          // `learnedPriors` (bot-learning 4B): the learned move prior's lift, from the mover's side.
+          const learned = learnedLiftFor(
+            node,
+            before,
+            who,
+            next.key,
+            keyed,
+            settings,
+          );
           child.visits = settings.priorVisits;
-          child.value = settings.priorVisits * ((who === me ? v : -v) + lift);
+          child.value =
+            settings.priorVisits * ((who === me ? v : -v) + lift + learned);
         }
         node = child;
         path.push(child);

@@ -13,6 +13,8 @@
     "teacher-sample": "GOJISIM_FREEZE=1 tsx src/teacher/sample.ts",
     "teacher-select": "GOJISIM_FREEZE=1 tsx src/teacher/select.ts",
     "teacher-label": "GOJISIM_FREEZE=1 tsx src/teacher/label.ts",
+    "teacher-train": "GOJISIM_FREEZE=1 tsx src/teacher/train.ts",
+    "teacher-vote": "GOJISIM_FREEZE=1 tsx src/teacher/vote.ts",
     "card-stats": "GOJISIM_FREEZE=1 tsx src/cardStatsReport.ts",
     "counter-scale": "GOJISIM_FREEZE=1 tsx src/counterScale.ts",
     "search-rate": "GOJISIM_FREEZE=1 tsx src/searchRate.ts",

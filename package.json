@@ -29,6 +29,8 @@
     "teacher-sample": "pnpm --filter @gojisim/bots teacher-sample",
     "teacher-select": "pnpm --filter @gojisim/bots teacher-select",
     "teacher-label": "pnpm --filter @gojisim/bots teacher-label",
+    "teacher-train": "pnpm --filter @gojisim/bots teacher-train",
+    "teacher-vote": "pnpm --filter @gojisim/bots teacher-vote",
     "card-stats": "pnpm --filter @gojisim/bots card-stats",
     "survey": "pnpm --filter @gojisim/ability-survey survey",
     "discord-notes": "pnpm --filter @gojisim/discord-notes discord-notes",
