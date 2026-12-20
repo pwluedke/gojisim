@@ -26,6 +26,7 @@
     "search-rate": "pnpm --filter @gojisim/bots search-rate",
     "bot-feedback": "pnpm --filter @gojisim/bots bot-feedback",
     "feedback": "pnpm --filter @gojisim/bots feedback",
+    "card-stats": "pnpm --filter @gojisim/bots card-stats",
     "survey": "pnpm --filter @gojisim/ability-survey survey",
     "discord-notes": "pnpm --filter @gojisim/discord-notes discord-notes",
     "rollback": "pnpm --filter @gojisim/release-notes rollback",
