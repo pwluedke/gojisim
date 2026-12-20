@@ -182,6 +182,12 @@ Default 1 · built · from Set 5 play check, Dec 18 (Monarch)
 
 Card rule 22b (a one-shot strategy whose activation changes nothing now) no longer counts a strategy card as one-shot when it has a triggered ability that fires later, not on being placed: at a phase, when a card is played, when rage changes, when it leaves its strategy zone. Its activation can change nothing now and still matter later. Crystal Prison EBP05-058 (its end-phase take and its replay when it leaves) was never searched; so were 10 others (Ginza Annihilated ESD01-013, Spiral Heat Ray EBP04-075, the Base cards with phase triggers, Pulse of Destruction EBP05-053, Relentless Menace EBP05-059 and more).
 
+### `learnedOrder`
+
+Default 1 · built · from Bot-learning item 4B, Dec 20
+
+The learned move prior picks which untried move a search node expands first: its best-scored one, instead of a random one. It changes no values, only where a node's first visits go. Same card-free weights as `learnedPriors`.
+
 ### `learnedPriors`
 
 Default 0 · built · from Bot-learning item 4B, Dec 20

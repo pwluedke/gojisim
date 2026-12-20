@@ -29,6 +29,7 @@ import kgCounterHold from "./kgCounterHold";
 import landingIntoCounter from "./landingIntoCounter";
 import landingZone8 from "./landingZone8";
 import lastingTriggers from "./lastingTriggers";
+import learnedOrder from "./learnedOrder";
 import learnedPriors from "./learnedPriors";
 import mergeStrategyZones from "./mergeStrategyZones";
 import modeBest from "./modeBest";
@@ -158,6 +159,7 @@ export const SWITCHES = [
   landingIntoCounter,
   landingZone8,
   lastingTriggers,
+  learnedOrder,
   learnedPriors,
   mergeStrategyZones,
   modeBest,

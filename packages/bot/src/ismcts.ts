@@ -530,6 +530,25 @@ function learnedLiftFor(
   );
 }
 
+/** `learnedOrder`: the untried move with the best learned score (the first on a tie). */
+function bestLearned<T extends { key: string }>(
+  state: GameState,
+  mover: PlayerId,
+  untried: readonly T[],
+): T | undefined {
+  const context = contextOf(state, mover);
+  let best: T | undefined;
+  let top = Number.NEGATIVE_INFINITY;
+  for (const u of untried) {
+    const s = learnedScore(state, mover, u.key, context);
+    if (s > top) {
+      top = s;
+      best = u;
+    }
+  }
+  return best;
+}
+
 const newNode = (player: PlayerId | null): Node => ({
   player,
   visits: 0,
@@ -1105,7 +1124,14 @@ export function search(input: BotInput, settings: IsmctsSettings) {
       const untried = first.length > 0 ? first : fresh;
       let next: { action: Action; key: string };
       if (untried.length > 0) {
-        next = untried[Math.floor(rng() * untried.length)] as {
+        const roll = rng();
+        // `learnedOrder` (bot-learning 4B, option b): the learned prior picks which untried move is
+        // expanded first, its best-scored one, instead of a random one. Values are unchanged.
+        next = (
+          Number(settings.learnedOrder) > 0 && untried.length > 1
+            ? bestLearned(state, decider(state), untried)
+            : untried[Math.floor(roll * untried.length)]
+        ) as {
           action: Action;
           key: string;
         };
