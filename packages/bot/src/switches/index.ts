@@ -113,11 +113,13 @@ import wranglerCounteredAnyway from "./wranglerCounteredAnyway";
 import wranglerFetchDespair from "./wranglerFetchDespair";
 import wranglerFetchRage from "./wranglerFetchRage";
 import wranglerFetchTake from "./wranglerFetchTake";
+import wranglerGamLanding from "./wranglerGamLanding";
 import wranglerHold2001 from "./wranglerHold2001";
 import wranglerKeepRankOne from "./wranglerKeepRankOne";
 import wranglerMillChance from "./wranglerMillChance";
 import wranglerPlan from "./wranglerPlan";
 import wranglerPushLine from "./wranglerPushLine";
+import wranglerPushMonsterX from "./wranglerPushMonsterX";
 import wranglerRageFirst from "./wranglerRageFirst";
 import wranglerResetDespair from "./wranglerResetDespair";
 import wranglerResetLine from "./wranglerResetLine";
@@ -245,11 +247,13 @@ export const SWITCHES = [
   wranglerFetchDespair,
   wranglerFetchRage,
   wranglerFetchTake,
+  wranglerGamLanding,
   wranglerHold2001,
   wranglerKeepRankOne,
   wranglerMillChance,
   wranglerPlan,
   wranglerPushLine,
+  wranglerPushMonsterX,
   wranglerRageFirst,
   wranglerResetDespair,
   wranglerResetLine,

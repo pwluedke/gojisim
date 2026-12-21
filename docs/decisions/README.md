@@ -163,3 +163,4 @@ Decisions 668–892 were added together after the fact (Nov 11, 2026), for the r
 | 904     | Public card images (Slack, Dec 17)                                                                                             | [server-and-feedback.md](server-and-feedback.md) |
 | 905–906 | Eight rules leave shadow mode; shadow mode has no end date (Paul, Dec 19)                                                      | [bot.md](bot.md)                                 |
 | 907     | Evolve all: the player picks the order (PR #747)                                                                               | [engine.md](engine.md)                           |
+| 909–910 | Tester ideas go in on Paul's approval, results recorded; the Wrangler's Monster X push and GAM landing column (Dec 21)         | [bot.md](bot.md)                                 |

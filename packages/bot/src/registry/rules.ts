@@ -9,4 +9,6 @@ import "../rules/invadeDisrupts";
 import "../rules/noStackFresh";
 import "../rules/takeAfterYes";
 import "../rules/wranglerCounteredAnyway";
+import "../rules/wranglerGamLanding";
+import "../rules/wranglerPushMonsterX";
 import "../rules/wranglerResetDespair";
