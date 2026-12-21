@@ -686,6 +686,12 @@ Default 1 · built · from #529
 
 The Wrangler plan's fetch: when the invading search of Godzilla (2023) ESD01-002 (your monster) can find a card, the search steers away from finding nothing. The card is free, and it's rage for this turn (the Despair line counts on it). This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
+### `wranglerGamLanding`
+
+Default 1 · built · from #424
+
+The Wrangler keeps Godzilla Against Mechagodzilla EBP01-073 out of the column a Godzilla (2023) EBP01-010 will land in: when the bot's own counter this turn takes the opponent from rank III to that rank IV monster, which destroys battle cards in its column, GAM goes into another open zone when there is one. Their monster deck is hidden, so any red Godzilla at rank III counts, unless their decklist is known. The pushes the bot can still play this turn count (Godzilla Landing, Godzilla (2004)), since each may move that monster first. It adds to `wranglerSafeZone`, which covers only the column their monster is in now. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
 ### `wranglerHold2001`
 
 Default 1 · built · from #532
@@ -715,6 +721,12 @@ The Wrangler plan: 2 uses version 2 (`wranglerPlanV2.ts`, with the card rules), 
 Default 1 · built · from #381
 
 The Wrangler plan's push line: a push strategy card (The Slithering Disaster, Godzilla Landing) moves the opponent's monster forward. Take an invasion that reaches the zone a push strategy card needs over discarding for rage or ending the turn, when after it the push and up to 3 battle card plays give you enough counter power to counter the opponent's monster this turn. A push's follow-up counts a counter made by up to 3 plays. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
+### `wranglerPushMonsterX`
+
+Default 1 · built · from #733
+
+The Wrangler plays Godzilla Landing EBP01-030 instead of invading, against Monster X only: on a turn the opponent counters whatever the bot does, with no counter of its own in reach and their monster in zone 5 or lower, it plays one Landing to push their monster and doesn't invade that turn (unless invading wins). Against other decks nothing changes. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
 ### `wranglerRageFirst`
 

@@ -60,6 +60,59 @@ function highestThreat(
 }
 
 /**
+ * Whether the opponent counters `me` this turn whatever it does (7.4.3), with nothing to gain from
+ * rage first: no removal card that could lower their counter power, and no rage threshold in reach
+ * that matters to a Wrangler.
+ */
+export function counteredAnyway(
+  state: GameState,
+  actions: readonly Action[],
+  me: string,
+): boolean {
+  const player = state.players.find((p) => p.id === me);
+  const opponent = state.players.find((p) => p.id !== me);
+  if (!player || !opponent) return false;
+  // Countered anyway (7.4.3).
+  if (counterPowerOf(state, opponent) < highestThreat(state, actions, me))
+    return false;
+  // A removal card the bot can use now could lower their counter power.
+  const removal = new Set([...Object.keys(REMOVAL_PRICE), DESPAIR]);
+  if (
+    actions.some(
+      (a) =>
+        a.type === "activateStrategy" &&
+        removal.has(
+          numberOf(
+            state,
+            player.hand.find((h) => h.instanceId === a.cardInstanceId)
+              ?.cardId ?? -1,
+          ) ?? "",
+        ),
+    )
+  )
+    return false;
+  // Rage still matters to a Wrangler at its thresholds.
+  const reach = player.rage + monstersInHand(state, player);
+  const king =
+    player.hand.some((c) => numberOf(state, c.cardId) === KING) ||
+    Object.values(player.zones).some((stacks) =>
+      stacks.some((s) => numberOf(state, s.at(-1)?.cardId ?? -1) === KING),
+    );
+  if (player.rage < KING_RAGE && reach >= KING_RAGE && king) return false;
+  const despairTarget =
+    player.hand.some((c) => numberOf(state, c.cardId) === DESPAIR) &&
+    Object.values(opponent.zones).some((stacks) =>
+      stacks.some((s) => {
+        const top = s.at(-1);
+        return top !== undefined && isBattle(state.cards[top.cardId]);
+      }),
+    );
+  if (player.rage < DESPAIR_RAGE && reach >= DESPAIR_RAGE && despairTarget)
+    return false;
+  return true;
+}
+
+/**
  * #457 (a tester's record b04f749e move 29): when the opponent will counter the bot this turn
  * whatever it does (their counter power is at least the highest threat the bot can reach, 7.4.3),
  * spending a card on rage buys nothing: the turn should move forward. Rage discards and passing
@@ -79,50 +132,11 @@ export default defineRule({
     "the opponent counters this turn whatever happens, so a rage discard here spends a card for nothing",
   apply({ state, actions, me, against, rescued }) {
     if (state.pendingChoice || state.turnPlayer !== me) return;
-    const player = state.players.find((p) => p.id === me);
-    const opponent = state.players.find((p) => p.id !== me);
-    if (!player || !opponent) return;
     const invasions = actions.filter(
       (a) => a.type === "invade" || a.type === "invadeFromDeck",
     );
     if (invasions.length === 0) return;
-    // Countered anyway (7.4.3).
-    if (counterPowerOf(state, opponent) < highestThreat(state, actions, me))
-      return;
-    // A removal card the bot can use now could lower their counter power.
-    const removal = new Set([...Object.keys(REMOVAL_PRICE), DESPAIR]);
-    if (
-      actions.some(
-        (a) =>
-          a.type === "activateStrategy" &&
-          removal.has(
-            numberOf(
-              state,
-              player.hand.find((h) => h.instanceId === a.cardInstanceId)
-                ?.cardId ?? -1,
-            ) ?? "",
-          ),
-      )
-    )
-      return;
-    // Rage still matters to a Wrangler at its thresholds.
-    const reach = player.rage + monstersInHand(state, player);
-    const king =
-      player.hand.some((c) => numberOf(state, c.cardId) === KING) ||
-      Object.values(player.zones).some((stacks) =>
-        stacks.some((s) => numberOf(state, s.at(-1)?.cardId ?? -1) === KING),
-      );
-    if (player.rage < KING_RAGE && reach >= KING_RAGE && king) return;
-    const despairTarget =
-      player.hand.some((c) => numberOf(state, c.cardId) === DESPAIR) &&
-      Object.values(opponent.zones).some((stacks) =>
-        stacks.some((s) => {
-          const top = s.at(-1);
-          return top !== undefined && isBattle(state.cards[top.cardId]);
-        }),
-      );
-    if (player.rage < DESPAIR_RAGE && reach >= DESPAIR_RAGE && despairTarget)
-      return;
+    if (!counteredAnyway(state, actions, me)) return;
     for (const a of actions) {
       if (a.type === "gainRage" || a.type === "pass")
         mark(against, a, ID, "against");
