@@ -272,6 +272,7 @@ Every variable the code reads (tests left out), by name only, and the files that
 | `GOJISIM_STRICT_SETTINGS` | `tools/bots/src/main.ts` |
 | `GOJISIM_TEST_SITE` | `apps/server/src/games.ts` |
 | `GOJISIM_UPLOADS_PER_MINUTE` | `apps/server/src/games.ts` |
+| `GOJISIM_VOICE_TABLES` | `apps/server/src/index.ts` |
 | `H2H_CLAIM_MS` | `apps/web/vite.config.ts` |
 | `H2H_ROOMS_DIR` | `apps/web/vite.config.ts` |
 | `INIT_CWD` | `tools/bots/src/cardStatsReport.ts`, `tools/bots/src/explain.ts`, `tools/bots/src/feedback.ts`, `tools/bots/src/feedbackCmd.ts`, `tools/bots/src/main.ts`, `tools/bots/src/plan.ts`, `tools/bots/src/positions.ts`, `tools/bots/src/resultsCmd.ts`, `tools/bots/src/teacher/label.ts`, `tools/bots/src/teacher/sample.ts`, `tools/bots/src/teacher/select.ts`, `tools/bots/src/teacher/train.ts`, `tools/bots/src/teacher/vote.ts`, `tools/bots/src/testDecksCmd.ts`, `tools/discord-notes/src/digestMain.ts`, `tools/discord-notes/src/main.ts`, `tools/release-notes/src/main.ts`, `tools/release-notes/src/rollbackMain.ts`, `tools/release-notes/src/smokeMain.ts`, `tools/scraper/src/images.ts`, `tools/stress/src/main.ts` |
@@ -308,7 +309,8 @@ Every outside host the code names in a URL (tests left out), and where. Webhook 
 | `api.github.com` | `apps/server/src/privatePull.ts`, `apps/web/src/releaseLink.ts` |
 | `cdn.discordapp.com` | `apps/server/src/discordAuth.ts` |
 | `decklog-en.bushiroad.com` | `apps/server/src/decklog.ts`, `apps/web/src/play/ImportDeck.tsx`, `packages/cards/src/decklog.ts` |
-| `discord.com` | `apps/server/src/activity.ts`, `apps/server/src/discordAuth.ts`, `apps/server/src/discordInteractions.ts`, `apps/server/src/discordThreads.ts`, `apps/server/src/privateFeedback.ts`, `apps/server/src/reports.ts`, `tools/discord-notes/src/digest.ts`, `tools/discord-notes/src/discordApi.ts`, `tools/discord-notes/src/post.ts` |
+| `discord.com` | `apps/server/src/activity.ts`, `apps/server/src/discordAuth.ts`, `apps/server/src/discordInteractions.ts`, `apps/server/src/discordTables.ts`, `apps/server/src/discordThreads.ts`, `apps/server/src/privateFeedback.ts`, `apps/server/src/reports.ts`, `tools/discord-notes/src/digest.ts`, `tools/discord-notes/src/discordApi.ts`, `tools/discord-notes/src/post.ts` |
+| `discord.gg` | `apps/server/src/discordTables.ts` |
 | `github.com` | `apps/server/src/decklog.ts`, `apps/web/src/releaseLink.ts`, `tools/release-notes/src/smokeMain.ts` |
 | `gojisim.somanygames.app` | `apps/server/src/index.ts`, `apps/web/playwright.smoke.config.ts`, `tools/bots/src/resultsCmd.ts`, `tools/bots/src/testDeckUpload.ts` |
 | `image.godzillatcgdb.com` | `tools/scraper/src/normalize.ts` |
