@@ -62,6 +62,7 @@ import {
 import { type FestOptions, festVerdict } from "./festPlan";
 import { hasPlan, noPlanVerdict } from "./noPlan";
 import { comboVerdict } from "./comboVerdict";
+import { exposedPlays } from "./safeColumn";
 import { strategyNeeded } from "./strategyNeeded";
 import {
   type SpaceGOptions,
@@ -938,6 +939,28 @@ export function search(input: BotInput, settings: IsmctsSettings) {
           const k = actionKey(first, a);
           bonus.set(k, (bonus.get(k) ?? 0) - RULE_BONUS);
         }
+      }
+    }
+    // Card rule 50 (R-99 #761, `safeColumn`): an important battle card in a column their removal can
+    // hit next turn gets a prior penalty, half as much when the removal is only possible.
+    if (iterations === 1 && settings.rules > 0 && settings.safeColumn > 0) {
+      const first = state;
+      const them = first.players.find((p) => p.id !== me)?.id ?? "";
+      const { known, possible } = exposedPlays(
+        first,
+        input.legalActions,
+        me,
+        input.knowledge.decks[me],
+        input.knowledge.decks[them],
+      );
+      for (const [plays, size] of [
+        [known, RULE_BONUS],
+        [possible, RULE_BONUS / 2],
+      ] as const) {
+        if (plays.length === 0) continue;
+        input.trace?.rule("card rule 50", "against", plays);
+        for (const k of new Set(plays.map((a) => actionKey(first, a))))
+          bonus.set(k, (bonus.get(k) ?? 0) - size);
       }
     }
     // Card rule 35 (#501): a removal card below its price is argued against, a preference.
