@@ -7,7 +7,12 @@ import {
   type Op,
   type Selector,
 } from "@gojisim/cards";
-import type { Action, CardInstance, GameState } from "@gojisim/engine";
+import {
+  type Action,
+  type CardInstance,
+  type GameState,
+  ZONE_NUMBERS,
+} from "@gojisim/engine";
 
 export function cardData(
   state: GameState,
@@ -191,6 +196,34 @@ export function replacementAskNames(
   return { source: source?.name ?? "a card", card: card?.name ?? "a card" };
 }
 
+/**
+ * Paul, Dec 20 (Ian): the battle card the pending choice evolves, and its zone: while its deck
+ * search is open (12.6.2), or while its own Evolution asks whether to use it. `null` otherwise.
+ */
+export function evolvingCard(
+  state: GameState,
+): { card: Card; zone: number } | null {
+  const choice = state.pendingChoice;
+  const r = state.resolution;
+  if (!choice || !r) return null;
+  const id =
+    choice.rule === "12.6.2"
+      ? r.subject
+      : choice.kind === "confirm" &&
+          r.standby.abilityId.split("#")[1] === "evolution"
+        ? r.standby.sourceInstanceId
+        : null;
+  if (id === null) return null;
+  for (const player of state.players)
+    for (const zone of ZONE_NUMBERS)
+      for (const stack of player.zones[zone]) {
+        const top = stack.at(-1);
+        const card = top?.instanceId === id ? state.cards[top.cardId] : null;
+        if (card) return { card, zone };
+      }
+  return null;
+}
+
 /** #376: what a target pick does to the picked card, by the effect being resolved. */
 const TARGET_DOES: Record<string, string> = {
   destroy: "destroy",
@@ -226,6 +259,9 @@ function choiceWhat(state: GameState): string {
       const effect = currentEffect(state);
       if (choice.rule === "5.7.2" && effect?.effect === "discardDownTo")
         return `deciding whether to discard down to ${effect.size} cards${by}`;
+      const evolving = evolvingCard(state);
+      if (evolving)
+        return `deciding whether to evolve ${evolving.card.name} in zone ${evolving.zone}`;
       return `deciding whether to use${source ? ` ${source}'s` : ""} ability`;
     }
     case "replacementOrder":
@@ -247,9 +283,17 @@ function choiceWhat(state: GameState): string {
   // M5h #14: a search names what it searches for (the source card is the modal's source line).
   if (choice.rule === "5.8.1" && effect?.effect === "search")
     return `searching their deck for ${describeSearch(effect.filter, effect.count)}`;
+  if (choice.rule === "12.6.2") {
+    const evolving = evolvingCard(state);
+    if (evolving)
+      return `choosing what ${evolving.card.name} in zone ${evolving.zone} evolves into`;
+  }
   if (choice.rule === "5.8.1" || choice.rule === "12.6.2")
     return `searching their deck${by}`;
-  if (choice.rule === "5.17") return "choosing a card to evolve";
+  if (choice.rule === "5.17")
+    return effect?.effect === "evolve" && effect.count === "all"
+      ? "choosing which card evolves next"
+      : "choosing a card to evolve";
   if (choice.rule === "5.11.1") return `choosing a card to play${by}`;
   // M12c-1: the card cards go under (picked first), then the cards that go under it (E4).
   if (choice.rule === "3.2" && effect?.effect === "placeUnder")

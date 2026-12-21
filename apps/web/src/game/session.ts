@@ -198,6 +198,7 @@ export function newSession(
     ...(confirmTargets && humans.length > 0
       ? { confirmSingleOption: humans }
       : {}),
+    ...(humans.length > 0 ? { chooseEvolveOrder: humans } : {}),
     ...(firstPick ? { firstPick } : {}),
     ...(mode ? { mode } : {}),
     ...(showOpponentHand
@@ -264,6 +265,9 @@ export function sessionFromRecord(text: string): Session {
         : {}),
       ...(record.confirmSingleOption
         ? { confirmSingleOption: record.confirmSingleOption }
+        : {}),
+      ...(record.chooseEvolveOrder
+        ? { chooseEvolveOrder: record.chooseEvolveOrder }
         : {}),
       ...(record.firstPick ? { firstPick: record.firstPick } : {}),
       ...(record.mode ? { mode: record.mode } : {}),

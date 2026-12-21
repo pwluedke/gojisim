@@ -33,6 +33,11 @@ export interface GameRecord {
   confirmSingleTarget?: PlayerId[];
   /** Players who confirm every single-option choice (M5e, `GameState.confirmSingleOption`). */
   confirmSingleOption?: PlayerId[];
+  /**
+   * Players who choose the order an "evolve all" evolves in (`GameState.chooseEvolveOrder`).
+   * Replay needs it; records made before Dec 20, 2026 have none and evolve in zone order.
+   */
+  chooseEvolveOrder?: PlayerId[];
   /** The First / Second pick (M5e); replay needs it. Without it, 6.3.1.4 picks at random. */
   firstPick?: FirstPick;
   /**
@@ -374,6 +379,7 @@ export function startGame(
     | "decks"
     | "confirmSingleTarget"
     | "confirmSingleOption"
+    | "chooseEvolveOrder"
     | "firstPick"
   >,
 ): GameState {
@@ -386,6 +392,9 @@ export function startGame(
         : {}),
       ...(record.confirmSingleOption
         ? { confirmSingleOption: record.confirmSingleOption }
+        : {}),
+      ...(record.chooseEvolveOrder
+        ? { chooseEvolveOrder: record.chooseEvolveOrder }
         : {}),
       ...(record.firstPick ? { firstPick: record.firstPick } : {}),
     }),

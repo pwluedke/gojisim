@@ -448,6 +448,12 @@ export interface GameState {
    * single destination for a move (5.2.1). Omitted when empty.
    */
   confirmSingleOption?: PlayerId[];
+  /**
+   * Players who choose which card evolves next when one effect evolves several ("evolve all",
+   * 5.17; Paul, Dec 20). Without it they evolve in zone order, as before, so older records and
+   * online games already under way replay unchanged. Bots never have it. Omitted when empty.
+   */
+  chooseEvolveOrder?: PlayerId[];
 }
 
 /**
