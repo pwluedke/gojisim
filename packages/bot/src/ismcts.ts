@@ -62,6 +62,7 @@ import {
 import { type FestOptions, festVerdict } from "./festPlan";
 import { hasPlan, noPlanVerdict } from "./noPlan";
 import { comboVerdict } from "./comboVerdict";
+import { strategyNeeded } from "./strategyNeeded";
 import {
   type SpaceGOptions,
   spacegCostDead,
@@ -1131,6 +1132,30 @@ export function search(input: BotInput, settings: IsmctsSettings) {
               Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
             );
     }
+    // Card rule 49 (#753, `strategyNeeded`): last, so that no rule or plan holds back the strategy
+    // card that keeps the bot's own monster from losing it the game.
+    if (
+      iterations === 1 &&
+      settings.cardRules > 0 &&
+      settings.strategyNeeded > 0
+    ) {
+      const first = state;
+      const needed = strategyNeeded(first, input.legalActions, me);
+      if (needed) {
+        for (const a of needed.plays) dead.delete(actionKey(first, a));
+        for (const a of needed.passes) dead.add(actionKey(first, a));
+        avoid = new Set([
+          ...[...avoid].filter(
+            (i) => !needed.plays.includes(input.legalActions[i] as Action),
+          ),
+          ...input.legalActions.flatMap((a, i) =>
+            needed.passes.includes(a) ? [i] : [],
+          ),
+        ]);
+        input.trace?.rule("card rule 49", "freed", needed.plays);
+        input.trace?.rule("card rule 49", "removed", needed.passes);
+      }
+    }
     let node = root;
     const path: Node[] = [];
     // Selection and expansion.
@@ -1559,24 +1584,34 @@ function decideUntraced(input: BotInput): Decision {
   if (settings.blunder > 0 && rng() < settings.blunder) {
     // #189: with the play rules on, a blunder picks only among the moves the rules allow; with
     // the card-play rules (Medium), never a move they leave out.
-    const allowed =
-      settings.rules > 0
-        ? blunderAllowed(
-            determinize(input.view, input.knowledge, rng),
+    const me = input.view.viewer as PlayerId;
+    const own = input.knowledge.decks[me];
+    const ruled =
+      settings.rules > 0 || settings.cardRules > 0
+        ? determinize(input.view, input.knowledge, rng)
+        : undefined;
+    let allowed = !ruled
+      ? [...legalActions]
+      : settings.rules > 0
+        ? blunderAllowed(ruled, legalActions, me, settings, own)
+        : cardRulesSafe(
+            ruled,
             legalActions,
-            input.view.viewer as PlayerId,
-            settings,
-            input.knowledge.decks[input.view.viewer as PlayerId],
-          )
-        : settings.cardRules > 0
-          ? cardRulesSafe(
-              determinize(input.view, input.knowledge, rng),
-              legalActions,
-              input.view.viewer as PlayerId,
-              input.knowledge.decks[input.view.viewer as PlayerId],
-              cardRuleOptions(settings),
-            )
-          : [...legalActions];
+            me,
+            own,
+            cardRuleOptions(settings),
+          );
+    // Card rule 49 (#753): a blunder doesn't lose the game to the bot's own monster either.
+    const needed =
+      ruled && settings.cardRules > 0 && settings.strategyNeeded > 0
+        ? strategyNeeded(ruled, legalActions, me)
+        : null;
+    if (needed) {
+      const left = allowed.filter(
+        (a) => a.type !== "concede" && !needed.passes.includes(a),
+      );
+      allowed = left.length > 0 ? left : needed.plays;
+    }
     return {
       action:
         settings.uniformBlunder > 0

@@ -216,6 +216,12 @@ export const RULE_PHRASES: Record<string, RulePhrases> = {
     leftOut:
       "it would spend a payoff card (a counter-only strategy, or the last copy of the card one needs) on a cost another card can pay",
   },
+  "card rule 49": {
+    chose:
+      "your monster loses you the game on the opponent's turn while your strategy zones are empty, and this strategy card fills one",
+    leftOut:
+      "it would end the turn with your strategy zones empty, and your monster then loses you the game on the opponent's turn",
+  },
   "card rule 36": {
     chose:
       "their monster deck is empty, so this turn's counter wins the game, and this play starts a way to it",
