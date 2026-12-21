@@ -5,7 +5,7 @@ import { allRules } from "./rules";
 
 /**
  * The in-app rules panel (M5h #11): the Comprehensive Rules v1.2, parsed into numbered rules,
- * opened at `at` (scrolled to it and highlighted). Esc or Close closes it. After the rules come the
+ * opened at `at` (scrolled to it and highlighted; "" opens it at the top). Esc or Close closes it. After the rules come the
  * card tips (#740), with a header button that scrolls to them.
  */
 export function RulesPanel({

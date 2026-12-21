@@ -929,6 +929,20 @@
   color: var(--color-text);
 }
 
+/* A link like What's new, left of it. */
+.settingsRules {
+  float: right;
+  margin-right: var(--space-3);
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+  color: var(--color-text);
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
 .settingsPlayer {
   display: flex;
   margin-bottom: var(--space-2);
