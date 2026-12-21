@@ -233,6 +233,14 @@ test("#11 a rule number in the log shows the rule's text and opens the rules pan
   const at = page.getByTestId("rule-at");
   await expect(at).toHaveAttribute("data-rule", "7.2.2");
   await expect(at).toBeInViewport();
+  // #740: the card tips come after the rules; the header button goes to them.
+  const tips = page.getByTestId("card-tips");
+  await expect(tips).not.toBeInViewport();
+  await page.getByTestId("rules-tips").click();
+  await expect(tips).toBeInViewport();
+  await expect(tips).toHaveText(
+    "Card tipsGodzilla LandingTips coming from testers.",
+  );
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("rules-panel")).toHaveCount(0);
 });
