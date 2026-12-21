@@ -36,6 +36,7 @@ const LISTS = decklistsOf([
       real("ESD01-004"),
       real("EBP01-062"),
       real("EBP01-062"),
+      real("EBP01-062"),
     ],
   },
   DECKS[1],
@@ -51,7 +52,7 @@ const step = (state: GameState, player: PlayerId, type: Action["type"]) => {
 };
 
 describe("card rule 44 (#753, `strategyNeeded`): a strategy card goes down before the turn ends when the monster loses the game without one", () => {
-  it("7.4.1, 1.2.4: ending both turns with no strategy card in play loses the game to Godzilla (1995); with one played first, it doesn't", () => {
+  it("CR v1.2 7.4.1, 1.2.4: ending both turns with no strategy card in play loses the game to Godzilla (1995); with one played first, it doesn't", () => {
     const toCounterPhase = (state: GameState) => {
       let s = step(state, "P1", "pass");
       for (let i = 0; i < 20 && !s.result && s.turnPlayer === "P2"; i++) {
@@ -112,10 +113,33 @@ describe("card rule 44 (#753, `strategyNeeded`): a strategy card goes down befor
       timeout: 60_000,
     },
     () => {
-      const state = uncovered([COUNTER_ONLY, COUNTER_ONLY]);
+      const state = uncovered([COUNTER_ONLY, COUNTER_ONLY, COUNTER_ONLY]);
       for (const level of [PRESETS.medium, PRESETS.hard])
         for (let seed = 0; seed < 6; seed++)
           expect(pick(state, level, seed, 1).type).not.toBe("pass");
+    },
+  );
+
+  it(
+    "with three copies in hand, each held back by another rule, Hard's search still plays one (the reported hand)",
+    { timeout: 60_000 },
+    () => {
+      const state = uncovered([COUNTER_ONLY, COUNTER_ONLY, COUNTER_ONLY]);
+      const searched = (strategyNeeded: number) => {
+        const { search } = decide(
+          botInput(state, "P1", LISTS, seededRng("r44-three"), {
+            ...difficultySettings(PRESETS.hard),
+            iterations: 40,
+            maxMs: 1e9,
+            strategyNeeded,
+          }),
+        );
+        return [...(search?.root.children.keys() ?? [])];
+      };
+      const isStrategy = (key: string) => key.startsWith("activateStrategy");
+      expect(searched(0).some(isStrategy)).toBe(false);
+      expect(searched(1).some(isStrategy)).toBe(true);
+      expect(searched(1)).not.toContain("pass");
     },
   );
 
@@ -127,7 +151,7 @@ describe("card rule 44 (#753, `strategyNeeded`): a strategy card goes down befor
     () => {
       /** Hard plays P1's turn out; whether a strategy card is in play when it ends. */
       const covered = (strategyNeeded: number) => {
-        let s = uncovered([COUNTER_ONLY, COUNTER_ONLY]);
+        let s = uncovered([COUNTER_ONLY, COUNTER_ONLY, COUNTER_ONLY]);
         for (let i = 0; i < 20; i++) {
           const action = pick(s, PRESETS.hard, i, strategyNeeded);
           if (action.type === "pass")
