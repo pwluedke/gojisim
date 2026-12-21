@@ -135,6 +135,19 @@ describe(
           expect(child.player).toBe("P1");
     });
 
+    it("a higher value waits: only nodes searched that many times are judged", () => {
+      const { root } = run(start(), { planRulesDeep: 25 });
+      const nodes = below(root);
+      const judged = nodes.filter(({ node }) => node.plan);
+      expect(judged.length).toBeGreaterThan(0);
+      for (const { node } of judged)
+        expect(node.visits - BUDGET.priorVisits).toBeGreaterThan(25);
+      const first = below(run(start(), { planRulesDeep: 1 }).root);
+      expect(judged.length).toBeLessThan(
+        first.filter(({ node }) => node.plan).length,
+      );
+    });
+
     it("judges a position as the root does: the strict pass is ruled out, or leaned against with tanglerFearStrict off", () => {
       const state = start();
       const legal = getLegalActions(state, "P1");

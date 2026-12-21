@@ -1271,17 +1271,20 @@ export function search(input: BotInput, settings: IsmctsSettings) {
     }
     let node = root;
     const path: Node[] = [];
-    const deepPlans = Number(settings.planRulesDeep) > 0;
+    // The searches a node below the root needs before the plans judge it (its starting visits aside).
+    const deepPlans = Number(settings.planRulesDeep);
     // Selection and expansion.
     while (state.result === null) {
       const all = playable(state);
       const who = decider(state);
-      // `planRulesDeep`: the plans at the bot's own decisions below the root, judged once a node.
+      // `planRulesDeep`: the plans at the bot's own decisions below the root, judged once a node,
+      // when the search comes back to it (1) or once it has been searched that many times.
       if (
-        deepPlans &&
+        deepPlans > 0 &&
         node !== root &&
         !node.plan &&
         who === me &&
+        node.visits - settings.priorVisits >= deepPlans &&
         all.length > 1
       ) {
         const here = state;
