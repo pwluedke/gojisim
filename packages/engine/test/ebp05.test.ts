@@ -1605,6 +1605,38 @@ describe("#693 gaps: draws by a battle card's effect", () => {
     expect(run("Strategy", 8)).toBe(0);
     expect(run("Battle", 7)).toBe(0);
   });
+
+  // #741: Paul's online game, Dec 20 (turn 10).
+  it("EBP05-046 with EPR-020, 10.4.3.2, 10.4.3.3, 5.4, 5.7: they draw 2 and discard 2 battle cards; their Godzilla takes your rage 3 to 1, then your King Ghidorah raises it to 3", () => {
+    const { state, me, opp } = opponentsTurn();
+    place(state, me, real("EBP05-046"), 8);
+    me.rage = 3;
+    opp.rage = 0;
+    monster(state, opp, real("EPR-020"), 6);
+    me.monsterPosition = 6; // Not zone 8, where it would crush King Ghidorah (11.3).
+    opp.hand = [];
+    // Destoroyah Perfect Form's "draw 2, then discard 2", at a rank they can play (8.2.1).
+    const perfectForm = inHand(state, opp, { ...real("EBP02-037"), rank: 6 });
+    for (let i = 0; i < 2; i++) onDeck(state, opp, battleCard());
+    const after = settle(play(state, opp, perfectForm, 2));
+    const changes = after.log
+      .slice(state.log.length)
+      .filter((e) => e.type === "rageChanged")
+      .slice(0, 3)
+      .map((e) => [
+        e.player,
+        e.payload["from"],
+        e.payload["to"],
+        String(e.payload["abilityId"]).split("#")[0],
+      ]);
+    expect(changes).toEqual([
+      [me.id, 3, 2, "EPR-020"],
+      [me.id, 2, 1, "EPR-020"],
+      [me.id, 1, 3, "EBP05-046"],
+    ]);
+    // Your rage never reached 0, so EPR-020's own +2 never triggers (1.3.2.1, Q25).
+    expect(self(after, opp).rage).toBe(0);
+  });
 });
 
 describe("#693 gaps: Bonds of Kinship (losing abilities)", () => {
