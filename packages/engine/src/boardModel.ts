@@ -48,6 +48,32 @@ function withOpenHand(
 }
 
 /**
+ * The view with the card data of the pending choice's options, and of the cards it is placing,
+ * in its catalog. A searched deck (5.8, 12.6.2) is hidden, so `getPlayerView` names its cards
+ * only as options; without this an online player saw them with no picture (Paul, Dec 20). Only
+ * the player choosing gets it: the other seat's view has no options for a private choice.
+ */
+function withChoiceCards(
+  view: PlayerView,
+  state: GameState,
+  bottom: SeatId,
+): PlayerView {
+  const choice = view.pendingChoice;
+  if (!choice?.options || choice.player !== bottom) return view;
+  const cards = { ...view.cards };
+  const ids = [
+    ...choice.options.map((o) => o.cardId),
+    ...(choice.picked ?? []).map((p) => p.cardId),
+    choice.placing ?? null,
+  ];
+  for (const id of ids) {
+    const data = id === null ? undefined : state.cards[id];
+    if (data) cards[data.id] = data;
+  }
+  return { ...view, cards };
+}
+
+/**
  * Everything the board shows, built for the bottom player: their `getPlayerView` (so hidden
  * information never reaches the board) plus public numbers read through the 10.8.1 layers.
  */
@@ -174,7 +200,7 @@ export function boardModel(
   bottom: SeatId,
   openHand = false,
 ): BoardModel {
-  const base = getPlayerView(state, bottom);
+  const base = withChoiceCards(getPlayerView(state, bottom), state, bottom);
   const view = openHand ? withOpenHand(base, state, bottom) : base;
   const counterPower: Record<string, number> = {};
   const threat: Record<string, number> = {};
