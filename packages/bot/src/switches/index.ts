@@ -75,6 +75,7 @@ import revengeStep from "./revengeStep";
 import rule7Lethal from "./rule7Lethal";
 import rule7Rage from "./rule7Rage";
 import rules from "./rules";
+import safeColumn from "./safeColumn";
 import spacegCover from "./spacegCover";
 import spacegCrystalCost from "./spacegCrystalCost";
 import spacegEarlyRage from "./spacegEarlyRage";
@@ -209,6 +210,7 @@ export const SWITCHES = [
   rule7Lethal,
   rule7Rage,
   rules,
+  safeColumn,
   spacegCover,
   spacegCrystalCost,
   spacegEarlyRage,

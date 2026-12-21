@@ -222,6 +222,12 @@ export const RULE_PHRASES: Record<string, RulePhrases> = {
     leftOut:
       "it would end the turn with your strategy zones empty, and your monster then loses you the game on the opponent's turn",
   },
+  "card rule 50": {
+    chose:
+      "this zone keeps an important battle card out of the column their removal can hit next turn",
+    leftOut:
+      "their removal can hit this column next turn, and this battle card can go somewhere safer",
+  },
   "card rule 36": {
     chose:
       "their monster deck is empty, so this turn's counter wins the game, and this play starts a way to it",
