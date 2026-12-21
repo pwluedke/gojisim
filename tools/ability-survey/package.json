@@ -12,6 +12,6 @@
     "@gojisim/cards": "workspace:*"
   },
   "devDependencies": {
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.16"
   }
 }
