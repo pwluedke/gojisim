@@ -47,7 +47,7 @@ import {
 import type { Decklist } from "./types";
 import { difficultySettings, PRESETS } from "./difficulty";
 import { botInput, decklistsOf, seededRng } from "./input";
-import { decide } from "./ismcts";
+import { decide, ISMCTS_DEFAULTS } from "./ismcts";
 import { counters } from "./rules";
 import { traceSink } from "./trace";
 import { add, DECKS, real, withGodzilla1995 } from "./testkit/cardRules";
@@ -129,6 +129,36 @@ describe(
         ),
       ).toBe(true);
       expect(inHand.ruledOut()).toBe(false);
+    });
+
+    it("#755 `coverTwo`: CR v1.2 7.4.1, 1.2.4: with the switch on, one strategy card isn't enough cover for it and two are; off (the default), one is", () => {
+      const ruledOut = (hand: number, inZone: boolean, coverTwo?: boolean) => {
+        const { state, p1, play } = withGodzilla1995();
+        for (let i = 0; i < hand; i++)
+          p1.hand.push(add(state, real("ESD01-016"), "P1"));
+        if (inZone)
+          p1.strategyZones[0] = [
+            {
+              card: add(state, real("ESD01-016"), "P1"),
+              placedOnTurn: state.turn,
+            },
+          ];
+        const legal = getLegalActions(state, "P1");
+        const options = coverTwo === undefined ? {} : { coverTwo };
+        const dead = cardRulesDead(state, legal, "P1", undefined, options);
+        const key = JSON.stringify(play());
+        return [...dead].some((a) => JSON.stringify(a) === key);
+      };
+      expect(ruledOut(1, false, true)).toBe(true);
+      expect(ruledOut(0, true, true)).toBe(true);
+      expect(ruledOut(2, false, true)).toBe(false);
+      expect(ruledOut(1, true, true)).toBe(false);
+      for (const off of [false, undefined]) {
+        expect(ruledOut(1, false, off)).toBe(false);
+        expect(ruledOut(0, true, off)).toBe(false);
+        expect(ruledOut(0, false, off)).toBe(true);
+      }
+      expect(ISMCTS_DEFAULTS.coverTwo).toBe(0);
     });
 
     it("#255: Medium (12% blunders included) and Hard never play it there; Easy has no card rules", () => {

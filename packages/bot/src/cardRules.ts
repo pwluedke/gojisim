@@ -344,11 +344,19 @@ export function losesWithoutStrategy(deckCardNumber: string): boolean {
   });
 }
 
-/** Rule 1: after playing it, a strategy card is in play or can be played this turn. */
-function strategyCovered(state: GameState, me: PlayerId): boolean {
-  const player = state.players.find((p) => p.id === me);
-  if (player?.strategyZones.some((zone) => zone.length > 0)) return true;
-  return getLegalActions(state, me).some((a) => a.type === "activateStrategy");
+/**
+ * Rule 1: how many strategy cards `me` can have in play by the end of this turn: the ones in its
+ * strategy zones, plus the different ones in hand it can play now, as far as the zones go.
+ */
+export function strategyCover(state: GameState, me: PlayerId): number {
+  const zones = state.players.find((p) => p.id === me)?.strategyZones ?? [];
+  const inPlay = zones.filter((zone) => zone.length > 0).length;
+  const playable = new Set(
+    getLegalActions(state, me).flatMap((a) =>
+      a.type === "activateStrategy" ? [a.cardInstanceId] : [],
+    ),
+  ).size;
+  return Math.min(zones.length, inPlay + playable);
 }
 
 /** Its own [enter] choices taken (the first option each), up to the next decision that isn't one. */
@@ -2805,7 +2813,9 @@ export function cardRulesDead(
     }
     // The opponent answers something first: not judged.
     if (after.pendingChoice) continue;
-    if (!strategyCovered(after, me)) rule1.push(action);
+    // `coverTwo` (#755): one card the opponent can destroy isn't enough cover.
+    if (strategyCover(after, me) < (options.coverTwo === true ? 2 : 1))
+      rule1.push(action);
   }
   add("card rule 1", rule1);
   add("card rule 2", invadeIntoBlocker(state, actions, me));

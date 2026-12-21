@@ -74,6 +74,12 @@ Default 1 · built · from #345
 
 Card rule 23b: when there is no empty zone left outside the next two zones your monster will move into, but you can legally play over one of your own tokens, don't play over one of your own battle cards.
 
+### `coverTwo`
+
+Default 0 · built · from #755
+
+Card rule 1 asks for two strategy cards, not one: a monster that loses you the game on the opponent's turn while your strategy zones are empty (Godzilla (1995) EBP03-013) is played only when two strategy cards are in play or can be played this turn, since the opponent can destroy one. Card rule 49 (`strategyNeeded`) then puts them down. Off until its check passes (decision 809).
+
 ### `discardKeepsCounter`
 
 Default 1 · built · from #477
