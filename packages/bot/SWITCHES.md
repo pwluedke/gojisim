@@ -534,7 +534,7 @@ Stack first in a deck with GAM EBP01-073 too, as Paul's rule reads ("stack first
 
 Default 1 · built · from #753
 
-Card rule 49: when your monster loses you the game on the opponent's turn while your strategy zones are empty (Godzilla (1995) EBP03-013), don't end your turn with them empty while you can play a strategy card that stays there. No other rule holds that strategy card back. Any deck, wherever the card rules run (`cardRules`).
+Card rule 49: when your monster loses you the game on the opponent's turn while your strategy zones are empty (Godzilla (1995) EBP03-013), don't end your turn with fewer than two strategy cards in play while you can play another that stays there. Two, because the opponent can destroy one. No other rule holds those strategy cards back. Any deck, wherever the card rules run (`cardRules`).
 
 ### `takeAfterYes`
 

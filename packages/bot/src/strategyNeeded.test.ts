@@ -77,7 +77,16 @@ describe("card rule 49 (#753, `strategyNeeded`): a strategy card goes down befor
     expect(needed?.plays).toEqual(
       legal.filter((a) => a.type === "activateStrategy"),
     );
-    const covered = step(state, "P1", "activateStrategy");
+    // One isn't enough: the opponent can destroy it (Godzilla Ultima EBP04-025), so it asks for two.
+    const two = uncovered([COUNTER_ONLY, COUNTER_ONLY]);
+    const one = step(two, "P1", "activateStrategy");
+    expect(
+      strategyNeeded(one, getLegalActions(one, "P1"), "P1")?.passes,
+    ).toHaveLength(1);
+    // With no second card to play, the turn may end.
+    const only = step(state, "P1", "activateStrategy");
+    expect(strategyNeeded(only, getLegalActions(only, "P1"), "P1")).toBeNull();
+    const covered = step(one, "P1", "activateStrategy");
     expect(
       strategyNeeded(covered, getLegalActions(covered, "P1"), "P1"),
     ).toBeNull();
@@ -144,24 +153,25 @@ describe("card rule 49 (#753, `strategyNeeded`): a strategy card goes down befor
   );
 
   it(
-    "Hard ends its turn with a strategy card in play; with the switch off, it ends it with none",
+    "Hard ends its turn with two strategy cards in play; with the switch off, it ends it with none",
     {
       timeout: 60_000,
     },
     () => {
-      /** Hard plays P1's turn out; whether a strategy card is in play when it ends. */
+      /** Hard plays P1's turn out; how many strategy cards are in play when it ends. */
       const covered = (strategyNeeded: number) => {
         let s = uncovered([COUNTER_ONLY, COUNTER_ONLY, COUNTER_ONLY]);
         for (let i = 0; i < 20; i++) {
           const action = pick(s, PRESETS.hard, i, strategyNeeded);
           if (action.type === "pass")
-            return s.players[0]?.strategyZones.some((z) => z.length > 0);
+            return s.players[0]?.strategyZones.filter((z) => z.length > 0)
+              .length;
           s = advanceToDecision(applyAction(s, action));
         }
         throw new Error("the turn didn't end");
       };
-      expect(covered(1)).toBe(true);
-      expect(covered(0)).toBe(false);
+      expect(covered(1)).toBeGreaterThanOrEqual(2);
+      expect(covered(0)).toBe(0);
     },
   );
 });
