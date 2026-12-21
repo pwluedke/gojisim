@@ -160,7 +160,7 @@ test("Replace with backup asks first, then My decks holds only the backup's deck
   expect(await myDeckNames(page)).toEqual(["Only One", "Only Two"]);
 });
 
-test("the ⋯ menu: Duplicate, Rename, Edit tags, Copy deck list, Export, then a red Delete; arrow keys move in it, Esc and a click outside close it", async ({
+test("the ⋯ menu: Duplicate, Rename, Edit tags, Copy deck list, Export, Export image, then a red Delete; arrow keys move in it, Esc and a click outside close it", async ({
   page,
 }) => {
   await withDecks(page);
@@ -175,6 +175,8 @@ test("the ⋯ menu: Duplicate, Rename, Edit tags, Copy deck list, Export, then a
     "Edit tags",
     "Copy deck list",
     "Export",
+    "Export image (PNG)",
+    "Export image (JPG)",
     "Delete",
   ]);
   await expect(menu.getByTestId("db-delete")).toHaveAttribute(

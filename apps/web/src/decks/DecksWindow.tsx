@@ -11,11 +11,12 @@ import {
 } from "../game/deckStore";
 import { checkDeck, deckOptions, testDeckOptions } from "../game/decks";
 import { deckName } from "../game/importDeck";
-import { downloadText } from "../game/session";
+import { downloadBlob, downloadText } from "../game/session";
 import { usePrivateSet } from "../game/privateSet";
 import { useTestDecks } from "../game/testDecks";
 import type { useMyDecks } from "../game/useMyDecks";
 import { copyName } from "./deckDraft";
+import { deckImage, type DeckImageFormat, deckImageName } from "./deckImage";
 import { matchesSearch } from "./deckFolders";
 import { byName, hasAllTags, tagCounts, toggleTag } from "./deckTags";
 import { useDeckResults } from "./useDeckResults";
@@ -26,8 +27,8 @@ import styles from "./DecksWindow.module.css";
  * My decks (#157, #158, #161; #181 redesign, Paul's layout 1): a search and Import, then the
  * decks in one flat list A–Z (Paul, Nov 9: tags in place of folders), with tag buttons above it
  * that filter it (several tags: decks with all of them). Each row has its tags, Legal / Not legal,
- * a small Load and a ⋯ menu (Duplicate, Rename, Edit tags, Copy deck list, Export, Delete); on
- * Paul's Mac a deck tagged Meta also shows the latest study-deck result against it. Export all,
+ * a small Load and a ⋯ menu (Duplicate, Rename, Edit tags, Copy deck list, Export, Export image,
+ * Delete); on Paul's Mac a deck tagged Meta also shows the latest study-deck result against it. Export all,
  * Import backup and Replace with backup are at the foot.
  */
 export function DecksWindow({
@@ -130,6 +131,21 @@ export function DecksWindow({
       setNote(
         `Couldn't reach the clipboard; Export the deck from the builder instead.`,
       );
+    }
+  };
+  /** #759: the deck as a picture. */
+  const saveImage = async (d: SavedDeck, format: DeckImageFormat) => {
+    const deck = deckOf(d);
+    if (!deck) {
+      setNote(`${d.name} no longer reads cleanly; fix it with Import.`);
+      return;
+    }
+    const file = deckImageName(d.name, format);
+    try {
+      downloadBlob(await deckImage({ ...deck, name: d.name }, format), file);
+      setNote(`Saved ${file}.`);
+    } catch {
+      setNote(`Couldn't make a picture of ${d.name}.`);
     }
   };
 
@@ -450,6 +466,16 @@ export function DecksWindow({
                               d.list,
                               `${deckName(d.name) || "deck"}.txt`,
                             ),
+                        },
+                        {
+                          id: "db-export-png",
+                          label: "Export image (PNG)",
+                          run: () => void saveImage(d, "png"),
+                        },
+                        {
+                          id: "db-export-jpg",
+                          label: "Export image (JPG)",
+                          run: () => void saveImage(d, "jpg"),
                         },
                         {
                           id: "db-delete",
