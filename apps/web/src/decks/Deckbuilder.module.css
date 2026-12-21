@@ -270,6 +270,13 @@
   gap: var(--space-1);
 }
 
+/* #759: Export image and its format stay together when the buttons wrap. */
+.exportImage {
+  display: inline-flex;
+  align-items: stretch;
+  gap: 2px;
+}
+
 /* #165: − / "N / 4" / + under each card image. */
 .cellControls {
   display: flex;

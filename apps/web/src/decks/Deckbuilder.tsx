@@ -9,7 +9,7 @@ import { getAllCards } from "@gojisim/cards/all-cards";
 import { type NamedDeck, parseTags } from "@gojisim/cards/deck-lists";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { type SavedDeck, savedDeck } from "../game/deckStore";
-import { downloadText } from "../game/session";
+import { downloadBlob, downloadText } from "../game/session";
 import { useMyDecks } from "../game/useMyDecks";
 import { ImportDeck } from "../play/ImportDeck";
 import { applyTheme, loadSettings } from "../play/settings";
@@ -54,6 +54,7 @@ import {
   rows,
   slotOrder,
 } from "./deckDraft";
+import { deckImage, type DeckImageFormat, deckImageName } from "./deckImage";
 import { cardImage } from "../game/cardImage";
 import { usePrivateSet } from "../game/privateSet";
 import { CardText } from "../game/CardText";
@@ -978,7 +979,8 @@ function Slot({
 
 /**
  * #165: the deck panel. The name, the legality banner, the monster deck's 4 image slots, the main
- * deck as 50 slots or 8 rank columns, the stats (#159), then Save, Save as copy and Export.
+ * deck as 50 slots or 8 rank columns, the stats (#159), then Save, Save as copy, Export
+ * and Export image (#759).
  */
 function DeckPanel({
   draft,
@@ -1192,12 +1194,59 @@ function DeckPanel({
         >
           Export
         </button>
+        <ExportImage draft={draft} />
         <button type="button" data-testid="db-new" onClick={onNew}>
           New deck
         </button>
       </div>
       {note && <p data-testid="db-panel-note">{note}</p>}
     </aside>
+  );
+}
+
+/** #759: the deck as a picture to post: PNG, or JPG for a smaller file. */
+function ExportImage({ draft }: { draft: DeckDraft }) {
+  const [format, setFormat] = useState<DeckImageFormat>("png");
+  const [state, setState] = useState<"ready" | "drawing" | "failed">("ready");
+  const empty = draft.monsterDeck.length + draft.mainDeck.length === 0;
+  const save = async () => {
+    setState("drawing");
+    try {
+      downloadBlob(
+        await deckImage(draft, format),
+        deckImageName(draft.name, format),
+      );
+      setState("ready");
+    } catch {
+      setState("failed");
+    }
+  };
+  return (
+    <span className={styles.exportImage}>
+      <button
+        type="button"
+        data-testid="db-export-image"
+        disabled={empty || state === "drawing"}
+        title={
+          empty ? "Add a card first" : "Save a picture of the deck to post"
+        }
+        onClick={() => void save()}
+      >
+        Export image
+      </button>
+      <select
+        data-testid="db-image-format"
+        aria-label="Image format"
+        value={format}
+        onChange={(e) => setFormat(e.target.value as DeckImageFormat)}
+      >
+        <option value="png">PNG</option>
+        <option value="jpg">JPG</option>
+      </select>
+      {state === "failed" && (
+        <span role="alert">Couldn't make the picture.</span>
+      )}
+    </span>
   );
 }
 
