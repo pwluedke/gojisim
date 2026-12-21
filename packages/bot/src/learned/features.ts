@@ -1,4 +1,5 @@
 import type { GameState, PlayerId } from "@gojisim/engine";
+import { cardTraits } from "./cardTraits";
 
 /**
  * Bot-learning item 4B (Paul, Dec 19): hashed features of one candidate move, for the learned
@@ -59,8 +60,8 @@ export function partsOf(key: string): {
 }
 
 /**
- * The hashed features of one move: the move alone, its card's type and rank, its type with each
- * context string, and its zone detail. With `withCards`, also its card number (alone, with its
+ * The hashed features of one move: the move alone, its card's type, rank and traits (`cardTraits`),
+ * its type and traits with each context string, and its zone detail. With `withCards`, also its card number (alone, with its
  * zone detail, and with each context string). Off by default: weights keyed by card numbers would
  * show which cards were in the training decks (Monarch, Dec 20), so the card ids inside a key
  * (a choice's card, a cost or under card) are taken out of the zone detail too.
@@ -111,6 +112,11 @@ export function featureStrings(
   }
   for (const c of context) {
     out.push(`Tc|${type}|${c}`, `TKc|${type}|${kind}|${c}`);
+  }
+  // What the card does (Dec 21): each trait alone, and with each context string.
+  for (const t of data ? cardTraits(data) : []) {
+    out.push(`X|${type}|${t}`);
+    for (const c of context) out.push(`Xc|${type}|${t}|${c}`);
   }
   return out;
 }

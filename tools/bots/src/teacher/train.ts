@@ -4,7 +4,7 @@
 // decision's moves, on hashed features (`learned/features.ts`), is fit by stochastic gradient
 // steps. 20% of the games are held out, so the check is on games the model never saw.
 //
-//   pnpm teacher-train <records dir> <labels.jsonl> <weights.json> [epochs]
+//   pnpm teacher-train <records dir> <labels.jsonl> <weights.json> [epochs] [rate]
 import { readFileSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { type GameRecord, type PlayerId, replay } from "@gojisim/engine";
@@ -108,12 +108,12 @@ export function agreement(
 
 function main(): void {
   const root = process.env["INIT_CWD"] ?? process.cwd();
-  const [dirArg, labelsArg, outArg, epochsArg] = process.argv
+  const [dirArg, labelsArg, outArg, epochsArg, rateArg] = process.argv
     .slice(2)
     .filter((a) => a !== "--cards");
   if (!dirArg || !labelsArg || !outArg)
     throw new Error(
-      "Usage: teacher-train <records dir> <labels.jsonl> <weights.json> [epochs]",
+      "Usage: teacher-train <records dir> <labels.jsonl> <weights.json> [epochs] [rate]",
     );
   const dir = resolve(root, dirArg);
   // `--cards`: card-number features too (stays on the Mac: the weights would show the decks).
@@ -150,8 +150,9 @@ function main(): void {
   const test = examples.filter((e) => held(e.file));
   const w = new Float64Array(BUCKETS);
   const epochs = Number(epochsArg ?? 20);
+  const rate = Number(rateArg ?? 0.05);
   for (let e = 0; e < epochs; e++) {
-    epoch(w, train, 0.05 / (1 + e * 0.1), 1e-4);
+    epoch(w, train, rate / (1 + e * 0.1), 1e-4);
     if (e % 5 === 4 || e === epochs - 1) {
       const a = agreement(w, test);
       console.log(
