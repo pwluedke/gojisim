@@ -14,6 +14,8 @@
  * Threads are kept in memory, by game id: a restart forgets them (the thread then stays open).
  */
 
+import type { VoiceTables } from "./discordTables.js";
+
 const API = "https://discord.com/api/v10";
 const PRIVATE_THREAD = 12;
 /** Discord's auto-archive for an idle thread, in minutes (one day). */
@@ -44,10 +46,13 @@ export function createChallengeThreads({
   botToken,
   fetchImpl = fetch,
   log = (line: string) => console.log(line),
+  tables,
 }: {
   botToken: string;
   fetchImpl?: typeof fetch;
   log?: (line: string) => void;
+  /** Voice tables (Paul, Dec 20): a voice channel per game, its link posted in the thread. */
+  tables?: VoiceTables;
 }): ChallengeThreads {
   const threads = new Map<string, string>();
   const call = (path: string, method: string, body?: unknown) =>
@@ -121,9 +126,16 @@ export function createChallengeThreads({
             `GojiSim: adding a player to a challenge thread failed (${added.status})`,
           );
       }
+      const table = tables
+        ? await tables.open({
+            gameId: t.gameId,
+            guildId: t.guildId,
+            players: t.players,
+          })
+        : null;
       await say(
         thread.id,
-        `${t.players.map((p) => `<@${p.id}>`).join(" and ")}: your ${t.type} game is ready. Play: ${t.url}\nTalk here while you play; I'll post the result when the game ends.`,
+        `${t.players.map((p) => `<@${p.id}>`).join(" and ")}: your ${t.type} game is ready. Play: ${t.url}\n${table ? `Voice table (join to talk and play together): ${table}\n` : ""}Talk here while you play; I'll post the result when the game ends.`,
         t.players.map((p) => p.id),
       );
       return true;
@@ -134,6 +146,7 @@ export function createChallengeThreads({
   };
 
   const close = async (gameId: string, text: string) => {
+    if (tables) await tables.close(gameId);
     const threadId = threads.get(gameId);
     if (!threadId) return;
     threads.delete(gameId);
