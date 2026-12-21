@@ -1,11 +1,12 @@
 import { readFileSync } from "node:fs";
 import type { Card } from "@gojisim/cards";
 import { getAllCards } from "@gojisim/cards/test-decks";
-import type { GameState } from "@gojisim/engine";
+import { boardModel, type GameState } from "@gojisim/engine";
 import { describe, expect, it } from "vitest";
 import { type AnnounceNames, announce } from "../game/announce";
 import { type DeckOption, deckOptions } from "../game/decks";
 import { newSession, sessionFromRecord } from "../game/session";
+import { stateFromView } from "../online/shadow";
 import { buildLog, type LogLine } from "./logLines";
 
 const fixture = (name: string) =>
@@ -54,6 +55,51 @@ describe("battle log lines (M5d)", () => {
       expect(line.parts.every((p) => typeof p === "string")).toBe(true);
     }
   });
+
+  // #741 (Paul): "Your rage 1 → 3" read as the opponent's effect; it was his own card's.
+  it.each(["local", "online"] as const)(
+    "a rage change by an ability names its card, as a link; the turn's reset names none (%s)",
+    (where) => {
+      const game = structuredClone(fixture("search"));
+      const state = game.states.at(-1) as GameState;
+      const source = Object.values(state.cards).find(
+        (c) => c.type === "Battle",
+      ) as Card;
+      const entry = (payload: Record<string, unknown>) => {
+        const last = state.log.at(-1)!;
+        state.log.push({
+          ...last,
+          seq: last.seq + 1,
+          player: "P1",
+          ...payload,
+        } as typeof last);
+      };
+      // The ability resolves (its card is public), then changes the rage.
+      const abilityId = `${source.deckCardNumber}#test`;
+      entry({
+        type: "resolveAbility",
+        payload: { rule: "10.6.3", abilityId, cardId: source.id },
+      });
+      entry({
+        type: "rageChanged",
+        payload: { rule: "3.4.1", from: 1, to: 3, abilityId },
+      });
+      entry({
+        type: "rageChanged",
+        payload: { rule: "7.2.4", from: 3, to: 0 },
+      });
+      if (where === "online")
+        game.states[game.states.length - 1] = stateFromView(
+          boardModel(state, "P1").view,
+        );
+      const rage = buildLog(game, "P1", names).slice(-2);
+      expect(text(rage[0] as LogLine)).toBe(`Your rage 1 → 3 (${source.name})`);
+      expect(
+        rage[0]?.parts.some((p) => typeof p !== "string" && !!p.card),
+      ).toBe(true);
+      expect(text(rage[1] as LogLine)).toBe("Your rage 3 → 0");
+    },
+  );
 
   it("card names in action lines are links", () => {
     const linked = lines.filter(
