@@ -1737,6 +1737,18 @@
   background: var(--color-panel);
 }
 
+/* The card being evolved, beside its name in the choice window. */
+.evolvingCard {
+  position: relative;
+  flex: none;
+  width: var(--card-w);
+  height: var(--card-h);
+  border: 2px solid var(--color-border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--color-panel);
+}
+
 .searchNone {
   padding: var(--space-4);
   font-size: var(--font-size-lg);

@@ -3271,7 +3271,8 @@ function perform(state: GameState, effect: Effect): Outcome {
       return "done";
     }
     case "evolve": {
-      // "Evolve all of your ...": each card in turn, in zone order (E18).
+      // "Evolve all of your ...": each card in turn, in the order its player chooses, or in zone
+      // order without `chooseEvolveOrder` (E18).
       if (effect.count === "all") {
         r.queue ??= select(ctx, effect.target)
           .filter(
@@ -3280,11 +3281,29 @@ function perform(state: GameState, effect: Effect): Outcome {
           .map((l) => l.card.instanceId);
         for (;;) {
           if (r.subject === null) {
-            const next = r.queue.shift();
+            const queue: string[] = r.queue;
+            let next = queue.find((id) => r.chosen.includes(id));
+            if (
+              next === undefined &&
+              queue.length > 1 &&
+              state.chooseEvolveOrder?.includes(ctx.master)
+            ) {
+              const picked = pickCards(
+                ctx,
+                located(state, queue).filter((l) => l.zone !== undefined),
+                { exact: 1 },
+                ctx.master,
+                "5.17",
+              );
+              if (picked === "paused") return "paused";
+              next = picked[0]?.card.instanceId;
+            }
+            next ??= queue[0];
             if (next === undefined) {
               delete r.queue;
               return "done";
             }
+            r.queue = queue.filter((id) => id !== next);
             r.subject = next;
             r.chosen = [];
           }

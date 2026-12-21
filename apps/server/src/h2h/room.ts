@@ -375,6 +375,7 @@ export function pickFirst(
     },
     // As in `/play`, every choice is asked, even with one option, so you see what an effect hits.
     confirmSingleOption: ["P1", "P2"],
+    chooseEvolveOrder: ["P1", "P2"],
     firstPick: { player: seat, card },
     mode: room.data.mode,
     deckNames: { P1: P1.deckName, P2: P2.deckName },
