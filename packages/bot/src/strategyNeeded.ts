@@ -8,7 +8,7 @@ import {
 import { losesWithoutStrategy } from "./cardRules";
 
 /**
- * Card rule 44 (#753, R-95, a tester's record 98798caa move 79): Godzilla (1995) EBP03-013 loses
+ * Card rule 49 (#753, R-95, a tester's record 98798caa move 79): Godzilla (1995) EBP03-013 loses
  * you the game at the start of the counter phase in the opponent's turn while your strategy zones
  * are empty. Card rule 1 lets it be played when a strategy card can still follow this turn, but
  * other rules (play rule 4, card rule 5) then held that strategy card back, and the bot passed.

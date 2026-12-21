@@ -51,7 +51,7 @@ const step = (state: GameState, player: PlayerId, type: Action["type"]) => {
   return advanceToDecision(applyAction(state, action));
 };
 
-describe("card rule 44 (#753, `strategyNeeded`): a strategy card goes down before the turn ends when the monster loses the game without one", () => {
+describe("card rule 49 (#753, `strategyNeeded`): a strategy card goes down before the turn ends when the monster loses the game without one", () => {
   it("CR v1.2 7.4.1, 1.2.4: ending both turns with no strategy card in play loses the game to Godzilla (1995); with one played first, it doesn't", () => {
     const toCounterPhase = (state: GameState) => {
       let s = step(state, "P1", "pass");
@@ -97,7 +97,7 @@ describe("card rule 44 (#753, `strategyNeeded`): a strategy card goes down befor
     strategyNeeded: number,
   ) =>
     decide(
-      botInput(state, "P1", LISTS, seededRng(`r44-${seed}`), {
+      botInput(state, "P1", LISTS, seededRng(`r49-${seed}`), {
         ...difficultySettings(level),
         iterations: 40,
         maxMs: 1e9,
@@ -127,7 +127,7 @@ describe("card rule 44 (#753, `strategyNeeded`): a strategy card goes down befor
       const state = uncovered([COUNTER_ONLY, COUNTER_ONLY, COUNTER_ONLY]);
       const searched = (strategyNeeded: number) => {
         const { search } = decide(
-          botInput(state, "P1", LISTS, seededRng("r44-three"), {
+          botInput(state, "P1", LISTS, seededRng("r49-three"), {
             ...difficultySettings(PRESETS.hard),
             iterations: 40,
             maxMs: 1e9,

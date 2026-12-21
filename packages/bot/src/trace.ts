@@ -114,7 +114,7 @@ const RULE_SWITCH: Record<string, string> = {
   "card rule 34": "landingIntoCounter",
   "card rule 42": "pushCounterOnly",
   "card rule 43": "keepPayoff",
-  "card rule 44": "strategyNeeded",
+  "card rule 49": "strategyNeeded",
   "card rule 36": "finalCounter",
   "card rule 35": "removalPrice",
   "card rule 24": "recurDiscard",

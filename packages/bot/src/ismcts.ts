@@ -1132,7 +1132,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
               Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
             );
     }
-    // Card rule 44 (#753, `strategyNeeded`): last, so that no rule or plan holds back the strategy
+    // Card rule 49 (#753, `strategyNeeded`): last, so that no rule or plan holds back the strategy
     // card that keeps the bot's own monster from losing it the game.
     if (
       iterations === 1 &&
@@ -1152,8 +1152,8 @@ export function search(input: BotInput, settings: IsmctsSettings) {
             needed.passes.includes(a) ? [i] : [],
           ),
         ]);
-        input.trace?.rule("card rule 44", "freed", needed.plays);
-        input.trace?.rule("card rule 44", "removed", needed.passes);
+        input.trace?.rule("card rule 49", "freed", needed.plays);
+        input.trace?.rule("card rule 49", "removed", needed.passes);
       }
     }
     let node = root;
@@ -1601,7 +1601,7 @@ function decideUntraced(input: BotInput): Decision {
             own,
             cardRuleOptions(settings),
           );
-    // Card rule 44 (#753): a blunder doesn't lose the game to the bot's own monster either.
+    // Card rule 49 (#753): a blunder doesn't lose the game to the bot's own monster either.
     const needed =
       ruled && settings.cardRules > 0 && settings.strategyNeeded > 0
         ? strategyNeeded(ruled, legalActions, me)
