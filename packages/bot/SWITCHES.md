@@ -530,6 +530,12 @@ Default 1 · built · from #665
 
 Stack first in a deck with GAM EBP01-073 too, as Paul's rule reads ("stack first; discard for rage only monster cards that can't stack"). Off, a GAM deck keeps discarding stackable monster cards for rage until its discard pile holds GAM's 8 monster cards (the King Ghidorah guide's early rage). Only matters while `stackFirst` is on. From Ian's turn 2 Bad Bot! report (Level 100 Ghidorat discarding a stackable King Ghidorah card).
 
+### `strategyNeeded`
+
+Default 1 · built · from #753
+
+Card rule 44: when your monster loses you the game on the opponent's turn while your strategy zones are empty (Godzilla (1995) EBP03-013), don't end your turn with them empty while you can play a strategy card that stays there. No other rule holds that strategy card back. Any deck, wherever the card rules run (`cardRules`).
+
 ### `takeAfterYes`
 
 Default 1 · built · from #566

@@ -87,6 +87,7 @@ import spacegZone from "./spacegZone";
 import stackEveryTurn from "./stackEveryTurn";
 import stackFirst from "./stackFirst";
 import stackFirstGam from "./stackFirstGam";
+import strategyNeeded from "./strategyNeeded";
 import takeAfterYes from "./takeAfterYes";
 import tanglerBuild from "./tanglerBuild";
 import tanglerDiscard from "./tanglerDiscard";
@@ -218,6 +219,7 @@ export const SWITCHES = [
   stackEveryTurn,
   stackFirst,
   stackFirstGam,
+  strategyNeeded,
   takeAfterYes,
   tanglerBuild,
   tanglerDiscard,
