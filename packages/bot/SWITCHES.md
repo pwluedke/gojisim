@@ -332,6 +332,12 @@ Default 1 · built · from #673
 
 Play rule 9, battle cards placed by their job, as leans (never removals): a card with [revenge] (Dorat) is favored in a zone your own monster will crush it in (the zones an invasion this turn reaches, or the zone behind it that it steps back into when countered); any other battle card is leaned against there; against an invasion that can win next turn with your zone 8 blocked, a second column card (Mecha-King Ghidorah EBP02-068: they cannot invade) is favored in the other zone of their monster's column (your zone 3 behind zone 8), so a single-target removal can't open the way; and a battle card on top of one of yours that doesn't come back from the discard pile is leaned against (the overload destroys it, 11.5.1). From a tester's Bad Bot! reports (Level 100 Ghidorat, turns 10 and 14).
 
+### `planRulesDeep`
+
+Default 0 · built · from Deep label follow-up, Dec 20
+
+The deck plans steer the bot's own decisions below the root too, not only the move being chosen: what a plan rules out is left out there, and what it argues against gets the same lean (`MX_PLAN_BIAS`). Each search node is judged once, when the search first walks through it. Without it, a move can look good because of later moves the plan would never make (at one Entangling Fear spot, the Tangler rule below the root changed the deep search's pick). The opponent's decisions and the play-outs are unchanged.
+
 ### `priorResolve`
 
 Default 1 · built · from Set 5 play check, Dec 18 (Monarch)

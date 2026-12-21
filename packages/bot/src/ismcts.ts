@@ -508,6 +508,144 @@ interface Node {
   children: Map<string, Node>;
   /** `learnedPriors`: the mean learned score of the moves open here, once worked out. */
   learnedMean?: number;
+  /** `planRulesDeep`: the plans' judgement of the moves here, once worked out (never at the root). */
+  plan?: PlanJudgement;
+}
+
+/** `planRulesDeep`: what the plans say of the moves at one position, by action key. */
+export interface PlanJudgement {
+  /** The moves the plans rule out. */
+  dead: ReadonlySet<string>;
+  /** Per plan that argues against something: the moves it argues against. */
+  against: readonly ReadonlySet<string>[];
+}
+
+/** The lean a judgement gives a move: a plan that argues against others, but not against it. */
+export const planLean = (plan: PlanJudgement | undefined, key: string) =>
+  plan?.against.some((keys) => !keys.has(key)) ? MX_PLAN_BIAS : 0;
+
+/**
+ * `planRulesDeep` (Dec 20): the plans the root applies (`search`), at one of the bot's own
+ * decisions below it, with the same switches. Only the plans: the prune, the general play rules
+ * and the card rules stay at the root. A plan added to the root belongs here too.
+ */
+export function judgePlans(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+  settings: IsmctsSettings,
+  decks: BotInput["knowledge"]["decks"],
+  keyOf: (a: Action) => string,
+): PlanJudgement {
+  const own = decks[me];
+  const theirs = decks[state.players.find((p) => p.id !== me)?.id ?? ""];
+  const moves = actions.filter((a) => a.type !== "concede");
+  const against: Set<string>[] = [];
+  /** The keys whose every move is in `set`, as at the root (a key is favored if any copy is). */
+  const keysOf = (set: ReadonlySet<Action>) => {
+    const free = new Set(moves.filter((a) => !set.has(a)).map(keyOf));
+    return new Set(
+      moves
+        .filter((a) => set.has(a))
+        .map(keyOf)
+        .filter((k) => !free.has(k)),
+    );
+  };
+  const argue = (set: ReadonlySet<Action>) => {
+    if (set.size === 0) return;
+    const keys = keysOf(set);
+    if (keys.size > 0) against.push(keys);
+  };
+  const dead = new Set<string>();
+  /** Rules moves out, while another move is left. */
+  const remove = (set: ReadonlySet<Action>) => {
+    if (set.size === 0) return;
+    if (moves.some((a) => !set.has(a) && !dead.has(keyOf(a))))
+      for (const a of set) dead.add(keyOf(a));
+  };
+  const rules = settings.rules > 0;
+  if (rules) {
+    remove(planDead(state, actions, me, settings, own));
+    if (settings.mxPlan > 0) {
+      const favored = mxPlanFavored(
+        state,
+        actions,
+        me,
+        keyOf,
+        settings.mxPlan,
+        groupOptions(settings, "mxPlan") as MxPlanOptions,
+      );
+      if (favored.size > 0)
+        argue(new Set(moves.filter((a) => !favored.has(keyOf(a)))));
+    }
+  }
+  const wranglerV2 = settings.wranglerPlan >= 2;
+  if (
+    settings.wranglerPlan > 0 &&
+    (wranglerV2 ? settings.cardRules > 0 : rules)
+  ) {
+    const verdict = wranglerV2
+      ? wranglerV2Verdict(
+          state,
+          actions,
+          me,
+          own,
+          theirs,
+          groupOptions(settings, "wrangler") as WranglerOptions,
+        )
+      : wranglerVerdict(state, actions, me, own, theirs);
+    for (const a of verdict.rescued) dead.delete(keyOf(a));
+    if ("pruned" in verdict && verdict.pruned) remove(verdict.pruned);
+    argue(verdict.against);
+  }
+  if (rules && settings.tanglerPlan > 0) {
+    const options = groupOptions(settings, "tangler") as TanglerOptions;
+    argue(tanglerVerdict(state, actions, me, own, options).against);
+    if (settings.tanglerFearStrict > 0 && options.fear !== false)
+      remove(new Set(tanglerFearStrictPasses(state, actions, me, own)));
+  }
+  if (rules && settings.spacegPlan > 0)
+    argue(
+      spacegVerdict(
+        state,
+        actions,
+        me,
+        own,
+        groupOptions(settings, "spaceg") as SpaceGOptions,
+      ).against,
+    );
+  if (rules && settings.festPlan > 0)
+    argue(
+      festVerdict(
+        state,
+        actions,
+        me,
+        own,
+        theirs,
+        groupOptions(settings, "fest") as FestOptions,
+      ).against,
+    );
+  if (rules && (settings.noPlanUse > 0 || settings.noPlanInvade > 0))
+    argue(
+      noPlanVerdict(state, actions, me, own, {
+        use: settings.noPlanUse > 0,
+        invade: settings.noPlanInvade > 0,
+        festPlan: settings.festPlan > 0,
+        spacegPlan: settings.spacegPlan > 0,
+      }),
+    );
+  if (rules)
+    argue(
+      comboVerdict(
+        state,
+        actions,
+        me,
+        own,
+        theirs,
+        registeredOptions(settings),
+      ),
+    );
+  return { dead, against };
 }
 
 /** `learnedPriors`: the learned lift for a newly expanded move at `node` (0 with the switch off). */
@@ -1133,15 +1271,35 @@ export function search(input: BotInput, settings: IsmctsSettings) {
     }
     let node = root;
     const path: Node[] = [];
+    const deepPlans = Number(settings.planRulesDeep) > 0;
     // Selection and expansion.
     while (state.result === null) {
       const all = playable(state);
-      const options =
+      const who = decider(state);
+      // `planRulesDeep`: the plans at the bot's own decisions below the root, judged once a node.
+      if (
+        deepPlans &&
+        node !== root &&
+        !node.plan &&
+        who === me &&
+        all.length > 1
+      ) {
+        const here = state;
+        node.plan = judgePlans(here, all, me, settings, knowledge.decks, (a) =>
+          actionKey(here, a),
+        );
+      }
+      const plan = node.plan;
+      let options =
         node === root && dead.size > 0
           ? all.filter((a) => !dead.has(actionKey(state, a)))
           : all;
+      if (plan && plan.dead.size > 0) {
+        // Judged on another guess of the hidden cards: never leave this one without a move.
+        const kept = all.filter((a) => !plan.dead.has(actionKey(state, a)));
+        if (kept.length > 0) options = kept;
+      }
       if (options.length === 0) break;
-      const who = decider(state);
       const keyed = options.map((a) => ({
         action: a,
         key: actionKey(state, a),
@@ -1151,9 +1309,13 @@ export function search(input: BotInput, settings: IsmctsSettings) {
         if (child) child.available++;
       }
       const fresh = keyed.filter(({ key }) => !node.children.has(key));
-      // The plan's moves are tried first at the root.
+      // The plan's moves are tried first at the root (and below it with `planRulesDeep`).
       const first =
-        node === root ? fresh.filter(({ key }) => favored.has(key)) : [];
+        node === root
+          ? fresh.filter(({ key }) => favored.has(key))
+          : plan && plan.against.length > 0
+            ? fresh.filter(({ key }) => planLean(plan, key) > 0)
+            : [];
       const untried = first.length > 0 ? first : fresh;
       let next: { action: Action; key: string };
       if (untried.length > 0) {
@@ -1203,7 +1365,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
           const lift =
             node === root
               ? (bonus.get(next.key) ?? 0) + (favored.get(next.key) ?? 0)
-              : 0;
+              : planLean(plan, next.key);
           // `learnedPriors` (bot-learning 4B): the learned move prior's lift, from the mover's side.
           const learned = learnedLiftFor(
             node,
@@ -1226,7 +1388,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
       for (const k of keyed) {
         const score =
           ucb(node.children.get(k.key) as Node, settings.exploration) +
-          (node === root ? (favored.get(k.key) ?? 0) : 0);
+          (node === root ? (favored.get(k.key) ?? 0) : planLean(plan, k.key));
         if (score > best) {
           best = score;
           next = k;
