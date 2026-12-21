@@ -100,6 +100,7 @@ describe(
   () => {
     it("is off by default, and at 0 judges no node: the same search, move for move and value for value", () => {
       expect(ISMCTS_DEFAULTS.planRulesDeep).toBe(0);
+      expect(ISMCTS_DEFAULTS.planRulesDeepVisits).toBe(30);
       const state = start();
       const off = run(state, { planRulesDeep: 0 });
       expect(below(off.root).every(({ node }) => node.plan === undefined)).toBe(
@@ -112,7 +113,10 @@ describe(
       const state = start();
       // The nodes after P1's battle card: still P1's turn, Fear still in hand.
       const passes = (deep: number) => {
-        const { root } = run(state, { planRulesDeep: deep });
+        const { root } = run(state, {
+          planRulesDeep: deep,
+          planRulesDeepVisits: 1,
+        });
         const after = [...root.children].filter(
           ([key, node]) =>
             key.startsWith("playBattle:") && node.children.size > 0,
@@ -125,7 +129,10 @@ describe(
     });
 
     it("at 1, only the bot's own decisions below the root are judged", () => {
-      const { root } = run(start(), { planRulesDeep: 1 });
+      const { root } = run(start(), {
+        planRulesDeep: 1,
+        planRulesDeepVisits: 1,
+      });
       expect(root.plan).toBeUndefined();
       const judged = below(root).filter(({ node }) => node.plan);
       expect(judged.length).toBeGreaterThan(0);
@@ -136,13 +143,18 @@ describe(
     });
 
     it("a higher value waits: only nodes searched that many times are judged", () => {
-      const { root } = run(start(), { planRulesDeep: 25 });
+      const { root } = run(start(), {
+        planRulesDeep: 1,
+        planRulesDeepVisits: 25,
+      });
       const nodes = below(root);
       const judged = nodes.filter(({ node }) => node.plan);
       expect(judged.length).toBeGreaterThan(0);
       for (const { node } of judged)
         expect(node.visits - BUDGET.priorVisits).toBeGreaterThan(25);
-      const first = below(run(start(), { planRulesDeep: 1 }).root);
+      const first = below(
+        run(start(), { planRulesDeep: 1, planRulesDeepVisits: 1 }).root,
+      );
       expect(judged.length).toBeLessThan(
         first.filter(({ node }) => node.plan).length,
       );

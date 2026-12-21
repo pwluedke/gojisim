@@ -55,6 +55,7 @@ import passOverrideLine1 from "./passOverrideLine1";
 import passOverrideNoPlan from "./passOverrideNoPlan";
 import placeByJob from "./placeByJob";
 import planRulesDeep from "./planRulesDeep";
+import planRulesDeepVisits from "./planRulesDeepVisits";
 import priorResolve from "./priorResolve";
 import priorResolveBest from "./priorResolveBest";
 import pushCounterOnly from "./pushCounterOnly";
@@ -187,6 +188,7 @@ export const SWITCHES = [
   passOverrideNoPlan,
   placeByJob,
   planRulesDeep,
+  planRulesDeepVisits,
   priorResolve,
   priorResolveBest,
   pushCounterOnly,

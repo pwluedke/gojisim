@@ -336,7 +336,13 @@ Play rule 9, battle cards placed by their job, as leans (never removals): a card
 
 Default 0 · built · from Deep label follow-up, Dec 20
 
-The deck plans steer the bot's own decisions below the root too, not only the move being chosen: what a plan rules out is left out there, and what it argues against gets the same lean (`MX_PLAN_BIAS`). Each search node is judged once, after as many searches through it as this value: 1 is as soon as the search comes back to it, and a higher value judges only the nodes it visits often, which is faster. Without it, a move can look good because of later moves the plan would never make (at one Entangling Fear spot, the Tangler rule below the root changed the deep search's pick). The opponent's decisions and the play-outs are unchanged.
+The deck plans steer the bot's own decisions below the root too, not only the move being chosen: what a plan rules out is left out there, and what it argues against gets the same lean (`MX_PLAN_BIAS`). Each search node is judged once, after `planRulesDeepVisits` searches through it. Without it, a move can look good because of later moves the plan would never make (at one Entangling Fear spot, the Tangler rule below the root changed the deep search's pick). The opponent's decisions and the play-outs are unchanged.
+
+### `planRulesDeepVisits`
+
+Default 30 · built · from Speed of `planRulesDeep`, Dec 20
+
+With `planRulesDeep` on: how many searches a node below the root needs before the plans judge it. 1 judges every node the search comes back to, which cost about 80% more time per move on 13 Hard decisions; 30 cost about none.
 
 ### `priorResolve`
 
