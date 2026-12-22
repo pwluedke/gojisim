@@ -211,6 +211,18 @@ test("#17 the game-over modal shows the result and a line for it; Space closes i
   await expect(page.getByTestId("game-over")).toBeVisible();
 });
 
+test("#778 once the game is over, Concede is gone, so no move can follow the result", async ({
+  page,
+}) => {
+  await vsBot(page, 2);
+  await page.getByTestId("concede").click();
+  await page.getByTestId("confirm-yes").click();
+  await page.getByTestId("game-over-close").click();
+  await expect(page.getByTestId("game-over")).toBeVisible();
+  await expect(page.getByTestId("concede")).toHaveCount(0);
+  await expect(page.getByTestId("confirm-yes")).toHaveCount(0);
+});
+
 test("#17 the next game never shows the same line twice in a row", async ({
   page,
 }) => {

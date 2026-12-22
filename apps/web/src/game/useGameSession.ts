@@ -285,7 +285,9 @@ export function useGameSession(options: GameSessionOptions = {}) {
 
   /** A human action at the viewer's position (asks before dropping later actions). */
   const takeAction = (action: Action) => {
-    if (!session || !state) return;
+    // #778: once the game has a result, a stray action (a Concede confirmed after the bot's winning
+    // move) is dropped, not sent to the engine and reported as a crash.
+    if (!session || !state || state.result) return;
     const later = session.record.actions.length - session.position;
     if (
       later > 0 &&
@@ -310,7 +312,7 @@ export function useGameSession(options: GameSessionOptions = {}) {
     optionIds: readonly string[],
     done: boolean,
   ) => {
-    if (!session || !state) return;
+    if (!session || !state || state.result) return;
     const choice = state.pendingChoice;
     if (choice)
       recordAnswer(
