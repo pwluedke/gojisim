@@ -57,3 +57,48 @@ test("after Close, the Prompt offers Rematch beside the New game link", async ({
   await page.getByTestId("game-over-close").click();
   await expect(page.getByTestId("rematch-prompt")).toBeVisible();
 });
+
+/** #768 (Paul, Dec 22): Download game log and Return to Home on the game-over screen. */
+async function downloadedLog(page: Page) {
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByTestId("download-log").click(),
+  ]);
+  const path = await download.path();
+  const { readFileSync } = await import("node:fs");
+  return {
+    name: download.suggestedFilename(),
+    rows: readFileSync(path, "utf8").trimEnd().split("\n"),
+  };
+}
+
+test("#768: at game over vs the bot, Download game log saves the battle log as text; Return to Home goes to the main page", async ({
+  page,
+}) => {
+  await page.goto("/play?mode=bot");
+  await page.getByTestId("deck-P1").selectOption("official:ESD02");
+  await page.getByTestId("deck-P2").selectOption("official:ESD01");
+  await startGame(page);
+  await concede(page);
+  // The existing buttons stay.
+  await expect(page.getByTestId("rematch")).toBeVisible();
+  await expect(page.getByTestId("game-over-close")).toBeVisible();
+  const { name, rows } = await downloadedLog(page);
+  expect(name).toMatch(
+    /^gojisim-\d{4}-\d{2}-\d{2}-[a-z0-9-]+-vs-[a-z0-9-]+\.txt$/,
+  );
+  expect(rows[0]).toMatch(/^GojiSim game log, \d{4}-\d{2}-\d{2}: .+ vs .+$/);
+  expect(rows.some((r) => /^== Turn 1: .+ ==$/.test(r))).toBe(true);
+  expect(rows[rows.length - 1]).toMatch(/^Bot wins \(.+\)$/);
+  // The file has the battle log's lines: as many as the screen shows, the last one the same.
+  const logRows = rows.filter(
+    (r, i) => i > 0 && r !== "" && !r.startsWith("== "),
+  );
+  const shown = page.getByTestId("log-line");
+  expect(logRows.length).toBe(await shown.count());
+  const lastShown = (await shown.last().textContent())?.trim() ?? "";
+  expect(logRows[logRows.length - 1]).toContain(lastShown);
+  await page.getByTestId("return-home").click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByTestId("menu-play-bot")).toBeVisible();
+});
