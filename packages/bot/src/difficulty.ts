@@ -12,12 +12,18 @@ export const FULL_ITERATIONS = 1000;
 export const HARD_PRIOR_VISITS = 20;
 
 /**
- * #658 (Paul, Dec 14, option a; switch `hardSearch`): Hard (Level 90) only, this many times the
- * searches and `HARD_MAX_MS` per decision; Level 100 keeps its time-limited search (Monarch, Dec 18). 3,000 searches beat 1,000 by 100 to 85 of 168 (fixed counts).
+ * #658 (Paul, Dec 14, option a; switch `hardSearch`): from Hard (Level 90) up, this many times the
+ * searches. 3,000 searches beat 1,000 by 100 to 85 of 168 (fixed counts). Paul, Dec 21: Level 100
+ * too, so it's never weaker than Level 90.
  */
 export const HARD_SEARCH_FACTOR = 3;
-/** #658: Hard's time cap per decision, in ms (the others keep 1 s). */
+/** #658: the time cap per decision from Hard up, in ms (Easy and Medium keep 1 s). */
 export const HARD_MAX_MS = 3000;
+/**
+ * Paul, Dec 21: Level 100's cap, a safety only, so a desktop reaches its full 3,000 searches
+ * (a median of about 5 s per decision on the Mac).
+ */
+export const TOP_MAX_MS = 10000;
 
 /** Difficulty presets (M6c). */
 export const PRESETS = { easy: 20, medium: 55, hard: 90 } as const;
@@ -51,14 +57,14 @@ export function difficultySettings(
   const t = Math.max(0, Math.min(100, difficulty)) / 100;
   const round = (x: number) => Math.round(x * 1000) / 1000;
   const hard =
-    difficulty === PRESETS.hard &&
+    difficulty >= PRESETS.hard &&
     Number(switches["hardSearch"] ?? SWITCH_DEFAULTS.hardSearch) > 0;
   const iterations = Math.round(4 + (FULL_ITERATIONS - 4) * t * t);
   return {
     iterations: hard ? iterations * HARD_SEARCH_FACTOR : iterations,
     temperature: round(1 - t),
     blunder: round(0.6 * (1 - t) * (1 - t)),
-    maxMs: hard ? HARD_MAX_MS : 1000,
+    maxMs: hard ? (difficulty >= 100 ? TOP_MAX_MS : HARD_MAX_MS) : 1000,
     prune: difficulty >= PRESETS.medium ? 1 : 0,
     priorVisits: difficulty >= PRESETS.hard ? HARD_PRIOR_VISITS : 0,
     rules: difficulty >= PRESETS.hard ? 1 : 0,
