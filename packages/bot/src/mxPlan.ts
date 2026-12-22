@@ -16,6 +16,7 @@ import {
   type ZoneNumber,
 } from "@gojisim/engine";
 import { makesCounter } from "./cfPlan";
+import { rulesNameOf } from "./rulesName";
 
 /**
  * The Monster X plan (`mxPlan=1`, Nov 7, 2026), part of the Hard rules layer, active only when
@@ -90,7 +91,7 @@ export function ownTurn(state: GameState): number {
 export function isMonsterXDeck(state: GameState, player: PlayerState): boolean {
   return [...player.invadingMonsterZone, ...player.monsterDeck].some((c) => {
     const data = cardData(state, c);
-    return data?.type === "Monster" && data.name === MONSTER_X;
+    return data?.type === "Monster" && rulesNameOf(data) === MONSTER_X;
   });
 }
 

@@ -1,5 +1,5 @@
 import cardsJson from "../data/cards.json";
-import { type Card, CardListSchema } from "./schema";
+import { type Card, CardListSchema, withRulesNames } from "./schema";
 import { registerTokens } from "./tokens";
 
 let allCards: Card[] | null = null;
@@ -11,7 +11,7 @@ let version = 0;
  * `@gojisim/cards` entry never pulls in the card database.
  */
 export function getAllCards(): Card[] {
-  allCards ??= CardListSchema.parse(cardsJson as unknown);
+  allCards ??= withRulesNames(CardListSchema.parse(cardsJson as unknown));
   return allCards;
 }
 
@@ -25,7 +25,8 @@ export function registerCards(cards: unknown): number {
   const known = new Set(getAllCards().map((c) => c.id));
   const fresh = parsed.filter((c) => !known.has(c.id));
   if (fresh.length === 0) return 0;
-  allCards = [...getAllCards(), ...fresh];
+  // A registered print takes its base print's rules name, and gives one (6.1.1.4).
+  allCards = withRulesNames([...getAllCards(), ...fresh]);
   // Its tokens too, so effects can create them (9.1).
   registerTokens(fresh);
   version++;

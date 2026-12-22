@@ -5,6 +5,7 @@ import { mark } from "../trace";
 import { LANDING } from "../wranglerPlanV2";
 import { counteredAnyway } from "./wranglerCounteredAnyway";
 import { defineRule } from "./defineRule";
+import { rulesNameOf, rulesNameOfId } from "../rulesName";
 
 const ID = "Wrangler plan push Monster X";
 
@@ -32,9 +33,9 @@ export default defineRule({
     const opponent = state.players.find((p) => p.id !== me);
     if (!player || !opponent) return;
     const monsterX =
-      theirs?.monsterDeck.some((c) => c.name === "Monster X") ??
+      theirs?.monsterDeck.some((c) => rulesNameOf(c) === "Monster X") ??
       opponent.invadingMonsterZone.some(
-        (c) => state.cards[c.cardId]?.name === "Monster X",
+        (c) => rulesNameOfId(state, c.cardId) === "Monster X",
       );
     if (!monsterX) return;
     const invasions = actions.filter(

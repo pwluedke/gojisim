@@ -23,6 +23,7 @@ import {
   isWranglerDeck,
   wranglerVerdict,
 } from "./wranglerPlan";
+import { rulesNameOf, rulesNameOfId } from "./rulesName";
 
 /**
  * The Wrangler plan v2 (Nov 13: the Wrangler as a red rage counter deck; the Wrangler play
@@ -719,9 +720,9 @@ function wranglerV2Body(
 
   // Kings and GAM in zones 1, 2 or 8 (1 or 5 against Godzilla (1994)), off your monster's path.
   const vs1994 =
-    theirs?.monsterDeck.some((c) => c.name === "Godzilla (1994)") ??
+    theirs?.monsterDeck.some((c) => rulesNameOf(c) === "Godzilla (1994)") ??
     opponent.invadingMonsterZone.some(
-      (c) => state.cards[c.cardId]?.name === "Godzilla (1994)",
+      (c) => rulesNameOfId(state, c.cardId) === "Godzilla (1994)",
     );
   const zones = vs1994 ? KING_ZONES_VS_1994 : KING_ZONES;
   const offPath = (z: number) => !(z > at && z <= at + PATH);
@@ -909,7 +910,11 @@ function wranglerV2Body(
     const theirCard = theirTop ? state.cards[theirTop.cardId] : undefined;
     const theirAt = opponent.monsterPosition ?? 0;
     // Keep Biollante at rank I: no play that makes the counter on its Rose Form.
-    if (theirCard?.name === "Biollante Rose Form" && !counters(state, me))
+    if (
+      theirCard &&
+      rulesNameOf(theirCard) === "Biollante Rose Form" &&
+      !counters(state, me)
+    )
       for (const a of actions) {
         if (a.type === "pass" || a.type === "concede" || a.type === "invade")
           continue;
