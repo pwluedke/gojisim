@@ -13,3 +13,4 @@ import "../rules/wranglerCounteredAnyway";
 import "../rules/wranglerGamLanding";
 import "../rules/wranglerPushMonsterX";
 import "../rules/wranglerResetDespair";
+import "../rules/yahataMath";

@@ -134,6 +134,7 @@ import wranglerTagOut from "./wranglerTagOut";
 import wranglerV21 from "./wranglerV21";
 import wranglerV22 from "./wranglerV22";
 import wranglerV23 from "./wranglerV23";
+import yahataMath from "./yahataMath";
 import zeroInvade from "./zeroInvade";
 
 export const SWITCHES = [
@@ -271,5 +272,6 @@ export const SWITCHES = [
   wranglerV21,
   wranglerV22,
   wranglerV23,
+  yahataMath,
   zeroInvade,
 ] as const;
