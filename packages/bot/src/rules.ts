@@ -23,6 +23,7 @@ import {
   sameColumn,
   type ZoneNumber,
 } from "@gojisim/engine";
+import { rulesNameOfId } from "./rulesName";
 
 /**
  * The play rules for Hard (#175, Nov 2), from the #170 study. Read from card
@@ -449,9 +450,11 @@ function otherCopy(
   me: PlayerState,
   card: CardInstance,
 ): boolean {
-  const name = cardOf(state, card)?.name;
+  const name = rulesNameOfId(state, card.cardId);
   return [...me.monsterDeck, ...me.hand, ...me.invadingMonsterZone].some(
-    (c) => c.instanceId !== card.instanceId && cardOf(state, c)?.name === name,
+    (c) =>
+      c.instanceId !== card.instanceId &&
+      rulesNameOfId(state, c.cardId) === name,
   );
 }
 

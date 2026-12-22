@@ -17,6 +17,13 @@ export function real(deckCardNumber: string): Card {
   return card;
 }
 
+/** One print of a real card by its printed card number, e.g. a parallel `EBP05-062++`. */
+export function realPrint(cardNumber: string): Card {
+  const card = getAllCards().find((c) => c.cardNumber === cardNumber);
+  if (!card) throw new Error(`No print ${cardNumber}`);
+  return card;
+}
+
 /** A game at the turn player's main phase play timing. */
 export const atPlayTiming = () => runTo(newGame(), "7.3.2");
 

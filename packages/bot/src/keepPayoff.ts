@@ -8,6 +8,7 @@ import type {
 import { winsNow } from "./cardRules";
 import { counterOnly } from "./rules";
 import type { Decklist } from "./types";
+import { rulesNameOf } from "./rulesName";
 
 type Json = Record<string, unknown>;
 type Card = Decklist["mainDeck"][number];
@@ -62,7 +63,7 @@ function zoneFilters(card: Card): ZoneFilter[] {
 function matches(card: Card | undefined, filter: ZoneFilter): boolean {
   if (!card) return false;
   if (filter.type && card.type !== filter.type) return false;
-  if (filter.name && card.name !== filter.name) return false;
+  if (filter.name && rulesNameOf(card) !== filter.name) return false;
   if (filter.traits) {
     const traits = getCardTraits(card);
     if (!filter.traits.every((t) => traits.includes(t))) return false;

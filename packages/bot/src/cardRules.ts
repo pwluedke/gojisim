@@ -28,6 +28,7 @@ import {
 import { isSpaceGDeck } from "./spacegDeck";
 import type { TraceSink } from "./trace";
 import type { Decklist } from "./types";
+import { rulesNameOf, rulesNameOfId } from "./rulesName";
 
 /**
  * Card-play rules for Medium and Hard (Nov 12), on with `cardRules` (from Medium up) or
@@ -2079,18 +2080,18 @@ function lowRankDiscards(
     return card?.type === "Monster" && card.rank !== null ? card : undefined;
   };
   const copies = (name: string) =>
-    player.hand.filter((h) => state.cards[h.cardId]?.name === name).length;
+    player.hand.filter((h) => rulesNameOfId(state, h.cardId) === name).length;
   const picks = actions.filter((a) => monsterPick(a) !== undefined);
   return picks.filter((a) => {
     const card = monsterPick(a);
-    if (!card || copies(card.name) > 1) return false;
+    if (!card || copies(rulesNameOf(card)) > 1) return false;
     // Another monster card can go instead: a higher rank, or a spare copy.
     return picks.some((b) => {
       const other = monsterPick(b);
       return (
         b !== a &&
         other !== undefined &&
-        ((other.rank ?? 0) > (card.rank ?? 0) || copies(other.name) > 1)
+        ((other.rank ?? 0) > (card.rank ?? 0) || copies(rulesNameOf(other)) > 1)
       );
     });
   });

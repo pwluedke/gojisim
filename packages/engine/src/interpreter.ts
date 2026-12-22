@@ -13,6 +13,7 @@ import {
   getCardTraits,
   type Op,
   type ReplaceableEvent,
+  rulesNameOf,
   type Selector,
   type Trigger,
   type ZoneSet,
@@ -636,8 +637,12 @@ export function selectAmong(
       return false;
     // A token is a battle card (Q39, 9.1.4.1).
     if (selector.type && typeOf(data) !== selector.type) return false;
-    if (selector.name && data.name !== selector.name) return false;
-    if (selector.nameIncludes && !data.name.includes(selector.nameIncludes))
+    // 6.1.1.4: a parallel printed under another name has its base print's name (EBP05-062++).
+    if (selector.name && rulesNameOf(data) !== selector.name) return false;
+    if (
+      selector.nameIncludes &&
+      !rulesNameOf(data).includes(selector.nameIncludes)
+    )
       return false;
     if (selector.traits) {
       const traits = getCardTraits(data);
@@ -1393,8 +1398,9 @@ function lastKnownMatches(
   if (what.this && instanceId !== source.instanceId) return false;
   if (what.other && instanceId === source.instanceId) return false;
   if (what.type && typeOf(data) !== what.type) return false;
-  if (what.name && data.name !== what.name) return false;
-  if (what.nameIncludes && !data.name.includes(what.nameIncludes)) return false;
+  if (what.name && rulesNameOf(data) !== what.name) return false;
+  if (what.nameIncludes && !rulesNameOf(data).includes(what.nameIncludes))
+    return false;
   const traits = getCardTraits(data);
   if (what.traits && !what.traits.every((x) => traits.includes(x)))
     return false;
