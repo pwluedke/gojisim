@@ -4,9 +4,13 @@ import type { Action, GameState, PlayerId } from "./types";
 
 /**
  * Why an action can't be taken back (M5e Casual undo). Undo never crosses one of these: a draw,
- * a search that found a card, a reveal, a shuffle, any random result, an action by the opponent,
- * or the end of the game. #445 (Paul, Nov 30): a search that found nothing (5.8.1.2), and that
- * search's own shuffle of the searcher's deck, give nothing away, so Undo may cross them.
+ * a reveal, a shuffle, any random result, an action by the opponent, or the end of the game, nor
+ * the opening of a search pick (the searcher looks into the deck). #445 (Paul, Nov 30): a search
+ * that found nothing (5.8.1.2), and that search's own shuffle of the searcher's deck, give nothing
+ * away, so Undo may cross them. #772 (R-103, Paul, Dec 22): a search that found a card too, with
+ * its own reveal of the cards it found (5.10.1) and its own shuffle: the pick came from a pool the
+ * player had already seen, and the search window never shows the deck's order (decision 165), so
+ * a misclicked pick can be taken back and made again.
  */
 export type UndoBoundary =
   | "opponentAction"
@@ -52,18 +56,26 @@ export function undoBoundary(
 ): UndoBoundary | null {
   if (action.player !== player) return "opponentAction";
   if (after.result !== null) return "gameOver";
-  // #445: the searches that found nothing, by searcher and ability, until their own shuffle.
-  const empty: string[] = [];
+  // #445, #772: the player's own searches, by searcher and ability, until their own shuffle.
+  const searches: string[] = [];
+  // #772: how many of each search's found cards its own reveal may still show.
+  const reveals = new Map<string, number>();
   // The random steps those shuffles took: a shuffle of n cards draws n - 1 numbers (Fisher-Yates).
   let steps = 0;
   for (const entry of after.log.slice(before.log.length)) {
     const key = `${entry.player ?? ""}|${String(entry.payload?.["abilityId"] ?? "")}`;
-    if (entry.type === "search" && entry.payload?.["found"] === 0) {
-      empty.push(key);
+    if (entry.type === "search" && entry.player === player) {
+      searches.push(key);
+      const found = Number(entry.payload?.["found"] ?? 0);
+      if (found > 0) reveals.set(key, (reveals.get(key) ?? 0) + found);
       continue;
     }
-    if (entry.type === "shuffleDeck" && empty.includes(key)) {
-      empty.splice(empty.indexOf(key), 1);
+    if (entry.type === "reveal" && (reveals.get(key) ?? 0) > 0) {
+      reveals.set(key, (reveals.get(key) ?? 0) - 1);
+      continue;
+    }
+    if (entry.type === "shuffleDeck" && searches.includes(key)) {
+      searches.splice(searches.indexOf(key), 1);
       const deck = after.players.find((p) => p.id === entry.player)?.deck;
       steps += Math.max(0, (deck?.length ?? 0) - 1);
       continue;

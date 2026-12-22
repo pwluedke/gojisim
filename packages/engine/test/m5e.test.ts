@@ -344,25 +344,87 @@ describe("Casual undo boundaries (M5e)", () => {
     );
   });
 
-  it("5.8.1, #445: a search that found a card is still a boundary", () => {
+  /** ESD01-002's invading search with its target and `others` more cards in the deck: the pick. */
+  function foundSearch(others: number) {
     const state = atPlayTiming();
     const me = turnPlayer(state);
+    monster(state, me, real("ESD01-002"), 2);
+    onDeck(state, me, real("ESD01-006"));
+    for (let i = 0; i < others; i++) onDeck(state, me, real("ESD01-003"));
+    const card = inHand(state, me, battleCard({ id: 976005, invadeZones: 1 }));
+    const open = after(state, {
+      type: "invade",
+      player: me.id,
+      cardInstanceId: card.instanceId,
+    });
+    const pick = getLegalActions(open, me.id).find(
+      (a) => a.type === "choose" && a.optionId !== "done",
+    ) as Action;
+    return { me, open, pick, picked: after(open, pick) };
+  }
+
+  it("5.8.1, 5.10.1, #772 (R-103, Paul, Dec 22): Undo may cross a search that found a card, with its own reveal of that card and its own shuffle, so a misclicked pick can be made again", () => {
+    // The deck keeps 2 cards after the pick: the search's own shuffle (5.3.1) draws 1 number.
+    const { me, open, pick, picked } = foundSearch(2);
+    expect(open.pendingChoice).toMatchObject({ rule: "5.8.1" });
+    const types = picked.log.slice(open.log.length).map((e) => e.type);
+    expect(types).toEqual(
+      expect.arrayContaining(["search", "reveal", "shuffleDeck"]),
+    );
+    expect(picked.log.find((e) => e.type === "search")?.payload).toMatchObject({
+      found: 1,
+    });
+    expect(picked.rngState).not.toBe(open.rngState);
+    expect(undoBoundary(open, picked, pick, me.id)).toBe(null);
+    // Any other random number drawn on the way is still a random result.
+    const extra = { ...picked, rngState: (picked.rngState + 1) >>> 0 };
+    expect(undoBoundary(open, extra, pick, me.id)).toBe("random");
+    // Opening the search window itself stays a boundary (the test below).
+  });
+
+  it("#772: only the search's own reveal of what it found: a second reveal, or one by another ability, is still a boundary", () => {
+    const { me, open, pick, picked } = foundSearch(0);
+    expect(undoBoundary(open, picked, pick, me.id)).toBe(null);
+    const reveal = picked.log.find((e) => e.type === "reveal");
+    expect(reveal).toBeDefined();
+    const withLog = (entry: typeof reveal) => ({
+      ...picked,
+      log: [...picked.log, entry!],
+    });
+    expect(undoBoundary(open, withLog(reveal), pick, me.id)).toBe("reveal");
+    expect(
+      undoBoundary(
+        open,
+        withLog({
+          ...reveal!,
+          payload: { ...reveal!.payload, abilityId: "another" },
+        }),
+        pick,
+        me.id,
+      ),
+    ).toBe("reveal");
+  });
+
+  it("#772: the opponent's search is still a boundary", () => {
+    const state = atPlayTiming();
+    const me = turnPlayer(state);
+    const them = nonTurnPlayer(state);
     const action: Action = { type: "pass", player: me.id };
     const next = after(state, action);
-    const found = {
+    const searched = {
       ...next,
       log: [
         ...next.log.slice(0, state.log.length),
         {
           seq: 0,
           type: "search",
-          player: me.id,
+          player: them.id,
           payload: { rule: "5.8.1", found: 1, abilityId: "x" },
         },
       ],
       rngState: state.rngState,
     };
-    expect(undoBoundary(state, found, action, me.id)).toBe("search");
+    expect(undoBoundary(state, searched, action, me.id)).toBe("search");
   });
 
   it("5.8.1: an open search pick is a boundary: the searcher has seen the deck", () => {
