@@ -698,7 +698,6 @@
  * The lift is out of the row's flow, so nothing else moves. Its bottom edge lands on the row's
  * bottom (the window's, decision 477), centered over the card's place.
  */
-.handCard:hover .handLift,
 .handCard:focus-visible .handLift,
 .handCard.selected .handLift {
   z-index: 10;
@@ -707,13 +706,24 @@
   height: var(--raised-h);
 }
 
+/* #780: hover raises a card only where there's a real hover; a tap leaves no card stuck up. */
+@media (hover: hover) {
+  .handCard:hover .handLift {
+    z-index: 10;
+    bottom: calc(var(--hand-card-h) * (1 - var(--hand-peek)));
+    width: calc(var(--raised-h) * 63 / 88);
+    height: var(--raised-h);
+  }
+}
+
 /* #163: the card face fills its lift, at rest (the hand's size) and raised. */
 .handLift > * {
   width: 100%;
   height: 100%;
 }
 
-/* A selected card stays up until the action or Esc, and lets clicks through to the zones. */
+/* A selected card stays up until the action, Esc or a click elsewhere (#780), and lets clicks
+ * through to the zones. */
 .handCard.selected .handLift {
   pointer-events: none;
 }
