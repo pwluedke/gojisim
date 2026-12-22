@@ -1162,6 +1162,26 @@ export function BoardView({
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
+  // #780 (Paul, Dec 22): a click anywhere puts a raised hand card back in the hand, except a
+  // click that uses it: a lit place it can go, its action menu, or a hand card (which selects or
+  // lowers itself). The raised picture lets clicks through, so a click on it lands on what's under.
+  useEffect(() => {
+    if (!selected) return;
+    const onClick = (e: MouseEvent) => {
+      const at = e.target instanceof Element ? e.target : null;
+      if (
+        at?.closest(
+          '[data-lit="true"], [data-testid="action-menu"], [data-testid="hand-card"]',
+        )
+      )
+        return;
+      setSelected(null);
+      setMenu(null);
+    };
+    window.addEventListener("click", onClick, true);
+    return () => window.removeEventListener("click", onClick, true);
+  }, [selected]);
+
   const sensors = useSensors(
     // A small move starts a drag, so a click still selects.
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
