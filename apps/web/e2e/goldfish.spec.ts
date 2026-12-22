@@ -101,3 +101,28 @@ test("Paul (Dec 14): the cover switch (off by default) hides the other hand and 
     second,
   );
 });
+
+test("#768: at a Goldfish game's end, Download game log saves the log and Return to Home goes to the main page", async ({
+  page,
+}) => {
+  await startGoldfish(page);
+  await page.getByTestId("concede").click();
+  await page.getByTestId("confirm-yes").click();
+  await expect(page.getByTestId("game-over-modal")).toBeVisible();
+  const [download] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByTestId("download-log").click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(
+    /^gojisim-\d{4}-\d{2}-\d{2}-[a-z0-9-]+-vs-[a-z0-9-]+\.txt$/,
+  );
+  const { readFileSync } = await import("node:fs");
+  const rows = readFileSync(await download.path(), "utf8")
+    .trimEnd()
+    .split("\n");
+  expect(rows[0]).toMatch(/^GojiSim game log, /);
+  // Goldfish names the seats P1 and P2.
+  expect(rows[rows.length - 1]).toMatch(/^P[12] wins \(.+\)$/);
+  await page.getByTestId("return-home").click();
+  await expect(page).toHaveURL(/\/$/);
+});

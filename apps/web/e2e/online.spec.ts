@@ -507,3 +507,32 @@ test("#478 phase 4: a Tournament game doesn't offer the Advisor", async ({
   await page.getByTestId("online-mode").selectOption("casual");
   await expect(page.getByTestId("online-advisor")).toBeVisible();
 });
+
+test("#768: at an online game's end, both players get Download game log and Return to Home; Home leaves the table", async ({
+  browser,
+}) => {
+  const { ann, bo } = await startOnline(browser);
+  await concedeBo(ann, bo);
+  for (const page of [ann, bo]) {
+    await expect(page.getByTestId("download-log")).toBeVisible();
+    await expect(page.getByTestId("return-home")).toBeVisible();
+  }
+  const [download] = await Promise.all([
+    ann.waitForEvent("download"),
+    ann.getByTestId("download-log").click(),
+  ]);
+  expect(download.suggestedFilename()).toMatch(
+    /^gojisim-\d{4}-\d{2}-\d{2}-[a-z0-9-]+-vs-[a-z0-9-]+\.txt$/,
+  );
+  const { readFileSync } = await import("node:fs");
+  const text = readFileSync(await download.path(), "utf8");
+  expect(text.split("\n")[0]).toMatch(/^GojiSim game log, /);
+  expect(text.trimEnd().split("\n").at(-1)).toMatch(/^You win \(.+\)$/);
+  await bo.getByTestId("return-home").click();
+  await expect(bo).toHaveURL(/\/$/);
+  // Ann's finished game stays as it was.
+  await expect(ann.getByTestId("game-over-line")).toHaveAttribute(
+    "data-outcome",
+    /^win/,
+  );
+});

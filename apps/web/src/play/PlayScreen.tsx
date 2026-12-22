@@ -28,6 +28,7 @@ import type { DeckOption } from "../game/decks";
 import {
   canUndoSession,
   downloadRecord,
+  downloadText,
   newSession,
   PLAYER_IDS,
   type PlayerId,
@@ -95,6 +96,7 @@ import { LeaveGameModal } from "./LeaveGameModal";
 import { BattleLog } from "./BattleLog";
 import { FightCard, type FightSide } from "./FightCard";
 import { buildLog } from "./logLines";
+import { logFileName, logText, localDate } from "./logText";
 import { ChoiceModal } from "./ChoiceModal";
 import { ZoneTray } from "./ZoneTray";
 import { ComboModal } from "./ComboModal";
@@ -683,6 +685,24 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
   }, [result]);
   const closeGameOver = () =>
     setGameOver((g) => (g ? { ...g, closed: true } : g));
+  // #768: the battle log as shown (undone lines only with Show undone); it ends with the result.
+  const shownLines = settings.showUndone
+    ? lines
+    : lines.filter((l) => l.kind !== "undone");
+  const downloadLog = () => {
+    if (!session || !liveBottom) return;
+    const other = PLAYER_IDS.find((id) => id !== liveBottom);
+    const mine = session.record.deckNames?.[liveBottom];
+    const theirs = other ? session.record.deckNames?.[other] : undefined;
+    const now = new Date();
+    const title = `GojiSim game log, ${localDate(now)}: ${mine ?? "your deck"} vs ${theirs ?? "their deck"}`;
+    downloadText(
+      logText(shownLines, title, settings.showRules),
+      logFileName(now, mine, theirs),
+    );
+  };
+  // #768: back to the main page; an online game's socket closes with the page, as leaving does.
+  const returnHome = () => window.location.assign("/");
 
   // M13b: a game that ends here (win, loss, draw or concession) uploads its record, Bad Bot!
   // reports included, when the Test Site is on and sharing is on. A loaded finished game doesn't.
@@ -2083,11 +2103,7 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
           deckWarnings={deckWarnings}
           log={
             <BattleLog
-              lines={
-                settings.showUndone
-                  ? lines
-                  : lines.filter((l) => l.kind !== "undone")
-              }
+              lines={shownLines}
               viewer={liveBottom ?? undefined}
               onRule={setRulesAt}
               viewing={viewing}
@@ -2269,6 +2285,22 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
                     Rematch
                   </button>
                 )}
+                <button
+                  type="button"
+                  className={styles.button}
+                  data-testid="download-log"
+                  onClick={downloadLog}
+                >
+                  Download game log
+                </button>
+                <button
+                  type="button"
+                  className={styles.button}
+                  data-testid="return-home"
+                  onClick={returnHome}
+                >
+                  Return to Home
+                </button>
                 <button
                   type="button"
                   className={styles.button}

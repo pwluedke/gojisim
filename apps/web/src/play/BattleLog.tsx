@@ -5,6 +5,7 @@ import { useInteraction } from "./interaction";
 import { ruleByNumber } from "../rules/rules";
 import { Tooltip } from "./Tooltip";
 import { longPress } from "./longPress";
+import { TAG_WORDS } from "./logText";
 
 /** A rule number's tooltip (M5h #11): the rule's text, shortened. */
 function ruleTip(number: string): string {
@@ -22,19 +23,6 @@ function ruleTip(number: string): string {
  * bottom. Card names are links that open the preview. Clicking a line shows the board at that
  * moment, read-only; the line being viewed is marked.
  */
-const TAG_WORDS: Record<LogTag, string> = {
-  destroy: "Destroy",
-  rage: "Rage",
-  draw: "Draw",
-  search: "Search",
-  reveal: "Reveal",
-  mill: "Mill",
-  play: "Play",
-  invade: "Invade",
-  counter: "Counter",
-  combo: "Combo",
-};
-
 /** Tag colors by group (M5h #4): draw, search, reveal and mill share one; invade and counter one. */
 const TAG_CLASS: Record<LogTag, string | undefined> = {
   destroy: styles.tagDestroy,
