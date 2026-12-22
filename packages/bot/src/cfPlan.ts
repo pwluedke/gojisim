@@ -14,6 +14,7 @@ import {
   simulateConstructedFuture,
   WORTH_IT,
 } from "./cfPlay";
+import { rulesNameOfId } from "./rulesName";
 
 /**
  * The Engineered Future plan (`cfPlan=1`, Nov 5, 2026), part of the Hard rules layer. Every
@@ -44,8 +45,9 @@ const numberOf = (state: GameState, cardId: number) =>
 function crystalsIn(state: GameState, player: PlayerState): number {
   return Object.values(player.zones)
     .flat()
-    .filter((st) => state.cards[st.at(-1)?.cardId ?? -1]?.name === "Crystals")
-    .length;
+    .filter(
+      (st) => rulesNameOfId(state, st.at(-1)?.cardId ?? -1) === "Crystals",
+    ).length;
 }
 
 /** Crystals a card makes on a trigger ("rageChanged" up, "invading"), from its ability data. */

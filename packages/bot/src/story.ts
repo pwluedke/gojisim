@@ -25,6 +25,7 @@ import { isSpaceGDeck } from "./spacegPlan";
 import type { DecisionTrace } from "./trace";
 import type { Decklist } from "./types";
 import { isWranglerDeck } from "./wranglerPlan";
+import { rulesNameOf } from "./rulesName";
 
 /**
  * #478 phase 2b (Nov 19): the Advisor's "Why" as a short story, built from the game and the rules'
@@ -77,7 +78,7 @@ export function deckOf(
     return "Biollante Stundraw";
   if (
     own?.monsterDeck.some((c) => c.name.startsWith("King Ghidorah")) &&
-    own.mainDeck.some((c) => c.name === "Mecha-King Ghidorah")
+    own.mainDeck.some((c) => rulesNameOf(c) === "Mecha-King Ghidorah")
   )
     return "King Ghidorah";
   if (monstersOf(own, ["ESD01-001", "ESD01-002", "ESD01-003", "ESD01-004"]))

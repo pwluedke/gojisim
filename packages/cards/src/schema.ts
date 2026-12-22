@@ -29,7 +29,15 @@ export const CardSchema = z.strictObject({
    * without `+`, `++`, ` (Foil)` or ` (Alt)`. Every print of one card shares this value.
    */
   deckCardNumber: z.string().min(1),
+  /** The name printed on this print, for display. Rules read `rulesNameOf` instead. */
   name: z.string().min(1),
+  /**
+   * The card's name for the rules, set at load (`withRulesNames`) only where it differs from the
+   * printed name: a parallel printed under another name is the same card (rule 6.1.1.4, same card
+   * number), so it has its base print's name for every rule that reads names (EBP05-062++
+   * Noriko Shikishima: "This card is treated as Gravity Beam by the rules").
+   */
+  rulesName: z.string().min(1).optional(),
   /** Set code, e.g. `EBP01`, `PR`, `RAGE`. */
   set: z.string().min(1),
   /** Empty for colorless (blank) cards such as Rage cards. */
@@ -55,6 +63,46 @@ export const CardSchema = z.strictObject({
 });
 
 export type Card = z.infer<typeof CardSchema>;
+
+/** A card's name for the rules (`name` selectors, same-name counts, the bots): its base print's. */
+export function rulesNameOf(card: Pick<Card, "name" | "rulesName">): string {
+  return card.rulesName ?? card.name;
+}
+
+const JAPANESE = /[\u3000-\u9fff\uff00-\uffef]/;
+
+/**
+ * Every card with its rules name (rule 6.1.1.4): each print of one card (same `deckCardNumber`)
+ * takes the name of the card's base print, the print with no parent, or, when that print is a
+ * Japanese one (PR-014, the root of EPR-014 Anti-Gravity Beam), the first English base print. A
+ * print already named so gets no `rulesName`; a card with no English print keeps its own name.
+ */
+export function withRulesNames(cards: readonly Card[]): Card[] {
+  const english = (c: Card) => !JAPANESE.test(c.name);
+  const family = new Map<string, Card[]>();
+  for (const c of cards) {
+    const list = family.get(c.deckCardNumber) ?? [];
+    list.push(c);
+    family.set(c.deckCardNumber, list);
+  }
+  const names = new Map<string, string>();
+  for (const [number, prints] of family) {
+    const base =
+      prints.find((c) => c.parentId === null && english(c)) ??
+      prints.find((c) => !c.isParallel && english(c)) ??
+      prints.find((c) => c.parentId === null);
+    if (base) names.set(number, base.name);
+  }
+  return cards.map((c) => {
+    const name = names.get(c.deckCardNumber);
+    if (!name || name === c.name) {
+      if (c.rulesName === undefined) return c;
+      const { rulesName: _drop, ...rest } = c;
+      return rest;
+    }
+    return c.rulesName === name ? c : { ...c, rulesName: name };
+  });
+}
 
 export type CardType = z.infer<typeof CardTypeSchema>;
 

@@ -11,6 +11,7 @@ import { canClearZone8, counterPlays, winsNow } from "./cardRules";
 import { counterWithin, playOut } from "./counterReach";
 import type { GroupOptions } from "./switches/settings";
 import type { Decklist } from "./types";
+import { rulesNameOf, rulesNameOfId } from "./rulesName";
 
 /**
  * The Red Fest plan (a tester's answers to the Red Fest guide, Nov 13), for a "Red
@@ -98,7 +99,7 @@ const has = (deck: Decklist | undefined, n: string) =>
 
 /** Whether a decklist is a Monster X deck (its monster deck has Monster X). */
 const isMonsterX = (deck: Decklist | undefined) =>
-  deck?.monsterDeck.some((c) => c.name === "Monster X") ?? false;
+  deck?.monsterDeck.some((c) => rulesNameOf(c) === "Monster X") ?? false;
 
 /** The Red Fest plan's switches (#402): one key per `fest` switch file, each on by default. */
 export type FestOptions = GroupOptions<"fest">;
@@ -145,7 +146,7 @@ export function festVerdict(
   const vsMonsterX =
     isMonsterX(theirs) ||
     opponent.invadingMonsterZone.some(
-      (c) => state.cards[c.cardId]?.name === "Monster X",
+      (c) => rulesNameOfId(state, c.cardId) === "Monster X",
     );
 
   // Line 2: no invasion before rank IV, but for the early-invasion exception.

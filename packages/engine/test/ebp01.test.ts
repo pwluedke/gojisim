@@ -22,6 +22,7 @@ import {
   onDeck,
   place,
   real,
+  realPrint,
   zoneCardIds,
 } from "./fixtures/real";
 import {
@@ -351,6 +352,20 @@ describe("EBP01 counter power bonuses", () => {
     expect(getCounterPower(state, card)).toBe(8000);
     me.strategyZones[1].push({
       card: addCard(state, real("EBP01-079"), me.id),
+      placedOnTurn: 1,
+    });
+    expect(getCounterPower(state, card)).toBe(28000);
+  });
+
+  it('EBP01-074 6.1.1.4: Noriko Shikishima EBP05-062++ is "treated as Gravity Beam by the rules", so it turns on the +20,000 too (#774)', () => {
+    const { state, me } = setup();
+    const card = place(state, me, real("EBP01-074"), 2);
+    const noriko = realPrint("EBP05-062++");
+    // Printed under its own name, the card's text and rules name say Gravity Beam.
+    expect(noriko.name).toBe("Noriko Shikishima");
+    expect(noriko.text).toContain("Gravity Beam");
+    me.strategyZones[1].push({
+      card: addCard(state, noriko, me.id),
       placedOnTurn: 1,
     });
     expect(getCounterPower(state, card)).toBe(28000);
