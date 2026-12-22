@@ -682,6 +682,10 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
     const line = pickLine(key, lastLine());
     rememberLine(line);
     setGameOver({ key, line, closed: false });
+    // #778: a move, Pass or Concede still asking (the bot's winning move came first) closes:
+    // there's nothing left to confirm.
+    setConfirming((c) => (c === "showHand" ? c : null));
+    setPendingMove(null);
   }, [result]);
   const closeGameOver = () =>
     setGameOver((g) => (g ? { ...g, closed: true } : g));
@@ -1423,7 +1427,7 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
               Undo [U]
             </button>
           )}
-          {concedeFor && (
+          {concedeFor && !state.result && (
             <button
               type="button"
               className={styles.concedeButton}
