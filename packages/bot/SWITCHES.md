@@ -80,6 +80,12 @@ Default 1 · built · from #477
 
 Card rule 37: at a discard pick from your hand (5.7.1) on your turn, without this turn's counter made, don't discard the card your counter needs. A pick after which no single play (a battle card, a monster or a strategy card) makes this turn's counter is removed, while another pick leaves one. Any deck.
 
+### `enablersFirst`
+
+Default 1 · built · from #767
+
+Card rule 51, play the enablers before the payoff: a strategy card whose stronger mode needs N or more of your battle cards in your zones (Godzilla vs. Megaguirus EBP01-064: 4, then a zone and its neighbours are wiped) waits while you have fewer than N and the battle cards in your hand can bring you to N this turn (different cards, each into an empty zone). The battle cards go down first and the card comes after, on its stronger mode; a second copy waits the same way. Card rule 7 stands down while it holds. Any deck.
+
 ### `festEmerges`
 
 Default 1 · built · from #406
