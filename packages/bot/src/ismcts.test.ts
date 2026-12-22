@@ -13,6 +13,9 @@ import { pickWith, tacticalPick } from "./baseline";
 import { determinize } from "./determinize";
 import {
   difficultySettings,
+  HARD_MAX_MS,
+  HARD_SEARCH_FACTOR,
+  TOP_MAX_MS,
   HARD_PRIOR_VISITS,
   M12_SETTINGS,
   PRESETS,
@@ -304,12 +307,15 @@ describe("ismcts (M6c)", { timeout: 60_000 }, () => {
       temperature: 1,
       blunder: 0.6,
     });
-    expect(difficultySettings(100)).toMatchObject({
+    // The full search; #658: with `hardSearch` (default on) Hard has three times it.
+    expect(difficultySettings(100, { hardSearch: 0 })).toMatchObject({
       iterations: 1000,
       temperature: 0,
       blunder: 0,
     });
-    const levels = [0, 20, 55, 90, 100].map(difficultySettings);
+    const levels = [0, 20, 55, 90, 100].map((l) =>
+      difficultySettings(l, { hardSearch: 0 }),
+    );
     for (let i = 1; i < levels.length; i++) {
       expect(levels[i]?.iterations).toBeGreaterThan(
         levels[i - 1]?.iterations ?? 0,
@@ -346,5 +352,49 @@ describe("ismcts (M6c)", { timeout: 60_000 }, () => {
       ismctsSettings({ ...difficultySettings(PRESETS.hard), ...M12_SETTINGS })
         .priorVisits,
     ).toBe(0);
+  });
+});
+
+describe("#658 (Paul, Dec 14, option a; Dec 21): the search count and time cap from Hard up (`hardSearch`)", () => {
+  const off = (l: number) => difficultySettings(l, { hardSearch: 0 });
+
+  it("Level 90: three times the searches (2,433) and a 3 s cap; Easy, Medium and Level 89 keep theirs and 1 s", () => {
+    expect(HARD_SEARCH_FACTOR).toBe(3);
+    expect(HARD_MAX_MS).toBe(3000);
+    expect(difficultySettings(PRESETS.hard)).toMatchObject({
+      iterations: off(PRESETS.hard).iterations * 3,
+      maxMs: 3000,
+    });
+    for (const level of [PRESETS.easy, PRESETS.medium, 89])
+      expect(difficultySettings(level)).toEqual(off(level));
+  });
+
+  it("Level 100 (Paul, Dec 21): the full 3,000 searches, with a 10 s cap as a safety only", () => {
+    expect(TOP_MAX_MS).toBe(10000);
+    expect(difficultySettings(100)).toMatchObject({
+      iterations: 3000,
+      maxMs: 10000,
+    });
+  });
+
+  it("Level 100 is never weaker than Level 90: at least as many searches and as much time, switch on or off", () => {
+    for (const settings of [{}, { hardSearch: 0 }]) {
+      const at = (l: number) => difficultySettings(l, settings);
+      for (let l = PRESETS.hard; l < 100; l++) {
+        expect(at(l + 1).iterations).toBeGreaterThanOrEqual(at(l).iterations);
+        expect(at(l + 1).maxMs).toBeGreaterThanOrEqual(at(l).maxMs);
+      }
+      expect(at(100).iterations).toBeGreaterThan(at(PRESETS.hard).iterations);
+    }
+  });
+
+  it("`hardSearch=0` brings back the old 1,000 searches and 1 s at Level 100, and 811 at Level 90", () => {
+    expect(off(100)).toMatchObject({ iterations: 1000, maxMs: 1000 });
+    expect(off(PRESETS.hard)).toMatchObject({ iterations: 811, maxMs: 1000 });
+  });
+
+  it("the switch reaches the bot: a `hardSearch=0` setting keeps the old search", () => {
+    expect(difficultySettings(90, { hardSearch: "0" }).iterations).toBe(811);
+    expect(difficultySettings(90, { hardSearch: 1 }).iterations).toBe(2433);
   });
 });
