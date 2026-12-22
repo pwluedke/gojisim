@@ -56,6 +56,10 @@ describe("confirmSingleOption seats (M5d, renamed in M5e)", () => {
       },
     );
     expect(bots.states[0]?.confirmSingleOption).toBeUndefined();
+    // Dec 20: the same seats choose the order an "evolve all" evolves in (5.17); bots don't.
+    expect(vsBot.states[0]?.chooseEvolveOrder).toEqual(["P1"]);
+    expect(twoHumans.states[0]?.chooseEvolveOrder).toEqual(["P1", "P2"]);
+    expect(bots.states[0]?.chooseEvolveOrder).toBeUndefined();
   });
 
   it("/debug (no option) never sets it, and a loaded record keeps what it recorded", () => {
@@ -73,6 +77,11 @@ describe("confirmSingleOption seats (M5d, renamed in M5e)", () => {
     const loaded = sessionFromRecord(JSON.stringify(confirming.record));
     expect(loaded.record.confirmSingleOption).toEqual(["P1"]);
     expect(loaded.states[0]?.confirmSingleOption).toEqual(["P1"]);
+    expect(loaded.states[0]?.chooseEvolveOrder).toEqual(["P1"]);
+    // A record made before the evolve order was asked replays without it.
+    const { chooseEvolveOrder: _, ...older } = confirming.record;
+    const old = sessionFromRecord(JSON.stringify(older));
+    expect(old.states[0]?.chooseEvolveOrder).toBeUndefined();
   });
 
   it("#244: a game loaded from My games keeps its game id, so finishing it replaces its upload (no second row)", () => {

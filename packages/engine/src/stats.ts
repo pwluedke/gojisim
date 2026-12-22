@@ -82,19 +82,29 @@ function activeModifiers(
       const data = abilitiesOf(state, card);
       if (data.status === "manual") continue;
       for (const ability of data.abilities) {
+        // Speed round 4: a context only for an ability that may add a modifier.
+        if (ability.kind === "keyword") {
+          const context: Context = {
+            state,
+            master,
+            sourceInstanceId: card.instanceId,
+            bindings: {},
+          };
+          for (const modifier of keywordModifiers(ability))
+            if (want(modifier)) found.push({ modifier, context });
+          continue;
+        }
+        if (ability.kind !== "continuous") continue;
+        // Only abilities with a modifier the caller wants: another ability's gates and condition
+        // can't change the answer (they only read the state), so they aren't evaluated.
+        if (!ability.modifiers.some(want)) continue;
+        if (!gatesOpen(state, master, ability.gates)) continue;
         const context: Context = {
           state,
           master,
           sourceInstanceId: card.instanceId,
           bindings: {},
         };
-        for (const modifier of keywordModifiers(ability))
-          if (want(modifier)) found.push({ modifier, context });
-        if (ability.kind !== "continuous") continue;
-        // Only abilities with a modifier the caller wants: another ability's gates and condition
-        // can't change the answer (they only read the state), so they aren't evaluated.
-        if (!ability.modifiers.some(want)) continue;
-        if (!gatesOpen(state, master, ability.gates)) continue;
         if (ability.condition && !conditionHolds(context, ability.condition))
           continue;
         for (const modifier of ability.modifiers)

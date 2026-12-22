@@ -1,4 +1,6 @@
-Card: EBP05-048 ？, entered by hand (godzillatcgdb.com doesn't list it yet).
+Card: EBP05-048 G-Ghidorah, entered by hand on Dec 17 (before godzillatcgdb.com listed it).
+Name (Dec 19, 2026, Monarch): the official list entry retrieved Dec 17 showed the name as "？"; godzillatcgdb.com (cards 1086 and 1177, added Dec 19) and a Japanese retailer ("G-Ghidorah BP05-048+") name it G Ghidorah, so both prints were named G Ghidorah (#729).
+Name (Dec 19, 2026, 18:20 CST, Paul): spelled "G-Ghidorah", with the hyphen. Both official sites (EN EBP05-048, JP BP05-048) still show the name as "？" and a "?" image as of Dec 19; the art follows when it's published.
 Source: the official English card list (en.godzilla-cardgame.com), retrieved 2026-12-17.
   EBP05-048 (SR): page https://en.godzilla-cardgame.com/cardlist/detail/?id=1111
     Data: https://en.godzilla-cardgame.com/manage/card-list-user/detail/?id=1111

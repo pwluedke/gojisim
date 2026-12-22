@@ -1,7 +1,12 @@
 import type { Card } from "@gojisim/cards";
 import type { Action, ComboHit, GameState, LogEntry } from "@gojisim/engine";
 import { difficultyName } from "../game/bots";
-import { actionLabel, findInstance, replacementAskNames } from "../game/labels";
+import {
+  actionLabel,
+  cardByNumber,
+  findInstance,
+  replacementAskNames,
+} from "../game/labels";
 import type { PlayerId, Session } from "../game/session";
 
 /** A piece of a log line: plain text, or a card name that opens the preview. */
@@ -175,6 +180,12 @@ function eventParts(
     Array.isArray(ids)
       ? ids.flatMap((id, i) => (i === 0 ? [card(id)] : [", ", card(id)]))
       : [];
+  // #741 (Paul, Dec 20): the card whose ability did it, e.g. " (King Ghidorah (2026))".
+  const causeOf = (abilityId: unknown): LogPart[] => {
+    if (typeof abilityId !== "string") return [];
+    const source = cardByNumber(state, abilityId.split("#")[0] ?? "");
+    return source ? [" (", { card: source }, ")"] : [];
+  };
   switch (entry.type) {
     case "draw": {
       const count = Number(p["count"] ?? 0);
@@ -218,7 +229,10 @@ function eventParts(
     case "rageChanged":
       // A hand card discarded for rage already has its action line (8.4).
       if (String(p["rule"]).startsWith("8.4")) return null;
-      return [`${whose} rage ${String(p["from"])} → ${String(p["to"])}`];
+      return [
+        `${whose} rage ${String(p["from"])} → ${String(p["to"])}`,
+        ...causeOf(p["abilityId"]),
+      ];
     case "discard":
       // Rage and invasion discards already have their action line (8.4, 8.6).
       if (/^8\.[46]/.test(String(p["rule"]))) return null;

@@ -3,6 +3,7 @@ import {
   activeMonster,
   advance,
   applyAction,
+  boardModel,
   type GameState,
   getCounterPower,
   getLegalActions,
@@ -236,6 +237,26 @@ describe("Evolution (12.6.2): ESD02-007 Mothra (Larva) (1992)", () => {
     expect(logTypes(after)).toEqual(
       expect.arrayContaining(["evolve", "shuffleDeck"]),
     );
+  });
+
+  it("ESD02-007 12.6.2, 4.8.2: the searcher's board has the offered cards' data (their pictures); the other player's has neither options nor data", () => {
+    const { state } = setup(["ESD02-010"]);
+    const searching = choose(advance(state), "yes");
+    const offered = real("ESD02-010").id;
+    type Seat = Parameters<typeof boardModel>[1];
+    const mine = boardModel(searching, turnPlayer(searching).id as Seat).view;
+    expect(mine.pendingChoice?.options?.map((o) => o.cardId)).toContain(
+      offered,
+    );
+    for (const o of mine.pendingChoice?.options ?? [])
+      if (o.cardId !== null) expect(mine.cards[o.cardId]?.id).toBe(o.cardId);
+    // Nothing else of the deck is named.
+    const other = searching.players.find(
+      (p) => p.id !== searching.turnPlayer,
+    ) as PlayerState;
+    const theirs = boardModel(searching, other.id as Seat).view;
+    expect(theirs.pendingChoice?.options).toBeNull();
+    expect(theirs.cards[offered]).toBeUndefined();
   });
 
   it("ESD02-007 10.5.4: declining the evolution does nothing; the deck is not shuffled, since no search ran", () => {

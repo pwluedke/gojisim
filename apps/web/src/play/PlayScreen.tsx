@@ -322,7 +322,7 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
   // M5g: combos waiting for (or showing in) the combo modal, and the steps already checked.
   const [callouts, setCallouts] = useState<ComboHit[]>([]);
   const lastCombo = useRef(0);
-  // M5h #11: the rules panel, open at a rule number.
+  // M5h #11: the rules panel, open at a rule number ("" from the Rules button: at the top).
   const [rulesAt, setRulesAt] = useState<string | null>(null);
   // M5h #17: the game-over modal's outcome and line, once the game ends; `closed` after Close.
   const [gameOver, setGameOver] = useState<{
@@ -1574,6 +1574,19 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
           Settings
           {/* #134: on the bar, so the dot shows with Settings closed and the open panel keeps its height. */}
           <WhatsNew className={styles.settingsWhatsNew} />
+          {/* Paul, Dec 20: the rules panel (and its card tips) without rule numbers in the log. */}
+          <button
+            type="button"
+            className={styles.settingsRules}
+            data-testid="open-rules"
+            onClick={(e) => {
+              // On the Settings bar: don't open or close Settings too.
+              e.preventDefault();
+              setRulesAt("");
+            }}
+          >
+            Rules
+          </button>
         </summary>
         <div className={styles.settingsPanel}>
           {/* #150: who's signed in, and Sign out (nothing without accounts). */}
@@ -2365,7 +2378,7 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
             onLeave={() => window.location.assign("/")}
           />
         )}
-        {rulesAt && (
+        {rulesAt !== null && (
           <RulesPanel at={rulesAt} onClose={() => setRulesAt(null)} />
         )}
         {coveredFor && (

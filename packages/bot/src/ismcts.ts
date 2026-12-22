@@ -1,3 +1,5 @@
+import { contextOf } from "./learned/features";
+import { learnedLift, learnedScore } from "./learned/prior";
 import { registeredSwitches } from "./registry/switches";
 import { keepPayoffDead } from "./keepPayoff";
 import {
@@ -44,7 +46,7 @@ import {
   evaluate,
   type Weights,
 } from "./evaluate";
-import { deadKeys, zeroInvadeKeys } from "./prune";
+import { deadKeys, strategyZoneDuplicateKeys, zeroInvadeKeys } from "./prune";
 import {
   type CardRulesOptions,
   cardRulesDead,
@@ -60,13 +62,19 @@ import {
 import { type FestOptions, festVerdict } from "./festPlan";
 import { hasPlan, noPlanVerdict } from "./noPlan";
 import { comboVerdict } from "./comboVerdict";
+import { exposedPlays } from "./safeColumn";
+import { strategyNeeded } from "./strategyNeeded";
 import {
   type SpaceGOptions,
   spacegCostDead,
   spacegKeepGodDead,
   spacegVerdict,
 } from "./spacegPlan";
-import { type TanglerOptions, tanglerVerdict } from "./tanglerPlan";
+import {
+  type TanglerOptions,
+  tanglerFearStrictPasses,
+  tanglerVerdict,
+} from "./tanglerPlan";
 import { wranglerVerdict } from "./wranglerPlan";
 import { type WranglerOptions, wranglerV2Verdict } from "./wranglerPlanV2";
 import {
@@ -500,6 +508,51 @@ interface Node {
   available: number;
   value: number;
   children: Map<string, Node>;
+  /** `learnedPriors`: the mean learned score of the moves open here, once worked out. */
+  learnedMean?: number;
+}
+
+/** `learnedPriors`: the learned lift for a newly expanded move at `node` (0 with the switch off). */
+function learnedLiftFor(
+  node: Node,
+  state: GameState,
+  mover: PlayerId,
+  key: string,
+  keyed: readonly { key: string }[],
+  settings: IsmctsSettings,
+): number {
+  const scale = Number(settings.learnedPriors);
+  if (!(scale > 0)) return 0;
+  const context = contextOf(state, mover);
+  if (node.learnedMean === undefined) {
+    let sum = 0;
+    for (const k of keyed) sum += learnedScore(state, mover, k.key, context);
+    node.learnedMean = sum / Math.max(keyed.length, 1);
+  }
+  return learnedLift(
+    learnedScore(state, mover, key, context),
+    node.learnedMean,
+    scale,
+  );
+}
+
+/** `learnedOrder`: the untried move with the best learned score (the first on a tie). */
+function bestLearned<T extends { key: string }>(
+  state: GameState,
+  mover: PlayerId,
+  untried: readonly T[],
+): T | undefined {
+  const context = contextOf(state, mover);
+  let best: T | undefined;
+  let top = Number.NEGATIVE_INFINITY;
+  for (const u of untried) {
+    const s = learnedScore(state, mover, u.key, context);
+    if (s > top) {
+      top = s;
+      best = u;
+    }
+  }
+  return best;
 }
 
 const newNode = (player: PlayerId | null): Node => ({
@@ -640,6 +693,12 @@ export function search(input: BotInput, settings: IsmctsSettings) {
       // Monarch, Dec 17: an invasion that only throws a card away (1.3.2.2), at every level.
       if (Number(settings.zeroInvade) > 0)
         for (const key of zeroInvadeKeys(first, input.legalActions, me, (a) =>
+          actionKey(first, a),
+        ))
+          dead.add(key);
+      // Set 5 play check, Dec 18: one activation per strategy card, into the lowest empty zone.
+      if (Number(settings.mergeStrategyZones) > 0)
+        for (const key of strategyZoneDuplicateKeys(input.legalActions, (a) =>
           actionKey(first, a),
         ))
           dead.add(key);
@@ -882,6 +941,28 @@ export function search(input: BotInput, settings: IsmctsSettings) {
         }
       }
     }
+    // Card rule 50 (R-99 #761, `safeColumn`): an important battle card in a column their removal can
+    // hit next turn gets a prior penalty, half as much when the removal is only possible.
+    if (iterations === 1 && settings.rules > 0 && settings.safeColumn > 0) {
+      const first = state;
+      const them = first.players.find((p) => p.id !== me)?.id ?? "";
+      const { known, possible } = exposedPlays(
+        first,
+        input.legalActions,
+        me,
+        input.knowledge.decks[me],
+        input.knowledge.decks[them],
+      );
+      for (const [plays, size] of [
+        [known, RULE_BONUS],
+        [possible, RULE_BONUS / 2],
+      ] as const) {
+        if (plays.length === 0) continue;
+        input.trace?.rule("card rule 50", "against", plays);
+        for (const k of new Set(plays.map((a) => actionKey(first, a))))
+          bonus.set(k, (bonus.get(k) ?? 0) - size);
+      }
+    }
     // Card rule 35 (#501): a removal card below its price is argued against, a preference.
     if (iterations === 1 && settings.rules > 0 && settings.removalPrice > 0) {
       const first = state;
@@ -941,6 +1022,35 @@ export function search(input: BotInput, settings: IsmctsSettings) {
           groupOptions(settings, "tangler") as TanglerOptions,
         ),
       );
+      // `tanglerFearStrict` (Dec 20): rule 1's "no passing before Fear" as a removal.
+      if (
+        settings.tanglerFearStrict > 0 &&
+        (groupOptions(settings, "tangler") as TanglerOptions).fear !== false
+      ) {
+        const strict = tanglerFearStrictPasses(
+          first,
+          input.legalActions,
+          me,
+          input.knowledge.decks[me],
+        );
+        const keys = new Set(strict.map((a) => actionKey(first, a)));
+        const left = input.legalActions.some(
+          (a) =>
+            a.type !== "concede" &&
+            !keys.has(actionKey(first, a)) &&
+            !dead.has(actionKey(first, a)),
+        );
+        if (strict.length > 0 && left) {
+          for (const k of keys) dead.add(k);
+          avoid = new Set([
+            ...avoid,
+            ...input.legalActions.flatMap((a, i) =>
+              strict.includes(a) ? [i] : [],
+            ),
+          ]);
+          input.trace?.rule("Tangler plan 1 (strict)", "removed", strict);
+        }
+      }
       if (against.size > 0)
         for (const a of input.legalActions)
           if (a.type !== "concede" && !against.has(a))
@@ -1045,6 +1155,30 @@ export function search(input: BotInput, settings: IsmctsSettings) {
               Math.max(favored.get(actionKey(first, a)) ?? 0, MX_PLAN_BIAS),
             );
     }
+    // Card rule 49 (#753, `strategyNeeded`): last, so that no rule or plan holds back the strategy
+    // card that keeps the bot's own monster from losing it the game.
+    if (
+      iterations === 1 &&
+      settings.cardRules > 0 &&
+      settings.strategyNeeded > 0
+    ) {
+      const first = state;
+      const needed = strategyNeeded(first, input.legalActions, me);
+      if (needed) {
+        for (const a of needed.plays) dead.delete(actionKey(first, a));
+        for (const a of needed.passes) dead.add(actionKey(first, a));
+        avoid = new Set([
+          ...[...avoid].filter(
+            (i) => !needed.plays.includes(input.legalActions[i] as Action),
+          ),
+          ...input.legalActions.flatMap((a, i) =>
+            needed.passes.includes(a) ? [i] : [],
+          ),
+        ]);
+        input.trace?.rule("card rule 49", "freed", needed.plays);
+        input.trace?.rule("card rule 49", "removed", needed.passes);
+      }
+    }
     let node = root;
     const path: Node[] = [];
     // Selection and expansion.
@@ -1071,18 +1205,44 @@ export function search(input: BotInput, settings: IsmctsSettings) {
       const untried = first.length > 0 ? first : fresh;
       let next: { action: Action; key: string };
       if (untried.length > 0) {
-        next = untried[Math.floor(rng() * untried.length)] as {
+        const roll = rng();
+        // `learnedOrder` (bot-learning 4B, option b): the learned prior picks which untried move is
+        // expanded first, its best-scored one, instead of a random one. Values are unchanged.
+        next = (
+          Number(settings.learnedOrder) > 0 && untried.length > 1
+            ? bestLearned(state, decider(state), untried)
+            : untried[Math.floor(roll * untried.length)]
+        ) as {
           action: Action;
           key: string;
         };
         const child = newNode(who);
         child.available = 1;
         node.children.set(next.key, child);
+        const before = state;
         state = advanceToDecision(applyAction(state, next.action));
         if (settings.priorVisits > 0) {
-          // Its static value from the side of the player who chose it, as visits store it.
+          // Its static value from the side of the player who chose it, as visits store it. With
+          // `priorResolve` (Set 5 play check, Dec 18), after settling the mover's own choices in
+          // the move's effect, so a card isn't valued with its effect still to come.
           const v = evaluate(
-            state,
+            Number(settings.priorResolve) > 0
+              ? settleOwnChoices(
+                  state,
+                  who,
+                  Number(settings.priorResolveBest) > 0
+                    ? (s) => {
+                        const v = evaluate(
+                          s,
+                          me,
+                          weightsOf(settings),
+                          evalOptionsOf(settings),
+                        );
+                        return who === me ? v : -v;
+                      }
+                    : undefined,
+                )
+              : state,
             me,
             weightsOf(settings),
             evalOptionsOf(settings),
@@ -1092,8 +1252,18 @@ export function search(input: BotInput, settings: IsmctsSettings) {
             node === root
               ? (bonus.get(next.key) ?? 0) + (favored.get(next.key) ?? 0)
               : 0;
+          // `learnedPriors` (bot-learning 4B): the learned move prior's lift, from the mover's side.
+          const learned = learnedLiftFor(
+            node,
+            before,
+            who,
+            next.key,
+            keyed,
+            settings,
+          );
           child.visits = settings.priorVisits;
-          child.value = settings.priorVisits * ((who === me ? v : -v) + lift);
+          child.value =
+            settings.priorVisits * ((who === me ? v : -v) + lift + learned);
         }
         node = child;
         path.push(child);
@@ -1201,6 +1371,76 @@ function explain(input: BotInput, decision: Omit<Decision, "trace">): Decision {
     },
   };
 }
+
+/** `priorResolve`: at most this many of the mover's own choices are settled for a prior. */
+const PRIOR_RESOLVE_CHOICES = 3;
+
+/**
+ * `priorResolve` (Set 5 play check, Dec 18): the state after the mover's own choices inside the
+ * resolving effect, each answered with a quick pick (yes to an optional effect, otherwise the
+ * first option that isn't "done" or "no"), up to `PRIOR_RESOLVE_CHOICES` of them. Scoring every
+ * option was 6% slower; this costs one move per choice. A state that isn't at such a choice comes
+ * back as it is.
+ */
+export function settleOwnChoices(
+  state: GameState,
+  mover: PlayerId,
+  /**
+   * `priorResolveBest` (Dec 18): the mover's static value of a state; with it, a choice of up to
+   * `PRIOR_BEST_OPTIONS` options takes the option it rates best instead of the quick pick.
+   */
+  valueFor?: (state: GameState) => number,
+  /** The most options a choice may have for the static-best pick (tests set it). */
+  maxOptions = PRIOR_BEST_OPTIONS,
+): GameState {
+  let s = state;
+  for (let n = 0; n < PRIOR_RESOLVE_CHOICES; n++) {
+    const choice = s.pendingChoice;
+    if (!choice || choice.player !== mover || !s.resolution) break;
+    const step = (optionId: string): GameState | null => {
+      try {
+        return advanceToDecision(
+          applyAction(s, {
+            type: "choose",
+            player: mover,
+            choiceId: choice.id,
+            optionId,
+          }),
+        );
+      } catch {
+        return null;
+      }
+    };
+    if (valueFor && choice.options.length <= maxOptions) {
+      let best: GameState | null = null;
+      let bestValue = -Infinity;
+      for (const o of choice.options) {
+        const next = step(o.id);
+        if (!next) continue;
+        const v = valueFor(next);
+        if (v > bestValue) {
+          bestValue = v;
+          best = next;
+        }
+      }
+      if (!best) break;
+      s = best;
+      continue;
+    }
+    const option =
+      choice.options.find((o) => o.id === "yes") ??
+      choice.options.find((o) => o.id !== "done" && o.id !== "no") ??
+      choice.options[0];
+    if (!option) break;
+    const next = step(option.id);
+    if (!next) break;
+    s = next;
+  }
+  return s;
+}
+
+/** `priorResolveBest`: choices with at most this many options take the static-best one. */
+const PRIOR_BEST_OPTIONS = 6;
 
 /** #402: the card rules' switches from the settings (the switch files of group `cardRules`). */
 export function cardRuleOptions(settings: SwitchSettings): CardRulesOptions {
@@ -1367,24 +1607,34 @@ function decideUntraced(input: BotInput): Decision {
   if (settings.blunder > 0 && rng() < settings.blunder) {
     // #189: with the play rules on, a blunder picks only among the moves the rules allow; with
     // the card-play rules (Medium), never a move they leave out.
-    const allowed =
-      settings.rules > 0
-        ? blunderAllowed(
-            determinize(input.view, input.knowledge, rng),
+    const me = input.view.viewer as PlayerId;
+    const own = input.knowledge.decks[me];
+    const ruled =
+      settings.rules > 0 || settings.cardRules > 0
+        ? determinize(input.view, input.knowledge, rng)
+        : undefined;
+    let allowed = !ruled
+      ? [...legalActions]
+      : settings.rules > 0
+        ? blunderAllowed(ruled, legalActions, me, settings, own)
+        : cardRulesSafe(
+            ruled,
             legalActions,
-            input.view.viewer as PlayerId,
-            settings,
-            input.knowledge.decks[input.view.viewer as PlayerId],
-          )
-        : settings.cardRules > 0
-          ? cardRulesSafe(
-              determinize(input.view, input.knowledge, rng),
-              legalActions,
-              input.view.viewer as PlayerId,
-              input.knowledge.decks[input.view.viewer as PlayerId],
-              cardRuleOptions(settings),
-            )
-          : [...legalActions];
+            me,
+            own,
+            cardRuleOptions(settings),
+          );
+    // Card rule 49 (#753): a blunder doesn't lose the game to the bot's own monster either.
+    const needed =
+      ruled && settings.cardRules > 0 && settings.strategyNeeded > 0
+        ? strategyNeeded(ruled, legalActions, me)
+        : null;
+    if (needed) {
+      const left = allowed.filter(
+        (a) => a.type !== "concede" && !needed.passes.includes(a),
+      );
+      allowed = left.length > 0 ? left : needed.plays;
+    }
     return {
       action:
         settings.uniformBlunder > 0

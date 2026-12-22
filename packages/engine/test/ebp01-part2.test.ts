@@ -594,6 +594,70 @@ describe("EBP01 evolve-all cards (E18)", () => {
   });
 });
 
+describe("EBP01-063 Guardians Awaken: the order cards evolve in (5.17; Paul, Dec 20)", () => {
+  /** Three rank 4 or lower Evolution cards, in zones 2, 4 and 5, each with a target in the deck. */
+  function awaken(choosers?: "me" | "opp") {
+    const { state, me, opp } = setup();
+    const cards = ([2, 4, 5] as const).map((zone) =>
+      place(state, me, real("EBP01-044"), zone),
+    );
+    for (let i = 0; i < 3; i++) onDeck(state, me, real("EBP01-050"));
+    if (choosers)
+      state.chooseEvolveOrder = [choosers === "me" ? me.id : opp.id];
+    const asked = activate(state, me, inHand(state, me, real("EBP01-063")));
+    return { asked, me, ids: cards.map((c) => c.instanceId) };
+  }
+  const evolvedFrom = (state: GameState) =>
+    state.log
+      .filter((e) => e.type === "evolve")
+      .map((e) => e.payload["fromInstanceId"]);
+
+  it("EBP01-063 5.17: with chooseEvolveOrder, its player picks which card evolves next, until one is left", () => {
+    const { asked, me, ids } = awaken("me");
+    const [z2, z4, z5] = ids as [string, string, string];
+    expect(asked.pendingChoice).toMatchObject({
+      player: me.id,
+      kind: "target",
+      rule: "5.17",
+    });
+    expect(asked.pendingChoice?.options.map((o) => o.id)).toEqual(ids);
+    // Zone 5 first: its own deck search, then the choice between the other two.
+    const first = choose(asked, (id) => id === z5);
+    expect(first.pendingChoice?.rule).toBe("12.6.2");
+    expect(first.resolution?.subject).toBe(z5);
+    const second = choose(first, (id) => id !== "done");
+    expect(second.pendingChoice?.rule).toBe("5.17");
+    expect(second.pendingChoice?.options.map((o) => o.id)).toEqual([z2, z4]);
+    // Zone 4 next; zone 2 is the only one left, so it follows with no question.
+    const third = choose(
+      choose(second, (id) => id === z4),
+      (id) => id !== "done",
+    );
+    expect(third.pendingChoice?.rule).toBe("12.6.2");
+    expect(third.resolution?.subject).toBe(z2);
+    const after = settle(choose(third, (id) => id !== "done"));
+    expect(evolvedFrom(after)).toEqual([z5, z4, z2]);
+  });
+
+  it("EBP01-063 5.8.1.2: a search that finds nothing moves on to the next card, each asked once", () => {
+    const { asked, ids } = awaken("me");
+    const [z2, z4, z5] = ids as [string, string, string];
+    const second = choose(
+      choose(asked, (id) => id === z4),
+      (id) => id === "done",
+    );
+    expect(second.pendingChoice?.options.map((o) => o.id)).toEqual([z2, z5]);
+  });
+
+  it("EBP01-063 5.17: without it (older records, a bot's seat) they evolve in zone order, unasked", () => {
+    for (const choosers of [undefined, "opp"] as const) {
+      const { asked, ids } = awaken(choosers);
+      expect(asked.pendingChoice?.rule).toBe("12.6.2");
+      expect(asked.resolution?.subject).toBe(ids[0]);
+    }
+  });
+});
+
 describe("EBP01 move and swap cards (E9, E10)", () => {
   it("EBP01-022 5.2.1: on your turn, when your rage goes up, you may move one of your other battle cards to an unoccupied zone", () => {
     const { state, me } = setup();

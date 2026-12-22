@@ -28,7 +28,8 @@ const KINDS = [
   {
     fixture: "confirm",
     kind: "confirm",
-    heading: /^You are deciding whether to use/,
+    // The fixture's optional ability is an Evolution: the prompt names the card and its zone.
+    heading: /^You are deciding whether to evolve .+ in zone \d/,
   },
   {
     fixture: "standby-order",

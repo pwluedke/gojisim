@@ -133,6 +133,12 @@ Default 1 · built · from #672
 
 Play rule 8: a strategy card that only destroys the opponent's battle cards in your monster's column (Heat Ray ESD01-016) gets a prior penalty (a lean against, not a removal) while this turn's invasion can't win (your monster's zone plus the best invasion icon in your hand doesn't pass zone 8). The path it clears is blocked again by one battle card in their zone 8 next turn. From a tester's Bad Bot! report (Level 100 Ghidorat, Heat Ray toward an invasion from zone 7) and the misplay study's Heat Ray spots.
 
+### `idleAsksOpponent`
+
+Default 1 · built · from Card-stats check, Dec 20
+
+Card rule 22b (a one-shot strategy whose activation changes nothing) follows the effect through the opponent's choices as well as the bot's own: the activation is idle only if no way either player can answer changes the board. Before, a choice of the opponent's ended the search as "no change". Humanity's Crime and Punishment ESD03-008 has the opponent pick the battle card they keep before anything is destroyed, so 22b left it out even with 7 of their battle cards to destroy (found by the card-stats dead-rate check).
+
 ### `invadeDisrupts`
 
 Default 1 · built · from #448
@@ -174,6 +180,30 @@ Card rule 34: favor activating Godzilla Landing EBP01-030 when its push lets you
 Default 1 · built · from #419
 
 Card rule 33: don't activate Godzilla Landing EBP01-030 while the opponent's monster is already in zone 8, where its push can't move it.
+
+### `lastingTriggers`
+
+Default 1 · built · from Set 5 play check, Dec 18 (Monarch)
+
+Card rule 22b (a one-shot strategy whose activation changes nothing now) no longer counts a strategy card as one-shot when it has a triggered ability that fires later, not on being placed: at a phase, when a card is played, when rage changes, when it leaves its strategy zone. Its activation can change nothing now and still matter later. Crystal Prison EBP05-058 (its end-phase take and its replay when it leaves) was never searched; so were 10 others (Ginza Annihilated ESD01-013, Spiral Heat Ray EBP04-075, the Base cards with phase triggers, Pulse of Destruction EBP05-053, Relentless Menace EBP05-059 and more).
+
+### `learnedOrder`
+
+Default 1 · built · from Bot-learning item 4B, Dec 20
+
+The learned move prior picks which untried move a search node expands first: its best-scored one, instead of a random one. It changes no values, only where a node's first visits go. Same card-free weights as `learnedPriors`.
+
+### `learnedPriors`
+
+Default 0 · built · from Bot-learning item 4B, Dec 20
+
+The learned move prior (bot-learning item 4B): a newly expanded move's starting value gets a lift of this scale times its learned score minus the mean score of the moves open there (capped at 0.3). The scores come from a small linear model fit on 5,000 deep-search labels (20,000 searches each), card-free: its features are move type, card type and rank, zones and public context (phase, turn, rages, hand size, monster zones), with no card numbers or ability ids, so the weights don't show which cards were in the training decks. 0 is off.
+
+### `mergeStrategyZones`
+
+Default 1 · built · from Set 5 play check, Dec 18 (Monarch)
+
+At the root, a strategy card's activations into different empty strategy zones are one move: only the lowest-numbered empty zone is kept. No ability or rule depends on which strategy zone a card is in, so the moves are the same, and counting them separately split the card's share of the search (Uranium Heat Beam EBP05-056: 286 + 142 visits against pass's 443 at 811 searches, though a deep search activates it at all three spots).
 
 ### `modeBest`
 
@@ -307,6 +337,18 @@ Default 1 · built · from #673
 
 Play rule 9, battle cards placed by their job, as leans (never removals): a card with [revenge] (Dorat) is favored in a zone your own monster will crush it in (the zones an invasion this turn reaches, or the zone behind it that it steps back into when countered); any other battle card is leaned against there; against an invasion that can win next turn with your zone 8 blocked, a second column card (Mecha-King Ghidorah EBP02-068: they cannot invade) is favored in the other zone of their monster's column (your zone 3 behind zone 8), so a single-target removal can't open the way; and a battle card on top of one of yours that doesn't come back from the discard pile is leaned against (the overload destroys it, 11.5.1). From a tester's Bad Bot! reports (Level 100 Ghidorat, turns 10 and 14).
 
+### `priorResolve`
+
+Default 1 · built · from Set 5 play check, Dec 18 (Monarch)
+
+With prior visits on (Hard and up), a new move in the search starts with the static value of the state after it. When that state is the mover's own choice inside the move's effect (which card, which zone), the value was taken mid-resolution: the card had left the hand and its effect hadn't happened. Now up to 3 such choices are settled first, each with a quick pick (yes to an optional effect, otherwise the first option that isn't done or no), and the prior is scored after them; the search itself still goes on from the choice. At the Set 5 play check's King Ghidorah Emerges EBP05-061 spot its prior was -0.39 against -0.07 once resolved (pass -0.10), and Hard gave it 21 visits; 12% of strategy activations and 9% of battle-card plays stop at their mover's own choice.
+
+### `priorResolveBest`
+
+Default 1 · built · from Destoroyah Blue study, Dec 18 (Monarch)
+
+With `priorResolve`, a choice of the mover's own inside a new move's effect with up to 6 options is settled with the option whose static value is best for the mover, not the quick pick (the first option); bigger choices keep the quick pick, and at most 3 choices are settled as before. At the Destoroyah Blue study's SpaceG spot (Destoroyah Flying Form EBP01-054's evolution), the quick pick took a poor card, so "accept" started no better than "decline" and was never searched; with the best picks it is 0.49-0.76 above, as 20k searches find.
+
 ### `pushCounterOnly`
 
 Default 1 · built · from #503
@@ -421,6 +463,12 @@ Default 0; 1 from Hard (`difficulty.ts`) · kept · from #175
 
 The play rules at the root of the search (`rules.ts`): they leave out some moves and give others a head start.
 
+### `safeColumn`
+
+Default 1 · built · from #761
+
+Card rule 50: an important battle card (rank 6 or higher, 7,000 counter power or more, or the last copy a payoff card needs) is leaned out of a column the opponent's removal can hit by the end of their next turn, while the same card can go into an empty zone out of reach and off your own monster's path. A lean, never a removal. Known removal weighs twice as much as possible removal: known is a monster of theirs that destroys battle cards in its column, now or arriving off the bot's own counter (Godzilla (2023) EBP01-010; with their monster deck hidden, a red Godzilla at rank III counts); possible is a strategy card like Heat Ray in a hidden hand. Left alone: a zone 8 block when their invasion can win next turn, a card that works in their monster's column (Mecha-King Ghidorah EBP02-068) or is boosted in that zone, and cards that come back or have [revenge]. Any deck.
+
 ### `spacegCover`
 
 Default 1 · built · from #408
@@ -493,6 +541,12 @@ Default 1 · built · from #665
 
 Stack first in a deck with GAM EBP01-073 too, as Paul's rule reads ("stack first; discard for rage only monster cards that can't stack"). Off, a GAM deck keeps discarding stackable monster cards for rage until its discard pile holds GAM's 8 monster cards (the King Ghidorah guide's early rage). Only matters while `stackFirst` is on. From Ian's turn 2 Bad Bot! report (Level 100 Ghidorat discarding a stackable King Ghidorah card).
 
+### `strategyNeeded`
+
+Default 1 · built · from #753
+
+Card rule 49: when your monster loses you the game on the opponent's turn while your strategy zones are empty (Godzilla (1995) EBP03-013), don't end your turn with fewer than two strategy cards in play while you can play another that stays there. Two, because the opponent can destroy one. No other rule holds those strategy cards back. Any deck, wherever the card rules run (`cardRules`).
+
 ### `takeAfterYes`
 
 Default 1 · built · from #566
@@ -528,6 +582,12 @@ The Tangler plan's rule 8: when an Evolution picks the battle card to stack (12.
 Default 1 · built · from #403
 
 The Tangler plan's rule 1 (#369): play one Entangling Fear EBP04-081 every turn it can be played and none is in force, and don't end the turn before it. Keep the spare copies: while you have fewer than 3 in hand, don't discard them, discard them for rage, or pay a cost with them. This needs the Tangler plan (`tanglerPlan`).
+
+### `tanglerFearStrict`
+
+Default 1 · built · from Card-stats follow-up, Dec 20
+
+The Tangler plan's rule 1 says not to end the turn before Entangling Fear EBP04-081 when one can be played and none is in force. As a lean, the search still passed on some seeds (4 of 9 at a card-stats spot; 9 passes in about 416 games with a Tangler seat). With this on, that pass is ruled out instead (only while another move is left). Needs the Tangler plan (`tanglerPlan`) and its rule 1 (`tanglerFear`).
 
 ### `tanglerGigan`
 
@@ -637,6 +697,12 @@ Default 1 · built · from #529
 
 The Wrangler plan's fetch: when the invading search of Godzilla (2023) ESD01-002 (your monster) can find a card, the search steers away from finding nothing. The card is free, and it's rage for this turn (the Despair line counts on it). This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
+### `wranglerGamLanding`
+
+Default 1 · built · from #424
+
+The Wrangler keeps Godzilla Against Mechagodzilla EBP01-073 out of the column a Godzilla (2023) EBP01-010 will land in: when the bot's own counter this turn takes the opponent from rank III to that rank IV monster, which destroys battle cards in its column, GAM goes into another open zone when there is one. Their monster deck is hidden, so any red Godzilla at rank III counts, unless their decklist is known. The pushes the bot can still play this turn count (Godzilla Landing, Godzilla (2004)), since each may move that monster first. It adds to `wranglerSafeZone`, which covers only the column their monster is in now. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
 ### `wranglerHold2001`
 
 Default 1 · built · from #532
@@ -666,6 +732,12 @@ The Wrangler plan: 2 uses version 2 (`wranglerPlanV2.ts`, with the card rules), 
 Default 1 · built · from #381
 
 The Wrangler plan's push line: a push strategy card (The Slithering Disaster, Godzilla Landing) moves the opponent's monster forward. Take an invasion that reaches the zone a push strategy card needs over discarding for rage or ending the turn, when after it the push and up to 3 battle card plays give you enough counter power to counter the opponent's monster this turn. A push's follow-up counts a counter made by up to 3 plays. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
+### `wranglerPushMonsterX`
+
+Default 1 · built · from #733
+
+The Wrangler plays Godzilla Landing EBP01-030 instead of invading, against Monster X only: on a turn the opponent counters whatever the bot does, with no counter of its own in reach and their monster in zone 5 or lower, it plays one Landing to push their monster and doesn't invade that turn (unless invading wins). Against other decks nothing changes. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
 ### `wranglerRageFirst`
 

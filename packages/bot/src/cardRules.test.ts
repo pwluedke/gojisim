@@ -1822,6 +1822,9 @@ describe(
       const opp = state.players[1] as PlayerState;
       opp.monsterPosition = 7;
       p1.rage = 10;
+      // Space Beam's own effect, their discard down to 2 (5.7.2), has nothing to do with 2 cards
+      // in their hand; with more it does (see the `idleAsksOpponent` test).
+      opp.hand = opp.hand.slice(0, 2);
       const verdict = (card: string, board: boolean, fuel: boolean) => {
         for (const z of [1, 2, 3, 4, 5, 6, 7, 8] as const) p1.zones[z] = [];
         if (board) p1.zones[1] = [[add(state, real("EBP04-043"), "P1")]];
@@ -1864,6 +1867,89 @@ describe(
       });
       const on = cardRulesDead(state, legal, "P1");
       for (const a of plays) expect(on.has(a)).toBe(off.has(a));
+    });
+
+    it("rule 22b with `lastingTriggers` (Set 5 play check, Dec 18): Crystal Prison EBP05-058 changes nothing when placed, but its end-phase and leaving triggers fire later, so it isn't ruled out; with the switch off it is, as before", () => {
+      const { state, p1 } = withGodzilla1995();
+      // No battle card of rank 4 or lower in P1's zones: nothing for the Prison to take yet.
+      for (const z of [1, 2, 3, 4, 5, 6, 7, 8] as const) p1.zones[z] = [];
+      const prison = add(state, { ...real("EBP05-058"), rank: 1 }, "P1");
+      p1.hand = [prison];
+      const legal = getLegalActions(state, "P1");
+      const plays = legal.filter(
+        (a) =>
+          a.type === "activateStrategy" &&
+          a.cardInstanceId === prison.instanceId,
+      );
+      expect(plays.length).toBeGreaterThan(0);
+      const on = cardRulesDead(state, legal, "P1");
+      const off = cardRulesDead(state, legal, "P1", undefined, {
+        lastingTriggers: false,
+      });
+      for (const a of plays) {
+        expect(on.has(a)).toBe(false);
+        expect(off.has(a)).toBe(true);
+      }
+    });
+
+    it("rule 22b with `idleAsksOpponent` (card-stats check, Dec 20): Humanity's Crime and Punishment ESD03-008 has the opponent pick the battle card they keep before it destroys the rest (5.7), so its effect waits on their choice; it isn't ruled out; with the switch off it is, as before", () => {
+      const { state, p1 } = withGodzilla1995();
+      const opp = state.players[1] as PlayerState;
+      for (const z of [1, 2, 3, 4, 5, 6, 7, 8] as const) {
+        p1.zones[z] = [];
+        opp.zones[z] = [];
+      }
+      // Your monster rank III or higher (Godzilla (1995)); two battle cards of yours, three of theirs.
+      p1.zones[1] = [[add(state, { ...real("EBP01-075"), rank: 1 }, "P1")]];
+      p1.zones[2] = [[add(state, { ...real("EBP01-075"), rank: 1 }, "P1")]];
+      opp.zones[3] = [[add(state, { ...real("EBP01-075"), rank: 1 }, "P2")]];
+      opp.zones[4] = [[add(state, { ...real("EBP01-075"), rank: 1 }, "P2")]];
+      opp.zones[5] = [[add(state, { ...real("EBP01-075"), rank: 1 }, "P2")]];
+      p1.rage = 0;
+      const crime = add(state, { ...real("ESD03-008"), rank: 1 }, "P1");
+      p1.hand = [crime];
+      const legal = getLegalActions(state, "P1");
+      const plays = legal.filter(
+        (a) =>
+          a.type === "activateStrategy" &&
+          a.cardInstanceId === crime.instanceId,
+      );
+      expect(plays.length).toBeGreaterThan(0);
+      const on = cardRulesDead(state, legal, "P1");
+      const off = cardRulesDead(state, legal, "P1", undefined, {
+        idleAsksOpponent: false,
+      });
+      for (const a of plays) {
+        expect(on.has(a)).toBe(false);
+        expect(off.has(a)).toBe(true);
+      }
+      // Space Beam EBP01-031 (2+ rage: they discard down to 2, choosing which, 5.7.2): with 3 or
+      // more cards in their hand it changes their discard pile, so it isn't idle; with 2 it is.
+      const beam = (theirs: number) => {
+        opp.hand = Array.from({ length: theirs }, () =>
+          add(state, real("EBP01-075"), "P2"),
+        );
+        p1.rage = 10;
+        const card = add(state, { ...real("EBP01-031"), rank: 1 }, "P1");
+        p1.hand = [card];
+        const all = getLegalActions(state, "P1");
+        const acts = all.filter(
+          (a) =>
+            a.type === "activateStrategy" &&
+            a.cardInstanceId === card.instanceId,
+        );
+        expect(acts.length).toBeGreaterThan(0);
+        return {
+          on: acts.every((a) => cardRulesDead(state, all, "P1").has(a)),
+          off: acts.every((a) =>
+            cardRulesDead(state, all, "P1", undefined, {
+              idleAsksOpponent: false,
+            }).has(a),
+          ),
+        };
+      };
+      expect(beam(4)).toEqual({ on: false, off: true });
+      expect(beam(2)).toEqual({ on: true, off: true });
     });
 
     it("rule 23 (#345): a King isn't played over your own Kings in zones 1 and 2 while zones 3 and 4 are open", () => {

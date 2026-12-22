@@ -10,6 +10,12 @@
     "bot-positions": "GOJISIM_FREEZE=1 tsx src/positions.ts",
     "bot-feedback": "tsx src/feedback.ts",
     "feedback": "GOJISIM_FREEZE=1 tsx src/feedbackCmd.ts",
+    "teacher-sample": "GOJISIM_FREEZE=1 tsx src/teacher/sample.ts",
+    "teacher-select": "GOJISIM_FREEZE=1 tsx src/teacher/select.ts",
+    "teacher-label": "GOJISIM_FREEZE=1 tsx src/teacher/label.ts",
+    "teacher-train": "GOJISIM_FREEZE=1 tsx src/teacher/train.ts",
+    "teacher-vote": "GOJISIM_FREEZE=1 tsx src/teacher/vote.ts",
+    "card-stats": "GOJISIM_FREEZE=1 tsx src/cardStatsReport.ts",
     "counter-scale": "GOJISIM_FREEZE=1 tsx src/counterScale.ts",
     "search-rate": "GOJISIM_FREEZE=1 tsx src/searchRate.ts",
     "bots-plan": "GOJISIM_FREEZE=1 tsx src/plan.ts",
@@ -24,6 +30,6 @@
     "@gojisim/stress": "workspace:*"
   },
   "devDependencies": {
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.16"
   }
 }

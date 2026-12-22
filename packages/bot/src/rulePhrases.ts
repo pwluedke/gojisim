@@ -216,6 +216,18 @@ export const RULE_PHRASES: Record<string, RulePhrases> = {
     leftOut:
       "it would spend a payoff card (a counter-only strategy, or the last copy of the card one needs) on a cost another card can pay",
   },
+  "card rule 49": {
+    chose:
+      "your monster loses you the game on the opponent's turn while your strategy zones are empty, and this strategy card fills one",
+    leftOut:
+      "it would end the turn with your strategy zones empty, and your monster then loses you the game on the opponent's turn",
+  },
+  "card rule 50": {
+    chose:
+      "this zone keeps an important battle card out of the column their removal can hit next turn",
+    leftOut:
+      "their removal can hit this column next turn, and this battle card can go somewhere safer",
+  },
   "card rule 36": {
     chose:
       "their monster deck is empty, so this turn's counter wins the game, and this play starts a way to it",
@@ -382,6 +394,12 @@ export const RULE_PHRASES: Record<string, RulePhrases> = {
       "the Tangler keeps its monster back with Entangling Fear every turn and brings out its low evolution cards early",
     leftOut:
       "Entangling Fear or a low evolution card can still be played first, and the spare Entangling Fears stay in hand",
+  },
+  "Tangler plan 1 (strict)": {
+    chose:
+      "the Tangler doesn't end its turn before Entangling Fear while one can be played and none is in force",
+    leftOut:
+      "it would end the turn with Entangling Fear in hand and none in force",
   },
   "Tangler plan 3": {
     chose:

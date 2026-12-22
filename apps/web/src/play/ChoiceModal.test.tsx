@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { parseDeckList } from "@gojisim/cards/deck-lists";
 import {
   advanceToDecision,
+  boardModel,
   type GameState,
   type PlayerSetup,
   startGame,
@@ -9,6 +10,7 @@ import {
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import { choiceHeading, choiceSource } from "../game/labels";
+import { stateFromView } from "../online/shadow";
 import { ChoiceModal } from "./ChoiceModal";
 
 function official(file: string): Omit<PlayerSetup, "id"> {
@@ -36,6 +38,44 @@ function game(): GameState {
 const names = (id: string) => (id === "P1" ? "You" : "Bot");
 
 describe("choice modal (M5c)", () => {
+  // Paul, Dec 20: online, a card still in the searched deck had no picture (12.6.2, 5.8).
+  it("an online deck search shows every offered card's picture", () => {
+    const state = game();
+    const [p1] = state.players;
+    // Cards named nowhere else in P1's view: only in the deck.
+    const known = boardModel(state, "P1").view.cards;
+    const card = p1.deck.find((c) => !known[c.cardId]);
+    if (!card) throw new Error("no deck-only card");
+    state.pendingChoice = {
+      id: 99,
+      player: "P1",
+      kind: "target",
+      rule: "12.6.2",
+      options: [{ id: card.instanceId, cardId: card.cardId, abilityId: null }],
+      private: true,
+    };
+    const online = stateFromView(boardModel(state, "P1").view);
+    const html = renderToStaticMarkup(
+      <ChoiceModal
+        state={online}
+        heading=""
+        source={null}
+        actions={[
+          {
+            type: "choose",
+            player: "P1",
+            choiceId: 99,
+            optionId: card.instanceId,
+          },
+        ]}
+        manualCards={[]}
+        onAction={() => {}}
+        labelOf={(action) => action.type}
+      />,
+    );
+    expect(html).toContain(`src="/cards/${card.cardId}-thumb.webp"`);
+  });
+
   // No card in the data has two destroy replacements, so no real game reaches a
   // `replacementOrder` choice (10.9.2.1); this fixture state injects one.
   it("replacementOrder: heading, and each replacement as a large card option", () => {

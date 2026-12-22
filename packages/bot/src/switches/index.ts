@@ -21,6 +21,7 @@ import festWall from "./festWall";
 import finalCounter from "./finalCounter";
 import hardSearch from "./hardSearch";
 import heatRayHold from "./heatRayHold";
+import idleAsksOpponent from "./idleAsksOpponent";
 import invadeDisrupts from "./invadeDisrupts";
 import keepLowRank from "./keepLowRank";
 import keepPayoff from "./keepPayoff";
@@ -28,6 +29,10 @@ import keepStrategy from "./keepStrategy";
 import kgCounterHold from "./kgCounterHold";
 import landingIntoCounter from "./landingIntoCounter";
 import landingZone8 from "./landingZone8";
+import lastingTriggers from "./lastingTriggers";
+import learnedOrder from "./learnedOrder";
+import learnedPriors from "./learnedPriors";
+import mergeStrategyZones from "./mergeStrategyZones";
 import modeBest from "./modeBest";
 import mxEvolutionMeasured from "./mxEvolutionMeasured";
 import mxFearReach from "./mxFearReach";
@@ -50,6 +55,8 @@ import passOverrideHold2001 from "./passOverrideHold2001";
 import passOverrideLine1 from "./passOverrideLine1";
 import passOverrideNoPlan from "./passOverrideNoPlan";
 import placeByJob from "./placeByJob";
+import priorResolve from "./priorResolve";
+import priorResolveBest from "./priorResolveBest";
 import pushCounterOnly from "./pushCounterOnly";
 import rageHoldLoose from "./rageHoldLoose";
 import rageOrStack from "./rageOrStack";
@@ -69,6 +76,7 @@ import revengeStep from "./revengeStep";
 import rule7Lethal from "./rule7Lethal";
 import rule7Rage from "./rule7Rage";
 import rules from "./rules";
+import safeColumn from "./safeColumn";
 import spacegCover from "./spacegCover";
 import spacegCrystalCost from "./spacegCrystalCost";
 import spacegEarlyRage from "./spacegEarlyRage";
@@ -81,12 +89,14 @@ import spacegZone from "./spacegZone";
 import stackEveryTurn from "./stackEveryTurn";
 import stackFirst from "./stackFirst";
 import stackFirstGam from "./stackFirstGam";
+import strategyNeeded from "./strategyNeeded";
 import takeAfterYes from "./takeAfterYes";
 import tanglerBuild from "./tanglerBuild";
 import tanglerDiscard from "./tanglerDiscard";
 import tanglerEarly from "./tanglerEarly";
 import tanglerEvolveCounter from "./tanglerEvolveCounter";
 import tanglerFear from "./tanglerFear";
+import tanglerFearStrict from "./tanglerFearStrict";
 import tanglerGigan from "./tanglerGigan";
 import tanglerHighRank from "./tanglerHighRank";
 import tanglerPlan from "./tanglerPlan";
@@ -105,11 +115,13 @@ import wranglerCounteredAnyway from "./wranglerCounteredAnyway";
 import wranglerFetchDespair from "./wranglerFetchDespair";
 import wranglerFetchRage from "./wranglerFetchRage";
 import wranglerFetchTake from "./wranglerFetchTake";
+import wranglerGamLanding from "./wranglerGamLanding";
 import wranglerHold2001 from "./wranglerHold2001";
 import wranglerKeepRankOne from "./wranglerKeepRankOne";
 import wranglerMillChance from "./wranglerMillChance";
 import wranglerPlan from "./wranglerPlan";
 import wranglerPushLine from "./wranglerPushLine";
+import wranglerPushMonsterX from "./wranglerPushMonsterX";
 import wranglerRageFirst from "./wranglerRageFirst";
 import wranglerResetDespair from "./wranglerResetDespair";
 import wranglerResetLine from "./wranglerResetLine";
@@ -145,6 +157,7 @@ export const SWITCHES = [
   finalCounter,
   hardSearch,
   heatRayHold,
+  idleAsksOpponent,
   invadeDisrupts,
   keepLowRank,
   keepPayoff,
@@ -152,6 +165,10 @@ export const SWITCHES = [
   kgCounterHold,
   landingIntoCounter,
   landingZone8,
+  lastingTriggers,
+  learnedOrder,
+  learnedPriors,
+  mergeStrategyZones,
   modeBest,
   mxEvolutionMeasured,
   mxFearReach,
@@ -174,6 +191,8 @@ export const SWITCHES = [
   passOverrideLine1,
   passOverrideNoPlan,
   placeByJob,
+  priorResolve,
+  priorResolveBest,
   pushCounterOnly,
   rageHoldLoose,
   rageOrStack,
@@ -193,6 +212,7 @@ export const SWITCHES = [
   rule7Lethal,
   rule7Rage,
   rules,
+  safeColumn,
   spacegCover,
   spacegCrystalCost,
   spacegEarlyRage,
@@ -205,12 +225,14 @@ export const SWITCHES = [
   stackEveryTurn,
   stackFirst,
   stackFirstGam,
+  strategyNeeded,
   takeAfterYes,
   tanglerBuild,
   tanglerDiscard,
   tanglerEarly,
   tanglerEvolveCounter,
   tanglerFear,
+  tanglerFearStrict,
   tanglerGigan,
   tanglerHighRank,
   tanglerPlan,
@@ -229,11 +251,13 @@ export const SWITCHES = [
   wranglerFetchDespair,
   wranglerFetchRage,
   wranglerFetchTake,
+  wranglerGamLanding,
   wranglerHold2001,
   wranglerKeepRankOne,
   wranglerMillChance,
   wranglerPlan,
   wranglerPushLine,
+  wranglerPushMonsterX,
   wranglerRageFirst,
   wranglerResetDespair,
   wranglerResetLine,

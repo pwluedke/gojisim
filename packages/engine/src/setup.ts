@@ -26,6 +26,8 @@ export interface CreateGameOptions {
   confirmSingleTarget?: PlayerId[];
   /** Players who confirm every single-option choice (M5e, `GameState.confirmSingleOption`). */
   confirmSingleOption?: PlayerId[];
+  /** Players who choose the order an "evolve all" evolves in (`GameState.chooseEvolveOrder`). */
+  chooseEvolveOrder?: PlayerId[];
   /**
    * The First / Second pick (M5e). Without it the first player is picked at random, as before;
    * both use the same single RNG draw, so the rest of the game's random stream is unchanged.
@@ -110,6 +112,8 @@ export function createGame(options: CreateGameOptions): GameState {
     state.confirmSingleTarget = [...options.confirmSingleTarget];
   if (options.confirmSingleOption?.length)
     state.confirmSingleOption = [...options.confirmSingleOption];
+  if (options.chooseEvolveOrder?.length)
+    state.chooseEvolveOrder = [...options.chooseEvolveOrder];
   const setups = new Map(options.players.map((p) => [p.id, p]));
   const setupOf = (player: PlayerState) => setups.get(player.id) as PlayerSetup;
 

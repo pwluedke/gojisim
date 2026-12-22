@@ -1,10 +1,11 @@
 /**
  * Keyword abilities in card text get a bordered tag, as on the printed cards: [burst-N],
- * [evolution(-N)], [awakening-N], [base], [revenge], [resonance], [bully], [buddy]. Timing words
+ * [evolution(-N)], [awakening-N], [base], [revenge], [resonance], [bully], [buddy], and since
+ * Dec 18 (the Set 5 audit) [overlord] and [dominate]. Timing words
  * ([enter], [invading], [your-turn] ...) and traits stay plain text.
  */
 const KEYWORD_TAG =
-  /\[(?:burst|evolution|awakening|base|revenge|resonance|bully|buddy)(?:-\d+)?\]/g;
+  /\[(?:burst|evolution|awakening|base|revenge|resonance|bully|buddy|overlord|dominate)(?:-\d+)?\]/g;
 
 export interface TextPart {
   text: string;

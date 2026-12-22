@@ -455,8 +455,10 @@ describe("full turns", () => {
     // loopGuard hashes changed too; the game itself is identical to M4e (diffed).
     // M4g added manualQueue; with it removed it hashes to the M4f value 7aa94879...fb1ea1.
     // M5d added currentStep; with it removed it hashes to the M4g value 844f7f07...6daa57.
+    // Speed round 4 (Dec 18) streams the loop-guard hash, so loopGuard's strings change; with
+    // loopGuard removed the state hashes to 8640a90c...ef2d4ba on main and here (diffed).
     expect(hash(first)).toMatchInlineSnapshot(
-      `"7a015a99e26780ad044b756a67dd2c9441ff40b0404e7cbf0693d08e959f0be2"`,
+      `"a0dd1d9fb1e670977b8b57c8e31974285f1be8b9153db8006ee2a88ee144677a"`,
     );
     // Each player had 5 turns, so each monster advanced from zone 1 to zone 6 (7.5.2).
     expect(first.players.map((p) => p.monsterPosition)).toEqual([6, 6]);

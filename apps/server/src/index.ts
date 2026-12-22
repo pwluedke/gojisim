@@ -25,6 +25,7 @@ import {
   registerChallengeCommand,
 } from "./discordInteractions.js";
 import { createChallengeThreads, resultLine } from "./discordThreads.js";
+import { SWEEP_MS, createVoiceTables } from "./discordTables.js";
 import {
   gamesMiddleware,
   type SiteConfig,
@@ -77,6 +78,11 @@ export interface AppServerOptions {
         siteUrl?: string | undefined;
       }
     | undefined;
+  /**
+   * Voice tables (Paul, Dec 20): a temporary voice channel per accepted challenge, with the
+   * interactions' bot token. On in production unless `GOJISIM_VOICE_TABLES=0`; off in tests.
+   */
+  voiceTables?: boolean;
   /** The testers' password; without it there is no gate (local runs, e2e). */
   password?: string | undefined;
   /** Signs the session cookie; required with a password. */
@@ -233,6 +239,7 @@ export function createAppServer({
   commit = null,
   now,
   interactions,
+  voiceTables = false,
   activity = null,
   devWebhook,
   backfillPrivateFeedback = false,
@@ -371,10 +378,23 @@ export function createAppServer({
   });
   const app = webApp(distDir);
   // #605: the challenge threads (with the bot token), told by head to head when games end.
+  const tables =
+    interactions && voiceTables
+      ? createVoiceTables({
+          botToken: interactions.botToken,
+          // The Activity invite needs the Activity on (#601); else the plain channel link.
+          ...(activityCheck && interactions.applicationId
+            ? { applicationId: interactions.applicationId }
+            : {}),
+          fetchImpl: discordFetch ?? fetchImpl,
+        })
+      : null;
+  if (tables) setInterval(() => void tables.sweep(), SWEEP_MS).unref();
   const threads = interactions
     ? createChallengeThreads({
         botToken: interactions.botToken,
         fetchImpl: discordFetch ?? fetchImpl,
+        ...(tables ? { tables } : {}),
       })
     : null;
   // #600: made on the first call, once head to head is attached (it reserves the games).
@@ -777,6 +797,7 @@ if (
           }
         : undefined,
     devWebhook: process.env.SLACK_DEV_WEBHOOK_URL?.trim() || undefined,
+    voiceTables: process.env.GOJISIM_VOICE_TABLES?.trim() !== "0",
     backfillPrivateFeedback: true,
     activity: activitySettings(
       process.env,

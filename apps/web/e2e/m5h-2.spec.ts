@@ -233,8 +233,33 @@ test("#11 a rule number in the log shows the rule's text and opens the rules pan
   const at = page.getByTestId("rule-at");
   await expect(at).toHaveAttribute("data-rule", "7.2.2");
   await expect(at).toBeInViewport();
+  // #740: the card tips come after the rules; the header button goes to them.
+  const tips = page.getByTestId("card-tips");
+  await expect(tips).not.toBeInViewport();
+  await page.getByTestId("rules-tips").click();
+  await expect(tips).toBeInViewport();
+  await expect(tips).toHaveText(
+    "Card tipsGodzilla LandingTips coming from testers.",
+  );
   await page.keyboard.press("Escape");
   await expect(page.getByTestId("rules-panel")).toHaveCount(0);
+});
+
+test("the Rules button on the Settings bar opens the rules panel, with rule numbers off and Settings left closed", async ({
+  page,
+}) => {
+  await loadFixture(page, "hand-five");
+  await expect(page.getByTestId("rule-link")).toHaveCount(0);
+  await page.getByTestId("open-rules").click();
+  await expect(page.getByTestId("rules-panel")).toBeVisible();
+  await expect(page.getByTestId("rule-at")).toHaveCount(0);
+  await expect(page.locator('[data-rule="1"]')).toBeInViewport();
+  await expect(page.getByTestId("setting-rules")).toBeHidden();
+  await page.getByTestId("rules-tips").click();
+  await expect(page.getByTestId("card-tips")).toBeInViewport();
+  await page.getByTestId("rules-close").click();
+  await expect(page.getByTestId("rules-panel")).toHaveCount(0);
+  await expect(page.getByTestId("setting-rules")).toBeHidden();
 });
 
 test("#16 a yes/no prompt says what Yes does in plain words, then the printed text", async ({

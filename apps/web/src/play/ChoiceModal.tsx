@@ -8,7 +8,7 @@ import { CardChips } from "./CardFace";
 import type { BoardModel } from "./model";
 import { targetLocation } from "./locations";
 import { confirmWords } from "../game/plainWords";
-import { abilityText, choiceAbilityText } from "../game/labels";
+import { abilityText, choiceAbilityText, evolvingCard } from "../game/labels";
 import { canConfirm, multiPick, toggle } from "../game/multiPick";
 import { Preview, visibleCards } from "./Preview";
 import { useViewBoard, ViewBoardBanner, ViewBoardButton } from "./ViewBoard";
@@ -208,6 +208,7 @@ export function ChoiceModal({
       Undo [U]
     </button>
   );
+  const evolving = evolvingCard(state);
   const top = (
     <>
       {kind !== "zone" && <ViewBoardButton onClick={view.toggle} />}
@@ -225,6 +226,27 @@ export function ChoiceModal({
             {choiceAbilityText(state)}
           </div>
         )}
+      {/* Paul, Dec 20 (Ian): which card on the field this evolves, shown and named. */}
+      {evolving && (
+        <div className={styles.searchSource} data-testid="choice-evolving">
+          <div className={styles.evolvingCard}>
+            <div className={styles.cardFallback}>{evolving.card.name}</div>
+            <img
+              className={styles.cardImage}
+              src={cardImage(evolving.card.id, "thumb")}
+              alt={evolving.card.name}
+              draggable={false}
+              onError={(e) => {
+                e.currentTarget.style.visibility = "hidden";
+              }}
+            />
+          </div>
+          <div>
+            Evolving: <strong>{evolving.card.name}</strong> (zone{" "}
+            {evolving.zone})
+          </div>
+        </div>
+      )}
       {multi && (
         <div className={styles.muted} data-testid="choice-multi-hint">
           {multi.min === multi.max
