@@ -12,6 +12,7 @@ import counterFirst from "./counterFirst";
 import counterInvadeFirst from "./counterInvadeFirst";
 import coverToken from "./coverToken";
 import discardKeepsCounter from "./discardKeepsCounter";
+import enablersFirst from "./enablersFirst";
 import festEmerges from "./festEmerges";
 import festPlan from "./festPlan";
 import festRankOne from "./festRankOne";
@@ -148,6 +149,7 @@ export const SWITCHES = [
   counterInvadeFirst,
   coverToken,
   discardKeepsCounter,
+  enablersFirst,
   festEmerges,
   festPlan,
   festRankOne,
