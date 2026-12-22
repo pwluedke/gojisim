@@ -2423,11 +2423,15 @@ function zoneLimitedPlays(
   return dead;
 }
 
-/** Rule 10: plays that advance the opponent's monster with no counter or zone 8 block to follow. */
+/**
+ * Rule 10: plays that advance the opponent's monster with no counter or zone 8 block to follow.
+ * `leave`: a hand card judged by its own rule instead (Operation Yahata EBP05-067, card rule 52).
+ */
 function unsafeAdvances(
   state: GameState,
   actions: readonly Action[],
   me: PlayerId,
+  leave?: string,
 ): Action[] {
   if (state.pendingChoice || state.turnPlayer !== me) return [];
   const before =
@@ -2437,6 +2441,12 @@ function unsafeAdvances(
   for (const a of actions) {
     if (a.type === "pass" || a.type === "concede" || a.type === "invade")
       continue;
+    if (leave !== undefined && "cardInstanceId" in a) {
+      const card = state.players
+        .find((p) => p.id === me)
+        ?.hand.find((c) => c.instanceId === a.cardInstanceId);
+      if (card && state.cards[card.cardId]?.deckCardNumber === leave) continue;
+    }
     let after: GameState;
     try {
       after = settleOwnChoices(advanceToDecision(applyAction(state, a)), me);
@@ -2817,7 +2827,17 @@ export function cardRulesDead(
   if (options.tanglerEarly !== false)
     add("card rule 29", slowInvasions(state, actions, me, own, true));
   add("card rule 8", zoneLimitedPlays(state, actions, me));
-  add("card rule 10", unsafeAdvances(state, actions, me));
+  // Card rule 52 (`yahataMath`) judges Operation Yahata EBP05-067 itself: a win now or a certain
+  // counter, never a zone 8 block alone (Paul, Dec 22).
+  add(
+    "card rule 10",
+    unsafeAdvances(
+      state,
+      actions,
+      me,
+      options.yahataMath !== false ? "EBP05-067" : undefined,
+    ),
+  );
   add("card rule 12", weakEvolutions(state, actions, me));
   add("card rule 13", earlyAwakenings(state, actions, me));
   add("card rule 14", earlyRage(state, actions, me, own, options));

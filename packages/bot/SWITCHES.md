@@ -812,6 +812,12 @@ Default 1 · built · from Nov 15
 
 Version 2.3 of the Wrangler plan (from a tester's review of the Wrangler play guide): discard every monster card except Godzilla (2004) for rage; a push needs the counter that same turn; and against Monster X, dig until you have 2 battle cards in hand. 0 uses version 2.2.
 
+### `yahataMath`
+
+Default 1 · built · from Paul, Dec 22
+
+Card rule 52, Operation Yahata EBP05-067 only with the math done: it's played only when an invasion after it wins this turn (their zone 8 crushed clear), or when after it the counter is certain with at most one more strategy card (a Gravity Beam) and up to four battle card plays from hand (King Ghidorah (2024) is legal once their monster is in zone 8), counting only cards in hand and on the board, no draws. Otherwise it's held, or discarded to invade. Card rule 10 (no advance without a counter or zone 8 block to follow) leaves Yahata to this rule while it's on. Any deck that runs it.
+
 ### `zeroInvade`
 
 Default 1 · built · from Monarch, Dec 17 (Set 5)
