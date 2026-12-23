@@ -23,6 +23,8 @@ export interface PlanRuleContext {
   rescued: Set<Action>;
   /** Moves removed outright: the Wrangler plan's hard rules; `undefined` for a plan without them. */
   pruned: Set<Action> | undefined;
+  /** The plan's switches (each on unless set false), for a rule that steps aside for another. */
+  options?: Readonly<Record<string, unknown>> | undefined;
 }
 
 /** What a card rule sees. It returns the moves it removes. */

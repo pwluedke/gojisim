@@ -28,6 +28,8 @@ function board({
     const pruned =
       wranglerV2Verdict(state, legal, "P1", WRANGLER, undefined, {
         pushMonsterX: on,
+        // A red Godzilla opponent reads as the Wrangler mirror, #787's to decide; not this test's.
+        mirrorInvade: false,
       }).pruned ?? new Set<Action>();
     return { legal, pruned, left: legal.filter((a) => !pruned.has(a)) };
   };

@@ -16,6 +16,8 @@ function board(at: 2 | 8 = 2) {
     const pruned =
       wranglerV2Verdict(state, legal, "P1", WRANGLER, undefined, {
         keepLanding: on,
+        // A red Godzilla opponent reads as the mirror, #787's to decide; not this test's.
+        mirrorInvade: false,
       }).pruned ?? new Set<Action>();
     return { legal, pruned };
   };
@@ -62,8 +64,9 @@ describe("#786 (R-110): the Wrangler doesn't pay an invasion with Godzilla Landi
     expect(paid.length).toBeGreaterThan(0);
     expect(paid.every((a) => ofCard(state, p1, a) === LANDING)).toBe(true);
     const pruned =
-      wranglerV2Verdict(state, legal, "P1", WRANGLER).pruned ??
-      new Set<Action>();
+      wranglerV2Verdict(state, legal, "P1", WRANGLER, undefined, {
+        mirrorInvade: false,
+      }).pruned ?? new Set<Action>();
     for (const a of paid) expect(pruned.has(a)).toBe(false);
   });
 });

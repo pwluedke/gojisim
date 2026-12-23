@@ -746,6 +746,12 @@ Default 1 · built · from #535
 
 The Wrangler plan's mill chance: with the rank I Godzilla (1954) EBP01-001 on top of your monster, its counter-phase mill adds a rage when it sends a monster card. When at least half your deck is monster cards, and you can't get enough counter power to counter the opponent's monster this turn but could with one more rage, the plays that start that way are favored. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
+### `wranglerMirrorInvade`
+
+Default 1 · built · from #787
+
+In the Wrangler mirror only, the Wrangler doesn't invade unless the invasion wins the game now or is a way to this turn's counter: every invasion up gives the opponent a free window to play battle cards and bring their Godzilla King cards online first. Rage discards, plays and passing stay. In the mirror it also turns off `wranglerCounteredAnyway`'s freeing of invasions (#457); against other decks nothing changes. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
 ### `wranglerPlan`
 
 Default 2 · kept · from #276, #311
