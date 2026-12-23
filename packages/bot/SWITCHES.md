@@ -775,6 +775,7 @@ In the Wrangler mirror only, the Wrangler doesn't invade unless the invasion win
 Default 1 · built · from #796
 
 Godzilla Landing EBP01-030 is the Wrangler's engine for later counters, not a way to cycle the hand: a Landing push that card rule 42 finds idle (no counter made or in reach after it this turn) is removed, not just argued against. That includes mill chance's push one rage short of the counter. It stays against Monster X while `wranglerPushMonsterX` is on. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
 ### `wranglerNoZone7`
 
 Default 1 · built · from #789
