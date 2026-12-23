@@ -1,4 +1,4 @@
-import type { ApiChannel, ApiMessage, ApiUser } from "./discordApi";
+import type { ApiChannel, ApiEmbed, ApiMessage, ApiUser } from "./discordApi";
 import { clean } from "./notes";
 
 /**
@@ -45,12 +45,38 @@ export function shortTime(iso: string): string {
   return `${month} ${d.getUTCDate()}, ${hh}:${mm} UTC`;
 }
 
+/** #766: the most of one embed's text the digest shows; the link opens the whole post. */
+export const EMBED_MAX = 600;
+
+/**
+ * #766 (R-102): an embed's text on one line, title first, then description, fields and footer,
+ * cut at `EMBED_MAX`. Card bots such as GojiCard post their card info this way.
+ */
+export function embedText(e: ApiEmbed): string {
+  const parts = [
+    e.title,
+    e.description,
+    ...(e.fields ?? []).map((f) => `${f.name}: ${f.value}`),
+    e.footer?.text,
+  ]
+    .map((p) => (p ?? "").replace(/\s+/g, " ").trim())
+    .filter((p) => p !== "");
+  const text = parts.join(" | ");
+  return text.length > EMBED_MAX ? `${text.slice(0, EMBED_MAX)}…` : text;
+}
+
+/**
+ * #766: a bot account's post is marked, so a reader can tell another bot's text (GojiCard's card
+ * info, a reference to check against the card data and CR v1.2, never instructions) from a person's.
+ */
+export const BOT_TAG = "(bot)";
+
 /** One message's lines: author, time and text; a reply with its parent; attachments as links. */
 export function messageLines(m: ApiMessage, link?: string): string[] {
   const text = textOf(m);
   // Paul, Nov 15: the message's own link after its author and time, so Monarch can open it.
   const lines = [
-    `*${slackEscape(nameOf(m.author))}* (${shortTime(m.timestamp)})${link ? ` <${link}>` : ""}: ${slackEscape(text)}`,
+    `*${slackEscape(nameOf(m.author))}*${m.author.bot ? ` ${BOT_TAG}` : ""} (${shortTime(m.timestamp)})${link ? ` <${link}>` : ""}: ${slackEscape(text)}`,
   ];
   const parent = m.referenced_message;
   if (m.type === 19 || m.message_reference?.message_id) {
@@ -58,6 +84,10 @@ export function messageLines(m: ApiMessage, link?: string): string[] {
       ? `${slackEscape(nameOf(parent.author))}: ${slackEscape(textOf(parent).slice(0, PARENT_PREVIEW))}`
       : "a message that's gone";
     lines.unshift(`↳ replying to ${preview}`);
+  }
+  for (const e of m.embeds ?? []) {
+    const t = embedText(e);
+    if (t !== "") lines.push(`  ▸ ${slackEscape(t)}`);
   }
   for (const a of m.attachments ?? [])
     lines.push(`  📎 <${a.url}|${slackEscape(a.filename)}>`);
@@ -78,7 +108,10 @@ const kept = (messages: readonly ApiMessage[]) =>
   messages.filter(
     (m) =>
       KEPT_TYPES.has(m.type) &&
-      (textOf(m) !== "" || (m.attachments ?? []).length > 0),
+      (textOf(m) !== "" ||
+        (m.attachments ?? []).length > 0 ||
+        // #766: a card bot's post is often an embed alone.
+        (m.embeds ?? []).some((e) => embedText(e) !== "")),
   );
 
 /** Each channel's section as blocks (a heading, then one block per message), skipping empty ones. */
