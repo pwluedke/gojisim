@@ -16,6 +16,7 @@ import {
   bottomPlayer,
   discardNeeded,
   discardNeededText,
+  MECHA_KING_GHIDORAHS,
   mechaCheckNeeded,
   mechaCheckText,
 } from "./model";
@@ -336,12 +337,13 @@ describe("Mecha-Check (#138)", () => {
    * ESD01 for P1 with Mecha-King Ghidorah and King Ghidorah cards added, at P1's first main phase
    * play timing (the first seed where P1 goes first).
    */
-  function mechaGame(): GameState {
+  function mechaGame(more: string[] = []): GameState {
     const base = official("esd01-starter.txt");
     const extra = [
       card("EBP02-068"),
       ...Array.from({ length: 12 }, () => card("EBP02-066")),
       card("EBP02-068"),
+      ...more.map(card),
     ];
     for (let n = 0; n < 50; n++) {
       const state = advanceToDecision(
@@ -425,6 +427,26 @@ describe("Mecha-Check (#138)", () => {
       expect(mechaCheckNeeded(state, "P1", c.instanceId)).toBeNull();
     expect(Object.keys(boardModel(state, "P1").mechaCheck)).toEqual([id]);
     expect(boardModel(state, "P2").mechaCheck).toEqual({});
+  });
+
+  it("#815 (8.2.1): Mecha-King Ghidorah EBP05-049 (the same play rule) gets the Mecha-Check too, matched by base card number", () => {
+    expect(MECHA_KING_GHIDORAHS.has("EBP02-068")).toBe(true);
+    expect(MECHA_KING_GHIDORAHS.has("EBP05-049")).toBe(true);
+    const state = mechaGame(["EBP05-049"]);
+    const id = move(state, "EBP05-049", "hand");
+    setOpponentAt(state, 3);
+    // Rank 23 at zone 3: 20 over, 10 cards, as EBP02-068.
+    expect(mechaCheckNeeded(state, "P1", id)).toBe(10);
+    setOpponentAt(state, 5);
+    for (let i = 0; i < 9; i++) move(state, "EBP02-066", "discard");
+    // 23 − 18 = 5 = zone 5: ready, and the engine allows the play.
+    expect(mechaCheckNeeded(state, "P1", id)).toBe(0);
+    expect(
+      getLegalActions(state, "P1").some(
+        (a) => a.type === "playBattle" && a.cardInstanceId === id,
+      ),
+    ).toBe(true);
+    expect(boardModel(state, "P1").mechaCheck[id]).toBe(0);
   });
 
   it("the wording: plural, singular, and ready to play", () => {
