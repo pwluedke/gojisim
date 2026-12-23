@@ -692,6 +692,12 @@ Default 1 · built · from Nov 15
 
 Three of the Biollante rules (`wranglerBio`) become hard limits that neither the search nor a random mistake can override: no strategy card when Biollante's rank III EBP02-027 can reach zone 6 or beyond, unless your counter beats 40,000; no counter on Biollante Rose Form; and no push out of zone 5. This needs `wranglerBio`. Off by default: its check came out worse (40 wins of 160 vs 63 of 160, Nov 15).
 
+### `wranglerCommitCounter`
+
+Default 1 · built · from #789
+
+Commit or conserve: once the Wrangler has pushed with Godzilla Landing EBP01-030 this turn and the counter is still in reach this turn (directly, or with the rage the rank I Godzilla (1954)'s counter-phase mill adds), it doesn't pass, so it pays the rage the counter needs instead of leaving the push spent for nothing. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
 ### `wranglerCounteredAnyway`
 
 Default 1 · built · from #457
@@ -739,6 +745,12 @@ The Wrangler plan's keep-the-rank-I rule: when you have a Godzilla, King of the 
 Default 1 · built · from #535
 
 The Wrangler plan's mill chance: with the rank I Godzilla (1954) EBP01-001 on top of your monster, its counter-phase mill adds a rage when it sends a monster card. When at least half your deck is monster cards, and you can't get enough counter power to counter the opponent's monster this turn but could with one more rage, the plays that start that way are favored. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
+### `wranglerNoZone7`
+
+Default 1 · built · from #789
+
+With the opponent's monster in zone 8 and not countered, against a deck with Godzilla Landing EBP01-030 (their known list, or live a red Godzilla monster in play), the Wrangler doesn't invade into zone 7: their Landing would push its monster on into zone 8, where it becomes their removal. An invasion that wins now still goes. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
 ### `wranglerPlan`
 
