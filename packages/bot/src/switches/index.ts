@@ -120,6 +120,7 @@ import wranglerBioHard from "./wranglerBioHard";
 import wranglerCommitCounter from "./wranglerCommitCounter";
 import wranglerConserveRage from "./wranglerConserveRage";
 import wranglerCounteredAnyway from "./wranglerCounteredAnyway";
+import wranglerDespairRage from "./wranglerDespairRage";
 import wranglerFetchDespair from "./wranglerFetchDespair";
 import wranglerFetchRage from "./wranglerFetchRage";
 import wranglerFetchTake from "./wranglerFetchTake";
@@ -270,6 +271,7 @@ export const SWITCHES = [
   wranglerCommitCounter,
   wranglerConserveRage,
   wranglerCounteredAnyway,
+  wranglerDespairRage,
   wranglerFetchDespair,
   wranglerFetchRage,
   wranglerFetchTake,

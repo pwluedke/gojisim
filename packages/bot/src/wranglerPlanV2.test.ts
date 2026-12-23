@@ -260,7 +260,10 @@ describe("the Wrangler plan v2", () => {
       (a) => a.type === "activateStrategy" && ofCard(state, p1, a) === DESPAIR,
     );
     expect(despair.length).toBeGreaterThan(0);
-    const dig = wranglerV2Verdict(state, legal, "P1", WRANGLER);
+    // #810's `wranglerDespairRage` (no Despair below 2 rage) is off: this checks v2.2's dig.
+    const dig = wranglerV2Verdict(state, legal, "P1", WRANGLER, undefined, {
+      despairRage: false,
+    });
     for (const a of legal)
       if (a.type === "pass") expect(dig.against.has(a)).toBe(true);
     for (const a of despair) expect(dig.rescued.has(a)).toBe(true);
@@ -279,6 +282,32 @@ describe("the Wrangler plan v2", () => {
     const answer = wranglerV2Verdict(state, held, "P1", WRANGLER);
     for (const a of held)
       if (a.type === "pass") expect(answer.against.has(a)).toBe(false);
+  });
+
+  it("#810 (R-117, `wranglerDespairRage`): the dig frees Despair only with 2 or more rage, when it can destroy; below that it stays out (EBP02-018's condition, 10.5)", () => {
+    // No battle card in hand (the dig), Despair, and their battle card in reach of zone 3.
+    const { state, p1, p2 } = position([DESPAIR, "EBP01-008"], 3, 2);
+    p2.zones[1] = [[add(state, real("ESD02-012"), "P2")]];
+    const despairs = (legal: readonly Action[]) =>
+      legal.filter(
+        (a) =>
+          a.type === "activateStrategy" && ofCard(state, p1, a) === DESPAIR,
+      );
+    p1.rage = 1;
+    const low = getLegalActions(state, "P1");
+    expect(despairs(low).length).toBeGreaterThan(0);
+    const below = wranglerV2Verdict(state, low, "P1", WRANGLER);
+    for (const a of despairs(low)) expect(below.rescued.has(a)).toBe(false);
+    // Switch off: the dig frees it anyway, as before.
+    const off = wranglerV2Verdict(state, low, "P1", WRANGLER, undefined, {
+      despairRage: false,
+    });
+    for (const a of despairs(low)) expect(off.rescued.has(a)).toBe(true);
+    // At 2 rage it destroys, and the dig frees it.
+    p1.rage = 2;
+    const live = getLegalActions(state, "P1");
+    const at2 = wranglerV2Verdict(state, live, "P1", WRANGLER);
+    for (const a of despairs(live)) expect(at2.rescued.has(a)).toBe(true);
   });
 
   it("v2.2 (a tester's notes, point 7): at Despair's target pick, a battle card in your monster's column goes before others in reach", () => {
@@ -1027,7 +1056,10 @@ describe("the Wrangler plan v2", () => {
       (a) => a.type === "activateStrategy" && ofCard(state, p1, a) === DESPAIR,
     );
     expect(despair.length).toBeGreaterThan(0);
-    const dig = wranglerV2Verdict(state, legal, "P1", WRANGLER);
+    // #810's `wranglerDespairRage` off: this checks v2.3's dig.
+    const dig = wranglerV2Verdict(state, legal, "P1", WRANGLER, undefined, {
+      despairRage: false,
+    });
     for (const a of legal)
       if (a.type === "pass") expect(dig.against.has(a)).toBe(true);
     for (const a of despair) expect(dig.rescued.has(a)).toBe(true);
