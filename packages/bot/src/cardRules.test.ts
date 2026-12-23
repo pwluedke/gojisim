@@ -1183,6 +1183,49 @@ describe(
       for (const a of plays) expect(off.has(a)).toBe(false);
     });
 
+    it("rule 53 (#784, `pathFarFirst`): with no empty zone off your monster's path, a battle card isn't played into the zone right ahead of it (crushed at the end of this turn, 11.3) while the next path zone is open", () => {
+      const { state, p1 } = withGodzilla1995();
+      // Your monster in zone 3: zones 4 and 5 are its path; every other zone holds a card of yours.
+      p1.monsterPosition = 3;
+      for (const z of [1, 2, 6, 7, 8] as const)
+        p1.zones[z] = [[add(state, real("EBP02-030"), "P1")]];
+      p1.zones[4] = [];
+      p1.zones[5] = [];
+      const gam = add(state, { ...real("EBP01-073"), rank: 1 }, "P1");
+      p1.hand = [gam];
+      for (let i = 0; i < 8; i++)
+        p1.discard.push(add(state, real("EBP01-002"), "P1"));
+      const legal = getLegalActions(state, "P1");
+      const into = (zone: number) =>
+        legal.find(
+          (a) =>
+            a.type === "playBattle" &&
+            a.cardInstanceId === gam.instanceId &&
+            a.zone === zone,
+        );
+      expect(into(4)).toBeDefined();
+      expect(into(5)).toBeDefined();
+      const dead = cardRulesDead(state, legal, "P1");
+      expect(dead.has(into(4)!)).toBe(true);
+      expect(dead.has(into(5)!)).toBe(false);
+      // With zone 5 taken too, zone 4 is all that's left on the path, so it stays.
+      p1.zones[5] = [[add(state, real("EBP02-030"), "P1")]];
+      const legal2 = getLegalActions(state, "P1");
+      const four = legal2.find(
+        (a) =>
+          a.type === "playBattle" &&
+          a.cardInstanceId === gam.instanceId &&
+          a.zone === 4,
+      );
+      expect(cardRulesDead(state, legal2, "P1").has(four!)).toBe(false);
+      p1.zones[5] = [];
+      // `pathFarFirst: false`: zone 4 is open again.
+      const off = cardRulesDead(state, legal, "P1", undefined, {
+        pathFarFirst: false,
+      });
+      expect(off.has(into(4)!)).toBe(false);
+    });
+
     it("rule 35 (#501, Paul's Heat Ray on a Kumonga in zone 8): a Heat Ray whose target scores under its 5,000 price is below price; at the price it isn't; a zone 8 card counts +5,000 only once your monster can reach it", () => {
       const score = (at: ZoneNumber, target: string, zone: ZoneNumber) => {
         const { state, p1 } = withGodzilla1995();

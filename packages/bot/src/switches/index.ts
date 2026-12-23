@@ -55,6 +55,7 @@ import ownPath from "./ownPath";
 import passOverrideHold2001 from "./passOverrideHold2001";
 import passOverrideLine1 from "./passOverrideLine1";
 import passOverrideNoPlan from "./passOverrideNoPlan";
+import pathFarFirst from "./pathFarFirst";
 import placeByJob from "./placeByJob";
 import priorResolve from "./priorResolve";
 import priorResolveBest from "./priorResolveBest";
@@ -193,6 +194,7 @@ export const SWITCHES = [
   passOverrideHold2001,
   passOverrideLine1,
   passOverrideNoPlan,
+  pathFarFirst,
   placeByJob,
   priorResolve,
   priorResolveBest,

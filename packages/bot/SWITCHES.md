@@ -338,6 +338,12 @@ Default 1 · built · from #682
 
 After the search: if the bot's pick sits on a move the no-plan play's rule 2 (an invasion that doesn't win waits) argued against, and that move's search value beats the pick's by 0.10 or more with 30 visits or more, the bot plays it instead. The plan's head start for the other moves stays (the Wrangler plan needs it, #681). From the misplay study 2 (4 no-plan spots, e.g. g12-vs-g13/game-8 --at 17: pass -0.23 vs invade -0.03).
 
+### `pathFarFirst`
+
+Default 1 · built · from #784
+
+Card rule 53: when a battle card can only go onto your own monster's path (card rule 21 has no empty zone off it to offer), don't play it into the zone right ahead of your monster while the zone after that is open: your monster's advance at the end of this turn crushes a card there (11.3) after one counter phase, while the farther zone counts for the same counter and lasts a turn longer. [revenge] cards are the exception.
+
 ### `placeByJob`
 
 Default 1 · built · from #673
