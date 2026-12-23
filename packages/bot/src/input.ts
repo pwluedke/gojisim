@@ -1,12 +1,12 @@
 import {
   type GameState,
-  getLegalActions,
   getPlayerView,
   type Action,
   type PlayerId,
   type PlayerSetup,
   type PlayerView,
 } from "@gojisim/engine";
+import { getLegalActions } from "./legal";
 import type { BotInput, BotSettings, Decklist, Knowledge } from "./types";
 
 /** mulberry32 seeded from a string or number: uniform in [0, 1). */

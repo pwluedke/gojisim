@@ -4,9 +4,9 @@ import {
   advanceToDecision,
   applyAction,
   type GameState,
-  getLegalActions,
   type PlayerId,
 } from "@gojisim/engine";
+import { getLegalActions } from "./legal";
 import { counterPlays, winsNow } from "./cardRules";
 import { isFestDeck } from "./festPlan";
 import { isMonsterXDeck } from "./mxPlan";

@@ -1,4 +1,5 @@
 import { type Action, advanceToDecision, applyAction } from "@gojisim/engine";
+import { noLandingPay } from "./baseline";
 import { determinize } from "./determinize";
 import { evaluate } from "./evaluate";
 import type { Bot } from "./types";
@@ -11,7 +12,9 @@ import type { Bot } from "./types";
  */
 export const greedyBot: Bot = {
   name: "greedy",
-  chooseAction: ({ view, legalActions, knowledge, rng, settings }) => {
+  chooseAction: ({ view, legalActions: all, knowledge, rng, settings }) => {
+    // #819 (Paul's order, `noLandingPay`): no invasion paid with Godzilla Landing.
+    const legalActions = noLandingPay(view, all, settings);
     if (legalActions.length === 1) return legalActions[0] as Action;
     const me = view.viewer;
     const samples = Math.max(1, Number(settings["samples"] ?? 1));
