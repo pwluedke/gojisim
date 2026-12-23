@@ -96,9 +96,9 @@ const RAGE_LOCK = "EBP03-004";
 /** #532: the most copies of a card a deck may hold, for a list that isn't known. */
 const MAX_COPIES = 4;
 /** #535: the rank I Godzilla (1954) whose counter-phase mill can add a rage. */
-const MILL_MONSTER = "EBP01-001";
+export const MILL_MONSTER = "EBP01-001";
 /** #535: the mill's odds of a monster card (its share of your deck) that make its rage count. */
-const MILL_ODDS = 0.5;
+export const MILL_ODDS = 0.5;
 /** #428: the rank I Godzilla (1954), whose counter-phase mill adds a rage on a monster card. */
 const RANK_ONE_MILL = "EBP01-001";
 /** #384: the zone its awakening needs. */

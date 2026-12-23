@@ -114,6 +114,8 @@ import targetFuel from "./targetFuel";
 import targetKey from "./targetKey";
 import wranglerBio from "./wranglerBio";
 import wranglerBioHard from "./wranglerBioHard";
+import wranglerCommitCounter from "./wranglerCommitCounter";
+import wranglerConserveRage from "./wranglerConserveRage";
 import wranglerCounteredAnyway from "./wranglerCounteredAnyway";
 import wranglerFetchDespair from "./wranglerFetchDespair";
 import wranglerFetchRage from "./wranglerFetchRage";
@@ -124,6 +126,7 @@ import wranglerKeepLanding from "./wranglerKeepLanding";
 import wranglerKeepRankOne from "./wranglerKeepRankOne";
 import wranglerMillChance from "./wranglerMillChance";
 import wranglerMirrorInvade from "./wranglerMirrorInvade";
+import wranglerNoZone7 from "./wranglerNoZone7";
 import wranglerOpeningDig from "./wranglerOpeningDig";
 import wranglerPlan from "./wranglerPlan";
 import wranglerPushLine from "./wranglerPushLine";
@@ -257,6 +260,8 @@ export const SWITCHES = [
   targetKey,
   wranglerBio,
   wranglerBioHard,
+  wranglerCommitCounter,
+  wranglerConserveRage,
   wranglerCounteredAnyway,
   wranglerFetchDespair,
   wranglerFetchRage,
@@ -267,6 +272,7 @@ export const SWITCHES = [
   wranglerKeepRankOne,
   wranglerMillChance,
   wranglerMirrorInvade,
+  wranglerNoZone7,
   wranglerOpeningDig,
   wranglerPlan,
   wranglerPushLine,

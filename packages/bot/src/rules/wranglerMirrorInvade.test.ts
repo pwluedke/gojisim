@@ -37,7 +37,8 @@ describe("#787 (R-111): in the Wrangler mirror the Wrangler invades only for a g
   it("on a turn that's countered anyway, invasions are removed and #457 doesn't free them; rage discards stay", () => {
     const { legal, look, invasions } = board();
     expect(invasions.length).toBeGreaterThan(0);
-    const v = look();
+    // #789's `wranglerConserveRage` decides the rage discards; this checks the invasions.
+    const v = look({ conserveRage: false });
     for (const a of invasions) {
       expect(v.pruned.has(a)).toBe(true);
       expect(v.rescued.has(a)).toBe(false);
