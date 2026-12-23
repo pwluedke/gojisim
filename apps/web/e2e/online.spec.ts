@@ -215,6 +215,35 @@ test("Play online, Casual: Undo asks the other player; Allow takes the action ba
   await expect(me.getByTestId("online-undo-asked")).toHaveCount(0);
 });
 
+test("Play online, Casual (#824): after passing the turn, the passer asks while it's the other player's move; the request names their draw, and Allow returns the turn", async ({
+  browser,
+}) => {
+  const { ann, bo } = await startOnline(browser, "casual");
+  const me = await decider(ann, bo);
+  const other = me === ann ? bo : ann;
+  // The hand settles after the draw before its cards light their places.
+  await me.waitForTimeout(500);
+  const turn = Number(await me.getByTestId("turn").textContent());
+  await me.getByTestId("pass").click();
+  await me.getByTestId("confirm-yes").click();
+  for (const page of [ann, bo])
+    await expect
+      .poll(async () => Number(await page.getByTestId("turn").textContent()))
+      .toBeGreaterThan(turn);
+
+  // It's the other player's move (they drew, 7.2.2); the passer still has Undo.
+  await expect(me.getByTestId("undo")).toBeEnabled();
+  await me.getByTestId("undo").click();
+  await expect(me.getByTestId("online-undo-asked")).toBeVisible();
+  await expect(other.getByTestId("online-undo-crosses")).toContainText(
+    "This takes back a draw",
+  );
+  await other.getByTestId("online-undo-allow").click();
+  for (const page of [ann, bo])
+    await expect(page.getByTestId("turn")).toHaveText(String(turn));
+  await expect(me.getByTestId("pass")).toBeVisible();
+});
+
 test("Play online, Tournament: no Undo", async ({ browser }) => {
   const { ann, bo } = await startOnline(browser, "tournament");
   // Casual shows Undo (greyed until there is something to take back); Tournament never does.

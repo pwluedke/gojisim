@@ -431,6 +431,50 @@ describe("head to head rooms (M9a)", () => {
       });
     }
 
+    it("the pass that ended a turn (7.3.2), after the other player's start-phase draw (7.2.2): asked back while it's their decision; a yes returns to the passer's turn", () => {
+      const room = newRoom("casual");
+      pickFirst(room, room.data.picker ?? "P1", 0);
+      let passer: SeatId | null = null;
+      for (let i = 0; i < 400 && !passer; i++) {
+        const seat = decider(room);
+        const s = state(room);
+        const pass = getLegalActions(s, seat).find((a) => a.type === "pass");
+        const move = s.turnPlayer === seat && pass ? pass : firstMove(room);
+        expect(act(room, seat, seq(room), move, i).ok).toBe(true);
+        const after = state(room);
+        if (
+          move.type === "pass" &&
+          after.turnPlayer !== s.turnPlayer &&
+          after.turn > s.turn
+        )
+          passer = seat;
+      }
+      if (!passer) throw new Error("no turn-ending pass");
+      const other = passer === "P1" ? "P2" : "P1";
+      const before = room.states[seq(room) - 1] as GameState;
+      const after = state(room);
+      expect(after.log.slice(before.log.length).map((e) => e.type)).toContain(
+        "draw",
+      );
+      // It's the other player's decision, and the passer may still ask.
+      expect(decider(room)).toBe(other);
+      expect(canAskUndo(room, passer)).toBe(true);
+      expect(askUndo(room, passer).ok).toBe(true);
+      expect(seatMessage(room, other, 0).undo.crosses).toContain("draw");
+      expect(answerUndo(room, other, true, 0).ok).toBe(true);
+      expect(state(room).turnPlayer).toBe(passer);
+      expect(state(room).turn).toBe(before.turn);
+      expect(decider(room)).toBe(passer);
+    });
+
+    it("once the other player has taken an action of their own, the passer can't ask", () => {
+      const room = roomAt(`${WEB}destroy-boosted.json`, 9);
+      const actions = room.data.record?.actions ?? [];
+      const last = actions[9]?.player as SeatId;
+      expect(actions[8]?.player).not.toBe(last);
+      expect(canAskUndo(room, actions[8]?.player as SeatId)).toBe(false);
+    });
+
     it("a Tournament game still has no undo at those boundaries", () => {
       for (const [, path, last] of CROSSED) {
         const room = roomAt(path, last, "tournament");
