@@ -14,6 +14,12 @@ Default 1 · built · from #328
 
 Card rule 26: when the [invading] ability of your top monster card is active (enough cards are under it, as with EBP03-029) and you can invade, don't play a monster card without an [invading] ability on top of it, unless that play wins the game now or gives you enough counter power to counter the opponent's monster this turn.
 
+### `blockAnyRank`
+
+Default 1 · built · from #801
+
+Card rule 7, the next best block: against a green opponent in zone 5 or beyond, card rule 11 asks for a rank 7 or higher zone 8 blocker (Godzilla vs. King Ghidorah EBP02-071 destroys a lower one). When none can be put there and the opponent's invasion next turn can win, a block of any rank is forced instead of none: it falls only to a Godzilla vs. King Ghidorah they may not have, while an open zone 8 loses to any invasion. Rule 7's forced block outranks card rule 17's zone 8 removal for a [revenge] card. From Mecha's study of the study deck's field-run losses (Dec 23).
+
 ### `blockerThreat`
 
 Default 1 · built · from #516
