@@ -6,7 +6,14 @@ import {
   discordClient,
   snowflakeAt,
 } from "../src/discordApi";
-import { messageLines, sections, slackMessages } from "../src/digest";
+import {
+  BOT_TAG,
+  EMBED_MAX,
+  embedText,
+  messageLines,
+  sections,
+  slackMessages,
+} from "../src/digest";
 import { markedChannels } from "../src/digestMain";
 import { runDigest } from "../src/digestRun";
 
@@ -284,6 +291,46 @@ describe("Discord digest (#140)", () => {
     });
     expect(messageLines(orphan)[0]).toBe("↳ replying to a message that's gone");
     expect(lines[1]).toContain("same here &lt;script&gt;");
+  });
+
+  it("#766 (R-102): a bot's post (GojiCard's card info, an embed with no text) is kept and marked (bot), its embed on one line, cut at 600 characters", () => {
+    const card = msg({
+      id: id(NOW - HOUR, 10),
+      author: { ...user("GojiCard", "2001"), bot: true },
+      embeds: [
+        {
+          title: "Godzilla Landing <b>",
+          description: "Advance the opponent's\nmonster card by 1 zone.",
+          fields: [{ name: "Type", value: "Strategy" }],
+          footer: { text: "EBP01-030" },
+        },
+      ],
+    });
+    const lines = messageLines(card);
+    expect(lines[0]).toBe(`*GojiCard* ${BOT_TAG} (Oct 31, 12:00 UTC): `);
+    expect(lines[1]).toBe(
+      "  ▸ Godzilla Landing &lt;b&gt; | Advance the opponent's monster card by 1 zone. | Type: Strategy | EBP01-030",
+    );
+    const joined = sections([
+      { channel: CHANNELS[5]!, messages: [card], threads: [] },
+    ])
+      .flat()
+      .join("\n");
+    expect(joined).toContain("GojiCard");
+    // A person's message isn't tagged; an empty embed alone isn't kept.
+    expect(messageLines(HELLO)[0]).not.toContain(BOT_TAG);
+    expect(
+      sections([
+        {
+          channel: CHANNELS[5]!,
+          messages: [{ ...card, embeds: [{}] }],
+          threads: [],
+        },
+      ]).flat(),
+    ).toEqual([]);
+    expect(embedText({ description: "y".repeat(700) })).toBe(
+      `${"y".repeat(EMBED_MAX)}…`,
+    );
   });
 
   it("the 24-hour window: `after` is the snowflake 24 h back, so yesterday's morning is left out; threads included; GET only", async () => {

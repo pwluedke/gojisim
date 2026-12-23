@@ -14,6 +14,14 @@ export interface ApiUser {
   bot?: boolean;
 }
 
+/** The parts of a Discord embed the digest reads (#766). */
+export interface ApiEmbed {
+  title?: string;
+  description?: string;
+  fields?: { name: string; value: string }[];
+  footer?: { text: string };
+}
+
 export interface ApiMessage {
   id: string;
   type: number;
@@ -25,6 +33,8 @@ export interface ApiMessage {
   message_reference?: { message_id?: string };
   /** For a reply (type 19): the parent, when Discord still has it. */
   referenced_message?: ApiMessage | null;
+  /** Rich embeds: how card bots such as GojiCard post, often with no text of their own (#766). */
+  embeds?: ApiEmbed[];
   /** Its reactions, by emoji (the users come from the reactions endpoint). */
   reactions?: { emoji: { name: string | null }; count: number }[];
 }
