@@ -10,6 +10,7 @@ import counterAlways from "./counterAlways";
 import counterEdgeMeasured from "./counterEdgeMeasured";
 import counterFirst from "./counterFirst";
 import counterInvadeFirst from "./counterInvadeFirst";
+import counterPlainFirst from "./counterPlainFirst";
 import coverToken from "./coverToken";
 import discardKeepsCounter from "./discardKeepsCounter";
 import enablersFirst from "./enablersFirst";
@@ -149,6 +150,7 @@ export const SWITCHES = [
   counterEdgeMeasured,
   counterFirst,
   counterInvadeFirst,
+  counterPlainFirst,
   coverToken,
   discardKeepsCounter,
   enablersFirst,

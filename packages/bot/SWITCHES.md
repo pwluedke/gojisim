@@ -68,6 +68,12 @@ Default 1 · built · from #528
 
 Card rules 7, 9 and 20 look for a short way to get enough counter power to counter the opponent's monster this turn. With this on, an invasion can be one of its steps, so the bot can see "invade first, then play the card into the zone the invasion opens" (a Godzilla, King of the Monsters onto the back rank, where its protection works) instead of only plays from the board as it is.
 
+### `counterPlainFirst`
+
+Default 1 · built · from #782
+
+Card rules 7, 9 and 20 look for a short way to get enough counter power to counter the opponent's monster this turn, and with `counterInvadeFirst` an invasion can be a step. With this on, a way made of plays alone is looked for first, and an invasion counts only when there's none. Before, the plays' look spent its budget on invasion branches while each invasion got a budget of its own, so an invasion that gained nothing (paid with a card worth keeping) could be the only way found, and rule 7 forced it (a tester's Monster X game, Dec 22).
+
 ### `coverToken`
 
 Default 1 · built · from #345
