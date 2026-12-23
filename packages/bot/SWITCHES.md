@@ -79,6 +79,11 @@ Card rules 7, 9 and 20 look for a short way to get enough counter power to count
 Default 1 · built · from #804
 
 Card rule 7 keeps its way to the counter through the turn's choices: while the bot's own choice is pending on its turn (an [invading] ability's order, an optional effect, a pick), only the answers after which this turn's counter can still be made stay, with the same look as rule 7's ways. Before, rule 7 looked at main-phase plays only, so an invasion it forced could be answered another way: in the study deck's field-run losses, a [revenge] effect's "yes" that the counter needed was answered "no" after an invasion paid with Operation Yahata. From Mecha's trace (Dec 23).
+### `counterProofCheck`
+
+Default 1 · built · from #803
+
+The bot's counter check honors counter-proof monsters (E13): a counter the engine blocks at 7.4.3 isn't scored as made. Monster X EBP04-031 and EBP04-032 can't be countered while their opponent has 1 or fewer battle cards in their zones; EBP04-014 (30,000 or less), EBP01-038 at awakening 6 (50,000 or less) and EBP01-066 (40,000 or less) are counter-proof up to that power. Without it, the bot read 0 counter power against a 0-threat Monster X as a counter and played toward ways the engine blocks (59 times in the study deck's 40 Monster X games). Applies to every deck. From Mecha's trace of the field-run losses (Dec 23).
 
 ### `coverToken`
 
