@@ -752,6 +752,12 @@ Default 1 · built · from #787
 
 In the Wrangler mirror only, the Wrangler doesn't invade unless the invasion wins the game now or is a way to this turn's counter: every invasion up gives the opponent a free window to play battle cards and bring their Godzilla King cards online first. Rage discards, plays and passing stay. In the mirror it also turns off `wranglerCounteredAnyway`'s freeing of invasions (#457); against other decks nothing changes. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
+### `wranglerNoIdlePush`
+
+Default 1 · built · from #796
+
+Godzilla Landing EBP01-030 is the Wrangler's engine for later counters, not a way to cycle the hand: a Landing push that card rule 42 finds idle (no counter made or in reach after it this turn) is removed, not just argued against. That includes mill chance's push one rage short of the counter. It stays against Monster X while `wranglerPushMonsterX` is on. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
 ### `wranglerOpeningDig`
 
 Default 1 · built · from #788

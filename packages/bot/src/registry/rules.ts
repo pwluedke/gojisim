@@ -10,6 +10,7 @@ import "../rules/invadeDisrupts";
 import "../rules/noStackFresh";
 import "../rules/takeAfterYes";
 import "../rules/wranglerCounteredAnyway";
+import "../rules/wranglerNoIdlePush";
 import "../rules/wranglerOpeningDig";
 import "../rules/wranglerMirrorInvade";
 import "../rules/wranglerGamLanding";

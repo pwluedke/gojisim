@@ -124,6 +124,7 @@ import wranglerKeepLanding from "./wranglerKeepLanding";
 import wranglerKeepRankOne from "./wranglerKeepRankOne";
 import wranglerMillChance from "./wranglerMillChance";
 import wranglerMirrorInvade from "./wranglerMirrorInvade";
+import wranglerNoIdlePush from "./wranglerNoIdlePush";
 import wranglerOpeningDig from "./wranglerOpeningDig";
 import wranglerPlan from "./wranglerPlan";
 import wranglerPushLine from "./wranglerPushLine";
@@ -267,6 +268,7 @@ export const SWITCHES = [
   wranglerKeepRankOne,
   wranglerMillChance,
   wranglerMirrorInvade,
+  wranglerNoIdlePush,
   wranglerOpeningDig,
   wranglerPlan,
   wranglerPushLine,
