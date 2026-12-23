@@ -1226,6 +1226,42 @@ describe(
       expect(off.has(into(4)!)).toBe(false);
     });
 
+    it("rule 54 (#790, `mirrorPushPath`): in the Wrangler mirror, a battle card isn't played three zones ahead of your monster (their Godzilla Landing pushes it there, 5.13.1, and crushes the card, 11.3) while an empty zone off that path is legal", () => {
+      const { state, p1 } = withGodzilla1995();
+      const p2 = state.players[1] as PlayerState;
+      // Your monster in zone 3: rule 21 keeps zones 4 and 5; a Landing push adds zone 6.
+      p1.monsterPosition = 3;
+      const gam = add(state, { ...real("EBP01-073"), rank: 1 }, "P1");
+      p1.hand = [gam];
+      for (let i = 0; i < 8; i++)
+        p1.discard.push(add(state, real("EBP01-002"), "P1"));
+      const into = (legal: readonly Action[], zone: number) =>
+        legal.find(
+          (a) =>
+            a.type === "playBattle" &&
+            a.cardInstanceId === gam.instanceId &&
+            a.zone === zone,
+        );
+      // Their monster a red Godzilla (1954) EBP01-001: the mirror.
+      p2.invadingMonsterZone = [add(state, real("EBP01-001"), "P2")];
+      const legal = getLegalActions(state, "P1");
+      expect(into(legal, 6)).toBeDefined();
+      const dead = cardRulesDead(state, legal, "P1");
+      expect(dead.has(into(legal, 6)!)).toBe(true);
+      expect(dead.has(into(legal, 7)!)).toBe(false);
+      // `mirrorPushPath: false`: zone 6 is open again.
+      const off = cardRulesDead(state, legal, "P1", undefined, {
+        mirrorPushPath: false,
+      });
+      expect(off.has(into(legal, 6)!)).toBe(false);
+      // Against Monster X EBP04-031 (not a red Godzilla), zone 6 stays open.
+      p2.invadingMonsterZone = [add(state, real("EBP04-031"), "P2")];
+      const legal2 = getLegalActions(state, "P1");
+      expect(cardRulesDead(state, legal2, "P1").has(into(legal2, 6)!)).toBe(
+        false,
+      );
+    });
+
     it("rule 35 (#501, Paul's Heat Ray on a Kumonga in zone 8): a Heat Ray whose target scores under its 5,000 price is below price; at the price it isn't; a zone 8 card counts +5,000 only once your monster can reach it", () => {
       const score = (at: ZoneNumber, target: string, zone: ZoneNumber) => {
         const { state, p1 } = withGodzilla1995();
