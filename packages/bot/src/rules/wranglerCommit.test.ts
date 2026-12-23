@@ -74,12 +74,15 @@ describe("#789 (R-113): with their monster in zone 8 uncountered, no invasion th
     expect(counters(state, "P1")).toBe(false);
     const invasions = legal.filter((a) => a.type === "invade");
     expect(invasions.length).toBeGreaterThan(0);
-    const v = verdict(state, legal, {});
+    // #787's mirror rule removes these invasions too; this checks the zone 7 rule alone.
+    const v = verdict(state, legal, { mirrorInvade: false });
     for (const a of invasions) expect(v.pruned.has(a)).toBe(true);
     // Switch off, or against Monster X EBP04-031 (no Landing): this rule leaves them.
     for (const w of [
-      verdict(state, legal, { noZone7: false }),
-      verdict(board("EBP04-031").state, board("EBP04-031").legal, {}),
+      verdict(state, legal, { noZone7: false, mirrorInvade: false }),
+      verdict(board("EBP04-031").state, board("EBP04-031").legal, {
+        mirrorInvade: false,
+      }),
     ])
       expect(
         [...w.pruned].filter((a) => a.type === "invade").length,
