@@ -35,7 +35,7 @@ export default defineRule({
       ),
     );
     if (!pushed) return;
-    let ways = counterPlays(state, actions, me, true);
+    let ways = counterPlays(state, actions, me, true, true);
     const millTop =
       state.cards[player.invadingMonsterZone.at(-1)?.cardId ?? -1]
         ?.deckCardNumber === MILL_MONSTER;
@@ -47,7 +47,7 @@ export default defineRule({
         const plus = JSON.parse(JSON.stringify(state)) as GameState;
         const mine = plus.players.find((p) => p.id === me);
         if (mine) mine.rage += 1;
-        ways = counterPlays(plus, actions, me, true);
+        ways = counterPlays(plus, actions, me, true, true);
       }
     }
     if (ways.size === 0) return;

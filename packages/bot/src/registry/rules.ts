@@ -12,6 +12,7 @@ import "../rules/takeAfterYes";
 import "../rules/wranglerCounteredAnyway";
 import "../rules/wranglerCommitCounter";
 import "../rules/wranglerNoZone7";
+import "../rules/wranglerConserveRage";
 import "../rules/wranglerGamLanding";
 import "../rules/wranglerPushMonsterX";
 import "../rules/wranglerResetDespair";

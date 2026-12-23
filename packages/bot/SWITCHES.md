@@ -698,6 +698,12 @@ Default 1 · built · from #789
 
 Commit or conserve: once the Wrangler has pushed with Godzilla Landing EBP01-030 this turn and the counter is still in reach this turn (directly, or with the rage the rank I Godzilla (1954)'s counter-phase mill adds), it doesn't pass, so it pays the rage the counter needs instead of leaving the push spent for nothing. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
+### `wranglerConserveRage`
+
+Default 1 · built · from #789
+
+Commit or conserve, for rage, in the Wrangler mirror only: with no counter made or in reach, rage is paid only when this turn's total buys a result (3 rage with a King on the board or in hand, 2 with Despair and a battle card of theirs to hit, or a threat over their counter power). In reach: every rage discard is freed, Godzilla (2004) too, and the bot doesn't pass until it's bought. Out of reach: rage discards are removed and the cards kept. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
 ### `wranglerCounteredAnyway`
 
 Default 1 · built · from #457
