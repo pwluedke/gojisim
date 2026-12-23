@@ -15,7 +15,6 @@ import {
   counterPowerOf,
   counterProofAgainst,
   type GameState,
-  getLegalActions,
   getThreat,
   handPlayRankOver,
   isBattle,
@@ -24,6 +23,7 @@ import {
   sameColumn,
   type ZoneNumber,
 } from "@gojisim/engine";
+import { getLegalActions } from "./legal";
 import { rulesNameOfId } from "./rulesName";
 
 /**

@@ -5,7 +5,8 @@ import {
   type PlayerView,
   type ZoneNumber,
 } from "@gojisim/engine";
-import type { Bot } from "./types";
+import { withoutLandingPayView } from "./legal";
+import type { Bot, BotSettings } from "./types";
 
 /** A uniform pick in [0, n) from a [0, 1) rng. */
 export const pickWith = (rng: () => number) => (n: number) =>
@@ -179,13 +180,35 @@ export function plausiblePick(
 /** Uniform over the legal actions: the stress test's `uniform` policy. */
 export const randomBot: Bot = {
   name: "random",
-  chooseAction: ({ legalActions, rng }) =>
-    legalActions[pickWith(rng)(legalActions.length)] as Action,
+  chooseAction: ({ view, legalActions: all, rng, settings, landingWins }) => {
+    const legalActions = noLandingPay(view, all, settings, landingWins);
+    return legalActions[pickWith(rng)(legalActions.length)] as Action;
+  },
 };
 
 /** The stress test's `weighted` policy. */
 export const weightedBot: Bot = {
   name: "weighted",
-  chooseAction: ({ view, legalActions, rng }) =>
-    weightedChoice(view, legalActions, pickWith(rng)),
+  chooseAction: ({ view, legalActions, rng, settings, landingWins }) =>
+    weightedChoice(
+      view,
+      noLandingPay(view, legalActions, settings, landingWins),
+      pickWith(rng),
+    ),
 };
+
+/**
+ * #819 (Paul's order, `noLandingPay`, on unless set to 0): the baseline bots don't pay an
+ * invasion with Godzilla Landing either; never an empty list.
+ */
+export function noLandingPay(
+  view: PlayerView,
+  legalActions: readonly Action[],
+  settings: BotSettings | undefined,
+  /** The guaranteed-win Landing invasions (`BotInput.landingWins`), the only ones kept. */
+  landingWins: readonly Action[] = [],
+): Action[] {
+  const on = Number(settings?.["noLandingPay"] ?? 1) > 0;
+  const kept = withoutLandingPayView(view, legalActions, on, landingWins);
+  return kept.length > 0 ? kept : [...legalActions];
+}

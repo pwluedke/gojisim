@@ -5,7 +5,6 @@ import {
   counterPowerOf,
   type GameState,
   getCounterPower,
-  getLegalActions,
   getThreat,
   isBattle,
   type PlayerId,
@@ -13,6 +12,7 @@ import {
   sameColumn,
   type ZoneNumber,
 } from "@gojisim/engine";
+import { getLegalActions } from "./legal";
 import { makesCounter } from "./cfPlan";
 import type { GroupOptions } from "./switches/settings";
 import {

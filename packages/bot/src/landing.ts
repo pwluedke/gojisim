@@ -4,9 +4,9 @@ import {
   applyAction,
   behind,
   type GameState,
-  getLegalActions,
   type ZoneNumber,
 } from "@gojisim/engine";
+import { getLegalActions } from "./legal";
 import { counterPlays } from "./cardRules";
 import { playOut } from "./mxPlan";
 import { counters } from "./rules";

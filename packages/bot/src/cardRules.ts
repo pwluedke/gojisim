@@ -9,7 +9,6 @@ import {
   type CardInstance,
   applyAction,
   type GameState,
-  getLegalActions,
   getRank,
   type PlayerId,
   sameColumn,
@@ -17,6 +16,7 @@ import {
   behind,
   hasFlag,
 } from "@gojisim/engine";
+import { getLegalActions } from "./legal";
 import {
   boostedZones,
   columnCard,

@@ -3,9 +3,9 @@ import {
   type Action,
   applyAction,
   type GameState,
-  getLegalActions,
   type PlayerId,
 } from "@gojisim/engine";
+import { getLegalActions } from "../legal";
 import { counters } from "../rules";
 import { defineRule } from "./defineRule";
 

@@ -6,12 +6,12 @@ import {
   applyAction,
   counterPowerOf,
   type GameState,
-  getLegalActions,
   isAdjacent,
   type PlayerId,
   sameColumn,
   type ZoneNumber,
 } from "@gojisim/engine";
+import { getLegalActions } from "./legal";
 import { counterPlays, winsNow } from "./cardRules";
 import type { GroupOptions } from "./switches/settings";
 import { counters } from "./rules";

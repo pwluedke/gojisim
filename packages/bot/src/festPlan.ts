@@ -4,9 +4,9 @@ import {
   counterPowerOf,
   getThreat,
   type GameState,
-  getLegalActions,
   type PlayerId,
 } from "@gojisim/engine";
+import { getLegalActions } from "./legal";
 import { canClearZone8, counterPlays, winsNow } from "./cardRules";
 import { counterWithin, playOut } from "./counterReach";
 import type { GroupOptions } from "./switches/settings";
