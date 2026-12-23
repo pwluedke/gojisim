@@ -218,6 +218,12 @@ Default 1 · built · from Set 5 play check, Dec 18 (Monarch)
 
 At the root, a strategy card's activations into different empty strategy zones are one move: only the lowest-numbered empty zone is kept. No ability or rule depends on which strategy zone a card is in, so the moves are the same, and counting them separately split the card's share of the search (Uranium Heat Beam EBP05-056: 286 + 142 visits against pass's 443 at 811 searches, though a deep search activates it at all three spots).
 
+### `mirrorPushPath`
+
+Default 1 · built · from #790
+
+Card rule 54: in the Wrangler mirror (their monster in play all red Godzilla), the opponent's Godzilla Landing advances your monster on their turn too, so the zone right after card rule 21's two (three zones ahead of your monster) gets crushed (11.3) before it does much. A battle card isn't played there while it can go into an empty zone off that longer path. [revenge] cards are the exception.
+
 ### `modeBest`
 
 Default 1 · built · from #386

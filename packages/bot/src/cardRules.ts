@@ -1,4 +1,4 @@
-import { getCardAbilities } from "@gojisim/cards";
+import { getCardAbilities, getCardTraits } from "@gojisim/cards";
 import { cardRuleRemovals } from "./registry/run";
 import { type GroupOptions, SWITCH_DEFAULTS } from "./switches/settings";
 import {
@@ -1404,6 +1404,68 @@ function ownPathPlays(
         player.zones[a.zone].length === 0,
     );
     if (safe) for (const a of plays) if (unsafe(a.zone)) dead.push(a);
+  }
+  return dead;
+}
+
+/** Card rule 54: the zones a Godzilla Landing push (5.13.1) adds to your monster's path. */
+const LANDING_PUSH = 1;
+
+/**
+ * Card rule 54 (#790, R-114, `mirrorPushPath`): in the Wrangler mirror the opponent's Godzilla
+ * Landing advances your monster on their turn too (5.13.1), so the zone right after rule 21's two
+ * (`at + 3`) is crushed (11.3) before it does much: a battle card isn't played there while it can
+ * go into an empty zone off that longer path. The mirror: their monster in play is all red
+ * Godzilla, as a Wrangler's is. [revenge] cards are left alone, as in rule 21. (A tester's
+ * Wrangler mirror, game 3e1f8ee5 turn 12: two Landings pushed the bot's monster from zone 6 to 8,
+ * crushing its zone 8 card.)
+ */
+function pushPathPlays(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+): Action[] {
+  const player = state.players.find((p) => p.id === me);
+  const opponent = state.players.find((p) => p.id !== me);
+  const top = player?.invadingMonsterZone.at(-1);
+  if (!player || !opponent || !top || state.pendingChoice) return [];
+  if (player.monsterPosition === null) return [];
+  const theirs = opponent.invadingMonsterZone;
+  const mirror =
+    theirs.length > 0 &&
+    theirs.every((c) => {
+      const card = state.cards[c.cardId];
+      return (
+        card !== undefined &&
+        card.colors.includes("Red") &&
+        getCardTraits(card).includes("Godzilla")
+      );
+    });
+  if (!mirror) return [];
+  const at = player.monsterPosition;
+  const pushed = at + OWN_PATH + LANDING_PUSH;
+  if (pushed > 8) return [];
+  const behindAt = behind(at);
+  const onPath = (zone: number) => zone > at && zone <= pushed;
+  const byCard = new Map<string, Extract<Action, { type: "playBattle" }>[]>();
+  for (const a of actions)
+    if (a.type === "playBattle")
+      byCard.set(a.cardInstanceId, [
+        ...(byCard.get(a.cardInstanceId) ?? []),
+        a,
+      ]);
+  const dead: Action[] = [];
+  for (const [id, plays] of byCard) {
+    const c = player.hand.find((h) => h.instanceId === id);
+    const number = c ? state.cards[c.cardId]?.deckCardNumber : undefined;
+    if (!number || hasRevenge(number)) continue;
+    const safe = plays.some(
+      (a) =>
+        !onPath(a.zone) &&
+        a.zone !== behindAt &&
+        player.zones[a.zone].length === 0,
+    );
+    if (safe) for (const a of plays) if (a.zone === pushed) dead.push(a);
   }
   return dead;
 }
@@ -2928,6 +2990,8 @@ export function cardRulesDead(
     add("card rule 21", ownPathPlays(state, actions, me));
   if (options.pathFarFirst !== false)
     add("card rule 53", nearPathPlays(state, actions, me));
+  if (options.mirrorPushPath !== false)
+    add("card rule 54", pushPathPlays(state, actions, me));
   if (options.keepLowRank !== false)
     add("card rule 28", lowRankDiscards(state, actions, me));
   if (options.keepStrategy !== false)

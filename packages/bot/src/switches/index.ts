@@ -35,6 +35,7 @@ import lastingTriggers from "./lastingTriggers";
 import learnedOrder from "./learnedOrder";
 import learnedPriors from "./learnedPriors";
 import mergeStrategyZones from "./mergeStrategyZones";
+import mirrorPushPath from "./mirrorPushPath";
 import modeBest from "./modeBest";
 import mxEvolutionMeasured from "./mxEvolutionMeasured";
 import mxFearReach from "./mxFearReach";
@@ -176,6 +177,7 @@ export const SWITCHES = [
   learnedOrder,
   learnedPriors,
   mergeStrategyZones,
+  mirrorPushPath,
   modeBest,
   mxEvolutionMeasured,
   mxFearReach,
