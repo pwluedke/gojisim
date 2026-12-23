@@ -15,12 +15,14 @@ import {
 } from "@gojisim/engine";
 import { afterEach, describe, expect, it } from "vitest";
 import { randomBot, weightedBot } from "./baseline";
-import { winsNow } from "./cardRules";
+import { cardRulesDead, winsNow } from "./cardRules";
 import { difficultySettings } from "./difficulty";
 import { greedyBot } from "./greedy";
 import { botInput, seededRng } from "./input";
 import { decide } from "./ismcts";
+import { add as addW, position, WRANGLER } from "./testkit/wrangler";
 import type { Decklist } from "./types";
+import { wranglerV2Verdict } from "./wranglerPlanV2";
 import {
   GODZILLA_LANDING,
   getLegalActions,
@@ -226,5 +228,30 @@ describe("#819 (Paul's order, `noLandingPay`): no invasion paid with Godzilla La
       legalActions: engineLegalActions(state, "P1"),
     }).action;
     expect(landingPays(state, p1, a)).toBe(false);
+  });
+  it("R-120 (Paul's game dc165dea, move 16): the Level 100 Wrangler at turn 6 with Landing and four other payments; the Landing invasion is out of every list the bot reads", () => {
+    // The bot's side as in the record (public Wrangler cards): monster EBP01-001 in zone 3 at 1
+    // rage, no battle cards on the board, their monster in zone 4; the opponent is a starter.
+    const { state, p1 } = position(
+      [GODZILLA_LANDING, "ESC01-004", "EBP02-018", "EBP01-009", "ESD01-006"],
+      3,
+      4,
+      6,
+    );
+    p1.invadingMonsterZone = [addW(state, real("EBP01-001"), "P1")];
+    p1.rage = 1;
+    const all = engineLegalActions(state, "P1");
+    const landing = all.filter((a) => landingPays(state, p1, a));
+    expect(landing).toHaveLength(1);
+    expect(winsNow(state, landing[0]!, "P1")).toBe(false);
+    const bot = getLegalActions(state, "P1");
+    expect(bot.some((a) => landingPays(state, p1, a))).toBe(false);
+    // The other four payments stay.
+    expect(bot.filter((a) => a.type === "invade")).toHaveLength(4);
+    // Neither the card rules nor the Wrangler plan can bring it back: they only read this list.
+    const dead = cardRulesDead(state, bot, "P1", WRANGLER);
+    const verdict = wranglerV2Verdict(state, bot, "P1", WRANGLER);
+    for (const a of [...verdict.rescued, ...bot.filter((x) => !dead.has(x))])
+      expect(landingPays(state, p1, a)).toBe(false);
   });
 });
