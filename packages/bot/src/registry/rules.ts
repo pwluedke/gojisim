@@ -12,5 +12,6 @@ import "../rules/takeAfterYes";
 import "../rules/wranglerCounteredAnyway";
 import "../rules/wranglerGamLanding";
 import "../rules/wranglerPushMonsterX";
+import "../rules/wranglerKeepLanding";
 import "../rules/wranglerResetDespair";
 import "../rules/yahataMath";
