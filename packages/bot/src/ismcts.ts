@@ -83,6 +83,7 @@ import {
   type RageOrStack,
   stackFirstRage,
   RULE_BONUS,
+  setCounterProofCheck,
 } from "./rules";
 import { counterWithin, playOut } from "./counterReach";
 import type { Bot, BotInput, BotSettings, Decklist } from "./types";
@@ -1538,6 +1539,8 @@ function decideUntraced(input: BotInput): Decision {
       search: null,
     };
   const settings = ismctsSettings(input.settings);
+  // #803: the counter-proof check follows this decision's switches.
+  setCounterProofCheck(cardRuleOptions(settings).counterProofCheck !== false);
   if (settings.blunder > 0 && rng() < settings.blunder) {
     // #189: with the play rules on, a blunder picks only among the moves the rules allow; with
     // the card-play rules (Medium), never a move they leave out.

@@ -13,6 +13,7 @@ import {
   behind,
   type CardInstance,
   counterPowerOf,
+  counterProofAgainst,
   type GameState,
   getLegalActions,
   getThreat,
@@ -384,10 +385,28 @@ export function statBoostZones(card: Card | undefined): ZoneNumber[] {
 // ---------------------------------------------------------------------------------------------
 // The board
 
-/** Whether `player`'s counter succeeds now (7.4.3: total counter power at least the threat). */
+/**
+ * #803 (`counterProofCheck`): whether `counters` honors counter-proof monsters (E13). Set from the
+ * card rule switches at the start of each decision (`decide`), so every caller follows it.
+ */
+let honorCounterProof = true;
+
+/** #803: turns the counter-proof check on or off for the decisions that follow. */
+export function setCounterProofCheck(on: boolean): void {
+  honorCounterProof = on;
+}
+
+/**
+ * Whether `player`'s counter succeeds now (7.4.3: total counter power at least the threat).
+ * #803: not against a counter-proof monster (E13: Monster X EBP04-031 while you have 1 or fewer
+ * battle cards in your zones; EBP01-038, EBP01-066 and EBP04-014 up to their counter power): the
+ * engine blocks that counter at 7.4.3, so it isn't one.
+ */
 export function counters(state: GameState, player: PlayerId): boolean {
   const [me, opponent] = players(state, player);
-  return counterPowerOf(state, me) >= getThreat(state, opponent.id);
+  const power = counterPowerOf(state, me);
+  if (power < getThreat(state, opponent.id)) return false;
+  return !(honorCounterProof && counterProofAgainst(state, opponent, power));
 }
 
 /**
