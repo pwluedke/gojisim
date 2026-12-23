@@ -10,7 +10,12 @@ import {
   type GameState,
   type PlayerId,
 } from "@gojisim/engine";
-import { getLegalActions, setLandingBan, withoutLandingPayView } from "./legal";
+import {
+  getLegalActions,
+  setLandingAllowed,
+  setLandingBan,
+  withoutLandingPayView,
+} from "./legal";
 import {
   type Alternative,
   type DecisionTrace,
@@ -1596,7 +1601,13 @@ export function decide(input: BotInput): Decision {
   // #819 (Paul's order, `noLandingPay`): no invasion paid with Godzilla Landing, whatever list
   // the caller passed; the lookaheads read the same filter (`legal.ts`).
   setLandingBan(Number(ismctsSettings(input.settings).noLandingPay) > 0);
-  const legalActions = withoutLandingPayView(input.view, input.legalActions);
+  setLandingAllowed(input.landingWins);
+  const legalActions = withoutLandingPayView(
+    input.view,
+    input.legalActions,
+    undefined,
+    input.landingWins,
+  );
   const filtered =
     legalActions.length > 0 && legalActions.length < input.legalActions.length
       ? { ...input, legalActions }

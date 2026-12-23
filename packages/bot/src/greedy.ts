@@ -12,9 +12,16 @@ import type { Bot } from "./types";
  */
 export const greedyBot: Bot = {
   name: "greedy",
-  chooseAction: ({ view, legalActions: all, knowledge, rng, settings }) => {
-    // #819 (Paul's order, `noLandingPay`): no invasion paid with Godzilla Landing.
-    const legalActions = noLandingPay(view, all, settings);
+  chooseAction: ({
+    view,
+    legalActions: all,
+    knowledge,
+    rng,
+    settings,
+    landingWins,
+  }) => {
+    // #819 (Paul's order, `noLandingPay`): no invasion paid with Godzilla Landing, but a sure win.
+    const legalActions = noLandingPay(view, all, settings, landingWins);
     if (legalActions.length === 1) return legalActions[0] as Action;
     const me = view.viewer;
     const samples = Math.max(1, Number(settings["samples"] ?? 1));

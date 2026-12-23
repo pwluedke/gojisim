@@ -24,6 +24,7 @@ import type { Decklist } from "./types";
 import {
   GODZILLA_LANDING,
   getLegalActions,
+  setLandingAllowed,
   setLandingBan,
   withoutLandingPay,
 } from "./legal";
@@ -102,7 +103,10 @@ const landingPays = (state: GameState, p1: PlayerState, a: Action) =>
     p1.hand.find((c) => c.instanceId === a.cardInstanceId)?.cardId ?? -1
   ]?.baseCardNumber === GODZILLA_LANDING;
 
-afterEach(() => setLandingBan(true));
+afterEach(() => {
+  setLandingBan(true);
+  setLandingAllowed([]);
+});
 
 describe("#819 (Paul's order, `noLandingPay`): no invasion paid with Godzilla Landing (8.6.1)", () => {
   it("the bot's move list drops the Landing-paid invasion; the engine still offers it; off brings it back", () => {
@@ -133,8 +137,26 @@ describe("#819 (Paul's order, `noLandingPay`): no invasion paid with Godzilla La
       landingPays(win.state, win.p1, a),
     )!;
     expect(winsNow(win.state, winning, "P1")).toBe(true);
-    expect(getLegalActions(win.state, "P1")).toContainEqual(winning);
+    // The guarantee comes from the real state, in `botInput`; the search's own list keeps it
+    // only for that decision.
+    const input = botInput(win.state, "P1", DECKS, seededRng("w"), {});
+    expect(input.landingWins).toEqual([winning]);
+    expect(input.legalActions).toContainEqual(winning);
+    expect(getLegalActions(win.state, "P1")).not.toContainEqual(winning);
     expect(pick(win.state)).toEqual(winning);
+    // Without the real-state guarantee (an input built from a view alone), it's filtered too.
+    const { landingWins: _sure, ...fromView } = botInput(
+      win.state,
+      "P1",
+      DECKS,
+      seededRng("v"),
+      { ...difficultySettings(100), iterations: 200 },
+    );
+    const viewOnly = decide({
+      ...fromView,
+      legalActions: engineLegalActions(win.state, "P1"),
+    }).action;
+    expect(landingPays(win.state, win.p1, viewOnly)).toBe(false);
     // Their battle card in zone 8 blocks the win: no invasion with Landing.
     const blocked = board([GODZILLA_LANDING], 8);
     const p2 = blocked.state.players[1] as PlayerState;
@@ -142,8 +164,16 @@ describe("#819 (Paul's order, `noLandingPay`): no invasion paid with Godzilla La
       (c) => blocked.state.cards[c.cardId]?.type === "Battle",
     );
     p2.zones[8] = [[p2.deck.splice(at, 1)[0]!]];
+    const blockedInput = botInput(
+      blocked.state,
+      "P1",
+      DECKS,
+      seededRng("b"),
+      {},
+    );
+    expect(blockedInput.landingWins).toEqual([]);
     expect(
-      getLegalActions(blocked.state, "P1").some((a) =>
+      blockedInput.legalActions.some((a) =>
         landingPays(blocked.state, blocked.p1, a),
       ),
     ).toBe(false);

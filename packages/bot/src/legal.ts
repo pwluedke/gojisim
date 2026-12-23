@@ -18,14 +18,25 @@ import {
  * search (root, tree, rollouts and every lookahead read through `getLegalActions` here), so no
  * rule can bring it back. With Landing the only payment, the bot doesn't invade.
  *
- * The one exception (Paul, 14:32): "if landing can be used to invade for the win, that should be
- * the exception": a Landing-paid invasion that wins the game now (5.13.1.1.2) stays.
+ * The one exception (Paul, 14:32 and 14:34): a Landing-paid invasion whose win is guaranteed.
+ * That's `winsNow` exactly (the game is over once the engine settles, no decision left for
+ * anyone), checked once on the real game state in `botInput`, never on a guess at hidden cards
+ * (`landingWinsNow`). Those exact actions are allowed for the decision (`setLandingAllowed`).
  *
  * `invadeFromDeck` (the deck's hidden top card pays, 8.6, E21) isn't a choice of card, so it stays.
  */
 export const GODZILLA_LANDING = "EBP01-030";
 
 let landingBan = true;
+/** The guaranteed-win Landing invasions allowed for the current decision, by action. */
+let allowed = new Set<string>();
+
+const keyOf = (a: Action) => JSON.stringify(a);
+
+/** Allows these guaranteed-win Landing invasions (from `botInput`) for the next decisions. */
+export function setLandingAllowed(actions: readonly Action[] = []): void {
+  allowed = new Set(actions.map(keyOf));
+}
 
 /** Turns the filter on or off for the bot's next decisions (`noLandingPay`; on by default). */
 export function setLandingBan(on: boolean): void {
@@ -48,7 +59,7 @@ export function paysWithLanding(
   return !!card && cards[card.cardId]?.baseCardNumber === GODZILLA_LANDING;
 }
 
-/** Whether `action` wins the game now, played out on the full state. */
+/** Whether `action` wins the game now, played out on the full state (no decision left). */
 function winsNow(state: GameState, action: Action): boolean {
   try {
     return (
@@ -61,37 +72,47 @@ function winsNow(state: GameState, action: Action): boolean {
 }
 
 /**
- * `actions` without the Landing-paid invasions (from the full state), when the filter is on; one
- * that wins the game now stays (Paul's exception).
+ * The Landing-paid invasions among `actions` whose win is guaranteed, on the real game state
+ * `state` (call it only with the real state, never a determinization).
  */
+export function landingWinsNow(
+  state: GameState,
+  actions: readonly Action[],
+): Action[] {
+  return actions.filter((a) => {
+    const hand = state.players.find((p) => p.id === a.player)?.hand ?? [];
+    return paysWithLanding(state.cards, hand, a) && winsNow(state, a);
+  });
+}
+
+/** `actions` without the Landing-paid invasions (but the allowed wins), when the filter is on. */
 export function withoutLandingPay(
   state: GameState,
   actions: readonly Action[],
   on = landingBan,
+  /** The allowed wins; the current decision's (`setLandingAllowed`) when not given. */
+  wins?: readonly Action[],
 ): Action[] {
   if (!on) return [...actions];
+  const ok = wins ? new Set(wins.map(keyOf)) : allowed;
   return actions.filter((a) => {
     const hand = state.players.find((p) => p.id === a.player)?.hand ?? [];
-    return !paysWithLanding(state.cards, hand, a) || winsNow(state, a);
+    return !paysWithLanding(state.cards, hand, a) || ok.has(keyOf(a));
   });
 }
 
-/**
- * As `withoutLandingPay`, from a player's own view (the root list and the baseline bots read only
- * that). The win exception reads the public win condition there: the invader's monster in zone 8
- * and no battle card in their zone 8 (5.13.1.1.2).
- */
+/** As `withoutLandingPay`, from a player's own view (the root list and the baseline bots). */
 export function withoutLandingPayView(
   view: PlayerView,
   actions: readonly Action[],
   on = landingBan,
+  wins: readonly Action[] = [],
 ): Action[] {
   if (!on) return [...actions];
+  const ok = new Set(wins.map(keyOf));
   return actions.filter((a) => {
-    const mine = view.players.find((p) => p.id === a.player);
-    const theirs = view.players.find((p) => p.id !== a.player);
-    if (!paysWithLanding(view.cards, mine?.hand.cards ?? [], a)) return true;
-    return mine?.monsterPosition === 8 && (theirs?.zones[8].count ?? 1) === 0;
+    const hand = view.players.find((p) => p.id === a.player)?.hand.cards ?? [];
+    return !paysWithLanding(view.cards, hand, a) || ok.has(keyOf(a));
   });
 }
 

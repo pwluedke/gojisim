@@ -180,8 +180,8 @@ export function plausiblePick(
 /** Uniform over the legal actions: the stress test's `uniform` policy. */
 export const randomBot: Bot = {
   name: "random",
-  chooseAction: ({ view, legalActions: all, rng, settings }) => {
-    const legalActions = noLandingPay(view, all, settings);
+  chooseAction: ({ view, legalActions: all, rng, settings, landingWins }) => {
+    const legalActions = noLandingPay(view, all, settings, landingWins);
     return legalActions[pickWith(rng)(legalActions.length)] as Action;
   },
 };
@@ -189,10 +189,10 @@ export const randomBot: Bot = {
 /** The stress test's `weighted` policy. */
 export const weightedBot: Bot = {
   name: "weighted",
-  chooseAction: ({ view, legalActions, rng, settings }) =>
+  chooseAction: ({ view, legalActions, rng, settings, landingWins }) =>
     weightedChoice(
       view,
-      noLandingPay(view, legalActions, settings),
+      noLandingPay(view, legalActions, settings, landingWins),
       pickWith(rng),
     ),
 };
@@ -205,8 +205,10 @@ export function noLandingPay(
   view: PlayerView,
   legalActions: readonly Action[],
   settings: BotSettings | undefined,
+  /** The guaranteed-win Landing invasions (`BotInput.landingWins`), the only ones kept. */
+  landingWins: readonly Action[] = [],
 ): Action[] {
   const on = Number(settings?.["noLandingPay"] ?? 1) > 0;
-  const kept = withoutLandingPayView(view, legalActions, on);
+  const kept = withoutLandingPayView(view, legalActions, on, landingWins);
   return kept.length > 0 ? kept : [...legalActions];
 }
