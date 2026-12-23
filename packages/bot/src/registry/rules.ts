@@ -13,5 +13,6 @@ import "../rules/wranglerCounteredAnyway";
 import "../rules/wranglerMirrorInvade";
 import "../rules/wranglerGamLanding";
 import "../rules/wranglerPushMonsterX";
+import "../rules/wranglerKeepLanding";
 import "../rules/wranglerResetDespair";
 import "../rules/yahataMath";
