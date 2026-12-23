@@ -35,6 +35,7 @@ import lastingTriggers from "./lastingTriggers";
 import learnedOrder from "./learnedOrder";
 import learnedPriors from "./learnedPriors";
 import mergeStrategyZones from "./mergeStrategyZones";
+import mirrorPushPath from "./mirrorPushPath";
 import modeBest from "./modeBest";
 import mxEvolutionMeasured from "./mxEvolutionMeasured";
 import mxFearReach from "./mxFearReach";
@@ -114,6 +115,8 @@ import targetFuel from "./targetFuel";
 import targetKey from "./targetKey";
 import wranglerBio from "./wranglerBio";
 import wranglerBioHard from "./wranglerBioHard";
+import wranglerCommitCounter from "./wranglerCommitCounter";
+import wranglerConserveRage from "./wranglerConserveRage";
 import wranglerCounteredAnyway from "./wranglerCounteredAnyway";
 import wranglerFetchDespair from "./wranglerFetchDespair";
 import wranglerFetchRage from "./wranglerFetchRage";
@@ -125,6 +128,7 @@ import wranglerKeepRankOne from "./wranglerKeepRankOne";
 import wranglerMillChance from "./wranglerMillChance";
 import wranglerMirrorInvade from "./wranglerMirrorInvade";
 import wranglerNoIdlePush from "./wranglerNoIdlePush";
+import wranglerNoZone7 from "./wranglerNoZone7";
 import wranglerOpeningDig from "./wranglerOpeningDig";
 import wranglerPlan from "./wranglerPlan";
 import wranglerPushLine from "./wranglerPushLine";
@@ -179,6 +183,7 @@ export const SWITCHES = [
   learnedOrder,
   learnedPriors,
   mergeStrategyZones,
+  mirrorPushPath,
   modeBest,
   mxEvolutionMeasured,
   mxFearReach,
@@ -258,6 +263,8 @@ export const SWITCHES = [
   targetKey,
   wranglerBio,
   wranglerBioHard,
+  wranglerCommitCounter,
+  wranglerConserveRage,
   wranglerCounteredAnyway,
   wranglerFetchDespair,
   wranglerFetchRage,
@@ -269,6 +276,7 @@ export const SWITCHES = [
   wranglerMillChance,
   wranglerMirrorInvade,
   wranglerNoIdlePush,
+  wranglerNoZone7,
   wranglerOpeningDig,
   wranglerPlan,
   wranglerPushLine,

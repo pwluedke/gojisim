@@ -218,6 +218,12 @@ Default 1 · built · from Set 5 play check, Dec 18 (Monarch)
 
 At the root, a strategy card's activations into different empty strategy zones are one move: only the lowest-numbered empty zone is kept. No ability or rule depends on which strategy zone a card is in, so the moves are the same, and counting them separately split the card's share of the search (Uranium Heat Beam EBP05-056: 286 + 142 visits against pass's 443 at 811 searches, though a deep search activates it at all three spots).
 
+### `mirrorPushPath`
+
+Default 1 · built · from #790
+
+Card rule 54: in the Wrangler mirror (their monster in play all red Godzilla), the opponent's Godzilla Landing advances your monster on their turn too, so the zone right after card rule 21's two (three zones ahead of your monster) gets crushed (11.3) before it does much. A battle card isn't played there while it can go into an empty zone off that longer path. [revenge] cards are the exception.
+
 ### `modeBest`
 
 Default 1 · built · from #386
@@ -692,6 +698,18 @@ Default 1 · built · from Nov 15
 
 Three of the Biollante rules (`wranglerBio`) become hard limits that neither the search nor a random mistake can override: no strategy card when Biollante's rank III EBP02-027 can reach zone 6 or beyond, unless your counter beats 40,000; no counter on Biollante Rose Form; and no push out of zone 5. This needs `wranglerBio`. Off by default: its check came out worse (40 wins of 160 vs 63 of 160, Nov 15).
 
+### `wranglerCommitCounter`
+
+Default 1 · built · from #789
+
+Commit or conserve: once the Wrangler has pushed with Godzilla Landing EBP01-030 this turn and the counter is still in reach this turn (directly, or with the rage the rank I Godzilla (1954)'s counter-phase mill adds), it doesn't pass, so it pays the rage the counter needs instead of leaving the push spent for nothing. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
+### `wranglerConserveRage`
+
+Default 1 · built · from #789
+
+Commit or conserve, for rage, in the Wrangler mirror only: with no counter made or in reach, rage is paid only when this turn's total buys a result (3 rage with a King on the board or in hand, 2 with Despair and a battle card of theirs to hit, or a threat over their counter power). In reach: every rage discard is freed, Godzilla (2004) too, and the bot doesn't pass until it's bought. Out of reach: rage discards are removed and the cards kept. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
 ### `wranglerCounteredAnyway`
 
 Default 1 · built · from #457
@@ -757,6 +775,11 @@ In the Wrangler mirror only, the Wrangler doesn't invade unless the invasion win
 Default 1 · built · from #796
 
 Godzilla Landing EBP01-030 is the Wrangler's engine for later counters, not a way to cycle the hand: a Landing push that card rule 42 finds idle (no counter made or in reach after it this turn) is removed, not just argued against. That includes mill chance's push one rage short of the counter. It stays against Monster X while `wranglerPushMonsterX` is on. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+### `wranglerNoZone7`
+
+Default 1 · built · from #789
+
+With the opponent's monster in zone 8 and not countered, against a deck with Godzilla Landing EBP01-030 (their known list, or live a red Godzilla monster in play), the Wrangler doesn't invade into zone 7: their Landing would push its monster on into zone 8, where it becomes their removal. An invasion that wins now still goes. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
 ### `wranglerOpeningDig`
 
