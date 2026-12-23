@@ -1030,7 +1030,7 @@ function spareRage(
  * Rule 7 (#305): the plays taken while the opponent's monster is in reach of your open zone 8: a
  * way to make the counter this turn (rule 9's), else a way to block.
  */
-function forcedPlays(
+export function forcedPlays(
   state: GameState,
   actions: readonly Action[],
   me: PlayerId,
@@ -1050,6 +1050,16 @@ function forcedPlays(
   // #528 (`counterInvadeFirst`): an invasion is a step toward the counter too, so "invade, then
   // the King into the zone it opens" is a way, not only plays from the board as it is.
   const invade = options.counterInvadeFirst !== false;
+  // #782 (R-107, `counterPlainFirst`): a way of plays alone comes first; an invasion is a step only
+  // when there's none. Looked for together, the plays' shared budget went to invasion branches
+  // while each invasion had its own, so a no-gain invasion could be the only way found.
+  const ways = (anyZone: boolean) => {
+    if (invade && options.counterPlainFirst !== false) {
+      const plain = counterPlays(state, actions, me, anyZone, false);
+      if (plain.size > 0) return plain;
+    }
+    return counterPlays(state, actions, me, anyZone, invade);
+  };
   // Rule 20: without a block to make, a way to the counter is taken all the same.
   // R-86 (#669, `kgCounterHold`): not against a deck whose rank IV clears the field, unless their
   // invasion next turn can win; there, counter power built early is theirs to time (Ian, Dec 15).
@@ -1059,10 +1069,10 @@ function forcedPlays(
         clearsField(state, me) &&
         !invasionWinsNextTurn(state, me))
       ? blocks
-      : counterPlays(state, actions, me, true, invade);
+      : ways(true);
   if (options.counterFirst === false) return blocks;
-  const ways = counterPlays(state, actions, me, false, invade);
-  return ways.size > 0 ? ways : blocks;
+  const counter = ways(false);
+  return counter.size > 0 ? counter : blocks;
 }
 
 /** Rule 36 (#533): the final counter's look: plays (invasions too) in a row, and its budget. */
