@@ -728,6 +728,12 @@ Default 1 · built · from #532
 
 The Wrangler plan's hold on Godzilla (2001) EBP03-004: while the opponent's Godzilla Against Mechagodzilla can still reset your rage (one on their board with nothing under it, or copies of their list not yet seen), Godzilla (2001), the monster whose rage it can't reset, is steered away from being discarded for rage; with no other rage discard left, ending the turn is allowed. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
+### `wranglerKeepLanding`
+
+Default 1 · built · from #786
+
+The Wrangler never pays an invasion with Godzilla Landing EBP01-030, against any deck, unless the invasion wins the game now. The Landing pushes the opponent's monster to zone 7, where the Godzilla King cards come online, so it's kept for that. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
 ### `wranglerKeepRankOne`
 
 Default 1 · built · from #428
