@@ -1128,6 +1128,25 @@ describe(
         if (a.type === "pass") expect(off.has(a)).toBe(true);
     });
 
+    it("rule 20, `kgCounterTake` (R-116 #798): `kgCounterHold` holds the counter only through turn 5; from turn 6 the way to it is taken again, passing left out (7.4.3)", () => {
+      const at = (turn: number, options = {}) => {
+        const { state } = counterNoBlock(3);
+        const opp = state.players[1] as PlayerState;
+        opp.monsterDeck.push(add(state, real("EBP03-029"), "P2"));
+        state.turn = turn;
+        const legal = getLegalActions(state, "P1");
+        const dead = cardRulesDead(state, legal, "P1", undefined, options);
+        return legal.filter((a) => a.type === "pass").map((a) => dead.has(a));
+      };
+      // Turn 5: still held, passing stays.
+      for (const d of at(5)) expect(d).toBe(false);
+      // Turn 8: taken, passing left out.
+      expect(at(8).length).toBeGreaterThan(0);
+      for (const d of at(8)) expect(d).toBe(true);
+      // `kgCounterTake: false` (the control): held on turn 8 too.
+      for (const d of at(8, { kgCounterTake: false })) expect(d).toBe(false);
+    });
+
     it("rule 20: with the counter made, a play after which it isn't made any more is left out (Baby Godzilla over your King)", () => {
       const { state, king } = counterNoBlock();
       const made = advanceToDecision(

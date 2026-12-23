@@ -182,6 +182,12 @@ Default 1 · built · from #669
 
 Card rule 20 holds back against a deck with Thousand-Year Dragon King Ghidorah EBP03-029: the bot isn't forced to build enough counter power to counter the opponent's monster unless their invasion next turn could win the game. Counter power on the board early lets them choose when they are countered up a rank, and their rank IV clears the field. The search still may build it. From a tester's Bad Bot! report (Level 100 Ghidorat, Desghidorah to zone 1 on turn 4).
 
+### `kgCounterTake`
+
+Default 1 · built · from #798
+
+Limits `kgCounterHold` to the early game: through turn 5 the bot still isn't forced to make the counter against a deck with Thousand-Year Dragon King Ghidorah EBP03-029, but from turn 6 on card rule 20 takes a way to the counter again, so it doesn't pass when a battle card in hand makes it. From a tester's Bad Bot! report (Level 100 ESD05 King Ghidorah Green, turn 8, a Dorat that made the counter).
+
 ### `landingIntoCounter`
 
 Default 1 · built · from #364

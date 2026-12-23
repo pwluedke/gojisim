@@ -29,6 +29,7 @@ import keepLowRank from "./keepLowRank";
 import keepPayoff from "./keepPayoff";
 import keepStrategy from "./keepStrategy";
 import kgCounterHold from "./kgCounterHold";
+import kgCounterTake from "./kgCounterTake";
 import landingIntoCounter from "./landingIntoCounter";
 import landingZone8 from "./landingZone8";
 import lastingTriggers from "./lastingTriggers";
@@ -176,6 +177,7 @@ export const SWITCHES = [
   keepPayoff,
   keepStrategy,
   kgCounterHold,
+  kgCounterTake,
   landingIntoCounter,
   landingZone8,
   lastingTriggers,
