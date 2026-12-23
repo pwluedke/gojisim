@@ -173,7 +173,8 @@ describe("the Wrangler plan v2", () => {
       "P1",
       WRANGLER,
       undefined,
-      { v23: false },
+      // #788's opening dig frees every rage discard on turn 1; this checks v2.2's own hold.
+      { v23: false, openingDig: false },
     );
     // v2.3: every monster card but Godzilla (2004) is pitched, Godzilla (1954) EBP01-004 too.
     const v23 = wranglerV2Verdict(state, legal, "P1", WRANGLER);

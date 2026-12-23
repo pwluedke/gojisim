@@ -740,6 +740,12 @@ Default 1 · built · from #535
 
 The Wrangler plan's mill chance: with the rank I Godzilla (1954) EBP01-001 on top of your monster, its counter-phase mill adds a rage when it sends a monster card. When at least half your deck is monster cards, and you can't get enough counter power to counter the opponent's monster this turn but could with one more rage, the plays that start that way are favored. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
+### `wranglerOpeningDig`
+
+Default 1 · built · from #788
+
+On the Wrangler's first turn (turn 1 or 2), with no battle card it can play, every monster card in hand goes to rage, Godzilla (2004) included: rage discards are freed from play rule 2, card rule 14 and plan v2.3's keep of Godzilla (2004), and the bot doesn't pass while a monster card can still be raged. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
 ### `wranglerPlan`
 
 Default 2 · kept · from #276, #311
