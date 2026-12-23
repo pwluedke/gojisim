@@ -2,10 +2,14 @@ import { readFileSync } from "node:fs";
 import type { DatabaseSync } from "node:sqlite";
 import {
   type Action,
+  canUndo,
   type GameRecord,
   type GameState,
   getLegalActions,
   replayAll,
+  type SeatId,
+  type UndoBoundary,
+  undoBoundary,
 } from "@gojisim/engine";
 import { describe, expect, it } from "vitest";
 import { resolveDeck } from "./decks.js";
@@ -117,6 +121,61 @@ function playUntilUndoable(room: Room, seat: "P1" | "P2"): void {
   }
   throw new Error("never undoable");
 }
+
+/** A room at a public fixture's game, up to and including action `last`. */
+function roomAt(
+  path: string,
+  last: number,
+  mode: "casual" | "tournament" = "casual",
+): Room {
+  const file = JSON.parse(
+    readFileSync(new URL(path, import.meta.url), "utf8"),
+  ) as GameRecord | { record: GameRecord };
+  const full = "record" in file ? file.record : file;
+  const record: GameRecord = {
+    ...full,
+    actions: full.actions.slice(0, last + 1),
+    mode,
+  };
+  return roomFromData(
+    {
+      version: 1,
+      gameId: GAME_ID,
+      createdAt: 0,
+      mode,
+      seed: Number(record.seed),
+      seats: { P1: alice, P2: bob },
+      picker: "P1",
+      record,
+      batches: [],
+      undoAsk: null,
+      endedAt: null,
+    },
+    0,
+  );
+}
+
+const WEB = "../../../web/e2e/fixtures/";
+const POSITIONS = "../../../../tools/bots/positions/";
+
+/** #824: each knowledge boundary, at an action of the player's own in a public fixture game. */
+const CROSSED: [UndoBoundary, string, number, string][] = [
+  [
+    "draw",
+    `${WEB}destroy-boosted.json`,
+    8,
+    "7.2.2 and 5.4.1, the next turn's draw",
+  ],
+  ["search", `${WEB}destroy-boosted.json`, 22, "5.8.1, a search"],
+  ["reveal", `${WEB}destroy-boosted.json`, 2, "5.10.1, a reveal"],
+  ["shuffle", `${WEB}undo-discard.json`, 40, "5.3.1, a shuffle"],
+  [
+    "random",
+    `${POSITIONS}destoroyah-bonus-counter-made.json`,
+    24,
+    "a random result",
+  ],
+];
 
 describe("head to head rooms (M9a)", () => {
   it("waits for the second player, then the picker makes the First / Second pick (6.3.1.4)", () => {
@@ -332,6 +391,74 @@ describe("head to head rooms (M9a)", () => {
     expect(answerUndo(room, "P2", true, 0).ok).toBe(true);
     expect(seq(room)).toBe(before);
     expect(room.data.batches).toEqual([]);
+  });
+
+  describe("#824 (Paul, Dec 23): online Casual undo crosses what a draw, search, reveal or random result showed", () => {
+    for (const [boundary, path, last, rule] of CROSSED) {
+      it(`${boundary} (${rule}): the request says so; a no keeps the move, a yes takes it back, and the same action gives the same result again`, () => {
+        const room = roomAt(path, last);
+        const asker = room.data.record?.actions[last]?.player as SeatId;
+        const other = asker === "P1" ? "P2" : "P1";
+        const after = state(room);
+        // The engine's own check (and so `/play`) still stops there.
+        expect(
+          undoBoundary(
+            room.states[last] as GameState,
+            after,
+            room.data.record?.actions[last] as Action,
+            asker,
+          ),
+        ).toBe(boundary);
+        expect(
+          canUndo(room.data.record as GameRecord, room.states, asker),
+        ).toBe(false);
+        expect(canAskUndo(room, asker)).toBe(true);
+        expect(canAskUndo(room, other)).toBe(false);
+        expect(askUndo(room, asker).ok).toBe(true);
+        for (const seat of ["P1", "P2"] as const)
+          expect(seatMessage(room, seat, 0).undo.crosses).toEqual([boundary]);
+        expect(answerUndo(room, other, false, 0).ok).toBe(true);
+        expect(seq(room)).toBe(last + 1);
+        expect(seatMessage(room, other, 0).undo.crosses).toEqual([]);
+        expect(askUndo(room, asker).ok).toBe(true);
+        expect(answerUndo(room, other, true, 0).ok).toBe(true);
+        expect(seq(room)).toBe(last);
+        expect(room.data.record?.undoCount).toEqual({ [asker]: 1 });
+        // The record replays from its seed: the same action makes the same state.
+        const action = room.data.record?.undos?.at(-1)?.action as Action;
+        expect(act(room, asker, last, action, 0).ok).toBe(true);
+        expect(state(room)).toEqual(after);
+      });
+    }
+
+    it("a Tournament game still has no undo at those boundaries", () => {
+      for (const [, path, last] of CROSSED) {
+        const room = roomAt(path, last, "tournament");
+        const asker = room.data.record?.actions[last]?.player as SeatId;
+        expect(canAskUndo(room, asker)).toBe(false);
+        expect(askUndo(room, asker)).toEqual({ ok: false, error: "no-undo" });
+      }
+    });
+
+    it("the end of the game (decision 247, 1.2.3) still can't be undone", () => {
+      const room = newRoom("casual");
+      pickFirst(room, room.data.picker ?? "P1", 0);
+      for (let i = 0; i < 4000 && phaseOf(room) === "playing"; i++)
+        act(room, decider(room), seq(room), firstMove(room), i);
+      expect(phaseOf(room)).toBe("over");
+      const last = room.data.record?.actions.at(-1) as Action;
+      expect(canAskUndo(room, last.player as SeatId)).toBe(false);
+      expect(askUndo(room, last.player as SeatId)).toEqual({
+        ok: false,
+        error: "no-undo",
+      });
+    });
+
+    it("only the asker's own last action: the other player can't ask to take it back", () => {
+      const room = roomAt(`${WEB}destroy-boosted.json`, 8);
+      const actor = room.data.record?.actions[8]?.player as SeatId;
+      expect(canAskUndo(room, actor === "P1" ? "P2" : "P1")).toBe(false);
+    });
   });
 
   it("a multi-card pick must start with a pick the engine offers", () => {

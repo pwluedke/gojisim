@@ -203,6 +203,8 @@ test("Play online, Casual: Undo asks the other player; Allow takes the action ba
   await expect(other.getByTestId("online-undo-request")).toContainText(
     "asks to undo their last action",
   );
+  // #824: gaining rage shows nothing new, so the request names no draw, search or reveal.
+  await expect(other.getByTestId("online-undo-crosses")).toHaveCount(0);
   await other.getByTestId("online-undo-decline").click();
   await expect(other.getByTestId("online-undo-request")).toHaveCount(0);
   await expect(rage).toHaveText(String(before + 1));

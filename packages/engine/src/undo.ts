@@ -21,6 +21,19 @@ export type UndoBoundary =
   | "random"
   | "gameOver";
 
+/**
+ * The boundaries that only make new information known (#824, Paul, Dec 23): online Casual undo
+ * may cross them on the other player's yes, and both players keep what they saw. An action by the
+ * opponent and the end of the game stay boundaries everywhere.
+ */
+export const KNOWLEDGE_BOUNDARIES: ReadonlySet<UndoBoundary> = new Set([
+  "draw",
+  "search",
+  "reveal",
+  "shuffle",
+  "random",
+]);
+
 /** Log entries that make new information known, by the boundary they are. */
 const BOUNDARY_LOGS: Record<string, UndoBoundary> = {
   draw: "draw",

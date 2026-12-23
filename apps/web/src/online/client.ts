@@ -1,4 +1,9 @@
-import type { Action, BoardModel, GameRecord } from "@gojisim/engine";
+import type {
+  Action,
+  BoardModel,
+  GameRecord,
+  UndoBoundary,
+} from "@gojisim/engine";
 import { io, type Socket } from "socket.io-client";
 import { socketAuth } from "./activitySession";
 
@@ -31,7 +36,8 @@ export interface SeatMessage {
   seq: number;
   model: BoardModel | null;
   legal: Action[];
-  undo: { asked: Seat | null; canAsk: boolean };
+  /** #824: `crosses`, the draws, searches, reveals or random results an open request takes back. */
+  undo: { asked: Seat | null; canAsk: boolean; crosses: UndoBoundary[] };
   canClaim: boolean;
   canPick: boolean;
   claimAfterMs: number;
