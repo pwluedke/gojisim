@@ -63,7 +63,8 @@ describe("the Wrangler plan v2", () => {
         "P1",
         WRANGLER,
         undefined,
-        { v23: v23 },
+        // #796's `wranglerNoIdlePush` follows card rule 42 (only the counter); this checks v2.1-v2.3.
+        { v23: v23, noIdlePush: false },
       );
       return found.map((a) => against.has(a));
     };
@@ -90,7 +91,7 @@ describe("the Wrangler plan v2", () => {
       "P1",
       WRANGLER,
       undefined,
-      { v21: false },
+      { v21: false, noIdlePush: false },
     );
     for (const a of legalT)
       if (
