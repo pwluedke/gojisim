@@ -26,6 +26,7 @@ export {
   type CardChange,
   cardChanges,
   counterPowerOf,
+  counterProofAgainst,
   getCounterPower,
   getRank,
   getThreat,
