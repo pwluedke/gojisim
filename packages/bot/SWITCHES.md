@@ -74,6 +74,12 @@ Default 1 · built · from #782
 
 Card rules 7, 9 and 20 look for a short way to get enough counter power to counter the opponent's monster this turn, and with `counterInvadeFirst` an invasion can be a step. With this on, a way made of plays alone is looked for first, and an invasion counts only when there's none. Before, the plays' look spent its budget on invasion branches while each invasion got a budget of its own, so an invasion that gained nothing (paid with a card worth keeping) could be the only way found, and rule 7 forced it (a tester's Monster X game, Dec 22).
 
+### `counterProofCheck`
+
+Default 1 · built · from #803
+
+The bot's counter check honors counter-proof monsters (E13): a counter the engine blocks at 7.4.3 isn't scored as made. Monster X EBP04-031 and EBP04-032 can't be countered while their opponent has 1 or fewer battle cards in their zones; EBP04-014 (30,000 or less), EBP01-038 at awakening 6 (50,000 or less) and EBP01-066 (40,000 or less) are counter-proof up to that power. Without it, the bot read 0 counter power against a 0-threat Monster X as a counter and played toward ways the engine blocks (59 times in the study deck's 40 Monster X games). Applies to every deck. From Mecha's trace of the field-run losses (Dec 23).
+
 ### `coverToken`
 
 Default 1 · built · from #345
