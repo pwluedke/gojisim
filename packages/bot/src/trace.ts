@@ -143,6 +143,7 @@ const RULE_SWITCH: Record<string, string> = {
   "SpaceG plan 4": "spacegZone",
   "No-plan play 1": "noPlanUse",
   "No-plan play 2": "noPlanInvade",
+  "No-plan play 2 (hold)": "noPlanInvadeHold",
   "Wrangler plan v2.1": "wranglerV21",
   "Wrangler plan v2.2": "wranglerV22",
   "Wrangler plan v2.3": "wranglerV23",

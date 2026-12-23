@@ -1110,6 +1110,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
       (settings.noPlanUse > 0 || settings.noPlanInvade > 0)
     ) {
       const first = state;
+      const pruned = new Set<Action>();
       const against = withTrace(captureAgainst(first), () =>
         noPlanVerdict(
           first,
@@ -1121,9 +1122,20 @@ export function search(input: BotInput, settings: IsmctsSettings) {
             invade: settings.noPlanInvade > 0,
             festPlan: settings.festPlan > 0,
             spacegPlan: settings.spacegPlan > 0,
+            ...(settings.noPlanInvadeHold > 0 ? { pruned } : {}),
           },
         ),
       );
+      // #814: the held invasions join the root's dead keys (pass comes back if they'd leave none).
+      if (pruned.size > 0) {
+        const revived = withPrunes(input.legalActions, pruned, dead, (a) =>
+          actionKey(first, a),
+        );
+        if (revived)
+          avoid = new Set(
+            [...avoid].filter((i) => input.legalActions[i] !== revived),
+          );
+      }
       if (against.size > 0)
         for (const a of input.legalActions)
           if (a.type !== "concede" && !against.has(a))
