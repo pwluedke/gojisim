@@ -1408,6 +1408,57 @@ function ownPathPlays(
   return dead;
 }
 
+/**
+ * Card rule 53 (#784, R-108, `pathFarFirst`): when rule 21 leaves a battle card on your monster's
+ * path (no empty zone off it), not the very next zone: the advance at this turn's end crushes a
+ * card there (11.3) after one counter phase, while the zone after it lasts a turn longer and counts
+ * for the same counter. Only while the same card can go into that farther path zone, empty. Cards
+ * with [revenge] are left alone, as in rule 21. (A tester's Monster X game, Dec 22: Hedorah (2004)
+ * into zone 6 with the monster in zone 5, crushed at once.)
+ */
+function nearPathPlays(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+): Action[] {
+  const player = state.players.find((p) => p.id === me);
+  const top = player?.invadingMonsterZone.at(-1);
+  if (!player || !top || state.pendingChoice || player.monsterPosition === null)
+    return [];
+  if (hasFlag(state, top, "cannotAdvance")) return [];
+  const at = player.monsterPosition;
+  const next = at + 1;
+  if (next > 8) return [];
+  const dead: Action[] = [];
+  const byCard = new Map<string, Extract<Action, { type: "playBattle" }>[]>();
+  for (const a of actions)
+    if (a.type === "playBattle")
+      byCard.set(a.cardInstanceId, [
+        ...(byCard.get(a.cardInstanceId) ?? []),
+        a,
+      ]);
+  for (const [id, plays] of byCard) {
+    const c = player.hand.find((h) => h.instanceId === id);
+    const number = c ? state.cards[c.cardId]?.deckCardNumber : undefined;
+    if (!number || hasRevenge(number)) continue;
+    // Rule 21's case: no empty zone off the path (and not the zone behind) for this card.
+    const offPath = plays.some(
+      (a) =>
+        (a.zone < at || a.zone > at + OWN_PATH) &&
+        player.zones[a.zone].length === 0,
+    );
+    if (offPath) continue;
+    const farther = plays.some(
+      (a) =>
+        a.zone > next &&
+        a.zone <= at + OWN_PATH &&
+        player.zones[a.zone].length === 0,
+    );
+    if (farther) for (const a of plays) if (a.zone === next) dead.push(a);
+  }
+  return dead;
+}
+
 /** Rule 35 (#501): each removal card's price in counter power (the Heat Ray family first). */
 export const REMOVAL_PRICE: Readonly<Record<string, number>> = {
   "ESD01-016": 5000,
@@ -2875,6 +2926,8 @@ export function cardRulesDead(
     );
   if (options.ownPath !== false)
     add("card rule 21", ownPathPlays(state, actions, me));
+  if (options.pathFarFirst !== false)
+    add("card rule 53", nearPathPlays(state, actions, me));
   if (options.keepLowRank !== false)
     add("card rule 28", lowRankDiscards(state, actions, me));
   if (options.keepStrategy !== false)
