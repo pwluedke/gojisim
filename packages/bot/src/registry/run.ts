@@ -50,6 +50,7 @@ export function runPlanRules<
       against: verdict.against,
       rescued: verdict.rescued,
       pruned,
+      options,
     });
   const { actions } = ctx;
   if (actions.every((a) => a.type === "concede" || verdict.against.has(a)))

@@ -173,7 +173,8 @@ describe("the Wrangler plan v2", () => {
       "P1",
       WRANGLER,
       undefined,
-      { v23: false },
+      // #788's opening dig frees every rage discard on turn 1; this checks v2.2's own hold.
+      { v23: false, openingDig: false },
     );
     // v2.3: every monster card but Godzilla (2004) is pitched, Godzilla (1954) EBP01-004 too.
     const v23 = wranglerV2Verdict(state, legal, "P1", WRANGLER);
@@ -535,9 +536,14 @@ describe("the Wrangler plan v2", () => {
       });
       const of = (t: Action["type"]) => legal.filter((a) => a.type === t);
       return {
-        // Paid with a card the counter doesn't need.
+        // Paid with a card the counter doesn't need (not Godzilla Landing, which #786's
+        // `wranglerKeepLanding` keeps out of payment while another card can pay).
         invade: of("invade")
-          .filter((a) => ofCard(state, p1, a) !== "ESC01-004")
+          .filter(
+            (a) =>
+              ofCard(state, p1, a) !== "ESC01-004" &&
+              ofCard(state, p1, a) !== LANDING,
+          )
           .map((a) => v.against.has(a)),
         // Paid with the Godzilla (2023) ESC01-004 the counter needs.
         payCounterCard: of("invade")

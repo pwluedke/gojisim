@@ -740,6 +740,12 @@ Default 1 · built · from #532
 
 The Wrangler plan's hold on Godzilla (2001) EBP03-004: while the opponent's Godzilla Against Mechagodzilla can still reset your rage (one on their board with nothing under it, or copies of their list not yet seen), Godzilla (2001), the monster whose rage it can't reset, is steered away from being discarded for rage; with no other rage discard left, ending the turn is allowed. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
+### `wranglerKeepLanding`
+
+Default 1 · built · from #786
+
+The Wrangler never pays an invasion with Godzilla Landing EBP01-030, against any deck, unless the invasion wins the game now. The Landing pushes the opponent's monster to zone 7, where the Godzilla King cards come online, so it's kept for that. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
 ### `wranglerKeepRankOne`
 
 Default 1 · built · from #428
@@ -757,6 +763,17 @@ The Wrangler plan's mill chance: with the rank I Godzilla (1954) EBP01-001 on to
 Default 1 · built · from #789
 
 With the opponent's monster in zone 8 and not countered, against a deck with Godzilla Landing EBP01-030 (their known list, or live a red Godzilla monster in play), the Wrangler doesn't invade into zone 7: their Landing would push its monster on into zone 8, where it becomes their removal. An invasion that wins now still goes. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+### `wranglerMirrorInvade`
+
+Default 1 · built · from #787
+
+In the Wrangler mirror only, the Wrangler doesn't invade unless the invasion wins the game now or is a way to this turn's counter: every invasion up gives the opponent a free window to play battle cards and bring their Godzilla King cards online first. Rage discards, plays and passing stay. In the mirror it also turns off `wranglerCounteredAnyway`'s freeing of invasions (#457); against other decks nothing changes. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
+### `wranglerOpeningDig`
+
+Default 1 · built · from #788
+
+On the Wrangler's first turn (turn 1 or 2), with no battle card it can play, every monster card in hand goes to rage, Godzilla (2004) included: rage discards are freed from play rule 2, card rule 14 and plan v2.3's keep of Godzilla (2004), and the bot doesn't pass while a monster card can still be raged. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
 ### `wranglerPlan`
 
