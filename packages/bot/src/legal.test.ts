@@ -30,8 +30,8 @@ import {
 
 /**
  * #819, Paul's order (Dec 23): the bot never pays an invasion with Godzilla Landing EBP01-030
- * (8.6.1). Made-up boards: a starter game with P1's monster in zone 8, where invading their empty
- * zone 8 wins (5.13.1.1.2).
+ * (8.6.1), except to win the game now (Paul, 14:32). Made-up boards: a starter game with P1's
+ * monster in zone 7 (no win) or 8, where invading their empty zone 8 wins (5.13.1.1.2).
  */
 function official(file: string): Omit<PlayerSetup, "id"> {
   const url = new URL(`../../cards/data/decks/${file}`, import.meta.url);
@@ -106,12 +106,12 @@ afterEach(() => setLandingBan(true));
 
 describe("#819 (Paul's order, `noLandingPay`): no invasion paid with Godzilla Landing (8.6.1)", () => {
   it("the bot's move list drops the Landing-paid invasion; the engine still offers it; off brings it back", () => {
-    const { state, p1 } = board([GODZILLA_LANDING, "ESD01-008"]);
+    // Zone 7: the invasion doesn't win.
+    const { state, p1 } = board([GODZILLA_LANDING, "ESD01-008"], 7);
     const all = engineLegalActions(state, "P1");
     const landing = all.filter((a) => landingPays(state, p1, a));
     expect(landing.length).toBe(1);
-    // The premise: that invasion wins the game now.
-    expect(winsNow(state, landing[0]!, "P1")).toBe(true);
+    expect(winsNow(state, landing[0]!, "P1")).toBe(false);
     const bot = getLegalActions(state, "P1");
     expect(bot.some((a) => landingPays(state, p1, a))).toBe(false);
     expect(bot.some((a) => a.type === "invade")).toBe(true);
@@ -120,26 +120,59 @@ describe("#819 (Paul's order, `noLandingPay`): no invasion paid with Godzilla La
     expect(getLegalActions(state, "P1")).toHaveLength(all.length);
   });
 
+  it("Paul's exception (14:32): a Landing-paid invasion that wins the game now stays; the same board without the win doesn't", () => {
+    const pick = (s: GameState) =>
+      decide(
+        botInput(s, "P1", DECKS, seededRng("win"), {
+          ...difficultySettings(100),
+          iterations: 200,
+        }),
+      ).action;
+    const win = board([GODZILLA_LANDING], 8);
+    const winning = engineLegalActions(win.state, "P1").find((a) =>
+      landingPays(win.state, win.p1, a),
+    )!;
+    expect(winsNow(win.state, winning, "P1")).toBe(true);
+    expect(getLegalActions(win.state, "P1")).toContainEqual(winning);
+    expect(pick(win.state)).toEqual(winning);
+    // Their battle card in zone 8 blocks the win: no invasion with Landing.
+    const blocked = board([GODZILLA_LANDING], 8);
+    const p2 = blocked.state.players[1] as PlayerState;
+    const at = p2.deck.findIndex(
+      (c) => blocked.state.cards[c.cardId]?.type === "Battle",
+    );
+    p2.zones[8] = [[p2.deck.splice(at, 1)[0]!]];
+    expect(
+      getLegalActions(blocked.state, "P1").some((a) =>
+        landingPays(blocked.state, blocked.p1, a),
+      ),
+    ).toBe(false);
+    expect(pick(blocked.state).type).not.toBe("invade");
+  });
+
   // Every level: Easy (20), Medium (55), Hard (90) and Level 100, few searches for speed.
   for (const level of [20, 55, 90, 100]) {
-    it(`level ${level}: with Landing the only payment it doesn't invade, even to win; with another card, that card pays`, () => {
+    it(`level ${level}: with Landing the only payment it doesn't invade (no win); with another card, that card pays`, () => {
       const settings = { ...difficultySettings(level), iterations: 200 };
-      const only = board([GODZILLA_LANDING]);
+      const only = board([GODZILLA_LANDING], 7);
       const pick = (s: GameState) =>
         decide(botInput(s, "P1", DECKS, seededRng(`l-${level}`), settings))
           .action;
       const a = pick(only.state);
       expect(a.type).not.toBe("invade");
-      const both = board([GODZILLA_LANDING, "ESD01-008"]);
+      const both = board([GODZILLA_LANDING, "ESD01-008"], 7);
       const b = pick(both.state);
       expect(landingPays(both.state, both.p1, b)).toBe(false);
-      // From Hard up, the winning invasion is still taken, paid with the other card.
-      if (level >= 90) expect(b.type).toBe("invade");
+      // From Hard up, a winning invasion (zone 8) is taken; either card may pay for a win.
+      if (level >= 90)
+        expect(pick(board([GODZILLA_LANDING, "ESD01-008"], 8).state).type).toBe(
+          "invade",
+        );
     });
   }
 
   it("the greedy, random and weighted bots never pay with Landing either", () => {
-    const { state, p1 } = board([GODZILLA_LANDING, "ESD01-008"]);
+    const { state, p1 } = board([GODZILLA_LANDING, "ESD01-008"], 7);
     for (const bot of [greedyBot, randomBot, weightedBot])
       for (let i = 0; i < 20; i++) {
         const input = botInput(state, "P1", DECKS, seededRng(`b-${i}`), {});
@@ -153,7 +186,7 @@ describe("#819 (Paul's order, `noLandingPay`): no invasion paid with Godzilla La
   });
 
   it("decide() filters a caller's own list that still has the Landing invasion", () => {
-    const { state, p1 } = board([GODZILLA_LANDING]);
+    const { state, p1 } = board([GODZILLA_LANDING], 7);
     const input = botInput(state, "P1", DECKS, seededRng("c"), {
       ...difficultySettings(100),
       iterations: 200,

@@ -1,6 +1,8 @@
 import type { Card } from "@gojisim/cards";
 import {
   type Action,
+  advanceToDecision,
+  applyAction,
   type CardInstance,
   getLegalActions as engineLegalActions,
   type GameState,
@@ -15,6 +17,9 @@ import {
  * filter on the legal actions, ahead of the card rules, the plans, card rules 7 and 36 and the
  * search (root, tree, rollouts and every lookahead read through `getLegalActions` here), so no
  * rule can bring it back. With Landing the only payment, the bot doesn't invade.
+ *
+ * The one exception (Paul, 14:32): "if landing can be used to invade for the win, that should be
+ * the exception": a Landing-paid invasion that wins the game now (5.13.1.1.2) stays.
  *
  * `invadeFromDeck` (the deck's hidden top card pays, 8.6, E21) isn't a choice of card, so it stays.
  */
@@ -43,7 +48,22 @@ export function paysWithLanding(
   return !!card && cards[card.cardId]?.baseCardNumber === GODZILLA_LANDING;
 }
 
-/** `actions` without the Landing-paid invasions (from the full state), when the filter is on. */
+/** Whether `action` wins the game now, played out on the full state. */
+function winsNow(state: GameState, action: Action): boolean {
+  try {
+    return (
+      advanceToDecision(applyAction(state, action)).result?.winner ===
+      action.player
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * `actions` without the Landing-paid invasions (from the full state), when the filter is on; one
+ * that wins the game now stays (Paul's exception).
+ */
 export function withoutLandingPay(
   state: GameState,
   actions: readonly Action[],
@@ -52,11 +72,15 @@ export function withoutLandingPay(
   if (!on) return [...actions];
   return actions.filter((a) => {
     const hand = state.players.find((p) => p.id === a.player)?.hand ?? [];
-    return !paysWithLanding(state.cards, hand, a);
+    return !paysWithLanding(state.cards, hand, a) || winsNow(state, a);
   });
 }
 
-/** As `withoutLandingPay`, from a player's own view (the baseline bots read only that). */
+/**
+ * As `withoutLandingPay`, from a player's own view (the root list and the baseline bots read only
+ * that). The win exception reads the public win condition there: the invader's monster in zone 8
+ * and no battle card in their zone 8 (5.13.1.1.2).
+ */
 export function withoutLandingPayView(
   view: PlayerView,
   actions: readonly Action[],
@@ -64,8 +88,10 @@ export function withoutLandingPayView(
 ): Action[] {
   if (!on) return [...actions];
   return actions.filter((a) => {
-    const hand = view.players.find((p) => p.id === a.player)?.hand.cards ?? [];
-    return !paysWithLanding(view.cards, hand, a);
+    const mine = view.players.find((p) => p.id === a.player);
+    const theirs = view.players.find((p) => p.id !== a.player);
+    if (!paysWithLanding(view.cards, mine?.hand.cards ?? [], a)) return true;
+    return mine?.monsterPosition === 8 && (theirs?.zones[8].count ?? 1) === 0;
   });
 }
 
