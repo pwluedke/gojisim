@@ -27,7 +27,7 @@ import {
   tacticalPick,
   weightedPick,
 } from "./baseline";
-import { constructedFutureDead } from "./cfPlay";
+import { constructedFutureDead, worthIt } from "./cfPlay";
 import { cfPlanDead } from "./cfPlan";
 import { cfTargetDead } from "./cfTarget";
 import {
@@ -268,10 +268,12 @@ function planDead(
   own: Decklist | undefined,
 ): Set<Action> {
   // The Engineered Future rules (all cfTarget modes): play it only for a target; with
-  // cfPlan on (the default), the plan (cfPlan.ts).
+  // cfPlan on (the default), the plan (cfPlan.ts). #818: Mecha-King Ghidorah EBP05-049 counts
+  // as a target with `mechaKingEbp05` on.
+  const worth = worthIt(settings.mechaKingEbp05 > 0);
   const cf = [
-    ...constructedFutureDead(state, actions, me),
-    ...(settings.cfPlan > 0 ? cfPlanDead(state, actions, me) : []),
+    ...constructedFutureDead(state, actions, me, worth),
+    ...(settings.cfPlan > 0 ? cfPlanDead(state, actions, me, worth) : []),
     ...cfTargetDead(state, actions, me, settings.cfTarget),
   ];
   // The Final Wars ruling (Nov 7): its picks for the highest total counter power.

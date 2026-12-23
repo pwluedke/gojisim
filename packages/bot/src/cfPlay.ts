@@ -26,6 +26,17 @@ export const WORTH_IT = new Set([
   "EBP02-067",
   "EBP01-073",
 ]);
+/**
+ * #818 (`mechaKingEbp05`): `WORTH_IT` with Mecha-King Ghidorah's EBP05 print, EBP05-049 (rank 23,
+ * the same play rule as EBP02-068).
+ */
+export const WORTH_IT_EBP05: ReadonlySet<string> = new Set([
+  ...WORTH_IT,
+  "EBP05-049",
+]);
+/** The worth-it list for the `mechaKingEbp05` setting. */
+export const worthIt = (ebp05 = true): ReadonlySet<string> =>
+  ebp05 ? WORTH_IT_EBP05 : WORTH_IT;
 /** Choices a simulated resolution may answer before it gives up (then the play is kept). */
 const MAX_CHOICES = 30;
 
@@ -87,6 +98,7 @@ export function constructedFutureDead(
   state: GameState,
   actions: readonly Action[],
   player: PlayerId,
+  worth: ReadonlySet<string> = WORTH_IT_EBP05,
 ): Set<Action> {
   const dead = new Set<Action>();
   const me = state.players.find((p) => p.id === player);
@@ -97,7 +109,7 @@ export function constructedFutureDead(
     if (!card || state.cards[card.cardId]?.deckCardNumber !== ENGINEERED_FUTURE)
       continue;
     const plays = constructedFuturePlays(state, action);
-    if (plays !== undefined && (plays === null || !WORTH_IT.has(plays)))
+    if (plays !== undefined && (plays === null || !worth.has(plays)))
       dead.add(action);
   }
   return dead;
@@ -112,6 +124,7 @@ export function constructedFuturePassDead(
   state: GameState,
   actions: readonly Action[],
   player: PlayerId,
+  worth: ReadonlySet<string> = WORTH_IT_EBP05,
 ): Set<Action> {
   const dead = new Set<Action>();
   if (
@@ -128,7 +141,7 @@ export function constructedFuturePassDead(
     if (!card || state.cards[card.cardId]?.deckCardNumber !== ENGINEERED_FUTURE)
       return false;
     const plays = constructedFuturePlays(state, action);
-    return plays !== undefined && plays !== null && WORTH_IT.has(plays);
+    return plays !== undefined && plays !== null && worth.has(plays);
   });
   if (ready) for (const a of actions) if (a.type === "pass") dead.add(a);
   return dead;

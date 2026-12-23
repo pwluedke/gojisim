@@ -36,6 +36,7 @@ import landingZone8 from "./landingZone8";
 import lastingTriggers from "./lastingTriggers";
 import learnedOrder from "./learnedOrder";
 import learnedPriors from "./learnedPriors";
+import mechaKingEbp05 from "./mechaKingEbp05";
 import mergeStrategyZones from "./mergeStrategyZones";
 import mirrorPushPath from "./mirrorPushPath";
 import modeBest from "./modeBest";
@@ -187,6 +188,7 @@ export const SWITCHES = [
   lastingTriggers,
   learnedOrder,
   learnedPriors,
+  mechaKingEbp05,
   mergeStrategyZones,
   mirrorPushPath,
   modeBest,

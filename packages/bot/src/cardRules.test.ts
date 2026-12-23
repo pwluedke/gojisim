@@ -26,6 +26,7 @@ import {
   REMOVAL_PRICE_MEASURED,
   invasionWinsNextTurn,
   cardRulesDead,
+  type CardRulesOptions,
   removalBelowPrice,
   removalBestPicks,
   removalVerdicts,
@@ -2623,7 +2624,11 @@ describe(
     });
 
     it("rule 18 (#290, 10.5.2.2.1): King Ghidorah (1991) EBP02-049 takes the hand discard over the mill, unless only the mill lets this turn's Mecha-King play happen", () => {
-      const at = (discardCount: number) => {
+      const at = (
+        discardCount: number,
+        mecha = "EBP02-068",
+        options: CardRulesOptions = {},
+      ) => {
         const { state, p1 } = withGodzilla1995();
         const opponent = state.players[1] as PlayerState;
         // Mecha-King's rank must fit the opponent monster's zone (8.2.1): zone 6.
@@ -2635,7 +2640,7 @@ describe(
         ];
         p1.hand = [
           add(state, real("EBP02-049"), "P1"),
-          add(state, real("EBP02-068"), "P1"),
+          add(state, real(mecha), "P1"),
         ];
         // King Ghidorah cards in the discard pile, and on top of the deck for the mill.
         p1.discard = Array.from({ length: discardCount }, () =>
@@ -2678,7 +2683,7 @@ describe(
         const legal = getLegalActions(s, "P1");
         const mode = (i: number) =>
           legal.find((a) => a.type === "choose" && a.optionId === String(i))!;
-        const dead = cardRulesDead(s, legal, "P1");
+        const dead = cardRulesDead(s, legal, "P1", undefined, options);
         return { discard: dead.has(mode(1)), mill: dead.has(mode(2)) };
       };
       // 9 in the discard pile: Mecha-King at rank 23 - 18 = 5 fits zone 6 either way, so the
@@ -2686,6 +2691,13 @@ describe(
       expect(at(9)).toEqual({ discard: false, mill: true });
       // 7: rank 9, too high until the mill's 3 King Ghidorah cards (rank 3): the mill stays.
       expect(at(7).mill).toBe(false);
+      // #818 (`mechaKingEbp05`): Mecha-King Ghidorah EBP05-049, the same play rule, counts too.
+      expect(at(9, "EBP05-049")).toEqual({ discard: false, mill: true });
+      expect(at(7, "EBP05-049").mill).toBe(false);
+      // With no Mecha-King in hand at all, the mill is left out.
+      expect(at(7, "ESD01-016").mill).toBe(true);
+      // (Switch off can't be told apart here: playing EBP05-049 after the mill also reaches the
+      // counter, which rule 18 counts on its own. `cfPlay.test.ts` checks the off list.)
     });
   },
 );
