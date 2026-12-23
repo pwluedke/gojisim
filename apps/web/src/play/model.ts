@@ -28,6 +28,7 @@ export {
   discardNeeded,
   discardNeededText,
   MECHA_KING_GHIDORAH,
+  MECHA_KING_GHIDORAHS,
   mechaCheckNeeded,
   mechaCheckText,
 } from "@gojisim/engine";

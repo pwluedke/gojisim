@@ -119,10 +119,18 @@ export interface DiscardNeed {
 
 /** Mecha-King Ghidorah: 2 ranks lower for each non-rank 23 King Ghidorah card in your discard pile. */
 export const MECHA_KING_GHIDORAH = "EBP02-068";
+/**
+ * Every Mecha-King Ghidorah with that play rule (8.2.1), by base card number so each of their
+ * prints (parallels) counts too: EBP02-068 and its EBP05 reprint EBP05-049 (Paul, Dec 23, #815).
+ */
+export const MECHA_KING_GHIDORAHS: ReadonlySet<string> = new Set([
+  MECHA_KING_GHIDORAH,
+  "EBP05-049",
+]);
 const RANKS_PER_KING_GHIDORAH = 2;
 
 /**
- * #138: the King Ghidorah cards a Mecha-King Ghidorah in `player`'s hand still needs, from the
+ * #138: the King Ghidorah cards a Mecha-King Ghidorah (either print, `MECHA_KING_GHIDORAHS`) in `player`'s hand still needs, from the
  * engine's own play rank check (`handPlayRankOver`, every reduction counted): 0 exactly when its
  * rank allows the play. `null` for any other card, or when it can't be played at all.
  */
@@ -134,8 +142,8 @@ export function mechaCheckNeeded(
   const card = state.players
     .find((p) => p.id === player)
     ?.hand.find((c) => c.instanceId === instanceId);
-  if (state.cards[card?.cardId ?? -1]?.deckCardNumber !== MECHA_KING_GHIDORAH)
-    return null;
+  const data = state.cards[card?.cardId ?? -1];
+  if (!data || !MECHA_KING_GHIDORAHS.has(data.baseCardNumber)) return null;
   const over = handPlayRankOver(state, player, instanceId);
   if (over === null) return null;
   return Math.max(0, Math.ceil(over / RANKS_PER_KING_GHIDORAH));
