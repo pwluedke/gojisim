@@ -1030,6 +1030,13 @@ function spareRage(
  * Rule 7 (#305): the plays taken while the opponent's monster is in reach of your open zone 8: a
  * way to make the counter this turn (rule 9's), else a way to block.
  */
+/**
+ * R-116 (#798, `kgCounterTake`): the last turn `kgCounterHold` holds the counter back. #669's
+ * report was on turn 4 (early counter power there lets them choose their timing); #798's on turn 8,
+ * where passing gave up a counter one Dorat would have made.
+ */
+const KG_HOLD_LAST_TURN = 5;
+
 export function forcedPlays(
   state: GameState,
   actions: readonly Action[],
@@ -1066,6 +1073,9 @@ export function forcedPlays(
   if (blocks.size === 0)
     return options.counterAlways === false ||
       (options.kgCounterHold !== false &&
+        // R-116 (#798, `kgCounterTake`): the hold is for the early game; from turn 6 on, a way to
+        // the counter is taken again (Rusty, Dec 23: a Dorat that made the counter on turn 8).
+        !(options.kgCounterTake !== false && state.turn > KG_HOLD_LAST_TURN) &&
         clearsField(state, me) &&
         !invasionWinsNextTurn(state, me))
       ? blocks
