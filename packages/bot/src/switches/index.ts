@@ -122,6 +122,7 @@ import wranglerGamLanding from "./wranglerGamLanding";
 import wranglerHold2001 from "./wranglerHold2001";
 import wranglerKeepRankOne from "./wranglerKeepRankOne";
 import wranglerMillChance from "./wranglerMillChance";
+import wranglerMirrorInvade from "./wranglerMirrorInvade";
 import wranglerPlan from "./wranglerPlan";
 import wranglerPushLine from "./wranglerPushLine";
 import wranglerPushMonsterX from "./wranglerPushMonsterX";
@@ -262,6 +263,7 @@ export const SWITCHES = [
   wranglerHold2001,
   wranglerKeepRankOne,
   wranglerMillChance,
+  wranglerMirrorInvade,
   wranglerPlan,
   wranglerPushLine,
   wranglerPushMonsterX,

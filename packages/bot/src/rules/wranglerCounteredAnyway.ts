@@ -11,6 +11,7 @@ import {
 import { REMOVAL_PRICE } from "../cardRules";
 import { mark } from "../trace";
 import { DESPAIR } from "../wranglerPlan";
+import { vsWrangler } from "./wranglerMirrorInvade";
 import { KING } from "../wranglerPlanV2";
 import { defineRule } from "./defineRule";
 
@@ -120,6 +121,7 @@ export function counteredAnyway(
  * counter power this turn, and while a rage discard this turn would reach a Wrangler threshold
  * that matters (Monarch, Dec 3): 3 rage with a King on the board or in hand (its Kings in zones 1
  * to 5 can't be destroyed), or 2 rage with Despair in hand and a battle card of theirs to hit.
+ * In the Wrangler mirror it steps aside for `wranglerMirrorInvade` (#787) while that is on.
  */
 export default defineRule({
   id: ID,
@@ -130,8 +132,11 @@ export default defineRule({
     "the opponent counters this turn whatever happens, so the turn moves forward instead of spending a card on rage",
   leftOut:
     "the opponent counters this turn whatever happens, so a rage discard here spends a card for nothing",
-  apply({ state, actions, me, against, rescued }) {
+  apply({ state, actions, me, theirs, against, rescued, options }) {
     if (state.pendingChoice || state.turnPlayer !== me) return;
+    // #787: in the Wrangler mirror, `wranglerMirrorInvade` decides the invasions instead.
+    if (options?.mirrorInvade !== false && vsWrangler(state, me, theirs))
+      return;
     const invasions = actions.filter(
       (a) => a.type === "invade" || a.type === "invadeFromDeck",
     );
