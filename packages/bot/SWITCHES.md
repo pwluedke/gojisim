@@ -74,6 +74,12 @@ Default 1 · built · from #782
 
 Card rules 7, 9 and 20 look for a short way to get enough counter power to counter the opponent's monster this turn, and with `counterInvadeFirst` an invasion can be a step. With this on, a way made of plays alone is looked for first, and an invasion counts only when there's none. Before, the plays' look spent its budget on invasion branches while each invasion got a budget of its own, so an invasion that gained nothing (paid with a card worth keeping) could be the only way found, and rule 7 forced it (a tester's Monster X game, Dec 22).
 
+### `counterWayKeep`
+
+Default 1 · built · from #804
+
+Card rule 7 keeps its way to the counter through the turn's choices: while the bot's own choice is pending on its turn (an [invading] ability's order, an optional effect, a pick), only the answers after which this turn's counter can still be made stay, with the same look as rule 7's ways. Before, rule 7 looked at main-phase plays only, so an invasion it forced could be answered another way: in the study deck's field-run losses, a [revenge] effect's "yes" that the counter needed was answered "no" after an invasion paid with Operation Yahata. From Mecha's trace (Dec 23).
+
 ### `coverToken`
 
 Default 1 · built · from #345

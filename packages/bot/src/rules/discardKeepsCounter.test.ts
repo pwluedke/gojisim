@@ -74,8 +74,10 @@ describe("card rule 37 (#477, a tester's record 25b7bba0 move 8): a discard pick
     for (const a of legal.filter((x) => x.type === "choose"))
       expect(dead.has(a)).toBe(named(s, a) === BATTRA_LARVA);
     // `discardKeepsCounter: false`: nothing removed for it.
+    // #804's `counterWayKeep` off too: rule 7 removes the same pick (it agrees).
     const off = cardRulesDead(s, legal, "P1", undefined, {
       discardKeepsCounter: false,
+      counterWayKeep: false,
     });
     for (const a of legal.filter((x) => x.type === "choose"))
       expect(off.has(a)).toBe(false);

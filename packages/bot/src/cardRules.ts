@@ -1061,6 +1061,10 @@ export function forcedPlays(
   // when there's none. Looked for together, the plays' shared budget went to invasion branches
   // while each invasion had its own, so a no-gain invasion could be the only way found.
   const ways = (anyZone: boolean) => {
+    // #804 (`counterWayKeep`): the way is kept through the turn: the bot's own answers to a
+    // pending choice are held to it too (rule 7 used to look at main-phase plays only).
+    if (options.counterWayKeep !== false && state.pendingChoice?.player === me)
+      return counterChoices(state, actions, me, invade);
     if (invade && options.counterPlainFirst !== false) {
       const plain = counterPlays(state, actions, me, anyZone, false);
       if (plain.size > 0) return plain;
@@ -1244,6 +1248,38 @@ export function counterPlays(
   )
     return new Set();
   return playsReaching(state, actions, me, (s) => counters(s, me), invade);
+}
+
+/**
+ * #804 (`counterWayKeep`): with the bot's own choice pending on its turn (an [invading] ability's
+ * order, an optional effect, a pick), the answers after which this turn's counter can still be
+ * made, with the same look as rule 7's ways. Empty when the counter is made already, or when
+ * every answer (or none) reaches it.
+ */
+export function counterChoices(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+  invade = false,
+): Set<Action> {
+  if (
+    state.pendingChoice?.player !== me ||
+    state.turnPlayer !== me ||
+    counters(state, me)
+  )
+    return new Set();
+  const choices = actions.filter((a) => a.type === "choose");
+  const found = new Set(
+    choices.filter((a) =>
+      reacher(
+        me,
+        (s) => counters(s, me),
+        invade,
+        INVADE_BUDGET,
+      )(step(state, a), BLOCK_DEPTH - 1),
+    ),
+  );
+  return found.size < choices.length ? found : new Set();
 }
 
 const playable = (a: Action) =>

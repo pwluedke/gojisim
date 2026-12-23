@@ -2678,7 +2678,10 @@ describe(
         const legal = getLegalActions(s, "P1");
         const mode = (i: number) =>
           legal.find((a) => a.type === "choose" && a.optionId === String(i))!;
-        const dead = cardRulesDead(s, legal, "P1");
+        // #804's `counterWayKeep` (rule 7 holding picks to a counter way) is off: this checks rule 18.
+        const dead = cardRulesDead(s, legal, "P1", undefined, {
+          counterWayKeep: false,
+        });
         return { discard: dead.has(mode(1)), mill: dead.has(mode(2)) };
       };
       // 9 in the discard pile: Mecha-King at rank 23 - 18 = 5 fits zone 6 either way, so the

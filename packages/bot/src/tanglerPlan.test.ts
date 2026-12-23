@@ -18,6 +18,7 @@ import {
 } from "@gojisim/engine";
 import { describe, expect, it } from "vitest";
 import { ENTANGLING_FEAR } from "./mxPlan";
+import { cardRulesDead, counterChoices } from "./cardRules";
 import { counters } from "./rules";
 import {
   isTanglerDeck,
@@ -663,5 +664,43 @@ describe("the Tangler plan's rule 8: evolve into the counter (#508)", () => {
       evolveCounter: false,
     });
     expect(off.against.size).toBe(0);
+  });
+
+  it("#804 (`counterWayKeep`): card rule 7 holds the bot's own pick (12.6.2) to its way to the counter (7.4.3): the Imago, from which it's still made this turn, is kept; the Larva and picking nothing aren't; off, rule 7 doesn't look at picks", () => {
+    const { state, p1, p2 } = position([BOND], 3, 3);
+    p2.rage = 1;
+    p1.zones[1] = [[add(state, real(EGG), "P1")]];
+    p1.zones[2] = [[add(state, real(KAMACURAS), "P1")]];
+    p1.zones[4] = [[add(state, real(EGG), "P1")]];
+    const bond = getLegalActions(state, "P1").find(
+      (a) => a.type === "activateStrategy" && ofCard(state, p1, a) === BOND,
+    );
+    const at = advanceToDecision(applyAction(state, bond!));
+    expect(at.pendingChoice?.player).toBe("P1");
+    const legal = getLegalActions(at, "P1");
+    const cardOf = (a: Action) =>
+      a.type === "choose"
+        ? at.cards[
+            at.pendingChoice!.options.find((o) => o.id === a.optionId)
+              ?.cardId ?? -1
+          ]?.deckCardNumber
+        : undefined;
+    const imagos = legal.filter((a) => cardOf(a) === IMAGO);
+    const others = legal.filter(
+      (a) => a.type === "choose" && cardOf(a) !== IMAGO,
+    );
+    expect(imagos.length).toBeGreaterThan(0);
+    expect(others.length).toBeGreaterThan(0);
+    const ways = counterChoices(at, legal, "P1");
+    for (const a of imagos) expect(ways.has(a)).toBe(true);
+    for (const a of others) expect(ways.has(a)).toBe(false);
+    const dead = cardRulesDead(at, legal, "P1");
+    for (const a of imagos) expect(dead.has(a)).toBe(false);
+    for (const a of others) expect(dead.has(a)).toBe(true);
+    // Off (the paired check's control): rule 7 leaves the picks alone.
+    const off = cardRulesDead(at, legal, "P1", undefined, {
+      counterWayKeep: false,
+    });
+    for (const a of imagos) expect(off.has(a)).toBe(false);
   });
 });

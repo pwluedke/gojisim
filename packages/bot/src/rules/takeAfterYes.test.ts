@@ -53,7 +53,11 @@ describe("card rule 38 (#566, a tester's record d8e97483 move 31): after Yes to 
     expect(
       picks(
         legal,
-        cardRulesDead(s, legal, "P1", undefined, { takeAfterYes: false }),
+        // #804's `counterWayKeep` off too: rule 7 keeps the take for a counter (it agrees).
+        cardRulesDead(s, legal, "P1", undefined, {
+          takeAfterYes: false,
+          counterWayKeep: false,
+        }),
       ),
     ).toEqual(["card", "done"]);
   });
