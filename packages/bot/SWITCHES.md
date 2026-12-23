@@ -728,6 +728,12 @@ Default 1 · built · from #457
 
 The Wrangler plan's rule for a turn that's countered anyway: when the opponent's counter power is at least the highest threat the bot can reach this turn (its best monster play plus 5,000 for each monster card left to rage), rage discards and passing are argued against and invasions are freed. It stays out while a removal card could lower their counter power, and while a rage discard would reach 3 rage with a King on the board or in hand, or 2 rage with Despair and a battle card of theirs to hit. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
+### `wranglerDespairRage`
+
+Default 1 · built · from #810
+
+The Wrangler plan's dig (v2.2, #318: with no battle card in hand, play cards out of the hand so the end phase draws more) freed Despair EBP02-018 even when it would destroy nothing, over card rules 22 and 22b. Despair destroys only if your monster has 2 or more rage. With this on, the dig frees Despair only at 2 or more rage; below that it stays out, so the bot gains rage first (the dig frees those discards) and plays Despair once it can destroy, or holds it (a tester's game, turn 7: Despair at 0 rage destroyed nothing).
+
 ### `wranglerFetchDespair`
 
 Default 1 · built · from #442
