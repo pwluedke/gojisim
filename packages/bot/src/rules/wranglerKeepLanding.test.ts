@@ -51,4 +51,19 @@ describe("#786 (R-110): the Wrangler doesn't pay an invasion with Godzilla Landi
     expect(paid.length).toBeGreaterThan(0);
     for (const a of paid) expect(pruned.has(a)).toBe(false);
   });
+
+  it("with nothing but Landings in hand to pay, the invasion is left to the search", () => {
+    const { state, p1, p2 } = position([LANDING, LANDING], 2, 3, 3);
+    p1.invadingMonsterZone = [add(state, real("EBP01-001"), "P1")];
+    p2.invadingMonsterZone = [add(state, real("EBP01-001"), "P2")];
+    state.turnFlags = { ...state.turnFlags, invasionUsed: false };
+    const legal = getLegalActions(state, "P1");
+    const paid = legal.filter((a) => a.type === "invade");
+    expect(paid.length).toBeGreaterThan(0);
+    expect(paid.every((a) => ofCard(state, p1, a) === LANDING)).toBe(true);
+    const pruned =
+      wranglerV2Verdict(state, legal, "P1", WRANGLER).pruned ??
+      new Set<Action>();
+    for (const a of paid) expect(pruned.has(a)).toBe(false);
+  });
 });

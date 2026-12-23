@@ -10,7 +10,8 @@ const ID = "Wrangler plan keep Landing";
  * Godzilla Landing EBP01-030, against any deck, unless that invasion wins the game now. The
  * Landing is the plan's push (5.13.1): it brings their monster to zone 7, where the Godzilla King
  * cards come online, so spending it as fodder early costs the deck its mid-game. #733's rule
- * (`wranglerPushMonsterX`) covers the Landing's use against Monster X only.
+ * (`wranglerPushMonsterX`) covers the Landing's use against Monster X only. With nothing but
+ * Landings in hand to pay, the search decides.
  */
 export default defineRule({
   id: ID,
@@ -18,7 +19,7 @@ export default defineRule({
   order: 21,
   switch: "wranglerKeepLanding",
   chose:
-    "Godzilla Landing is the Wrangler's push for its Godzilla King cards, so it isn't spent paying for an invasion that doesn't win",
+    "the Wrangler keeps Godzilla Landing, its push for its Godzilla King cards, instead of spending it on an invasion that doesn't win",
   leftOut:
     "this invasion would pay with Godzilla Landing, the Wrangler's push for its Godzilla King cards, and it doesn't win the game",
   apply({ state, actions, me, against, rescued, pruned }) {
@@ -33,12 +34,11 @@ export default defineRule({
             -1
         ]?.deckCardNumber === LANDING,
     );
-    // Only while something else is left to do.
-    if (
-      paidWithLanding.length === 0 ||
-      paidWithLanding.length === actions.length
-    )
-      return;
+    // Only while another card in hand can pay for the invasion instead.
+    const otherPayment = actions.some(
+      (a) => a.type === "invade" && !paidWithLanding.includes(a),
+    );
+    if (paidWithLanding.length === 0 || !otherPayment) return;
     for (const a of paidWithLanding) {
       if (winsNow(state, a, me)) continue;
       mark(against, a, ID, "against");
