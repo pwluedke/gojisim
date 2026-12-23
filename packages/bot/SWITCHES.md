@@ -314,6 +314,12 @@ Default 1 · built · from #460
 
 Rule 2 for a deck with no plan of its own (report R-43): an invasion that doesn't win the game now waits, unless the invading monster has an [invading] ability or the invasion is what gives you enough counter power to counter the opponent's monster (you have it after the invasion, not before). Used with the play rules (`rules`).
 
+### `noPlanInvadeHold`
+
+Default 1 · built · from #814
+
+For a deck with no plan of its own (Ghidorat, for one): while the opponent's monster is in zone 7 or 8, the invasions `noPlanInvade` (rule 2) argues against (one that doesn't win the game now and has no [invading] ability or counter behind it) are removed, not only argued against, as #792 does in the Wrangler mirror. Moving deeper for nothing there spends a card and gives their counter the turn (a tester's game: the bot invaded with Mecha-King Ghidorah, and their counter won next turn). Passing comes back if nothing else is left. Needs `noPlanInvade` and the play rules (`rules`).
+
 ### `noPlanUse`
 
 Default 1 · built · from #460
