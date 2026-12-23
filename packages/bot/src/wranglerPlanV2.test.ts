@@ -536,9 +536,14 @@ describe("the Wrangler plan v2", () => {
       });
       const of = (t: Action["type"]) => legal.filter((a) => a.type === t);
       return {
-        // Paid with a card the counter doesn't need.
+        // Paid with a card the counter doesn't need (not Godzilla Landing, which #786's
+        // `wranglerKeepLanding` keeps out of payment while another card can pay).
         invade: of("invade")
-          .filter((a) => ofCard(state, p1, a) !== "ESC01-004")
+          .filter(
+            (a) =>
+              ofCard(state, p1, a) !== "ESC01-004" &&
+              ofCard(state, p1, a) !== LANDING,
+          )
           .map((a) => v.against.has(a)),
         // Paid with the Godzilla (2023) ESC01-004 the counter needs.
         payCounterCard: of("invade")
