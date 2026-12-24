@@ -140,6 +140,12 @@ Default 1 · built · from #533
 
 Card rule 36: when the opponent's monster deck is empty, countering their monster this turn wins the game. The bot then looks further for a way to get enough counter power (up to 9 of its own plays and invasions, such as two Godzilla Landings, rage discards, an invasion and the battle cards it opens up), and takes the first play of the way it finds before anything else.
 
+### `gamResetSkip`
+
+Default 1 · built · from #828
+
+Card rule 55: Godzilla Against Mechagodzilla EBP01-073's reset of the opponent's rage (10.5.4) costs a monster card from your discard pile, and on your turn it only matters for this turn's counter (their rage is part of their threat; it resets at the start of their turn anyway, 7.2.4). While your counter already lands with their rage counted, "yes" is left out. When the counter needs it, or on their turn, the search decides.
+
 ### `hardSearch`
 
 Default 1 · built · from #658

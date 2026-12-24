@@ -1418,6 +1418,36 @@ function ownPathPlays(
   return dead;
 }
 
+/** Card rule 55: Godzilla Against Mechagodzilla's rage reset (10.5.4), by its ability id. */
+const GAM_RESET = "EBP01-073#invades-rage";
+
+/**
+ * Card rule 55 (#828, R-122, `gamResetSkip`): Godzilla Against Mechagodzilla EBP01-073's reset of
+ * the opponent's rage (10.5.4) costs a monster card from your discard pile. On your own turn it
+ * only matters for this turn's counter (7.4.3: their rage is part of their threat, 3.4.5): their
+ * rage resets at the start of their turn anyway (7.2.4), and a countered monster leaves. So while
+ * your counter already lands with their rage counted (`counters`), the reset buys nothing and
+ * "yes" is left out. When the counter needs it, or it's not your turn, it stays with the search
+ * (#812). (A tester's game 0bdd2333 turn 16: 50,000 counter power against 47,000 threat with 5
+ * rage, and the bot paid for the reset.)
+ */
+function gamResetPlays(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+): Action[] {
+  const choice = state.pendingChoice;
+  if (choice?.kind !== "confirm" || choice.player !== me) return [];
+  if (state.turnPlayer !== me) return [];
+  const yes = choice.options.find((o) => o.id === "yes");
+  if (yes?.abilityId !== GAM_RESET) return [];
+  if (!counters(state, me)) return [];
+  return actions.filter(
+    (a) =>
+      a.type === "choose" && a.choiceId === choice.id && a.optionId === "yes",
+  );
+}
+
 /** Card rule 54: the zones a Godzilla Landing push (5.13.1) adds to your monster's path. */
 const LANDING_PUSH = 1;
 
@@ -3002,6 +3032,8 @@ export function cardRulesDead(
     add("card rule 53", nearPathPlays(state, actions, me));
   if (options.mirrorPushPath !== false)
     add("card rule 54", pushPathPlays(state, actions, me));
+  if (options.gamResetSkip !== false)
+    add("card rule 55", gamResetPlays(state, actions, me));
   if (options.keepLowRank !== false)
     add("card rule 28", lowRankDiscards(state, actions, me));
   if (options.keepStrategy !== false)

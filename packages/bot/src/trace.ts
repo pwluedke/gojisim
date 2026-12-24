@@ -118,6 +118,7 @@ const RULE_SWITCH: Record<string, string> = {
   "card rule 50": "safeColumn",
   "card rule 53": "pathFarFirst",
   "card rule 54": "mirrorPushPath",
+  "card rule 55": "gamResetSkip",
   "card rule 36": "finalCounter",
   "card rule 35": "removalPrice",
   "card rule 24": "recurDiscard",

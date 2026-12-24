@@ -22,6 +22,7 @@ import festRankThreeSave from "./festRankThreeSave";
 import festRankTwoPush from "./festRankTwoPush";
 import festWall from "./festWall";
 import finalCounter from "./finalCounter";
+import gamResetSkip from "./gamResetSkip";
 import hardSearch from "./hardSearch";
 import heatRayHold from "./heatRayHold";
 import idleAsksOpponent from "./idleAsksOpponent";
@@ -175,6 +176,7 @@ export const SWITCHES = [
   festRankTwoPush,
   festWall,
   finalCounter,
+  gamResetSkip,
   hardSearch,
   heatRayHold,
   idleAsksOpponent,
