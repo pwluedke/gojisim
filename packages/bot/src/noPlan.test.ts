@@ -141,4 +141,26 @@ describe("the no-plan play (#460)", () => {
     for (const d of of(judge(fetch, { use: false }), "invade"))
       expect(d).toBe(false);
   });
+
+  it("#814 (R-119, `noPlanInvadeHold`): with their monster in zone 7 or 8, rule 2's invasion is removed, not only argued against (5.13.1, 7.5.2)", () => {
+    const held = (oppAt: ZoneNumber) => {
+      const { state } = position(["ESD01-013"], "ESD01-001", 2, oppAt);
+      const pruned = new Set<Action>();
+      const v = judge(state, { use: false, pruned });
+      const invades = v.legal.filter((a) => a.type === "invade");
+      expect(invades.length).toBeGreaterThan(0);
+      for (const a of invades) expect(v.against.has(a)).toBe(true);
+      return invades.map((a) => pruned.has(a));
+    };
+    // Zone 7 or 8: removed.
+    for (const d of held(7)) expect(d).toBe(true);
+    for (const d of held(8)) expect(d).toBe(true);
+    // Zone 6: only argued against, as before.
+    for (const d of held(6)) expect(d).toBe(false);
+    // A monster with [invading] (ESD01-002): its invasion has a reason, so it is never removed.
+    const { state } = position(["ESD01-013"], "ESD01-002", 2, 8);
+    const pruned = new Set<Action>();
+    judge(state, { use: false, pruned });
+    expect(pruned.size).toBe(0);
+  });
 });

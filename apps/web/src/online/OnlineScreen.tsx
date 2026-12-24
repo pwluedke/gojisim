@@ -24,6 +24,7 @@ import {
   type OnlineState,
   withHistoryBoard,
 } from "./onlineSession";
+import { undoCrossText } from "./undoText";
 import { type OnlinePlay, useOnline } from "./useOnline";
 
 /*
@@ -512,6 +513,11 @@ function Overlays({ play }: { play: OnlinePlay }) {
           data-testid="online-undo-request"
         >
           <p>{name} asks to undo their last action.</p>
+          {undoCrossText(m.undo.crosses) && (
+            <p data-testid="online-undo-crosses">
+              {undoCrossText(m.undo.crosses)}
+            </p>
+          )}
           <button
             type="button"
             data-primary

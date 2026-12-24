@@ -23,6 +23,7 @@ import festRankThreeSave from "./festRankThreeSave";
 import festRankTwoPush from "./festRankTwoPush";
 import festWall from "./festWall";
 import finalCounter from "./finalCounter";
+import gamResetSkip from "./gamResetSkip";
 import hardSearch from "./hardSearch";
 import heatRayHold from "./heatRayHold";
 import idleAsksOpponent from "./idleAsksOpponent";
@@ -50,8 +51,10 @@ import mxPlan from "./mxPlan";
 import mxProtectZones from "./mxProtectZones";
 import mxTargets from "./mxTargets";
 import mxWhiteKeep from "./mxWhiteKeep";
+import noLandingPay from "./noLandingPay";
 import noPlanEarlyRage from "./noPlanEarlyRage";
 import noPlanInvade from "./noPlanInvade";
+import noPlanInvadeHold from "./noPlanInvadeHold";
 import noPlanUse from "./noPlanUse";
 import noStackFresh from "./noStackFresh";
 import ownBehind from "./ownBehind";
@@ -121,6 +124,7 @@ import wranglerBioHard from "./wranglerBioHard";
 import wranglerCommitCounter from "./wranglerCommitCounter";
 import wranglerConserveRage from "./wranglerConserveRage";
 import wranglerCounteredAnyway from "./wranglerCounteredAnyway";
+import wranglerDespairRage from "./wranglerDespairRage";
 import wranglerFetchDespair from "./wranglerFetchDespair";
 import wranglerFetchRage from "./wranglerFetchRage";
 import wranglerFetchTake from "./wranglerFetchTake";
@@ -174,6 +178,7 @@ export const SWITCHES = [
   festRankTwoPush,
   festWall,
   finalCounter,
+  gamResetSkip,
   hardSearch,
   heatRayHold,
   idleAsksOpponent,
@@ -201,8 +206,10 @@ export const SWITCHES = [
   mxProtectZones,
   mxTargets,
   mxWhiteKeep,
+  noLandingPay,
   noPlanEarlyRage,
   noPlanInvade,
+  noPlanInvadeHold,
   noPlanUse,
   noStackFresh,
   ownBehind,
@@ -272,6 +279,7 @@ export const SWITCHES = [
   wranglerCommitCounter,
   wranglerConserveRage,
   wranglerCounteredAnyway,
+  wranglerDespairRage,
   wranglerFetchDespair,
   wranglerFetchRage,
   wranglerFetchTake,

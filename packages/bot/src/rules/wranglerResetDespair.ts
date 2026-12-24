@@ -1,9 +1,5 @@
-import {
-  type Action,
-  getLegalActions,
-  type GameState,
-  type PlayerId,
-} from "@gojisim/engine";
+import { type Action, type GameState, type PlayerId } from "@gojisim/engine";
+import { getLegalActions } from "../legal";
 import { cardRulesDead } from "../cardRules";
 import { playOut } from "../mxPlan";
 import { mark } from "../trace";

@@ -7,9 +7,14 @@ import {
   advanceToDecision,
   applyAction,
   type GameState,
-  getLegalActions,
   type PlayerId,
 } from "@gojisim/engine";
+import {
+  getLegalActions,
+  setLandingAllowed,
+  setLandingBan,
+  withoutLandingPayView,
+} from "./legal";
 import {
   type Alternative,
   type DecisionTrace,
@@ -1044,6 +1049,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
       (settings.noPlanUse > 0 || settings.noPlanInvade > 0)
     ) {
       const first = state;
+      const pruned = new Set<Action>();
       const against = withTrace(captureAgainst(first), () =>
         noPlanVerdict(
           first,
@@ -1055,9 +1061,20 @@ export function search(input: BotInput, settings: IsmctsSettings) {
             invade: settings.noPlanInvade > 0,
             festPlan: settings.festPlan > 0,
             spacegPlan: settings.spacegPlan > 0,
+            ...(settings.noPlanInvadeHold > 0 ? { pruned } : {}),
           },
         ),
       );
+      // #814: the held invasions join the root's dead keys (pass comes back if they'd leave none).
+      if (pruned.size > 0) {
+        const revived = withPrunes(input.legalActions, pruned, dead, (a) =>
+          actionKey(first, a),
+        );
+        if (revived)
+          avoid = new Set(
+            [...avoid].filter((i) => input.legalActions[i] !== revived),
+          );
+      }
       if (against.size > 0)
         for (const a of input.legalActions)
           if (a.type !== "concede" && !against.has(a))
@@ -1527,7 +1544,21 @@ export function blunderAllowed(
 
 /** Searches and picks, exactly as `ismctsBot.chooseAction` does. */
 export function decide(input: BotInput): Decision {
-  return explain(input, decideUntraced(input));
+  // #819 (Paul's order, `noLandingPay`): no invasion paid with Godzilla Landing, whatever list
+  // the caller passed; the lookaheads read the same filter (`legal.ts`).
+  setLandingBan(Number(ismctsSettings(input.settings).noLandingPay) > 0);
+  setLandingAllowed(input.landingWins);
+  const legalActions = withoutLandingPayView(
+    input.view,
+    input.legalActions,
+    undefined,
+    input.landingWins,
+  );
+  const filtered =
+    legalActions.length > 0 && legalActions.length < input.legalActions.length
+      ? { ...input, legalActions }
+      : input;
+  return explain(filtered, decideUntraced(filtered));
 }
 
 function decideUntraced(input: BotInput): Decision {

@@ -5,17 +5,19 @@ import {
   applyAction,
   type BoardModel,
   boardModel,
-  canUndo,
   deckLegalityFor,
   type ClassroomAdvice,
   type GameRecord,
   type GameState,
   getLegalActions,
+  KNOWLEDGE_BOUNDARIES,
   type MatchMode,
   type PlayerSetup,
   replayAll,
   type SeatId,
   startGame,
+  type UndoBoundary,
+  undoBoundary,
   type UndoEntry,
 } from "@gojisim/engine";
 import { firstPicker } from "./firstPick.js";
@@ -586,12 +588,51 @@ export function canCancel(room: Room, seat: SeatId): boolean {
   return phaseOf(room) === "waiting" && seat === "P1";
 }
 
+/**
+ * What a yes would take back for `seat` (decision 866): their last action, or the whole confirmed
+ * pick it ended, one action at a time while each is theirs. #824 (Paul, Dec 23): online Casual
+ * undo crosses a draw, search, reveal, shuffle or random result too (`KNOWLEDGE_BOUNDARIES`), and
+ * `crosses` lists the ones it would cross, for the request; it still stops at an action by the
+ * other player and at the end of the game (decision 247).
+ */
+function undoPlan(
+  room: Room,
+  seat: SeatId,
+): { count: number; crosses: UndoBoundary[] } {
+  const record = room.data.record;
+  const none = { count: 0, crosses: [] };
+  if (!record) return none;
+  const n = record.actions.length;
+  if (n === 0 || room.states.length !== n + 1) return none;
+  const batch = room.data.batches.find((b) => b.end === n);
+  const crosses: UndoBoundary[] = [];
+  let k = n;
+  do {
+    const boundary = undoBoundary(
+      room.states[k - 1] as GameState,
+      room.states[k] as GameState,
+      record.actions[k - 1] as Action,
+      seat,
+    );
+    if (boundary !== null && !KNOWLEDGE_BOUNDARIES.has(boundary)) break;
+    if (boundary !== null && !crosses.includes(boundary))
+      crosses.push(boundary);
+    k--;
+  } while (batch && k > batch.start);
+  return { count: n - k, crosses };
+}
+
 /** Whether `seat` may ask to undo: a Casual game whose last action is theirs and undoable. */
 export function canAskUndo(room: Room, seat: SeatId): boolean {
-  const record = room.data.record;
-  if (phaseOf(room) !== "playing" || !record) return false;
+  if (phaseOf(room) !== "playing" || !room.data.record) return false;
   if (room.data.mode === "tournament" || room.data.undoAsk) return false;
-  return canUndo(record, room.states, seat);
+  return undoPlan(room, seat).count > 0;
+}
+
+/** The knowledge boundaries the open undo request would cross (#824), for both players. */
+export function undoCrosses(room: Room): UndoBoundary[] {
+  const asker = room.data.undoAsk;
+  return asker ? undoPlan(room, asker).crosses : [];
 }
 
 /** Casual only: `seat` asks to take back their last action; the other player answers. */
@@ -628,7 +669,8 @@ function undoOnce(room: Room, now: number): void {
 
 /**
  * The other player answers an undo request. Yes takes back the asker's last action, or the whole
- * confirmed pick it ended, as far as Casual undo may go (the same scope as `/play`'s undo).
+ * confirmed pick it ended (`undoPlan`), crossing what a draw, search, reveal or random result
+ * showed (#824); the record replays from its seed, so the same action gives the same result.
  */
 export function answerUndo(
   room: Room,
@@ -641,16 +683,9 @@ export function answerUndo(
     return fail("no-undo-asked");
   room.data.undoAsk = null;
   if (!accept) return ok;
-  const record = room.data.record as GameRecord;
-  if (!canUndo(record, room.states, asker)) return fail("no-undo");
-  const batch = room.data.batches.find((b) => b.end === record.actions.length);
-  undoOnce(room, now);
-  while (
-    batch &&
-    (room.data.record as GameRecord).actions.length > batch.start &&
-    canUndo(room.data.record as GameRecord, room.states, asker)
-  )
-    undoOnce(room, now);
+  const { count } = undoPlan(room, asker);
+  if (count === 0) return fail("no-undo");
+  for (let i = 0; i < count; i++) undoOnce(room, now);
   const left = (room.data.record as GameRecord).actions.length;
   room.data.batches = room.data.batches.filter((b) => b.end <= left);
   return ok;
@@ -783,7 +818,7 @@ export interface SeatMessage {
   model: BoardModel | null;
   /** This seat's legal actions now (`getLegalActions`); empty when it isn't their move. */
   legal: Action[];
-  undo: { asked: SeatId | null; canAsk: boolean };
+  undo: { asked: SeatId | null; canAsk: boolean; crosses: UndoBoundary[] };
   canClaim: boolean;
   /** M9c: this seat may make the First / Second pick now (the picker, or for a gone picker). */
   canPick: boolean;
@@ -848,7 +883,11 @@ export function seatMessage(
     seq: record?.actions.length ?? 0,
     model: state ? boardModel(state, seat) : null,
     legal: state && phase === "playing" ? getLegalActions(state, seat) : [],
-    undo: { asked: room.data.undoAsk, canAsk: canAskUndo(room, seat) },
+    undo: {
+      asked: room.data.undoAsk,
+      canAsk: canAskUndo(room, seat),
+      crosses: undoCrosses(room),
+    },
     canClaim: canClaim(room, seat, now),
     canPick: canPick(room, seat, now),
     claimAfterMs: claimAfter(room),

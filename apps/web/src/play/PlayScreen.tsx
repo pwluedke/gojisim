@@ -937,7 +937,16 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
     sounds.current.play("choice");
   }, [choice?.id]);
   // Casual undo (M5e): the deciding human takes back their own last action.
-  const undoFor = human && decider ? decider : null;
+  // #824 (Monarch, Dec 23): online, the player whose own action is last may ask, even while it's
+  // the other player's decision (a pass, then their start-phase draw); the server says when.
+  const onlineSeat = online?.message?.you ?? null;
+  const undoFor = online
+    ? onlineSeat && state && !state.result
+      ? onlineSeat
+      : null
+    : human && decider
+      ? decider
+      : null;
   // M9b: online, an undo is a request the other player answers (the server says when it may be
   // asked).
   // #365: in the Classroom sandbox, undo stops at the position the turn started from.
@@ -1411,22 +1420,25 @@ export function PlayScreen({ online }: { online?: OnlinePlay } = {}) {
               )}
             </>
           )}
-          {casual && human && decider === model.bottom && (
-            <button
-              type="button"
-              className={styles.button}
-              data-testid="undo"
-              disabled={!undoable}
-              title={
-                undoable
-                  ? "Take back your last action [U]"
-                  : "Nothing to undo: undo stops at a draw, search, reveal, shuffle, random result or opponent action"
-              }
-              onClick={undo}
-            >
-              Undo [U]
-            </button>
-          )}
+          {casual &&
+            (online ? !!undoFor : human && decider === model.bottom) && (
+              <button
+                type="button"
+                className={styles.button}
+                data-testid="undo"
+                disabled={!undoable}
+                title={
+                  undoable
+                    ? "Take back your last action [U]"
+                    : online
+                      ? "Nothing to undo: you can ask to take back your own last action until the other player acts"
+                      : "Nothing to undo: undo stops at a draw, search, reveal, shuffle, random result or opponent action"
+                }
+                onClick={undo}
+              >
+                Undo [U]
+              </button>
+            )}
           {concedeFor && !state.result && (
             <button
               type="button"
