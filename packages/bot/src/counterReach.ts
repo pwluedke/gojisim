@@ -3,9 +3,9 @@ import {
   advanceToDecision,
   applyAction,
   type GameState,
-  getLegalActions,
   type PlayerId,
 } from "@gojisim/engine";
+import { getLegalActions } from "./legal";
 import { counters } from "./rules";
 
 /** `action` played out, the bot's own choices answered first-option, or `null`. */

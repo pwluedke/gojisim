@@ -517,6 +517,12 @@ export const RULE_PHRASES: Record<string, RulePhrases> = {
     leftOut:
       "the invasion wouldn't win, use an invading ability, or set up the counter, so it's only a cost",
   },
+  "No-plan play 2 (hold)": {
+    chose:
+      "with their monster in zone 7 or 8, the bot holds its position rather than invade for nothing",
+    leftOut:
+      "their monster is in zone 7 or 8 and the invasion wouldn't win, use an invading ability, or set up the counter: it only moves your monster deeper and spends a card",
+  },
 };
 
 /** One sentence per deck plan: what the deck is trying to do (from its play guide's "How the deck wins"). */

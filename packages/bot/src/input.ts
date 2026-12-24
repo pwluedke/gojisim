@@ -1,12 +1,13 @@
 import {
   type GameState,
-  getLegalActions,
+  getLegalActions as engineLegalActions,
   getPlayerView,
   type Action,
   type PlayerId,
   type PlayerSetup,
   type PlayerView,
 } from "@gojisim/engine";
+import { landingWinsNow, withoutLandingPay } from "./legal";
 import type { BotInput, BotSettings, Decklist, Knowledge } from "./types";
 
 /** mulberry32 seeded from a string or number: uniform in [0, 1). */
@@ -80,11 +81,19 @@ export function botInput(
     log: view.log,
     ...(asOf ? { asOf } : {}),
   };
+  // #819: the engine's list; the Landing-paid invasions go, but those whose win is guaranteed
+  // on this real state (Paul's exception).
+  const all = engineLegalActions(state, botId);
+  const landingWins = landingWinsNow(state, all);
   return {
     view,
-    legalActions: getLegalActions(state, botId).filter(
-      (a) => a.type !== "concede",
-    ),
+    legalActions: withoutLandingPay(
+      state,
+      all,
+      Number(settings["noLandingPay"] ?? 1) > 0,
+      landingWins,
+    ).filter((a) => a.type !== "concede"),
+    landingWins,
     knowledge,
     rng,
     settings,

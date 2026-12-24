@@ -140,6 +140,12 @@ Default 1 · built · from #533
 
 Card rule 36: when the opponent's monster deck is empty, countering their monster this turn wins the game. The bot then looks further for a way to get enough counter power (up to 9 of its own plays and invasions, such as two Godzilla Landings, rage discards, an invasion and the battle cards it opens up), and takes the first play of the way it finds before anything else.
 
+### `gamResetSkip`
+
+Default 1 · built · from #828
+
+Card rule 55: Godzilla Against Mechagodzilla EBP01-073's reset of the opponent's rage (10.5.4) costs a monster card from your discard pile, and on your turn it only matters for this turn's counter (their rage is part of their threat; it resets at the start of their turn anyway, 7.2.4). While your counter already lands with their rage counted, "yes" is left out. When the counter needs it, or on their turn, the search decides.
+
 ### `hardSearch`
 
 Default 1 · built · from #658
@@ -308,6 +314,12 @@ Default 1 · measured · from #370
 
 The Monster X plan's rule from #370 (report R-3): discard the white Monster X EBP03-067 for Manda (2004)'s discount only when the battle cards in your zones have 2 or more colors (so its ability fires) or when it gives you this turn's counter, never just to add a new color to your discard pile. Measured: about even (64 vs 65 wins of 108 games), and its mistakes fell from 5 to 2, so it ships on (Nov 15).
 
+### `noLandingPay`
+
+Default 1 · built · from #819
+
+Paul's order (Dec 23, 14:24 CST): "don't ever under any circumstance invade with godzilla landing until otherwise instructed". The bot never discards Godzilla Landing EBP01-030 (any print) to pay for an invasion (8.6.1): every deck, level and bot (search, greedy, random, weighted). It's a hard filter on the legal actions before the card rules, the plans, card rules 7 and 36 and the search, and every lookahead reads the same filtered list, so nothing brings it back. With Landing the only payment, the bot doesn't invade. Paying with the deck's top card (`invadeFromDeck`) isn't a choice of card and stays. Set to 0 only when Paul lifts the order.
+
 ### `noPlanEarlyRage`
 
 Default 1 · built · from #534
@@ -319,6 +331,12 @@ Card rule 14 holds rage discards on turns 1 and 2 unless the rage is needed. Wit
 Default 1 · built · from #460
 
 Rule 2 for a deck with no plan of its own (report R-43): an invasion that doesn't win the game now waits, unless the invading monster has an [invading] ability or the invasion is what gives you enough counter power to counter the opponent's monster (you have it after the invasion, not before). Used with the play rules (`rules`).
+
+### `noPlanInvadeHold`
+
+Default 1 · built · from #814
+
+For a deck with no plan of its own (Ghidorat, for one): while the opponent's monster is in zone 7 or 8, the invasions `noPlanInvade` (rule 2) argues against (one that doesn't win the game now and has no [invading] ability or counter behind it) are removed, not only argued against, as #792 does in the Wrangler mirror. Moving deeper for nothing there spends a card and gives their counter the turn (a tester's game: the bot invaded with Mecha-King Ghidorah, and their counter won next turn). Passing comes back if nothing else is left. Needs `noPlanInvade` and the play rules (`rules`).
 
 ### `noPlanUse`
 

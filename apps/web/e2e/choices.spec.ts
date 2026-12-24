@@ -1,5 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
-import { loadFixture, startGame } from "./helpers";
+import { fixture, loadFixture, startGame } from "./helpers";
 
 test.use({ viewport: { width: 1440, height: 900 } });
 
@@ -514,4 +514,28 @@ test("#357: at phone width the zone prompt's tray stays on screen and adds no si
     .getByTestId("beside-prompt")
     .evaluate((el) => ((el as HTMLElement).style.display = "none"));
   expect(withTray).toBeLessThanOrEqual(await width());
+});
+
+test("#826 (R-121, 10.5.2.2): in a zone choice, clicking the opponent's monster picks the lit zone it stands in, not the stack viewer", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  // single-target's move 68: the human, as P2, chooses one of P1's zones, P1's monster's included.
+  const record = fixture("single-target") as { actions: unknown[] };
+  await loadFixture(page, "single-target", {
+    actions: record.actions.slice(0, 68),
+    seats: {
+      P1: { kind: "bot", bot: "ismcts", settings: { difficulty: 55 } },
+      P2: { kind: "human" },
+    },
+  });
+  const monster = page.getByTestId("monster-P1");
+  const zone = page.locator("[data-zone-choice]").filter({ has: monster });
+  await expect(zone).toHaveCount(1);
+  const key = (await zone.getAttribute("data-zone-choice")) ?? "";
+  expect(key).toMatch(/^P1:[1-8]$/);
+  await expect(monster).not.toHaveAttribute("data-view-tip");
+  await monster.click();
+  await expect(page.locator(`[data-zone-choice="${key}"]`)).toHaveCount(0);
+  await expect(page.getByTestId("stack-heading")).toHaveCount(0);
 });

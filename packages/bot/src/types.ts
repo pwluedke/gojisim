@@ -37,6 +37,12 @@ export interface BotInput {
    * never changes the decision.
    */
   trace?: TraceSink;
+  /**
+   * #819 (Paul's exception, 14:32 and 14:34): the invasions paid with Godzilla Landing that win
+   * the game for certain, from `winsNow` on the real game state (`botInput`). Only these stay;
+   * without this list (no real state), every Landing-paid invasion is filtered.
+   */
+  landingWins?: readonly Action[];
 }
 
 export interface Bot {

@@ -1246,6 +1246,68 @@ describe(
       expect(off.has(into(4)!)).toBe(false);
     });
 
+    it("rule 55 (#828, R-122, `gamResetSkip`): on your turn, Godzilla Against Mechagodzilla's rage reset (10.5.4) is left out while your counter already lands with their rage counted (7.4.3, 3.4.5); when the counter needs it, it stays", () => {
+      const { state, p1 } = withGodzilla1995();
+      const p2 = state.players[1] as PlayerState;
+      // GAM up in zone 1 with nothing under it, monster cards in the discard pile to pay with.
+      p1.monsterPosition = 7;
+      p1.zones[1] = [[add(state, real("EBP01-073"), "P1")]];
+      for (let i = 0; i < 8; i++)
+        p1.discard.push(add(state, real("ESD01-004"), "P1"));
+      p1.hand = [add(state, real("EBP01-002"), "P1")];
+      p2.rage = 5;
+      const invade = getLegalActions(state, "P1").find(
+        (a) => a.type === "invade",
+      );
+      expect(invade).toBeDefined();
+      let at = advanceToDecision(applyAction(state, invade!));
+      // Another [invades] ability triggers too: GAM's reset goes first (standby order).
+      for (let i = 0; i < 3 && at.pendingChoice?.kind === "standbyOrder"; i++) {
+        const order = at.pendingChoice;
+        const pick =
+          order.options.find((o) => o.abilityId === "EBP01-073#invades-rage") ??
+          order.options[0];
+        at = advanceToDecision(
+          applyAction(at, {
+            type: "choose",
+            player: "P1",
+            choiceId: order.id,
+            optionId: pick!.id,
+          }),
+        );
+      }
+      const choice = at.pendingChoice;
+      expect(choice?.kind).toBe("confirm");
+      expect(choice?.options.find((o) => o.id === "yes")?.abilityId).toBe(
+        "EBP01-073#invades-rage",
+      );
+      const legal = getLegalActions(at, "P1");
+      const yes = legal.find(
+        (a) => a.type === "choose" && a.optionId === "yes",
+      );
+      const no = legal.find((a) => a.type === "choose" && a.optionId === "no");
+      const me = at.players[0] as PlayerState;
+      const them = at.players[1] as PlayerState;
+      // Enough counter power for their threat with all 5 rage: the reset buys nothing.
+      for (const z of [2, 3, 4, 5, 6, 8] as const)
+        me.zones[z] = [[add(at, real("ESD02-013"), "P1")]];
+      expect(counters(at, "P1")).toBe(true);
+      const dead = cardRulesDead(at, legal, "P1");
+      expect(dead.has(yes!)).toBe(true);
+      expect(dead.has(no!)).toBe(false);
+      // `gamResetSkip: false`: the search decides again.
+      expect(
+        cardRulesDead(at, legal, "P1", undefined, { gamResetSkip: false }).has(
+          yes!,
+        ),
+      ).toBe(false);
+      // Short of their threat with the rage, the reset may make the counter (#812): it stays.
+      for (const z of [2, 3, 4, 5, 6, 8] as const) me.zones[z] = [];
+      them.rage = 5;
+      expect(counters(at, "P1")).toBe(false);
+      expect(cardRulesDead(at, legal, "P1").has(yes!)).toBe(false);
+    });
+
     it("rule 54 (#790, `mirrorPushPath`): in the Wrangler mirror, a battle card isn't played three zones ahead of your monster (their Godzilla Landing pushes it there, 5.13.1, and crushes the card, 11.3) while an empty zone off that path is legal", () => {
       const { state, p1 } = withGodzilla1995();
       const p2 = state.players[1] as PlayerState;

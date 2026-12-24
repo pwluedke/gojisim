@@ -129,10 +129,15 @@ function ZoneCell({
   const monsterCards = player.invadingMonsterZone.cards ?? [];
   const monster = monsterCards[monsterCards.length - 1];
   const own = player.id === model.bottom;
-  const { highlight, monsterGlow, viewStack, lit } = useInteraction();
-  const viewMonster = viewStack
-    ? () => viewStack({ player: player.id, area: "monster" })
-    : undefined;
+  const { highlight, monsterGlow, viewStack, lit, zoneChoice } =
+    useInteraction();
+  // #826 (R-121): while a zone choice offers the monster's zone, a click on the monster picks the
+  // zone under it (Burning Godzilla's Rampage ESD02-015, 10.5.2.2), not the stack viewer.
+  const zoneOffered = zoneChoice.has(`${player.id}:${zone}`);
+  const viewMonster =
+    viewStack && !zoneOffered
+      ? () => viewStack({ player: player.id, area: "monster" })
+      : undefined;
   const monsterLit = highlight.has(`${player.id}|monster`);
   // M5h #2: the monster card glows in its colors, like the turn player's mat border.
   const glowName = monsterGlow?.[player.id] ?? null;
