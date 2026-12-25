@@ -28,6 +28,14 @@ import {
 export const GODZILLA_LANDING = "EBP01-030";
 
 let landingBan = true;
+/**
+ * `landingOwnSeat` (Monarch, Dec 24): the bot whose own moves `getLegalActions` filters. Paul's
+ * order is about the bot's own invasions; the opponent's moves in the search tree and rollouts
+ * keep their Landing-paid invasions, since a human (or another bot) may still pay with Landing.
+ * `null`: every player's (the switch off, tests, callers with no seat set). The explicit filters
+ * (`withoutLandingPay`, `withoutLandingPayView`) always apply.
+ */
+let landingBot: PlayerId | null = null;
 /** The guaranteed-win Landing invasions allowed for the current decision, by action. */
 let allowed = new Set<string>();
 
@@ -38,9 +46,13 @@ export function setLandingAllowed(actions: readonly Action[] = []): void {
   allowed = new Set(actions.map(keyOf));
 }
 
-/** Turns the filter on or off for the bot's next decisions (`noLandingPay`; on by default). */
-export function setLandingBan(on: boolean): void {
+/**
+ * Turns the filter on or off for the bot's next decisions (`noLandingPay`; on by default). With
+ * `bot` (`landingOwnSeat`), the search's lists filter only that player's moves.
+ */
+export function setLandingBan(on: boolean, bot: PlayerId | null = null): void {
   landingBan = on;
+  landingBot = bot;
 }
 
 /** Whether the filter is on. */
@@ -118,5 +130,8 @@ export function withoutLandingPayView(
 
 /** The engine's legal actions without the Landing-paid invasions (the bot's only move list). */
 export function getLegalActions(state: GameState, player: PlayerId): Action[] {
+  // `landingOwnSeat`: the opponent's moves in the search keep their Landing-paid invasions.
+  if (landingBot !== null && player !== landingBot)
+    return engineLegalActions(state, player);
   return withoutLandingPay(state, engineLegalActions(state, player));
 }

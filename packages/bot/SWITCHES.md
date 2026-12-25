@@ -212,6 +212,12 @@ Default 1 · built · from #364
 
 Card rule 34: favor activating Godzilla Landing EBP01-030 when its push lets you make the counter this turn, by itself or with one more battle card. It's a head start in the search, not a rule: a Landing with no counter after it isn't left out.
 
+### `landingOwnSeat`
+
+Default 1 · built · from Monarch, Dec 24
+
+Paul's order (`noLandingPay`, #819) is about the bot's own invasions: it never pays one with Godzilla Landing EBP01-030 unless the win is guaranteed. Before, the search's move lists filtered every player, so inside its search the bot assumed the opponent would never pay with Landing either, though a human still can. With this on, the opponent's moves in the search tree and rollouts keep their Landing-paid invasions; the bot's own stay filtered exactly as before, the guaranteed-win exception included.
+
 ### `landingZone8`
 
 Default 1 · built · from #419

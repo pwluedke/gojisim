@@ -34,6 +34,7 @@ import keepStrategy from "./keepStrategy";
 import kgCounterHold from "./kgCounterHold";
 import kgCounterTake from "./kgCounterTake";
 import landingIntoCounter from "./landingIntoCounter";
+import landingOwnSeat from "./landingOwnSeat";
 import landingZone8 from "./landingZone8";
 import lastingTriggers from "./lastingTriggers";
 import learnedOrder from "./learnedOrder";
@@ -189,6 +190,7 @@ export const SWITCHES = [
   kgCounterHold,
   kgCounterTake,
   landingIntoCounter,
+  landingOwnSeat,
   landingZone8,
   lastingTriggers,
   learnedOrder,

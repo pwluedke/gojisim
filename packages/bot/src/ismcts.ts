@@ -1546,7 +1546,15 @@ export function blunderAllowed(
 export function decide(input: BotInput): Decision {
   // #819 (Paul's order, `noLandingPay`): no invasion paid with Godzilla Landing, whatever list
   // the caller passed; the lookaheads read the same filter (`legal.ts`).
-  setLandingBan(Number(ismctsSettings(input.settings).noLandingPay) > 0);
+  // `landingOwnSeat`: only the bot's own invasions; the opponent's in the search keep Landing.
+  const viewer = input.view.viewer;
+  const settings0 = ismctsSettings(input.settings);
+  setLandingBan(
+    Number(settings0.noLandingPay) > 0,
+    Number(settings0.landingOwnSeat ?? 1) > 0 && viewer !== "spectator"
+      ? viewer
+      : null,
+  );
   setLandingAllowed(input.landingWins);
   const legalActions = withoutLandingPayView(
     input.view,

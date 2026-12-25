@@ -126,6 +126,47 @@ describe("#819 (Paul's order, `noLandingPay`): no invasion paid with Godzilla La
     expect(getLegalActions(state, "P1")).toHaveLength(all.length);
   });
 
+  it("`landingOwnSeat` (a): the bot's own moves stay filtered: after its own decision its list has no Landing-paid invasion, and the explicit filter (`botInput`'s) drops it whatever seat is set", () => {
+    const { state, p1 } = board([GODZILLA_LANDING, "ESD01-008"], 7);
+    const a = decide(
+      botInput(state, "P1", DECKS, seededRng("own"), {
+        ...difficultySettings(100),
+        iterations: 200,
+      }),
+    ).action;
+    expect(landingPays(state, p1, a)).toBe(false);
+    expect(
+      getLegalActions(state, "P1").some((x) => landingPays(state, p1, x)),
+    ).toBe(false);
+    setLandingBan(true, "P2");
+    expect(
+      withoutLandingPay(state, engineLegalActions(state, "P1")).some((x) =>
+        landingPays(state, p1, x),
+      ),
+    ).toBe(false);
+  });
+
+  it("`landingOwnSeat` (b): the search still lets the opponent pay with Landing: after a P2 decision, P1's list in the search keeps the Landing-paid invasion; switch off, it doesn't", () => {
+    const { state, p1 } = board([GODZILLA_LANDING, "ESD01-008"], 7);
+    const s2 = { ...state, turnPlayer: "P2" as const };
+    const asP2 = (extra: Record<string, number>) =>
+      decide(
+        botInput(s2, "P2", DECKS, seededRng("seat"), {
+          ...difficultySettings(20),
+          iterations: 20,
+          ...extra,
+        }),
+      );
+    asP2({});
+    expect(
+      getLegalActions(state, "P1").some((a) => landingPays(state, p1, a)),
+    ).toBe(true);
+    asP2({ landingOwnSeat: 0 });
+    expect(
+      getLegalActions(state, "P1").some((a) => landingPays(state, p1, a)),
+    ).toBe(false);
+  });
+
   it("Paul's exception (14:32): a Landing-paid invasion that wins the game now stays; the same board without the win doesn't", () => {
     const pick = (s: GameState) =>
       decide(
