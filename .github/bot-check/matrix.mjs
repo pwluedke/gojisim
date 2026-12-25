@@ -12,6 +12,7 @@
 // all of them. A lane plays game g of a matchup alone (the bot runner's `--shard g/<games>`), with
 // the same seed per game as a whole run. Nothing private is printed: only counts and indexes.
 import { readFileSync } from "node:fs";
+import { bSettings } from "./bsettings.mjs";
 
 export function arms(offs) {
   const off = offs
@@ -64,6 +65,7 @@ export function deal(all, jobs) {
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const [setFile, offs = "", jobs = "16", games = "0"] = process.argv.slice(2);
+  bSettings(); // throws on a b_settings that isn't name=number pairs
   const set = JSON.parse(readFileSync(setFile, "utf8"));
   const all = units(set, offs, games);
   const lanes = deal(all, jobs).flat();
