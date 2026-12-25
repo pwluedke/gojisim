@@ -842,6 +842,12 @@ Default 1 · built · from #796
 
 Godzilla Landing EBP01-030 is the Wrangler's engine for later counters, not a way to cycle the hand: a Landing push that card rule 42 finds idle (no counter made or in reach after it this turn) is removed, not just argued against. That includes mill chance's push one rage short of the counter. It stays against Monster X while `wranglerPushMonsterX` is on. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
+### `wranglerNoPlanRage`
+
+Default 1 · built · from #841
+
+In the Wrangler mirror, after the bot's first turn (from turn 3), with no battle card it can play and no counter made: every rage discard of a monster card the plan doesn't keep (Godzilla (2004) EBP01-008 while `wranglerV23` is on, Godzilla (2001) EBP03-004 while `wranglerHold2001` is on) is freed, and the bot doesn't pass while one is left (3.4.5). Conserve rage (`wranglerConserveRage`, #789) held them back; with no plan there's nothing to save rage for, and Godzilla Against Mechagodzilla EBP01-073 needs the monster cards in the discard pile. The first turn is `wranglerDigSpend`'s. Needs version 2 of the Wrangler plan.
+
 ### `wranglerNoZone7`
 
 Default 1 · built · from #789
