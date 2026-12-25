@@ -21,8 +21,10 @@ function board(rage = 0, at: 1 | 2 | 3 | 4 = 4) {
   p1.rage = rage;
   const legal = getLegalActions(state, "P1");
   const look = (passThreat = true) => {
+    // #841's no-plan rage (a separate switch) also holds passes with no battle card to play; pinned off.
     const v = wranglerV2Verdict(state, legal, "P1", WRANGLER, WRANGLER, {
       passThreat,
+      noPlanRage: false,
     });
     return { ...v, pruned: v.pruned ?? new Set<Action>() };
   };
