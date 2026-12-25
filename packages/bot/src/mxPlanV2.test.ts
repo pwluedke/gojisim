@@ -208,6 +208,28 @@ describe("The Monster X plan v2 (mxPlan=2)", () => {
     expect(cover.every((a) => against(ok).get(a) !== 2)).toBe(true);
   });
 
+  it("rule 2, #831 (`mxCoverGain`, 11.5.1): the blue Monster X over the white one adds no counter power, so it's argued against; the printed guess (switch off) let it through", () => {
+    // A made-up board: the white Monster X EBP03-067 in zone 1 (white counts as a color), three
+    // other colors in zones 2, 3 and 5, the blue Monster X EBP04-047 in hand.
+    const s = position({
+      hand: ["EBP04-047"],
+      zones: { 1: "EBP03-067", 2: "EBP04-038", 3: "EBP04-068", 5: "EBP04-057" },
+      oppZones: { 8: "EBP04-038" },
+    });
+    const onto = s.legal.filter((a) => a.type === "playBattle" && a.zone === 1);
+    expect(onto.length).toBeGreaterThan(0);
+    for (const a of onto) {
+      const after = advanceToDecision(applyAction(s.state, a));
+      expect(counterPowerOf(after, after.players[0] as PlayerState)).toBe(
+        counterPowerOf(s.state, s.p1),
+      );
+      expect(against(s).get(a)).toBe(2);
+      expect(
+        mxPlanV2Verdict(s.state, s.legal, "P1", { coverGain: false }).get(a),
+      ).not.toBe(2);
+    }
+  });
+
   it("rule 3: invading pays with a non-key card of a new discard color", () => {
     const s = position({
       position: 8,

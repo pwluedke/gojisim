@@ -42,6 +42,7 @@ import learnedPriors from "./learnedPriors";
 import mergeStrategyZones from "./mergeStrategyZones";
 import mirrorPushPath from "./mirrorPushPath";
 import modeBest from "./modeBest";
+import mxCoverGain from "./mxCoverGain";
 import mxEvolutionMeasured from "./mxEvolutionMeasured";
 import mxFearReach from "./mxFearReach";
 import mxFillBoard from "./mxFillBoard";
@@ -198,6 +199,7 @@ export const SWITCHES = [
   mergeStrategyZones,
   mirrorPushPath,
   modeBest,
+  mxCoverGain,
   mxEvolutionMeasured,
   mxFearReach,
   mxFillBoard,
