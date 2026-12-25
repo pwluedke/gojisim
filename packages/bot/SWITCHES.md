@@ -212,6 +212,12 @@ Default 1 · built · from #353
 
 Card rule 27: when you discard from your hand (5.7.1, 5.7.2), don't discard a strategy card while you could discard a battle card that you can't play this turn or next turn (its rank is more than 2 above the zone of the opponent's monster).
 
+### `kg2026SearchCount`
+
+Default 1 · built · from #811
+
+Card rule 56: when their monster is in your zone 5 or beyond (racing toward 7 and 8) and Mecha-King Ghidorah (EBP02-068 or EBP05-049) is in your hand or deck, King Ghidorah (2026) EBP05-014's [enter] search takes a non-rank-23 King Ghidorah card: the answers that don't lower 23dorah's rank (a rank 23 card, or finding nothing) are removed while one that does is there. 23dorah is 2 ranks cheaper per such card in the discard pile (8.2.1), so it reaches rank 7 for a zone 8 blocker or the column lock (4.4.5.4) sooner.
+
 ### `kgCounterHold`
 
 Default 1 · built · from #669
@@ -253,6 +259,12 @@ The learned move prior picks which untried move a search node expands first: its
 Default 0 · built · from Bot-learning item 4B, Dec 20
 
 The learned move prior (bot-learning item 4B): a newly expanded move's starting value gets a lift of this scale times its learned score minus the mean score of the moves open there (capped at 0.3). The scores come from a small linear model fit on 5,000 deep-search labels (20,000 searches each), card-free: its features are move type, card type and rank, zones and public context (phase, turn, rages, hand size, monster zones), with no card numbers or ability ids, so the weights don't show which cards were in the training decks. 0 is off.
+
+### `mechaKingEbp05`
+
+Default 1 · built · from #818
+
+Mecha-King Ghidorah's EBP05 print, EBP05-049, has EBP02-068's play rule (rank reduced by 2 for each non-rank 23 King Ghidorah card in your discard pile, 8.2.1) and is also rank 23. With this on, it counts as EBP02-068 does in card rule 18 (a mode that mills your own deck waits while one making the opponent discard could get a Mecha-King Ghidorah played this turn) and among the cards Engineered Future ESD05-005 is worth playing for. The column-lock spots stay EBP02-068 only (EBP05-049 has no "they cannot invade").
 
 ### `mergeStrategyZones`
 

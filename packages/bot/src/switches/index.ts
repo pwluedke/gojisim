@@ -34,6 +34,7 @@ import invadeDisrupts from "./invadeDisrupts";
 import keepLowRank from "./keepLowRank";
 import keepPayoff from "./keepPayoff";
 import keepStrategy from "./keepStrategy";
+import kg2026SearchCount from "./kg2026SearchCount";
 import kgCounterHold from "./kgCounterHold";
 import kgCounterTake from "./kgCounterTake";
 import landingIntoCounter from "./landingIntoCounter";
@@ -41,6 +42,7 @@ import landingZone8 from "./landingZone8";
 import lastingTriggers from "./lastingTriggers";
 import learnedOrder from "./learnedOrder";
 import learnedPriors from "./learnedPriors";
+import mechaKingEbp05 from "./mechaKingEbp05";
 import mergeStrategyZones from "./mergeStrategyZones";
 import mirrorPushPath from "./mirrorPushPath";
 import modeBest from "./modeBest";
@@ -196,6 +198,7 @@ export const SWITCHES = [
   keepLowRank,
   keepPayoff,
   keepStrategy,
+  kg2026SearchCount,
   kgCounterHold,
   kgCounterTake,
   landingIntoCounter,
@@ -203,6 +206,7 @@ export const SWITCHES = [
   lastingTriggers,
   learnedOrder,
   learnedPriors,
+  mechaKingEbp05,
   mergeStrategyZones,
   mirrorPushPath,
   modeBest,
