@@ -18,7 +18,9 @@ import {
   constructedFutureDead,
   constructedFuturePassDead,
   constructedFuturePlays,
+  worthIt,
 } from "./cfPlay";
+import { cfPlanDead } from "./cfPlan";
 
 // The Engineered Future play rule (Nov 5, 2026): play it only for Mecha-King Ghidorah or a
 // GAM whose own condition is met (8.2, M2: 8+ monster cards in the discard pile).
@@ -90,6 +92,19 @@ describe("Engineered Future: the play rule (Hard rules layer)", () => {
     const { state, activate } = base(["EBP02-068", "EBP02-061"]);
     expect(constructedFuturePlays(state, activate)).toBe("EBP02-068");
     expect(constructedFutureDead(state, [activate], "P1").size).toBe(0);
+  });
+
+  it("#818 (`mechaKingEbp05`): Mecha-King Ghidorah EBP05-049 (rank 23, EBP02-068's play rule) is a target too", () => {
+    const { state, activate } = base(["EBP05-049", "EBP02-061"]);
+    expect(constructedFuturePlays(state, activate)).toBe("EBP05-049");
+    expect(constructedFutureDead(state, [activate], "P1").size).toBe(0);
+    expect(cfPlanDead(state, [activate], "P1").has(activate)).toBe(false);
+    // Switch off: the old list, without it, so the play is dead.
+    expect(
+      constructedFutureDead(state, [activate], "P1", worthIt(false)).has(
+        activate,
+      ),
+    ).toBe(true);
   });
 
   it("GAM with 8 monster cards in the discard pile (8.2, M2): the play is kept", () => {

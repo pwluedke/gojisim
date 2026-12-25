@@ -254,6 +254,12 @@ Default 0 · built · from Bot-learning item 4B, Dec 20
 
 The learned move prior (bot-learning item 4B): a newly expanded move's starting value gets a lift of this scale times its learned score minus the mean score of the moves open there (capped at 0.3). The scores come from a small linear model fit on 5,000 deep-search labels (20,000 searches each), card-free: its features are move type, card type and rank, zones and public context (phase, turn, rages, hand size, monster zones), with no card numbers or ability ids, so the weights don't show which cards were in the training decks. 0 is off.
 
+### `mechaKingEbp05`
+
+Default 1 · built · from #818
+
+Mecha-King Ghidorah's EBP05 print, EBP05-049, has EBP02-068's play rule (rank reduced by 2 for each non-rank 23 King Ghidorah card in your discard pile, 8.2.1) and is also rank 23. With this on, it counts as EBP02-068 does in card rule 18 (a mode that mills your own deck waits while one making the opponent discard could get a Mecha-King Ghidorah played this turn) and among the cards Engineered Future ESD05-005 is worth playing for. The column-lock spots stay EBP02-068 only (EBP05-049 has no "they cannot invade").
+
 ### `mergeStrategyZones`
 
 Default 1 · built · from Set 5 play check, Dec 18 (Monarch)

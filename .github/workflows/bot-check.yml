@@ -69,6 +69,10 @@ on:
         description: "Both bots' level (e.g. 100 for live Level 100); empty: the Hard preset"
         required: false
         default: ""
+      b_settings:
+        description: "The opponent seat's switches in every arm, name=number pairs (e.g. noLandingPay=0); empty: defaults, as before (Dec 25)"
+        required: false
+        default: ""
 
 permissions:
   actions: read
@@ -140,6 +144,9 @@ jobs:
           echo "date=$d" >> "$GITHUB_OUTPUT"
           echo "The bots' date: $d"
       - id: split
+        env:
+          # Checked here first, so a bad b_settings stops the check before any game is played.
+          BOT_CHECK_B_SETTINGS: ${{ inputs.b_settings }}
         run: |
           matrix=$(node .github/bot-check/matrix.mjs "private/bot-check/sets/${{ inputs.set }}.json" "${{ inputs.offs }}" "${{ inputs.jobs }}" "${{ inputs.games }}")
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
@@ -198,6 +205,7 @@ jobs:
           BOT_CHECK_DATE: ${{ needs.plan.outputs.date }}
           BOT_CHECK_TIMED: ${{ inputs.timed }}
           BOT_CHECK_LEVEL: ${{ inputs.level }}
+          BOT_CHECK_B_SETTINGS: ${{ inputs.b_settings }}
         run: node tool/.github/bot-check/job.mjs . "private/bot-check/sets/${{ inputs.set }}.json" private/bot-check/decks "${{ inputs.offs }}" "${{ inputs.jobs }}" "${{ matrix.job }}" "${{ inputs.seed }}" "${{ inputs.games }}"
       - name: Encrypt the reports
         if: always()
@@ -249,6 +257,7 @@ jobs:
           BOT_CHECK_DATE: ${{ needs.plan.outputs.date }}
           BOT_CHECK_TIMED: ${{ inputs.timed }}
           BOT_CHECK_LEVEL: ${{ inputs.level }}
+          BOT_CHECK_B_SETTINGS: ${{ inputs.b_settings }}
         run: node tool/.github/bot-check/finish.mjs . "private/bot-check/sets/${{ inputs.set }}.json" private/bot-check/decks "${{ inputs.offs }}" "${{ inputs.seed }}" "${{ inputs.games }}"
       - name: Add up, upload to /results, post
         env:
@@ -259,4 +268,5 @@ jobs:
           BOT_CHECK_DATE: ${{ needs.plan.outputs.date }}
           BOT_CHECK_TIMED: ${{ inputs.timed }}
           BOT_CHECK_LEVEL: ${{ inputs.level }}
+          BOT_CHECK_B_SETTINGS: ${{ inputs.b_settings }}
         run: node tool/.github/bot-check/report.mjs . "private/bot-check/sets/${{ inputs.set }}.json" "${{ inputs.offs }}" "${{ inputs.id }}" "${{ inputs.change }}" "${{ inputs.commit }}" "${{ inputs.pr }}" "${{ inputs.shadow }}"

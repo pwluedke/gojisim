@@ -3099,6 +3099,8 @@ function fingerprint(state: GameState): string {
 
 /** Rule 18: Mecha-King Ghidorah, whose rank drops for each King Ghidorah card in your discard pile. */
 const MECHA_KING = "EBP02-068";
+/** #818 (`mechaKingEbp05`): its EBP05 print, with the same play rule (8.2.1). */
+const MECHA_KING_EBP05 = "EBP05-049";
 
 /** Rule 18: answers every choice (anyone's) with its first option, back to a play timing. */
 function settleAll(state: GameState): GameState {
@@ -3115,18 +3117,19 @@ function settleAll(state: GameState): GameState {
 }
 
 /** Rule 18: whether, from `s`, a Mecha-King Ghidorah can be played or the counter made this turn. */
-function mechaKingOrCounter(s: GameState, me: PlayerId): boolean {
+function mechaKingOrCounter(s: GameState, me: PlayerId, ebp05 = true): boolean {
   if (s.result || s.turnPlayer !== me) return false;
   const legal = getLegalActions(s, me);
   const player = s.players.find((p) => p.id === me);
-  const mechaKing = legal.some(
-    (a) =>
-      a.type === "playBattle" &&
+  const mechaKing = legal.some((a) => {
+    if (a.type !== "playBattle") return false;
+    const n =
       s.cards[
         player?.hand.find((c) => c.instanceId === a.cardInstanceId)?.cardId ??
           -1
-      ]?.deckCardNumber === MECHA_KING,
-  );
+      ]?.deckCardNumber;
+    return n === MECHA_KING || (ebp05 && n === MECHA_KING_EBP05);
+  });
   return (
     mechaKing ||
     counters(s, me) ||
@@ -3139,6 +3142,7 @@ function millModes(
   state: GameState,
   actions: readonly Action[],
   me: PlayerId,
+  ebp05 = true,
 ): Action[] {
   const choice = state.pendingChoice;
   if (choice?.player !== me || choice.kind !== "option") return [];
@@ -3179,9 +3183,11 @@ function millModes(
       mills.push({ action: a, after: settled });
   }
   if (discards.length === 0 || mills.length === 0) return [];
-  const discardEnables = discards.some((s) => mechaKingOrCounter(s, me));
+  const discardEnables = discards.some((s) => mechaKingOrCounter(s, me, ebp05));
   return mills
-    .filter(({ after }) => discardEnables || !mechaKingOrCounter(after, me))
+    .filter(
+      ({ after }) => discardEnables || !mechaKingOrCounter(after, me, ebp05),
+    )
     .map(({ action }) => action);
 }
 
@@ -3287,7 +3293,10 @@ export function cardRulesDead(
   add("card rule 14", earlyRage(state, actions, me, own, options));
   add("card rule 15", heldMonsters(state, actions, me));
   add("card rule 16", idleModes(state, actions, me));
-  add("card rule 18", millModes(state, actions, me));
+  add(
+    "card rule 18",
+    millModes(state, actions, me, options.mechaKingEbp05 !== false),
+  );
   add(
     "card rule 17",
     revengePlays(state, actions, me, options.revengeStep !== false),
