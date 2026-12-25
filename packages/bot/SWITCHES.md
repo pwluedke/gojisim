@@ -848,6 +848,12 @@ Default 1 · built · from #788
 
 On the Wrangler's first turn (turn 1 or 2), with no battle card it can play, every monster card in hand goes to rage, Godzilla (2004) included: rage discards are freed from play rule 2, card rule 14 and plan v2.3's keep of Godzilla (2004), and the bot doesn't pass while a monster card can still be raged. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
+### `wranglerPassThreat`
+
+Default 1 · built · from #839
+
+In the Wrangler mirror, before passing with no counter made: the opponent can push the bot's monster up to 2 zones next turn (Godzilla Landing, Godzilla (2004)) and then play a battle card of rank up to that zone (8.2.1). If one such card's best counter power (its printed power plus its own bonuses, conditions taken as met: Godzilla (2023) ESC01-004 is 10,000 at 3 rage) meets the bot's threat, and the monster cards in hand can raise it past that as rage (3.4.5; rage lasts until the bot's next start phase, 7.2.4), every rage discard is freed and passing waits until the threat is past it. Runs after `wranglerConserveRage`. Needs version 2 of the Wrangler plan.
+
 ### `wranglerPlan`
 
 Default 2 · kept · from #276, #311
