@@ -533,6 +533,11 @@ function revengePlays(
   me: PlayerId,
   /** `revengeStep` (#339): zone 8 only when your own monster steps on it this turn. */
   step = true,
+  /**
+   * `revengeGreenBlock` (Dec 25): Cretaceous King Ghidorah (1998) may block an empty zone 8
+   * (5.13.1.1.1) against a green deck whose monster is in zone 5 or higher.
+   */
+  greenBlock = false,
 ): Action[] {
   const player = state.players.find((p) => p.id === me);
   if (!player || state.pendingChoice || player.monsterPosition === null)
@@ -543,6 +548,20 @@ function revengePlays(
     return c ? state.cards[c.cardId] : undefined;
   };
   const empty = (z: ZoneNumber) => player.zones[z].length === 0;
+  // `revengeGreenBlock`: their monster is green and in zone 5+, so an empty zone 8 is worth a
+  // Cretaceous King Ghidorah (1998) as a blocker (Paul's games, Dec 23).
+  const opponent = state.players.find((p) => p.id !== me);
+  const theirTop = opponent?.invadingMonsterZone.at(-1);
+  const greenRace =
+    greenBlock &&
+    (opponent?.monsterPosition ?? 0) >= 5 &&
+    (state.cards[theirTop?.cardId ?? -1]?.colors.includes("Green") ?? false);
+  const blocks8 = (a: Extract<Action, { type: "playBattle" }>) =>
+    greenRace &&
+    a.zone === 8 &&
+    !a.onTop &&
+    empty(8) &&
+    dataOf(a.cardInstanceId)?.deckCardNumber === GREEN_BLOCKER;
   const coversRevenge = (z: ZoneNumber) =>
     player.zones[z].some((stack) =>
       hasRevenge(
@@ -597,13 +616,16 @@ function revengePlays(
     // turn (an invasion that reaches zone 8 crushes it there, 11.3, and its revenge fires).
     if (step && revenge && !stepsOnZone8)
       for (const a of plays)
-        if (a.zone === 8 && !dead.includes(a)) dead.push(a);
+        if (a.zone === 8 && !blocks8(a) && !dead.includes(a)) dead.push(a);
     if (!best) continue;
     for (const a of plays)
-      if (!best.includes(a) && !dead.includes(a)) dead.push(a);
+      if (!best.includes(a) && !blocks8(a) && !dead.includes(a)) dead.push(a);
   }
   return dead;
 }
+
+/** `revengeGreenBlock`: the [revenge] card that may block zone 8 against a green deck. */
+const GREEN_BLOCKER = "EBP03-059";
 
 /** Rule 4: whether a card has an ability that plays itself from the discard pile. */
 export function recursFromDiscard(deckCardNumber: string): boolean {
@@ -3299,7 +3321,13 @@ export function cardRulesDead(
   );
   add(
     "card rule 17",
-    revengePlays(state, actions, me, options.revengeStep !== false),
+    revengePlays(
+      state,
+      actions,
+      me,
+      options.revengeStep !== false,
+      options.revengeGreenBlock === true,
+    ),
   );
   add("card rule 19", redundantStrategies(state, actions, me));
   if (options.counterAlways !== false)

@@ -1970,6 +1970,43 @@ describe(
       for (const d of judge("EBP01-073").on) expect(d).toBe(false);
     });
 
+    it("rule 17, `revengeGreenBlock` (Dec 25): against a green monster in zone 5+, Cretaceous King Ghidorah (1998) EBP03-059 [revenge] may block an empty zone 8 (5.13.1.1.1); off, or against a non-green monster, rule 17 keeps it out (11.3)", () => {
+      const judge = (theirMonster: string, theirZone: number) => {
+        const { state, p1 } = withGodzilla1995();
+        const p2 = state.players.find((p) => p.id === "P2")!;
+        p2.invadingMonsterZone.push(add(state, real(theirMonster), "P2"));
+        p2.monsterPosition = theirZone as never;
+        const cretaceous = add(state, { ...real("EBP03-059"), rank: 1 }, "P1");
+        p1.hand = [cretaceous];
+        const legal = getLegalActions(state, "P1");
+        const at8 = legal.filter(
+          (a) =>
+            a.type === "playBattle" &&
+            a.cardInstanceId === cretaceous.instanceId &&
+            a.zone === 8 &&
+            !a.onTop,
+        );
+        const on = cardRulesDead(state, legal, "P1", undefined, {
+          revengeGreenBlock: true,
+        });
+        const off = cardRulesDead(state, legal, "P1");
+        return {
+          legal: at8.length,
+          on: at8.map((a) => on.has(a)),
+          off: at8.map((a) => off.has(a)),
+        };
+      };
+      // Gigan (1972) EBP02-041 is green; their monster in zone 6.
+      const green = judge("EBP02-041", 6);
+      expect(green.legal).toBeGreaterThan(0);
+      for (const d of green.on) expect(d).toBe(false);
+      for (const d of green.off) expect(d).toBe(true);
+      // Their monster only in zone 4: rule 17 as before.
+      for (const d of judge("EBP02-041", 4).on) expect(d).toBe(true);
+      // A non-green monster (Godzilla (2023) ESD01-004): rule 17 as before.
+      for (const d of judge("ESD01-004", 6).on) expect(d).toBe(true);
+    });
+
     it("rule 24 (#325): paying for an invasion, the Orange (King Ghidorah (1998) EBP03-063, which comes back from the discard pile) goes, not Mecha-King Ghidorah EBP02-068", () => {
       const { state, p1 } = withGodzilla1995();
       const orange = add(state, real("EBP03-063"), "P1");
