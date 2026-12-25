@@ -1,11 +1,12 @@
 import { getCardAbilities } from "@gojisim/cards";
 import {
   type Action,
+  advanceToDecision,
+  applyAction,
   type CardInstance,
   counterPowerOf,
   type GameState,
   getCounterPower,
-  getLegalActions,
   getThreat,
   isBattle,
   type PlayerId,
@@ -13,6 +14,7 @@ import {
   sameColumn,
   type ZoneNumber,
 } from "@gojisim/engine";
+import { getLegalActions } from "./legal";
 import { makesCounter } from "./cfPlan";
 import type { GroupOptions } from "./switches/settings";
 import {
@@ -45,6 +47,7 @@ import {
  *   a new color in your zones beats a stronger one, up to 4 colors.
  * - 2: don't destroy your own battle cards (a play onto an occupied zone), unless the covered card
  *   is weaker and its color is missing from your discard pile, or the new card's from your zones.
+ *   #831 (`mxCoverGain`): "weaker" means the play raises your zones' total counter power.
  * - 3: invading, pay with a battle card of a color not yet in your discard pile, up to 4, and not
  *   with a key card (the plan's strategy cards). #338 (Nov 15): Manda (2004) EBP04-045's
  *   discount (discard a non-blue battle card, rank -2) is a setup play, only (a) to cheat out the
@@ -188,6 +191,26 @@ function printedPower(
   return cp < 0 ? 3000 * colors : cp;
 }
 
+/**
+ * #831 (`mxCoverGain`): how much `a` raises `me`'s zones' total counter power, the play made on
+ * the engine; null when it can't be measured (the play throws).
+ */
+function boardGain(
+  state: GameState,
+  a: Action,
+  me: PlayerState,
+): number | null {
+  try {
+    const after = advanceToDecision(applyAction(state, a));
+    const mine = after.players.find((p) => p.id === me.id);
+    return mine
+      ? counterPowerOf(after, mine) - counterPowerOf(state, me)
+      : null;
+  } catch {
+    return null;
+  }
+}
+
 /** The actions the Monster X plan v2 argues against, each with the first rule that does. */
 /** The Monster X plan's switches (#402): one key per `mxPlan` switch file, each on by default. */
 export type MxPlanOptions = GroupOptions<"mxPlan">;
@@ -255,6 +278,7 @@ export function mxPlanV2Verdict(
     fillBoard = true,
     evolutionMeasured = true,
     landingCounter = true,
+    coverGain = true,
   } = options;
   const dead = new Map<Action, number>();
   const kill = (a: Action, rule: number) => {
@@ -457,9 +481,15 @@ export function mxPlanV2Verdict(
     const covered = tops.find((t) => t.zone === a.zone)?.card;
     if (!covered) continue;
     const card = handCard(a.cardInstanceId);
+    // #831 (R-124, `mxCoverGain`): "weaker" is measured on the board: the play must raise your
+    // zones' total counter power. The printed guess read a Monster X's X with the colors of the
+    // card it covers, so a Monster X over the white Monster X looked stronger and gained nothing.
+    const gain = coverGain ? boardGain(state, a, me) : null;
     const weaker =
-      getCounterPower(state, covered) <
-      printedPower(state, card, Math.max(colorsNow.size, 1));
+      gain !== null
+        ? gain > 0
+        : getCounterPower(state, covered) <
+          printedPower(state, card, Math.max(colorsNow.size, 1));
     const coveredColors = cardData(state, covered)?.colors ?? [];
     const newColors = cardData(state, card)?.colors ?? [];
     const missing =

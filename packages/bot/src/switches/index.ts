@@ -10,8 +10,12 @@ import collectorRage from "./collectorRage";
 import counterAlways from "./counterAlways";
 import counterEdgeMeasured from "./counterEdgeMeasured";
 import counterFirst from "./counterFirst";
+import counterGainOrder from "./counterGainOrder";
 import counterInvadeFirst from "./counterInvadeFirst";
 import counterPlainFirst from "./counterPlainFirst";
+import counterProofCheck from "./counterProofCheck";
+import counterShortFirst from "./counterShortFirst";
+import counterWayMemory from "./counterWayMemory";
 import coverToken from "./coverToken";
 import discardKeepsCounter from "./discardKeepsCounter";
 import enablersFirst from "./enablersFirst";
@@ -22,6 +26,7 @@ import festRankThreeSave from "./festRankThreeSave";
 import festRankTwoPush from "./festRankTwoPush";
 import festWall from "./festWall";
 import finalCounter from "./finalCounter";
+import gamResetSkip from "./gamResetSkip";
 import hardSearch from "./hardSearch";
 import heatRayHold from "./heatRayHold";
 import idleAsksOpponent from "./idleAsksOpponent";
@@ -39,6 +44,7 @@ import learnedPriors from "./learnedPriors";
 import mergeStrategyZones from "./mergeStrategyZones";
 import mirrorPushPath from "./mirrorPushPath";
 import modeBest from "./modeBest";
+import mxCoverGain from "./mxCoverGain";
 import mxEvolutionMeasured from "./mxEvolutionMeasured";
 import mxFearReach from "./mxFearReach";
 import mxFillBoard from "./mxFillBoard";
@@ -49,8 +55,10 @@ import mxPlan from "./mxPlan";
 import mxProtectZones from "./mxProtectZones";
 import mxTargets from "./mxTargets";
 import mxWhiteKeep from "./mxWhiteKeep";
+import noLandingPay from "./noLandingPay";
 import noPlanEarlyRage from "./noPlanEarlyRage";
 import noPlanInvade from "./noPlanInvade";
+import noPlanInvadeHold from "./noPlanInvadeHold";
 import noPlanUse from "./noPlanUse";
 import noStackFresh from "./noStackFresh";
 import ownBehind from "./ownBehind";
@@ -120,6 +128,8 @@ import wranglerBioHard from "./wranglerBioHard";
 import wranglerCommitCounter from "./wranglerCommitCounter";
 import wranglerConserveRage from "./wranglerConserveRage";
 import wranglerCounteredAnyway from "./wranglerCounteredAnyway";
+import wranglerDespairRage from "./wranglerDespairRage";
+import wranglerDigSpend from "./wranglerDigSpend";
 import wranglerFetchDespair from "./wranglerFetchDespair";
 import wranglerFetchRage from "./wranglerFetchRage";
 import wranglerFetchTake from "./wranglerFetchTake";
@@ -130,8 +140,10 @@ import wranglerKeepRankOne from "./wranglerKeepRankOne";
 import wranglerMillChance from "./wranglerMillChance";
 import wranglerMirrorInvade from "./wranglerMirrorInvade";
 import wranglerNoIdlePush from "./wranglerNoIdlePush";
+import wranglerNoPlanRage from "./wranglerNoPlanRage";
 import wranglerNoZone7 from "./wranglerNoZone7";
 import wranglerOpeningDig from "./wranglerOpeningDig";
+import wranglerPassThreat from "./wranglerPassThreat";
 import wranglerPlan from "./wranglerPlan";
 import wranglerPushLine from "./wranglerPushLine";
 import wranglerPushMonsterX from "./wranglerPushMonsterX";
@@ -160,8 +172,12 @@ export const SWITCHES = [
   counterAlways,
   counterEdgeMeasured,
   counterFirst,
+  counterGainOrder,
   counterInvadeFirst,
   counterPlainFirst,
+  counterProofCheck,
+  counterShortFirst,
+  counterWayMemory,
   coverToken,
   discardKeepsCounter,
   enablersFirst,
@@ -172,6 +188,7 @@ export const SWITCHES = [
   festRankTwoPush,
   festWall,
   finalCounter,
+  gamResetSkip,
   hardSearch,
   heatRayHold,
   idleAsksOpponent,
@@ -189,6 +206,7 @@ export const SWITCHES = [
   mergeStrategyZones,
   mirrorPushPath,
   modeBest,
+  mxCoverGain,
   mxEvolutionMeasured,
   mxFearReach,
   mxFillBoard,
@@ -199,8 +217,10 @@ export const SWITCHES = [
   mxProtectZones,
   mxTargets,
   mxWhiteKeep,
+  noLandingPay,
   noPlanEarlyRage,
   noPlanInvade,
+  noPlanInvadeHold,
   noPlanUse,
   noStackFresh,
   ownBehind,
@@ -270,6 +290,8 @@ export const SWITCHES = [
   wranglerCommitCounter,
   wranglerConserveRage,
   wranglerCounteredAnyway,
+  wranglerDespairRage,
+  wranglerDigSpend,
   wranglerFetchDespair,
   wranglerFetchRage,
   wranglerFetchTake,
@@ -280,8 +302,10 @@ export const SWITCHES = [
   wranglerMillChance,
   wranglerMirrorInvade,
   wranglerNoIdlePush,
+  wranglerNoPlanRage,
   wranglerNoZone7,
   wranglerOpeningDig,
+  wranglerPassThreat,
   wranglerPlan,
   wranglerPushLine,
   wranglerPushMonsterX,

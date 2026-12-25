@@ -4,9 +4,9 @@ import {
   advanceToDecision,
   applyAction,
   type GameState,
-  getLegalActions,
   type PlayerId,
 } from "@gojisim/engine";
+import { getLegalActions } from "./legal";
 import { counterPlays, winsNow } from "./cardRules";
 import { isFestDeck } from "./festPlan";
 import { isMonsterXDeck } from "./mxPlan";
@@ -36,7 +36,15 @@ export interface NoPlanOptions {
   festPlan?: boolean;
   /** Whether the SpaceG plan applies (`spacegPlan` on, #408): a SpaceG deck has a plan only then. */
   spacegPlan?: boolean;
+  /**
+   * #814 (`noPlanInvadeHold`): with the opponent's monster in zone 7 or 8, rule 2's invasions are
+   * put in this set too, for the search to remove (not only to argue against).
+   */
+  pruned?: Set<Action>;
 }
+
+/** #814: the opponent's monster this deep (zone 7 or 8) makes rule 2 a removal. */
+const HOLD_FROM_ZONE = 7;
 
 /** A deck the bot has a plan for. */
 export function hasPlan(
@@ -105,6 +113,11 @@ export function noPlanVerdict(
       !!top && /\[invading\]/.test(state.cards[top.cardId]?.text ?? "");
     const counterNow =
       counters(state, me) || counterPlays(state, actions, me).size > 0;
+    // #814 (R-119): their monster in zone 7 or 8, a step from winning; an invasion for nothing
+    // moves yours deeper (the end phase advances it, 7.5.2) and spends a card.
+    const theirZone =
+      state.players.find((p) => p.id !== me)?.monsterPosition ?? 0;
+    const deep = theirZone >= HOLD_FROM_ZONE;
     if (!invading)
       for (const a of actions) {
         if (a.type !== "invade" && a.type !== "invadeFromDeck") continue;
@@ -118,7 +131,12 @@ export function noPlanVerdict(
             (s.turnPlayer === me &&
               !s.pendingChoice &&
               counterPlays(s, getLegalActions(s, me), me).size > 0));
-        if (!sets) mark(against, a, "No-plan play 2", "against");
+        if (!sets) {
+          mark(against, a, "No-plan play 2", "against");
+          if (options.pruned && deep) {
+            mark(options.pruned, a, "No-plan play 2 (hold)", "removed");
+          }
+        }
       }
   }
 

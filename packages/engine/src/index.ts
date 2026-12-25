@@ -26,6 +26,7 @@ export {
   type CardChange,
   cardChanges,
   counterPowerOf,
+  counterProofAgainst,
   getCounterPower,
   getRank,
   getThreat,
@@ -80,7 +81,13 @@ export {
   type ClassroomAdvice,
   type ClassroomTurn,
 } from "./record";
-export { canUndo, type UndoBoundary, undoBoundary, undoLast } from "./undo";
+export {
+  canUndo,
+  KNOWLEDGE_BOUNDARIES,
+  type UndoBoundary,
+  undoBoundary,
+  undoLast,
+} from "./undo";
 export { freezeShared, isFreezeGuardOn, setFreezeGuard } from "./freeze";
 // The view-leak check (Dec 18): tests and stress turn it on; production never does.
 export { isLeakCheckOn, setLeakCheck } from "./choices";

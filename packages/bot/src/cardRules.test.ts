@@ -26,6 +26,9 @@ import {
   REMOVAL_PRICE_MEASURED,
   invasionWinsNextTurn,
   cardRulesDead,
+  forcedPlays,
+  forgetCounterWays,
+  rememberedCounterSteps,
   removalBelowPrice,
   removalBestPicks,
   removalVerdicts,
@@ -934,7 +937,9 @@ describe(
           ]?.deckCardNumber === "ESD02-003",
       );
       if (!rage) throw new Error("no rage discard of Godzilla (1992)");
-      const options = { rule7Lethal: false };
+      // #829 (`counterShortFirst`) finds a two-play way here (Battra (Imago) and a second play),
+      // so rule 7 forces plays, not an invasion; off, for the invasion this test is about.
+      const options = { rule7Lethal: false, counterShortFirst: false };
       expect(
         cardRulesDead(state, legal, me, undefined, options).has(rage),
       ).toBe(false);
@@ -1148,6 +1153,49 @@ describe(
         if (a.type === "pass") expect(off.has(a)).toBe(false);
     });
 
+    it("#807 (`counterWayMemory`): the way rule 7 found is remembered whole; its next step is forced at the decision it leads to, while it still reaches the counter; not on a changed board or in another game (7.4.3, 9.3)", () => {
+      // Rule 20's board, one rage short: the way is two plays (a rage, the King in zone 1).
+      const { state, king } = counterNoBlock();
+      const p1 = state.players[0] as PlayerState;
+      p1.rage -= 1;
+      const fodder = add(state, real("ESD01-004"), "P1");
+      p1.hand.push(fodder);
+      forgetCounterWays();
+      const legal = getLegalActions(state, "P1");
+      const first = [...forcedPlays(state, legal, "P1", {})];
+      expect(first.length).toBeGreaterThan(0);
+      const s1 = advanceToDecision(applyAction(state, first[0]!));
+      expect(counters(s1, "P1")).toBe(false);
+      const legal1 = getLegalActions(s1, "P1");
+      const next = [...rememberedCounterSteps(s1, legal1, "P1")];
+      expect(next).toHaveLength(1);
+      expect(counters(advanceToDecision(applyAction(s1, next[0]!)), "P1")).toBe(
+        true,
+      );
+      // Asked again at the same decision (`rescuedPlays` does): the same step.
+      expect([...rememberedCounterSteps(s1, legal1, "P1")]).toEqual(next);
+      // The board changed (the step's card left the hand): not a decision the way leads to, so
+      // nothing is forced from memory (rule 7 looks again).
+      const changed = structuredClone(s1);
+      const left = (next[0] as { cardInstanceId?: string }).cardInstanceId;
+      const mine = changed.players[0] as PlayerState;
+      mine.hand = mine.hand.filter((c) => c.instanceId !== left);
+      expect(
+        rememberedCounterSteps(changed, getLegalActions(changed, "P1"), "P1")
+          .size,
+      ).toBe(0);
+      // The same game started again: its first decision isn't one the way leads to either, so
+      // the game plays as it did the first time.
+      expect(rememberedCounterSteps(state, legal, "P1").size).toBe(0);
+      // Switch off: nothing is remembered.
+      forgetCounterWays();
+      forcedPlays(state, legal, "P1", { counterWayMemory: false });
+      expect(rememberedCounterSteps(s1, legal1, "P1").size).toBe(0);
+      expect([king.instanceId, fodder.instanceId]).toContain(
+        (first[0] as { cardInstanceId?: string }).cardInstanceId,
+      );
+    });
+
     it("rule 20 (Nov 14): wherever their monster is (zone 3 here), a way to make the counter this turn is taken: passing is left out (7.4.3)", () => {
       const { state, king } = counterNoBlock(3);
       const legal = getLegalActions(state, "P1");
@@ -1302,6 +1350,68 @@ describe(
         pathFarFirst: false,
       });
       expect(off.has(into(4)!)).toBe(false);
+    });
+
+    it("rule 55 (#828, R-122, `gamResetSkip`): on your turn, Godzilla Against Mechagodzilla's rage reset (10.5.4) is left out while your counter already lands with their rage counted (7.4.3, 3.4.5); when the counter needs it, it stays", () => {
+      const { state, p1 } = withGodzilla1995();
+      const p2 = state.players[1] as PlayerState;
+      // GAM up in zone 1 with nothing under it, monster cards in the discard pile to pay with.
+      p1.monsterPosition = 7;
+      p1.zones[1] = [[add(state, real("EBP01-073"), "P1")]];
+      for (let i = 0; i < 8; i++)
+        p1.discard.push(add(state, real("ESD01-004"), "P1"));
+      p1.hand = [add(state, real("EBP01-002"), "P1")];
+      p2.rage = 5;
+      const invade = getLegalActions(state, "P1").find(
+        (a) => a.type === "invade",
+      );
+      expect(invade).toBeDefined();
+      let at = advanceToDecision(applyAction(state, invade!));
+      // Another [invades] ability triggers too: GAM's reset goes first (standby order).
+      for (let i = 0; i < 3 && at.pendingChoice?.kind === "standbyOrder"; i++) {
+        const order = at.pendingChoice;
+        const pick =
+          order.options.find((o) => o.abilityId === "EBP01-073#invades-rage") ??
+          order.options[0];
+        at = advanceToDecision(
+          applyAction(at, {
+            type: "choose",
+            player: "P1",
+            choiceId: order.id,
+            optionId: pick!.id,
+          }),
+        );
+      }
+      const choice = at.pendingChoice;
+      expect(choice?.kind).toBe("confirm");
+      expect(choice?.options.find((o) => o.id === "yes")?.abilityId).toBe(
+        "EBP01-073#invades-rage",
+      );
+      const legal = getLegalActions(at, "P1");
+      const yes = legal.find(
+        (a) => a.type === "choose" && a.optionId === "yes",
+      );
+      const no = legal.find((a) => a.type === "choose" && a.optionId === "no");
+      const me = at.players[0] as PlayerState;
+      const them = at.players[1] as PlayerState;
+      // Enough counter power for their threat with all 5 rage: the reset buys nothing.
+      for (const z of [2, 3, 4, 5, 6, 8] as const)
+        me.zones[z] = [[add(at, real("ESD02-013"), "P1")]];
+      expect(counters(at, "P1")).toBe(true);
+      const dead = cardRulesDead(at, legal, "P1");
+      expect(dead.has(yes!)).toBe(true);
+      expect(dead.has(no!)).toBe(false);
+      // `gamResetSkip: false`: the search decides again.
+      expect(
+        cardRulesDead(at, legal, "P1", undefined, { gamResetSkip: false }).has(
+          yes!,
+        ),
+      ).toBe(false);
+      // Short of their threat with the rage, the reset may make the counter (#812): it stays.
+      for (const z of [2, 3, 4, 5, 6, 8] as const) me.zones[z] = [];
+      them.rage = 5;
+      expect(counters(at, "P1")).toBe(false);
+      expect(cardRulesDead(at, legal, "P1").has(yes!)).toBe(false);
     });
 
     it("rule 54 (#790, `mirrorPushPath`): in the Wrangler mirror, a battle card isn't played three zones ahead of your monster (their Godzilla Landing pushes it there, 5.13.1, and crushes the card, 11.3) while an empty zone off that path is legal", () => {

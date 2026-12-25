@@ -12,6 +12,7 @@ import { newSession, type Session, withAction } from "../game/session";
 import type { SeatMessage } from "./client";
 import { applyMessage, withHistoryBoard } from "./onlineSession";
 import { HIDDEN_CARD_ID, isHidden, stateFromView } from "./shadow";
+import { undoCrossText } from "./undoText";
 
 /*
  * M9b: a head to head game in the browser, from the server's messages. A real local game stands
@@ -54,7 +55,7 @@ function message(g: Session, seq: number, from = seq): SeatMessage {
     seq,
     model: boardModel(state, "P1"),
     legal: getLegalActions(state, "P1"),
-    undo: { asked: null, canAsk: false },
+    undo: { asked: null, canAsk: false, crosses: [] },
     canClaim: false,
     claimAfterMs: 300_000,
     canPick: false,
@@ -173,5 +174,23 @@ describe("a head to head game in the browser (M9b)", () => {
     expect(sent["h2hGameId"]).toBe("0f8b6c3e-4b7a-4c1e-9d2a-5e6f7a8b9c0d");
     expect(sent["gameId"]).not.toBe("0f8b6c3e-4b7a-4c1e-9d2a-5e6f7a8b9c0d");
     expect(sent["h2h"]).toBeUndefined();
+  });
+});
+
+describe("#824 (Paul, Dec 23): the online undo request says what it takes back", () => {
+  it("names each draw (5.4.1), search (5.8.1), reveal (5.10.1), shuffle (5.3.1) or random result; nothing when it crosses none", () => {
+    expect(undoCrossText([])).toBeNull();
+    expect(undoCrossText(["draw"])).toBe(
+      "This takes back a draw; you both keep what you saw.",
+    );
+    expect(undoCrossText(["search", "reveal"])).toBe(
+      "This takes back a search and a reveal; you both keep what you saw.",
+    );
+    expect(undoCrossText(["draw", "search", "shuffle"])).toBe(
+      "This takes back a draw, a search and a shuffle; you both keep what you saw. Playing it again gives the same result.",
+    );
+    expect(undoCrossText(["random"])).toBe(
+      "This takes back a random result; you both keep what you saw. Playing it again gives the same result.",
+    );
   });
 });

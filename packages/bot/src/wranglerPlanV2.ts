@@ -6,12 +6,12 @@ import {
   applyAction,
   counterPowerOf,
   type GameState,
-  getLegalActions,
   isAdjacent,
   type PlayerId,
   sameColumn,
   type ZoneNumber,
 } from "@gojisim/engine";
+import { getLegalActions } from "./legal";
 import { counterPlays, winsNow } from "./cardRules";
 import type { GroupOptions } from "./switches/settings";
 import { counters } from "./rules";
@@ -807,7 +807,11 @@ function wranglerV2Body(
     const out = actions.filter(
       (a) =>
         (a.type === "gainRage" && !held(number(a))) ||
-        (a.type === "activateStrategy" && number(a) === DESPAIR),
+        (a.type === "activateStrategy" &&
+          number(a) === DESPAIR &&
+          // #810 (R-117, `wranglerDespairRage`): Despair destroys only with 2+ rage; below that
+          // the dig doesn't free it (card rules 22 and 22b keep it out): rage first, or hold it.
+          (options.despairRage === false || player.rage >= DESPAIR_RAGE)),
     );
     if (out.length > 0) {
       for (const a of out) {

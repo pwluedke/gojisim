@@ -6,11 +6,15 @@ import {
   type Action,
   advanceToDecision,
   applyAction,
-  type CardInstance,
   type GameState,
-  getLegalActions,
   type PlayerId,
 } from "@gojisim/engine";
+import {
+  getLegalActions,
+  setLandingAllowed,
+  setLandingBan,
+  withoutLandingPayView,
+} from "./legal";
 import {
   type Alternative,
   type DecisionTrace,
@@ -84,9 +88,13 @@ import {
   type RageOrStack,
   stackFirstRage,
   RULE_BONUS,
+  setCounterProofCheck,
 } from "./rules";
 import { counterWithin, playOut } from "./counterReach";
 import type { Bot, BotInput, BotSettings, Decklist } from "./types";
+import { actionKey } from "./actionKey";
+
+export { actionKey };
 
 /**
  * Single-observer information-set MCTS (M6c). Each iteration samples a determinization (M6a) and
@@ -428,77 +436,9 @@ export function combineDead(
   return null;
 }
 
-/** The card behind an instance id, wherever it is in the state. */
-function cardIdOf(state: GameState, instanceId: string): number | null {
-  for (const p of state.players)
-    for (const list of [
-      p.hand,
-      p.deck,
-      p.discard,
-      p.monsterDeck,
-      p.invadingMonsterZone,
-    ]) {
-      const found = list.find((c: CardInstance) => c.instanceId === instanceId);
-      if (found) return found.cardId;
-    }
-  return null;
-}
-
-/**
- * A key for an action that does not depend on hidden instance ids: type + card id + zone or
- * strategy zone, and for choices the kind and the option's card id (or its id when it names no
- * card: a zone, yes/no, done). Determinizations then share tree nodes. #358 (`byZone`, the
- * `targetKey` switch): an option naming a card on the field adds where it is (`@P2:8`), public
- * information, so copies of one card in different zones are different moves.
- */
-export function actionKey(
-  state: GameState,
-  action: Action,
-  byZone = true,
-): string {
-  switch (action.type) {
-    case "playBattle":
-      // A play on top of the card there (M2, EBP03-051) is a different move, and so is each
-      // card that pays a play cost (M2, EBP04-045).
-      return `playBattle:${cardIdOf(state, action.cardInstanceId)}:${action.zone}${action.onTop ? ":onTop" : ""}${action.costCardInstanceId ? `:cost${cardIdOf(state, action.costCardInstanceId)}` : ""}`;
-    case "activateStrategy":
-      return `activateStrategy:${cardIdOf(state, action.cardInstanceId)}:${action.strategyZone}`;
-    case "playMonster":
-      // M2 (Q22): each monster deck card that may go under the monster is its own move.
-      return `playMonster:${cardIdOf(state, action.cardInstanceId)}${action.underInstanceId ? `:under${cardIdOf(state, action.underInstanceId)}` : ""}`;
-    case "gainRage":
-    case "invade":
-      return `${action.type}:${cardIdOf(state, action.cardInstanceId)}`;
-    case "choose": {
-      const choice = state.pendingChoice;
-      const option = choice?.options.find((o) => o.id === action.optionId);
-      const named =
-        option?.cardId !== null && option?.cardId !== undefined
-          ? `card${option.cardId}${byZone ? fieldAt(state, action.optionId) : ""}`
-          : action.optionId;
-      return `choose:${choice?.kind}:${option?.abilityId ?? ""}:${named}`;
-    }
-    default:
-      return action.type;
-  }
-}
-
 /** The exported key, for the search's own `actionKey` (which follows `targetKey`). */
 const keyAction = (state: GameState, action: Action, byZone: boolean) =>
   actionKey(state, action, byZone);
-
-/** #358: where a field card is, as `@<player>:<zone>`, or "" off the field (hand, deck, pile). */
-function fieldAt(state: GameState, instanceId: string): string {
-  for (const p of state.players)
-    for (const zone of [1, 2, 3, 4, 5, 6, 7, 8] as const)
-      if (
-        p.zones[zone].some((stack) =>
-          stack.some((c) => c.instanceId === instanceId),
-        )
-      )
-        return `@${p.id}:${zone}`;
-  return "";
-}
 
 interface Node {
   /** The player who chose the action leading here (values are from their side). */
@@ -892,7 +832,12 @@ export function search(input: BotInput, settings: IsmctsSettings) {
       cardRuleOptions(settings).finalCounter !== false
     ) {
       const first = state;
-      const final = finalCounterPlays(first, input.legalActions, me);
+      const final = finalCounterPlays(
+        first,
+        input.legalActions,
+        me,
+        cardRuleOptions(settings).counterGainOrder !== false,
+      );
       if (final.size > 0)
         for (const a of input.legalActions)
           if (!final.has(a) && !winsNow(first, a, me))
@@ -1109,6 +1054,7 @@ export function search(input: BotInput, settings: IsmctsSettings) {
       (settings.noPlanUse > 0 || settings.noPlanInvade > 0)
     ) {
       const first = state;
+      const pruned = new Set<Action>();
       const against = withTrace(captureAgainst(first), () =>
         noPlanVerdict(
           first,
@@ -1120,9 +1066,20 @@ export function search(input: BotInput, settings: IsmctsSettings) {
             invade: settings.noPlanInvade > 0,
             festPlan: settings.festPlan > 0,
             spacegPlan: settings.spacegPlan > 0,
+            ...(settings.noPlanInvadeHold > 0 ? { pruned } : {}),
           },
         ),
       );
+      // #814: the held invasions join the root's dead keys (pass comes back if they'd leave none).
+      if (pruned.size > 0) {
+        const revived = withPrunes(input.legalActions, pruned, dead, (a) =>
+          actionKey(first, a),
+        );
+        if (revived)
+          avoid = new Set(
+            [...avoid].filter((i) => input.legalActions[i] !== revived),
+          );
+      }
       if (against.size > 0)
         for (const a of input.legalActions)
           if (a.type !== "concede" && !against.has(a))
@@ -1592,7 +1549,21 @@ export function blunderAllowed(
 
 /** Searches and picks, exactly as `ismctsBot.chooseAction` does. */
 export function decide(input: BotInput): Decision {
-  return explain(input, decideUntraced(input));
+  // #819 (Paul's order, `noLandingPay`): no invasion paid with Godzilla Landing, whatever list
+  // the caller passed; the lookaheads read the same filter (`legal.ts`).
+  setLandingBan(Number(ismctsSettings(input.settings).noLandingPay) > 0);
+  setLandingAllowed(input.landingWins);
+  const legalActions = withoutLandingPayView(
+    input.view,
+    input.legalActions,
+    undefined,
+    input.landingWins,
+  );
+  const filtered =
+    legalActions.length > 0 && legalActions.length < input.legalActions.length
+      ? { ...input, legalActions }
+      : input;
+  return explain(filtered, decideUntraced(filtered));
 }
 
 function decideUntraced(input: BotInput): Decision {
@@ -1604,6 +1575,8 @@ function decideUntraced(input: BotInput): Decision {
       search: null,
     };
   const settings = ismctsSettings(input.settings);
+  // #803: the counter-proof check follows this decision's switches.
+  setCounterProofCheck(cardRuleOptions(settings).counterProofCheck !== false);
   if (settings.blunder > 0 && rng() < settings.blunder) {
     // #189: with the play rules on, a blunder picks only among the moves the rules allow; with
     // the card-play rules (Medium), never a move they leave out.

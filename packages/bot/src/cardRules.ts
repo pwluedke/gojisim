@@ -1,4 +1,5 @@
 import { getCardAbilities, getCardTraits } from "@gojisim/cards";
+import { actionKey } from "./actionKey";
 import { cardRuleRemovals } from "./registry/run";
 import { type GroupOptions, SWITCH_DEFAULTS } from "./switches/settings";
 import {
@@ -9,7 +10,6 @@ import {
   type CardInstance,
   applyAction,
   type GameState,
-  getLegalActions,
   getRank,
   type PlayerId,
   sameColumn,
@@ -17,6 +17,7 @@ import {
   behind,
   hasFlag,
 } from "@gojisim/engine";
+import { getLegalActions } from "./legal";
 import {
   boostedZones,
   columnCard,
@@ -1061,7 +1062,12 @@ export function forcedPlays(
   // Rule 36 (#533, `finalCounter`): with their monster deck empty, this turn's counter wins the
   // game (1.2.1.2): a longer way to it is looked for first, and its first play is taken.
   if (options.finalCounter !== false) {
-    const final = finalCounterPlays(state, actions, me);
+    const final = finalCounterPlays(
+      state,
+      actions,
+      me,
+      options.counterGainOrder !== false,
+    );
     if (final.size > 0) return final;
   }
   // `rule7Lethal` (Paul, Dec 6): the block is forced only when their invasion next turn can win.
@@ -1075,12 +1081,47 @@ export function forcedPlays(
   // #782 (R-107, `counterPlainFirst`): a way of plays alone comes first; an invasion is a step only
   // when there's none. Looked for together, the plays' shared budget went to invasion branches
   // while each invasion had its own, so a no-gain invasion could be the only way found.
-  const ways = (anyZone: boolean) => {
+  // #807 (`counterWayMemory`): a way found earlier this turn is followed while it still holds;
+  // each newly found one is remembered whole.
+  const memory = options.counterWayMemory !== false;
+  const found = (anyZone: boolean, paths: Map<Action, string[]>) => {
+    // #829 (R-123, `counterShortFirst`): a way of two plays is looked for first, with a budget of
+    // its own. The deep look goes depth first on one budget, so the first moves in the list (a
+    // strategy card's choices, tried every way) could use it all before a two-play way came up.
+    if (options.counterShortFirst !== false) {
+      // Invasions are steps in it too only when `counterPlainFirst` is off (#782).
+      const short = counterPlays(
+        state,
+        actions,
+        me,
+        anyZone,
+        invade && options.counterPlainFirst === false,
+        paths,
+        true,
+        options.counterGainOrder !== false,
+      );
+      if (short.size > 0) return short;
+    }
     if (invade && options.counterPlainFirst !== false) {
-      const plain = counterPlays(state, actions, me, anyZone, false);
+      const plain = counterPlays(state, actions, me, anyZone, false, paths);
       if (plain.size > 0) return plain;
     }
-    return counterPlays(state, actions, me, anyZone, invade);
+    return counterPlays(state, actions, me, anyZone, invade, paths);
+  };
+  const ways = (anyZone: boolean) => {
+    if (memory && !counters(state, me)) {
+      const next = rememberedCounterSteps(state, actions, me);
+      if (next.size > 0) return next;
+    }
+    const paths = new Map<Action, string[]>();
+    const firsts = found(anyZone, paths);
+    if (memory && firsts.size > 0)
+      rememberWays(
+        state,
+        me,
+        new Map([...paths].filter(([a]) => firsts.has(a))),
+      );
+    return firsts;
   };
   // Rule 20: without a block to make, a way to the counter is taken all the same.
   // R-86 (#669, `kgCounterHold`): not against a deck whose rank IV clears the field, unless their
@@ -1130,18 +1171,21 @@ export function finalCounterPlays(
   state: GameState,
   actions: readonly Action[],
   me: PlayerId,
+  /** #833 (`counterGainOrder`): the shortest ways first, first plays by the power they leave. */
+  gainOrder = false,
 ): Set<Action> {
   let byPlayer = finalCache.get(state);
-  let moves = byPlayer?.get(me);
+  const key = `${me}:${gainOrder}`;
+  let moves = byPlayer?.get(key);
   if (!moves) {
     moves = new Set(
       // Every legal move, not the caller's list (some callers pass only the moves left).
-      [...finalCounterLook(state, getLegalActions(state, me), me)].map((a) =>
-        finalMove(state, a, me),
-      ),
+      [
+        ...finalCounterLook(state, getLegalActions(state, me), me, gainOrder),
+      ].map((a) => finalMove(state, a, me)),
     );
     if (!byPlayer) finalCache.set(state, (byPlayer = new Map()));
-    byPlayer.set(me, moves);
+    byPlayer.set(key, moves);
   }
   const found = moves;
   return new Set(actions.filter((a) => found.has(finalMove(state, a, me))));
@@ -1151,6 +1195,7 @@ function finalCounterLook(
   state: GameState,
   actions: readonly Action[],
   me: PlayerId,
+  gainOrder = false,
 ): Set<Action> {
   const opponent = state.players.find((p) => p.id !== me);
   if (
@@ -1201,6 +1246,18 @@ function finalCounterLook(
     );
   };
   const found = new Set<Action>();
+  // #833 (`counterGainOrder`): the shortest ways first (one play, two, … up to the depth), every
+  // first play of that length, tried by the counter power it leaves. Before, the first move in the
+  // list that reached the counter at all was taken, a step that could bury a card for nothing.
+  if (gainOrder) {
+    const roots = byGain(state, steps(state, actions), me);
+    for (let depth = 1; depth <= FINAL_DEPTH && found.size === 0; depth++)
+      for (const a of roots)
+        if (reaches(step(state, a), depth - 1))
+          for (const b of actions)
+            if (mover(state, b) === mover(state, a)) found.add(b);
+    return found;
+  }
   for (const a of steps(state, actions))
     if (reaches(step(state, a), FINAL_DEPTH - 1)) {
       // The same move with another copy of the card is the same way.
@@ -1249,6 +1306,12 @@ export function counterPlays(
   anyZone = false,
   /** #528 (`counterInvadeFirst`): an invasion counts as a step toward the counter too. */
   invade = false,
+  /** #807: each found first play's whole way. */
+  ways?: Map<Action, string[]>,
+  /** #829 (`counterShortFirst`): only ways of up to two plays, with their own budget. */
+  short = false,
+  /** #833 (`counterGainOrder`): first plays tried by the counter power they leave, most first. */
+  gainOrder = false,
 ): Set<Action> {
   const opponent = state.players.find((p) => p.id !== me);
   if (
@@ -1258,8 +1321,41 @@ export function counterPlays(
     counters(state, me)
   )
     return new Set();
-  return playsReaching(state, actions, me, (s) => counters(s, me), invade);
+  return playsReaching(
+    state,
+    actions,
+    me,
+    (s) => counters(s, me),
+    invade,
+    ways,
+    short ? SHORT_DEPTH : BLOCK_DEPTH,
+    gainOrder,
+  );
 }
+
+/**
+ * #833 (`counterGainOrder`): `actions` with the plays ordered by the counter power `me` has after
+ * each (one engine step each), most first; a play that can't be made goes last. The order of
+ * equal ones is the list's.
+ */
+function byGain(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+): Action[] {
+  const power = (a: Action) => {
+    const after = step(state, a);
+    const p = after?.players.find((x) => x.id === me);
+    return p && after ? counterPowerOf(after, p) : Number.NEGATIVE_INFINITY;
+  };
+  return actions
+    .map((a, i) => ({ a, i, p: power(a) }))
+    .sort((x, y) => y.p - x.p || x.i - y.i)
+    .map((x) => x.a);
+}
+
+/** #829 (`counterShortFirst`): the short look's depth (plays); its budget is `BLOCK_BUDGET`, its own. */
+const SHORT_DEPTH = 2;
 
 const playable = (a: Action) =>
   a.type === "gainRage" ||
@@ -1282,20 +1378,39 @@ function playsReaching(
   goal: (s: GameState) => boolean,
   /** #528: invasions are steps too (the invasion that opens a zone, then the play there). */
   invade = false,
+  /** #807: each found first play's whole way (`actionKey`s), the first play included. */
+  ways?: Map<Action, string[]>,
+  /** How many plays a way may have (#829's short look: 2). */
+  depth = BLOCK_DEPTH,
+  /** #833 (`counterGainOrder`): the first plays by the counter power they leave, most first. */
+  gainOrder = false,
 ): Set<Action> {
   const found = new Set<Action>();
-  const reaches = reacher(me, goal, invade);
-  for (const a of actions.filter(playable))
-    if (reaches(step(state, a), BLOCK_DEPTH - 1)) found.add(a);
+  const trail: string[] = [];
+  const reaches = reacher(me, goal, invade, BLOCK_BUDGET, trail);
+  const firsts = actions.filter(playable);
+  for (const a of gainOrder ? byGain(state, firsts, me) : firsts)
+    if (reaches(step(state, a), depth - 1)) {
+      found.add(a);
+      ways?.set(a, [actionKey(state, a), ...trail]);
+    }
   // #528: each invasion gets a budget of its own (its search picks branch widely), and one more
   // step, since the invasion itself is one; the plays' look stays as it was without them.
   if (invade)
     for (const a of actions)
       if (
         a.type === "invade" &&
-        reacher(me, goal, true, INVADE_BUDGET)(step(state, a), BLOCK_DEPTH)
-      )
+        reacher(
+          me,
+          goal,
+          true,
+          INVADE_BUDGET,
+          trail,
+        )(step(state, a), BLOCK_DEPTH)
+      ) {
         found.add(a);
+        ways?.set(a, [actionKey(state, a), ...trail]);
+      }
   return found;
 }
 
@@ -1313,8 +1428,17 @@ function reacher(
   goal: (s: GameState) => boolean,
   invade = false,
   budgetOf = BLOCK_BUDGET,
+  /**
+   * #807: filled with the moves of the way found (the bot's answers included), as `actionKey`s
+   * (the same on every guess of the hidden cards); reset per call.
+   */
+  trail?: string[],
 ) {
   let budget = budgetOf;
+  const took = (s: GameState, a: Action) => (
+    trail?.unshift(actionKey(s, a)),
+    true
+  );
   // The bot's own answers are tried every way (an overload's keep, 11.5; a target), within the
   // budget, like rule 2's look; a play counts one step of the depth.
   const reaches = (s: GameState | null, depth: number): boolean => {
@@ -1323,15 +1447,172 @@ function reacher(
     if (choice?.player === me)
       return getLegalActions(s, me)
         .filter((a) => a.type === "choose")
-        .some((a) => reaches(step(s, a), depth));
+        .some((a) => reaches(step(s, a), depth) && took(s, a));
     if (choice || s.turnPlayer !== me) return false;
     if (goal(s)) return true;
     if (depth === 0) return false;
     return getLegalActions(s, me)
       .filter((a) => playable(a) || (invade && a.type === "invade"))
-      .some((a) => reaches(step(s, a), depth - 1));
+      .some((a) => reaches(step(s, a), depth - 1) && took(s, a));
   };
-  return reaches;
+  return (s: GameState | null, depth: number) => {
+    trail?.splice(0);
+    return reaches(s, depth);
+  };
+}
+
+/**
+ * #807 (`counterWayMemory`): the counter ways rule 7 found earlier this turn, each the whole list
+ * of moves from where it was found, per player (both seats can share a process). Module state
+ * like `RULE7_STOOD_DOWN`; it counts only at the decision a forced step of it leads to (`seen`), so
+ * the same game started again plays the same, and every use re-plays the rest of the way on the
+ * board as it is first, so a way that no longer reaches the counter is dropped.
+ */
+const rememberedWays = new Map<
+  PlayerId,
+  {
+    turn: number;
+    paths: string[][];
+    /**
+     * The decision it last answered, and the answer (`actionKey`s): the same decision asked again
+     * (`rescuedPlays`) gets the same steps. Null where rule 7 looked fresh: it looks again.
+     */
+    at: string | null;
+    answer: string[];
+    /** What the bot sees after each step it forced: the only decisions the ways count at. */
+    next: Set<string>;
+  }
+>();
+
+/**
+ * #807: the board as the bot sees it at `state`, by card (instance ids differ between guesses of
+ * the hidden cards), so a remembered way counts only at the decisions its forced steps lead to:
+ * never in another game.
+ */
+function seen(state: GameState, me: PlayerId): string {
+  const ids = (cards: readonly CardInstance[]) => cards.map((c) => c.cardId);
+  const sorted = (cards: readonly CardInstance[]) =>
+    ids(cards).sort((a, b) => a - b);
+  const choice = state.pendingChoice;
+  return JSON.stringify([
+    state.turn,
+    state.turnPlayer,
+    state.phase,
+    state.currentStep,
+    state.counterTotal,
+    state.turnFlags,
+    choice && [
+      choice.player,
+      choice.kind,
+      choice.options.map((o) => [o.abilityId, o.cardId ?? o.id]),
+    ],
+    state.players.map((p) => [
+      p.id,
+      p.rage,
+      p.monsterPosition,
+      ids(p.invadingMonsterZone),
+      Object.values(p.zones).map((stacks) => stacks.map(ids)),
+      p.strategyZones.map((zone) => zone.map((placed) => placed.card.cardId)),
+      sorted(p.discard),
+      p.id === me ? sorted(p.hand) : p.hand.length,
+      p.deck.length,
+      p.monsterDeck.length,
+    ]),
+  ]);
+}
+
+/** #807: the legal move at `state` that `key` names (`actionKey`), if any. */
+const moveFor = (state: GameState, actions: readonly Action[], key: string) =>
+  actions.find((a) => actionKey(state, a) === key);
+
+/** #807: what the bot sees after each of `steps`. */
+const seenAfter = (state: GameState, me: PlayerId, steps: Iterable<Action>) =>
+  new Set(
+    [...steps].flatMap((a) => {
+      const after = step(state, a);
+      return after ? [seen(after, me)] : [];
+    }),
+  );
+
+/** #807: remembers the ways rule 7's look found (each first play's whole way). */
+function rememberWays(
+  state: GameState,
+  me: PlayerId,
+  ways: ReadonlyMap<Action, string[]>,
+): void {
+  if (ways.size > 0)
+    rememberedWays.set(me, {
+      turn: state.turn,
+      paths: [...ways.values()],
+      at: null,
+      answer: [],
+      next: seenAfter(state, me, ways.keys()),
+    });
+}
+
+/**
+ * #807: the next move of a way remembered this turn whose rest still reaches the counter from
+ * `state` (re-played first: a board that changed drops it). The remembered ways move on to the
+ * rests that still hold.
+ */
+export function rememberedCounterSteps(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+): Set<Action> {
+  const memory = rememberedWays.get(me);
+  if (!memory || memory.turn !== state.turn) return new Set();
+  const here = seen(state, me);
+  if (here === memory.at)
+    return new Set(
+      memory.answer.flatMap((key) => {
+        const move = moveFor(state, actions, key);
+        return move ? [move] : [];
+      }),
+    );
+  if (!memory.next.has(here)) return new Set();
+  const found = new Set<Action>();
+  const kept: string[][] = [];
+  for (const path of memory.paths)
+    // From 0: the same decision asked twice (`rescuedPlays`) gets the same step.
+    for (let i = 0; i < path.length; i++) {
+      const rest = path.slice(i);
+      const legal = moveFor(state, actions, rest[0]!);
+      if (!legal) continue;
+      let s: GameState | null = state;
+      for (const key of rest) {
+        if (!s) break;
+        const now: GameState = s;
+        const move = moveFor(now, getLegalActions(now, me), key);
+        s = move ? step(now, move) : null;
+      }
+      if (
+        s &&
+        s.turn === state.turn &&
+        s.turnPlayer === me &&
+        !s.pendingChoice &&
+        counters(s, me)
+      ) {
+        found.add(legal);
+        kept.push(rest);
+        break;
+      }
+    }
+  if (kept.length > 0)
+    rememberedWays.set(me, {
+      ...memory,
+      paths: kept,
+      at: here,
+      answer: [...found].map((a) => actionKey(state, a)),
+      next: seenAfter(state, me, found),
+    });
+  else rememberedWays.delete(me);
+  return found;
+}
+
+/** #807: forgets the remembered ways (tests). */
+export function forgetCounterWays(): void {
+  rememberedWays.clear();
 }
 
 /** Rule 19: activations of strategies that would only add statuses already in force. */
@@ -1431,6 +1712,36 @@ function ownPathPlays(
     if (safe) for (const a of plays) if (unsafe(a.zone)) dead.push(a);
   }
   return dead;
+}
+
+/** Card rule 55: Godzilla Against Mechagodzilla's rage reset (10.5.4), by its ability id. */
+const GAM_RESET = "EBP01-073#invades-rage";
+
+/**
+ * Card rule 55 (#828, R-122, `gamResetSkip`): Godzilla Against Mechagodzilla EBP01-073's reset of
+ * the opponent's rage (10.5.4) costs a monster card from your discard pile. On your own turn it
+ * only matters for this turn's counter (7.4.3: their rage is part of their threat, 3.4.5): their
+ * rage resets at the start of their turn anyway (7.2.4), and a countered monster leaves. So while
+ * your counter already lands with their rage counted (`counters`), the reset buys nothing and
+ * "yes" is left out. When the counter needs it, or it's not your turn, it stays with the search
+ * (#812). (A tester's game 0bdd2333 turn 16: 50,000 counter power against 47,000 threat with 5
+ * rage, and the bot paid for the reset.)
+ */
+function gamResetPlays(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+): Action[] {
+  const choice = state.pendingChoice;
+  if (choice?.kind !== "confirm" || choice.player !== me) return [];
+  if (state.turnPlayer !== me) return [];
+  const yes = choice.options.find((o) => o.id === "yes");
+  if (yes?.abilityId !== GAM_RESET) return [];
+  if (!counters(state, me)) return [];
+  return actions.filter(
+    (a) =>
+      a.type === "choose" && a.choiceId === choice.id && a.optionId === "yes",
+  );
 }
 
 /** Card rule 54: the zones a Godzilla Landing push (5.13.1) adds to your monster's path. */
@@ -3017,6 +3328,8 @@ export function cardRulesDead(
     add("card rule 53", nearPathPlays(state, actions, me));
   if (options.mirrorPushPath !== false)
     add("card rule 54", pushPathPlays(state, actions, me));
+  if (options.gamResetSkip !== false)
+    add("card rule 55", gamResetPlays(state, actions, me));
   if (options.keepLowRank !== false)
     add("card rule 28", lowRankDiscards(state, actions, me));
   if (options.keepStrategy !== false)
