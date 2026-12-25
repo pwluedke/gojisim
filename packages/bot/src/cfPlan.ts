@@ -12,7 +12,7 @@ import {
 import {
   ENGINEERED_FUTURE,
   simulateConstructedFuture,
-  WORTH_IT,
+  WORTH_IT_EBP05,
 } from "./cfPlay";
 import { rulesNameOfId } from "./rulesName";
 
@@ -100,13 +100,14 @@ function readyConstructedFuture(
   state: GameState,
   actions: readonly Action[],
   me: PlayerState,
+  worth: ReadonlySet<string>,
 ): { action: Action; after: GameState | null } | null {
   for (const action of actions) {
     if (action.type !== "activateStrategy") continue;
     const card = me.hand.find((c) => c.instanceId === action.cardInstanceId);
     if (!card || numberOf(state, card.cardId) !== ENGINEERED_FUTURE) continue;
     const { plays, after } = simulateConstructedFuture(state, action);
-    if (plays && WORTH_IT.has(plays)) return { action, after };
+    if (plays && worth.has(plays)) return { action, after };
   }
   return null;
 }
@@ -192,6 +193,8 @@ export function cfPlanDead(
   state: GameState,
   actions: readonly Action[],
   player: PlayerId,
+  /** The cards worth playing it for (`worthIt`, #818). */
+  worth: ReadonlySet<string> = WORTH_IT_EBP05,
 ): Set<Action> {
   const dead = new Set<Action>();
   const me = state.players.find((p) => p.id === player);
@@ -229,7 +232,7 @@ export function cfPlanDead(
   const monsterNumber = monster ? (numberOf(state, monster.cardId) ?? "") : "";
 
   // Play it when it brings back a target, before the Crystals rebuild; unless it breaks GoD.
-  const ready = readyConstructedFuture(state, actions, me);
+  const ready = readyConstructedFuture(state, actions, me, worth);
   if (ready && breaksGodCounter(state, me, ready.after)) dead.add(ready.action);
   else if (ready) {
     const rageCrystals = crystalsOn(monsterNumber, "rageChanged") > 0;
