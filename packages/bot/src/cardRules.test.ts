@@ -878,7 +878,9 @@ describe(
           ]?.deckCardNumber === "ESD02-003",
       );
       if (!rage) throw new Error("no rage discard of Godzilla (1992)");
-      const options = { rule7Lethal: false };
+      // #829 (`counterShortFirst`) finds a two-play way here (Battra (Imago) and a second play),
+      // so rule 7 forces plays, not an invasion; off, for the invasion this test is about.
+      const options = { rule7Lethal: false, counterShortFirst: false };
       expect(
         cardRulesDead(state, legal, me, undefined, options).has(rage),
       ).toBe(false);

@@ -1065,6 +1065,22 @@ export function forcedPlays(
   // each newly found one is remembered whole.
   const memory = options.counterWayMemory !== false;
   const found = (anyZone: boolean, paths: Map<Action, string[]>) => {
+    // #829 (R-123, `counterShortFirst`): a way of two plays is looked for first, with a budget of
+    // its own. The deep look goes depth first on one budget, so the first moves in the list (a
+    // strategy card's choices, tried every way) could use it all before a two-play way came up.
+    if (options.counterShortFirst !== false) {
+      // Invasions are steps in it too only when `counterPlainFirst` is off (#782).
+      const short = counterPlays(
+        state,
+        actions,
+        me,
+        anyZone,
+        invade && options.counterPlainFirst === false,
+        paths,
+        true,
+      );
+      if (short.size > 0) return short;
+    }
     if (invade && options.counterPlainFirst !== false) {
       const plain = counterPlays(state, actions, me, anyZone, false, paths);
       if (plain.size > 0) return plain;
@@ -1255,6 +1271,8 @@ export function counterPlays(
   invade = false,
   /** #807: each found first play's whole way. */
   ways?: Map<Action, string[]>,
+  /** #829 (`counterShortFirst`): only ways of up to two plays, with their own budget. */
+  short = false,
 ): Set<Action> {
   const opponent = state.players.find((p) => p.id !== me);
   if (
@@ -1271,8 +1289,12 @@ export function counterPlays(
     (s) => counters(s, me),
     invade,
     ways,
+    short ? SHORT_DEPTH : BLOCK_DEPTH,
   );
 }
+
+/** #829 (`counterShortFirst`): the short look's depth (plays); its budget is `BLOCK_BUDGET`, its own. */
+const SHORT_DEPTH = 2;
 
 const playable = (a: Action) =>
   a.type === "gainRage" ||
@@ -1297,12 +1319,14 @@ function playsReaching(
   invade = false,
   /** #807: each found first play's whole way (`actionKey`s), the first play included. */
   ways?: Map<Action, string[]>,
+  /** How many plays a way may have (#829's short look: 2). */
+  depth = BLOCK_DEPTH,
 ): Set<Action> {
   const found = new Set<Action>();
   const trail: string[] = [];
   const reaches = reacher(me, goal, invade, BLOCK_BUDGET, trail);
   for (const a of actions.filter(playable))
-    if (reaches(step(state, a), BLOCK_DEPTH - 1)) {
+    if (reaches(step(state, a), depth - 1)) {
       found.add(a);
       ways?.set(a, [actionKey(state, a), ...trail]);
     }
