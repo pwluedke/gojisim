@@ -266,6 +266,12 @@ Default 1 · built · from #386
 
 Card rule 30: when you make a choice while resolving a strategy card that only destroys (such as the mode and then the zone of Godzilla vs. Megaguirus EBP01-064), don't pick an answer that can destroy fewer of the opponent's cards than another answer.
 
+### `mxCoverGain`
+
+Default 1 · built · from #831
+
+The Monster X plan's rule 2: don't play a battle card on top of your own (11.5.1 destroys the covered card) unless the covered card is weaker and a color is missing. With this on, "weaker" is measured on the board: the play is made on the engine, and your zones' total counter power must go up. Before, the new card's power was a printed guess, and a Monster X's X counted the colors of the card it covered: the blue Monster X EBP04-047 over the white Monster X EBP03-067 looked stronger but added nothing, and destroyed a card (a tester's game, Dec 24).
+
 ### `mxEvolutionMeasured`
 
 Default 1 · built · from #568
