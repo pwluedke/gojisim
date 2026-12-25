@@ -62,6 +62,12 @@ Default 1 · kept · from #305, #320
 
 Card rule 7 goes for a counter against the opponent's monster before it puts a battle card in your zone 8 to block their invasion. With this switch off (0), card rule 7 works the old way.
 
+### `counterGainOrder`
+
+Default 1 · built · from #833
+
+Card rule 7's two-play look (`counterShortFirst`) and card rule 36 (the final counter, which wins the game when their monster deck is empty) try the first plays in order of the counter power each leaves, most first, and rule 36 looks for the shortest way first (one play, two, … up to nine), keeping every first play of that length. Before, both went down the move list in order: with a wide hand (cards × zones × payments), the two-play look's budget ran out before the right zones came up, and rule 36 took the first move in the list that reached the counter at all, a play into zone 1 on top of the last one. A tester's Monster X game (Dec 24) buried five battle cards in zone 1 that way, never made the 60,000 counter, and lost next turn.
+
 ### `counterInvadeFirst`
 
 Default 1 · built · from #528
@@ -265,6 +271,12 @@ Card rule 54: in the Wrangler mirror (their monster in play all red Godzilla), t
 Default 1 · built · from #386
 
 Card rule 30: when you make a choice while resolving a strategy card that only destroys (such as the mode and then the zone of Godzilla vs. Megaguirus EBP01-064), don't pick an answer that can destroy fewer of the opponent's cards than another answer.
+
+### `mxCoverGain`
+
+Default 1 · built · from #831
+
+The Monster X plan's rule 2: don't play a battle card on top of your own (11.5.1 destroys the covered card) unless the covered card is weaker and a color is missing. With this on, "weaker" is measured on the board: the play is made on the engine, and your zones' total counter power must go up. Before, the new card's power was a printed guess, and a Monster X's X counted the colors of the card it covered: the blue Monster X EBP04-047 over the white Monster X EBP03-067 looked stronger but added nothing, and destroyed a card (a tester's game, Dec 24).
 
 ### `mxEvolutionMeasured`
 
@@ -770,6 +782,12 @@ Default 1 · built · from #810
 
 The Wrangler plan's dig (v2.2, #318: with no battle card in hand, play cards out of the hand so the end phase draws more) freed Despair EBP02-018 even when it would destroy nothing, over card rules 22 and 22b. Despair destroys only if your monster has 2 or more rage. With this on, the dig frees Despair only at 2 or more rage; below that it stays out, so the bot gains rage first (the dig frees those discards) and plays Despair once it can destroy, or holds it (a tester's game, turn 7: Despair at 0 rage destroyed nothing).
 
+### `wranglerDigSpend`
+
+Default 1 · built · from #838
+
+The opening dig (`wranglerOpeningDig`, #788) run to the end: on the Wrangler's first turn (turn 1 or 2) with no battle card it can play, a one-off strategy card in hand (all its abilities one-shot, as Godzilla's Bite EPR-005) is freed to be spent, past card rules 22 and 22b, every rage discard is freed and passing waits. It runs after `wranglerConserveRage`, which in the mirror argued against the last rage discards and freed the pass, so the bot stopped with a monster card in hand (Ian's game, Dec 24: King of the Monsters, Bite and monster cards; Bite stayed and Fest Godzilla was kept). Needs `wranglerOpeningDig` on and version 2 of the Wrangler plan.
+
 ### `wranglerFetchDespair`
 
 Default 1 · built · from #442
@@ -830,6 +848,12 @@ Default 1 · built · from #796
 
 Godzilla Landing EBP01-030 is the Wrangler's engine for later counters, not a way to cycle the hand: a Landing push that card rule 42 finds idle (no counter made or in reach after it this turn) is removed, not just argued against. That includes mill chance's push one rage short of the counter. It stays against Monster X while `wranglerPushMonsterX` is on. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
+### `wranglerNoPlanRage`
+
+Default 1 · built · from #841
+
+In the Wrangler mirror, after the bot's first turn (from turn 3), with no battle card it can play and no counter made: every rage discard of a monster card the plan doesn't keep (Godzilla (2004) EBP01-008 while `wranglerV23` is on, Godzilla (2001) EBP03-004 while `wranglerHold2001` is on) is freed, and the bot doesn't pass while one is left (3.4.5). Conserve rage (`wranglerConserveRage`, #789) held them back; with no plan there's nothing to save rage for, and Godzilla Against Mechagodzilla EBP01-073 needs the monster cards in the discard pile. The first turn is `wranglerDigSpend`'s. Needs version 2 of the Wrangler plan.
+
 ### `wranglerNoZone7`
 
 Default 1 · built · from #789
@@ -841,6 +865,12 @@ With the opponent's monster in zone 8 and not countered, against a deck with God
 Default 1 · built · from #788
 
 On the Wrangler's first turn (turn 1 or 2), with no battle card it can play, every monster card in hand goes to rage, Godzilla (2004) included: rage discards are freed from play rule 2, card rule 14 and plan v2.3's keep of Godzilla (2004), and the bot doesn't pass while a monster card can still be raged. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
+### `wranglerPassThreat`
+
+Default 1 · built · from #839
+
+In the Wrangler mirror, before passing with no counter made: the opponent can push the bot's monster up to 2 zones next turn (Godzilla Landing, Godzilla (2004)) and then play a battle card of rank up to that zone (8.2.1). If one such card's best counter power (its printed power plus its own bonuses, conditions taken as met: Godzilla (2023) ESC01-004 is 10,000 at 3 rage) meets the bot's threat, and the monster cards in hand can raise it past that as rage (3.4.5; rage lasts until the bot's next start phase, 7.2.4), every rage discard is freed and passing waits until the threat is past it. Runs after `wranglerConserveRage`. Needs version 2 of the Wrangler plan.
 
 ### `wranglerPlan`
 

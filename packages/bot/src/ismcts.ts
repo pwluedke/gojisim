@@ -834,7 +834,12 @@ export function search(input: BotInput, settings: IsmctsSettings) {
       cardRuleOptions(settings).finalCounter !== false
     ) {
       const first = state;
-      const final = finalCounterPlays(first, input.legalActions, me);
+      const final = finalCounterPlays(
+        first,
+        input.legalActions,
+        me,
+        cardRuleOptions(settings).counterGainOrder !== false,
+      );
       if (final.size > 0)
         for (const a of input.legalActions)
           if (!final.has(a) && !winsNow(first, a, me))

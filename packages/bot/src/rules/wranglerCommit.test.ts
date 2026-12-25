@@ -10,7 +10,11 @@ const verdict = (
   legal: readonly Action[],
   options: Record<string, boolean>,
 ) => {
-  const v = wranglerV2Verdict(state, legal, "P1", WRANGLER, undefined, options);
+  // #841's no-plan rage frees spare rages when there's no battle card to play; these pin #789's own verdict.
+  const v = wranglerV2Verdict(state, legal, "P1", WRANGLER, undefined, {
+    noPlanRage: false,
+    ...options,
+  });
   return { ...v, pruned: v.pruned ?? new Set<Action>() };
 };
 

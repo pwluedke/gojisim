@@ -1047,7 +1047,12 @@ export function forcedPlays(
   // Rule 36 (#533, `finalCounter`): with their monster deck empty, this turn's counter wins the
   // game (1.2.1.2): a longer way to it is looked for first, and its first play is taken.
   if (options.finalCounter !== false) {
-    const final = finalCounterPlays(state, actions, me);
+    const final = finalCounterPlays(
+      state,
+      actions,
+      me,
+      options.counterGainOrder !== false,
+    );
     if (final.size > 0) return final;
   }
   // `rule7Lethal` (Paul, Dec 6): the block is forced only when their invasion next turn can win.
@@ -1078,6 +1083,7 @@ export function forcedPlays(
         invade && options.counterPlainFirst === false,
         paths,
         true,
+        options.counterGainOrder !== false,
       );
       if (short.size > 0) return short;
     }
@@ -1150,18 +1156,21 @@ export function finalCounterPlays(
   state: GameState,
   actions: readonly Action[],
   me: PlayerId,
+  /** #833 (`counterGainOrder`): the shortest ways first, first plays by the power they leave. */
+  gainOrder = false,
 ): Set<Action> {
   let byPlayer = finalCache.get(state);
-  let moves = byPlayer?.get(me);
+  const key = `${me}:${gainOrder}`;
+  let moves = byPlayer?.get(key);
   if (!moves) {
     moves = new Set(
       // Every legal move, not the caller's list (some callers pass only the moves left).
-      [...finalCounterLook(state, getLegalActions(state, me), me)].map((a) =>
-        finalMove(state, a, me),
-      ),
+      [
+        ...finalCounterLook(state, getLegalActions(state, me), me, gainOrder),
+      ].map((a) => finalMove(state, a, me)),
     );
     if (!byPlayer) finalCache.set(state, (byPlayer = new Map()));
-    byPlayer.set(me, moves);
+    byPlayer.set(key, moves);
   }
   const found = moves;
   return new Set(actions.filter((a) => found.has(finalMove(state, a, me))));
@@ -1171,6 +1180,7 @@ function finalCounterLook(
   state: GameState,
   actions: readonly Action[],
   me: PlayerId,
+  gainOrder = false,
 ): Set<Action> {
   const opponent = state.players.find((p) => p.id !== me);
   if (
@@ -1221,6 +1231,18 @@ function finalCounterLook(
     );
   };
   const found = new Set<Action>();
+  // #833 (`counterGainOrder`): the shortest ways first (one play, two, … up to the depth), every
+  // first play of that length, tried by the counter power it leaves. Before, the first move in the
+  // list that reached the counter at all was taken, a step that could bury a card for nothing.
+  if (gainOrder) {
+    const roots = byGain(state, steps(state, actions), me);
+    for (let depth = 1; depth <= FINAL_DEPTH && found.size === 0; depth++)
+      for (const a of roots)
+        if (reaches(step(state, a), depth - 1))
+          for (const b of actions)
+            if (mover(state, b) === mover(state, a)) found.add(b);
+    return found;
+  }
   for (const a of steps(state, actions))
     if (reaches(step(state, a), FINAL_DEPTH - 1)) {
       // The same move with another copy of the card is the same way.
@@ -1273,6 +1295,8 @@ export function counterPlays(
   ways?: Map<Action, string[]>,
   /** #829 (`counterShortFirst`): only ways of up to two plays, with their own budget. */
   short = false,
+  /** #833 (`counterGainOrder`): first plays tried by the counter power they leave, most first. */
+  gainOrder = false,
 ): Set<Action> {
   const opponent = state.players.find((p) => p.id !== me);
   if (
@@ -1290,7 +1314,29 @@ export function counterPlays(
     invade,
     ways,
     short ? SHORT_DEPTH : BLOCK_DEPTH,
+    gainOrder,
   );
+}
+
+/**
+ * #833 (`counterGainOrder`): `actions` with the plays ordered by the counter power `me` has after
+ * each (one engine step each), most first; a play that can't be made goes last. The order of
+ * equal ones is the list's.
+ */
+function byGain(
+  state: GameState,
+  actions: readonly Action[],
+  me: PlayerId,
+): Action[] {
+  const power = (a: Action) => {
+    const after = step(state, a);
+    const p = after?.players.find((x) => x.id === me);
+    return p && after ? counterPowerOf(after, p) : Number.NEGATIVE_INFINITY;
+  };
+  return actions
+    .map((a, i) => ({ a, i, p: power(a) }))
+    .sort((x, y) => y.p - x.p || x.i - y.i)
+    .map((x) => x.a);
 }
 
 /** #829 (`counterShortFirst`): the short look's depth (plays); its budget is `BLOCK_BUDGET`, its own. */
@@ -1321,11 +1367,14 @@ function playsReaching(
   ways?: Map<Action, string[]>,
   /** How many plays a way may have (#829's short look: 2). */
   depth = BLOCK_DEPTH,
+  /** #833 (`counterGainOrder`): the first plays by the counter power they leave, most first. */
+  gainOrder = false,
 ): Set<Action> {
   const found = new Set<Action>();
   const trail: string[] = [];
   const reaches = reacher(me, goal, invade, BLOCK_BUDGET, trail);
-  for (const a of actions.filter(playable))
+  const firsts = actions.filter(playable);
+  for (const a of gainOrder ? byGain(state, firsts, me) : firsts)
     if (reaches(step(state, a), depth - 1)) {
       found.add(a);
       ways?.set(a, [actionKey(state, a), ...trail]);
