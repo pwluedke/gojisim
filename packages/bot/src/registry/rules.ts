@@ -16,6 +16,7 @@ import "../rules/wranglerNoZone7";
 import "../rules/wranglerConserveRage";
 import "../rules/wranglerOpeningDig";
 import "../rules/wranglerDigSpend";
+import "../rules/wranglerNoPlanRage";
 import "../rules/wranglerMirrorInvade";
 import "../rules/wranglerGamLanding";
 import "../rules/wranglerPushMonsterX";

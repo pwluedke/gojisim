@@ -24,7 +24,7 @@ const DESPAIR_RAGE = 2;
 const RAGE_THREAT = 5000;
 
 /** The opponent plays a Wrangler: their known list, or live their monster in play all red Godzilla. */
-function vsWrangler(
+export function vsWrangler(
   state: GameState,
   me: PlayerId,
   theirs: Decklist | undefined,
