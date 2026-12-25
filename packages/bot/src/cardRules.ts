@@ -895,13 +895,17 @@ function blockerRankNeeded(state: GameState, me: PlayerId): number {
   return green && (opponent?.monsterPosition ?? 0) >= 5 ? 7 : 0;
 }
 
-const blocked = (state: GameState, me: PlayerId) => {
+const blocked = (
+  state: GameState,
+  me: PlayerId,
+  /** #801: the rank the blocker needs; card rule 11's by default. */
+  need = blockerRankNeeded(state, me),
+) => {
   // #289: the opponent's monster can't invade at all (Mecha-King Ghidorah EBP02-068 in its column).
   const top = state.players
     .find((p) => p.id !== me)
     ?.invadingMonsterZone.at(-1);
   if (top && hasFlag(state, top, "cannotInvade")) return true;
-  const need = blockerRankNeeded(state, me);
   return (
     state.players
       .find((p) => p.id === me)
@@ -921,7 +925,7 @@ export function blockingPlays(
   state: GameState,
   actions: readonly Action[],
   me: PlayerId,
-  { counterFirst = true }: CardRulesOptions = {},
+  { counterFirst = true, blockAnyRank = true }: CardRulesOptions = {},
 ): Set<Action> {
   const opponent = state.players.find((p) => p.id !== me);
   if (
@@ -933,7 +937,18 @@ export function blockingPlays(
     (counterFirst && counters(state, me))
   )
     return new Set();
-  return playsReaching(state, actions, me, (s) => blocked(s, me));
+  const ways = playsReaching(state, actions, me, (s) => blocked(s, me));
+  // #801 (`blockAnyRank`): card rule 11's rank 7 blocker out of reach, a lower one still beats an
+  // open zone 8 while their invasion next turn can win (5.13.1.1.2); it falls only to a Godzilla
+  // vs. King Ghidorah EBP02-071 they may not have.
+  if (
+    ways.size === 0 &&
+    blockAnyRank !== false &&
+    blockerRankNeeded(state, me) > 0 &&
+    invasionWinsNextTurn(state, me)
+  )
+    return playsReaching(state, actions, me, (s) => blocked(s, me, 0));
+  return ways;
 }
 
 /**
