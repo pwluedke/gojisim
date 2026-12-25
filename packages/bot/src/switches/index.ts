@@ -12,6 +12,7 @@ import counterFirst from "./counterFirst";
 import counterInvadeFirst from "./counterInvadeFirst";
 import counterPlainFirst from "./counterPlainFirst";
 import counterProofCheck from "./counterProofCheck";
+import counterWayMemory from "./counterWayMemory";
 import coverToken from "./coverToken";
 import discardKeepsCounter from "./discardKeepsCounter";
 import enablersFirst from "./enablersFirst";
@@ -166,6 +167,7 @@ export const SWITCHES = [
   counterInvadeFirst,
   counterPlainFirst,
   counterProofCheck,
+  counterWayMemory,
   coverToken,
   discardKeepsCounter,
   enablersFirst,
