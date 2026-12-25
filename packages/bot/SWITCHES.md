@@ -206,6 +206,12 @@ Default 1 · built · from #353
 
 Card rule 27: when you discard from your hand (5.7.1, 5.7.2), don't discard a strategy card while you could discard a battle card that you can't play this turn or next turn (its rank is more than 2 above the zone of the opponent's monster).
 
+### `kg2026SearchCount`
+
+Default 1 · built · from #811
+
+Card rule 56: when their monster is in your zone 5 or beyond (racing toward 7 and 8) and Mecha-King Ghidorah (EBP02-068 or EBP05-049) is in your hand or deck, King Ghidorah (2026) EBP05-014's [enter] search takes a non-rank-23 King Ghidorah card: the answers that don't lower 23dorah's rank (a rank 23 card, or finding nothing) are removed while one that does is there. 23dorah is 2 ranks cheaper per such card in the discard pile (8.2.1), so it reaches rank 7 for a zone 8 blocker or the column lock (4.4.5.4) sooner.
+
 ### `kgCounterHold`
 
 Default 1 · built · from #669

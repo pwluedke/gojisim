@@ -7,6 +7,7 @@
 import "../rules/discardKeepsCounter";
 import "../rules/enablersFirst";
 import "../rules/invadeDisrupts";
+import "../rules/kg2026SearchCount";
 import "../rules/noStackFresh";
 import "../rules/takeAfterYes";
 import "../rules/wranglerCounteredAnyway";

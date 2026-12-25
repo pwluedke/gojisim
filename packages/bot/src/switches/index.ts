@@ -33,6 +33,7 @@ import invadeDisrupts from "./invadeDisrupts";
 import keepLowRank from "./keepLowRank";
 import keepPayoff from "./keepPayoff";
 import keepStrategy from "./keepStrategy";
+import kg2026SearchCount from "./kg2026SearchCount";
 import kgCounterHold from "./kgCounterHold";
 import kgCounterTake from "./kgCounterTake";
 import landingIntoCounter from "./landingIntoCounter";
@@ -194,6 +195,7 @@ export const SWITCHES = [
   keepLowRank,
   keepPayoff,
   keepStrategy,
+  kg2026SearchCount,
   kgCounterHold,
   kgCounterTake,
   landingIntoCounter,
