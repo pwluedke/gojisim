@@ -9,6 +9,7 @@ import collectorRage from "./collectorRage";
 import counterAlways from "./counterAlways";
 import counterEdgeMeasured from "./counterEdgeMeasured";
 import counterFirst from "./counterFirst";
+import counterGainOrder from "./counterGainOrder";
 import counterInvadeFirst from "./counterInvadeFirst";
 import counterPlainFirst from "./counterPlainFirst";
 import counterProofCheck from "./counterProofCheck";
@@ -166,6 +167,7 @@ export const SWITCHES = [
   counterAlways,
   counterEdgeMeasured,
   counterFirst,
+  counterGainOrder,
   counterInvadeFirst,
   counterPlainFirst,
   counterProofCheck,
