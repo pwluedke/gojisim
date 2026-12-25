@@ -3,6 +3,7 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { arms, units } from "./matrix.mjs";
+import { bSettings } from "./bsettings.mjs";
 
 /** Writes <repo>/bot-reports/check-plans/<arm>.json; returns { arm: file }. */
 export function writePlans(repo, set, deckRoot, offs, seed, games) {
@@ -21,6 +22,8 @@ export function writePlans(repo, set, deckRoot, offs, seed, games) {
   // 100, instead of the Hard preset). Both come from the workflow's inputs, for every job.
   const timed = /^(yes|true|1)$/i.test(process.env.BOT_CHECK_TIMED ?? "");
   const level = (process.env.BOT_CHECK_LEVEL ?? "").trim();
+  // `b_settings` (Dec 25): seat b's settings in every arm; empty leaves seat b as before.
+  const b = bSettings();
   const withLevel = (settings) =>
     [level ? `difficulty=${level}` : "", settings ?? ""]
       .filter(Boolean)
@@ -57,7 +60,7 @@ export function writePlans(repo, set, deckRoot, offs, seed, games) {
           ...(withLevel(u.settings)
             ? { aSettings: withLevel(u.settings) }
             : {}),
-          ...(level ? { bSettings: withLevel("") } : {}),
+          ...(withLevel(b) ? { bSettings: withLevel(b) } : {}),
         })),
     };
     const file = join(work, `${arm.name}.json`);
