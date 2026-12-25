@@ -142,6 +142,7 @@ import wranglerNoIdlePush from "./wranglerNoIdlePush";
 import wranglerNoPlanRage from "./wranglerNoPlanRage";
 import wranglerNoZone7 from "./wranglerNoZone7";
 import wranglerOpeningDig from "./wranglerOpeningDig";
+import wranglerPassThreat from "./wranglerPassThreat";
 import wranglerPlan from "./wranglerPlan";
 import wranglerPushLine from "./wranglerPushLine";
 import wranglerPushMonsterX from "./wranglerPushMonsterX";
@@ -302,6 +303,7 @@ export const SWITCHES = [
   wranglerNoPlanRage,
   wranglerNoZone7,
   wranglerOpeningDig,
+  wranglerPassThreat,
   wranglerPlan,
   wranglerPushLine,
   wranglerPushMonsterX,
