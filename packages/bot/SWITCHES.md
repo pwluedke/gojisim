@@ -842,6 +842,12 @@ Default 1 · built · from #428
 
 The Wrangler plan's keep-the-rank-I rule: when you have a Godzilla, King of the Monsters to protect (in play or in hand) and less than 3 rage, don't play a monster card over the rank I Godzilla (1954) EBP01-001, unless the play wins now. Its mill of a monster card in the counter phase adds a rage, and a Burst card played over it covers it through this turn's counter phase. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
 
+### `wranglerLastStand`
+
+Default 1 · built · from #851
+
+When the bot has no next monster (a counter against it now loses the game, 5.15.1.2.1), it puts the biggest threat it can in front of the opponent: if playing a monster card from hand on top of its monster (8.5.1) and then raging the rest (3.4.5) gives more threat than raging everything, judged with its own deck hidden (an enter ability that reveals the deck's top cards counts nothing), that stack is freed, and raging and passing wait until it's made. With no stack better, or once it's made, every rage discard is freed and passing waits while one is left. This overrides the Wrangler plan's rage-first rules (King protection, v2.3), which save rage for a later turn the bot won't get if it's countered. Needs version 2 of the Wrangler plan.
+
 ### `wranglerMillChance`
 
 Default 1 · built · from #535
