@@ -542,6 +542,12 @@ Default 1 · built · from #850
 
 A tester's idea, auto-approved (R-130, decision 909). While a way to the counter is open this turn, a strategy card that destroys an opponent's battle card goes first when, played out on the engine, the counter is still reachable after it; with no such destroy, an invasion that lines one up (its column then holds a card the strategy destroys, 4.4.5.4) and still leaves the counter reachable after both. Every other move waits, and card rule 7 stands down for that decision. Remove, move, remove: in Ian's Wrangler mirror the bot Bit one King of the Monsters, invaded to zone 7 and Bit the second, and still made the counter. Any deck.
 
+### `revengeGreenBlock`
+
+Default 1 · built · from Monarch, Dec 25
+
+Cretaceous King Ghidorah (1998) may block an empty zone 8 against a green deck whose monster is in zone 5 or higher (card rule 17 otherwise keeps a [revenge] card out of zone 8).
+
 ### `revengeStep`
 
 Default 1 · built · from #339

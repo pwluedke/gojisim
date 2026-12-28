@@ -89,6 +89,7 @@ import removalPriceMeasured from "./removalPriceMeasured";
 import removalRank from "./removalRank";
 import removalThreatIfLeft from "./removalThreatIfLeft";
 import removeMoveRemove from "./removeMoveRemove";
+import revengeGreenBlock from "./revengeGreenBlock";
 import revengeStep from "./revengeStep";
 import rule7Lethal from "./rule7Lethal";
 import rule7Rage from "./rule7Rage";
@@ -255,6 +256,7 @@ export const SWITCHES = [
   removalRank,
   removalThreatIfLeft,
   removeMoveRemove,
+  revengeGreenBlock,
   revengeStep,
   rule7Lethal,
   rule7Rage,
