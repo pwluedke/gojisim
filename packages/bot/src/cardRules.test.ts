@@ -732,6 +732,65 @@ describe(
       ).toBe(0);
     });
 
+    it("#801 (`blockAnyRank`): with card rule 11's rank 7 blocker out of reach and their green monster's invasion next turn able to win (5.13.1.1.2), a lower rank block is still forced (rule 7 over rule 17); off, none is", () => {
+      const kg = versusKingGhidorah("King Ghidorah");
+      const p1 = kg.players[0] as PlayerState;
+      (kg.players[1] as PlayerState).monsterPosition = 8;
+      p1.zones[8] = [];
+      // No rank 7 card: a rank 4 battle card is all there is (8.2.1: playable into zone 8).
+      p1.hand = [add(kg, { ...real("ESD01-008"), rank: 4 }, "P1")];
+      const legal = getLegalActions(kg, "P1");
+      const zone8 = legal.filter(
+        (a) => a.type === "playBattle" && a.zone === 8,
+      );
+      expect(zone8.length).toBeGreaterThan(0);
+      expect(invasionWinsNextTurn(kg, "P1")).toBe(true);
+      const ways = blockingPlays(kg, legal, "P1");
+      for (const a of zone8) expect(ways.has(a)).toBe(true);
+      const dead = cardRulesDead(kg, legal, "P1");
+      for (const a of zone8) expect(dead.has(a)).toBe(false);
+      for (const a of legal)
+        if (a.type === "pass") expect(dead.has(a)).toBe(true);
+      // Off (the control): no block is found, as before.
+      expect(blockingPlays(kg, legal, "P1", { blockAnyRank: false }).size).toBe(
+        0,
+      );
+    });
+
+    it("#801: with a rank 7 blocker reachable, card rule 11 still picks it, not the lower one", () => {
+      const kg = versusKingGhidorah("King Ghidorah");
+      const p1 = kg.players[0] as PlayerState;
+      (kg.players[1] as PlayerState).monsterPosition = 8;
+      p1.zones[8] = [];
+      const low = add(kg, { ...real("ESD01-008"), rank: 4 }, "P1");
+      p1.hand.push(low);
+      const legal = getLegalActions(kg, "P1");
+      const ways = blockingPlays(kg, legal, "P1");
+      expect(ways.size).toBeGreaterThan(0);
+      // Rule 11's own search found ways (each ends with the rank 7 card in zone 8), so the
+      // fallback isn't used: the same ways with the switch off.
+      const off = blockingPlays(kg, legal, "P1", { blockAnyRank: false });
+      expect([...ways]).toEqual([...off]);
+      // The low card alone in zone 8 isn't a way of its own here.
+      const alone = advanceToDecision(
+        applyAction(
+          kg,
+          legal.find(
+            (a) =>
+              a.type === "playBattle" &&
+              a.cardInstanceId === low.instanceId &&
+              a.zone === 8,
+          )!,
+        ),
+      );
+      expect((alone.players[0] as PlayerState).zones[8].length).toBeGreaterThan(
+        0,
+      );
+      expect(
+        blockingPlays(alone, getLegalActions(alone, "P1"), "P1").size,
+      ).toBeGreaterThan(0);
+    });
+
     /** #310: Entangling Fear EBP04-081 in hand, and another one already in a strategy zone or not. */
     function entangled(inPlay: boolean) {
       const { state, p1 } = withGodzilla1995();

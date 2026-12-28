@@ -438,7 +438,7 @@ export function heldCards(
       abilitiesOf(data).length === 0 ||
       !getCardTraits(data).some((t) => traits.has(t)) ||
       ranks.has(data.rank) ||
-      (collector && collectsOwnName(data) && otherCopy(state, me, c))
+      (collector && powersCopy(state, me, c, data))
     )
       continue;
     ranks.add(data.rank);
@@ -447,34 +447,54 @@ export function heldCards(
   return held;
 }
 
-/** #346: an [enter] that puts this card's same-name cards from your discard pile under it. */
-function collectsOwnName(card: Card): boolean {
-  return abilitiesOf(card).some(
-    (ability) =>
-      ability["kind"] === "triggered" &&
-      ((ability["effects"] as Json[] | undefined) ?? []).some((effect) => {
-        const target = effect["target"] as Json | undefined;
-        return (
-          effect["effect"] === "placeUnder" &&
-          target?.["area"] === "discard" &&
-          target["name"] === card.name
-        );
-      }),
-  );
+/**
+ * #346: an [enter] that puts this card's same-name cards from your discard pile under it, by name
+ * or (#854, Paul's ruling: EBP02-046 takes only EBP02-046) by card number. What it matches by.
+ */
+function collectsOwnName(card: Card): "name" | "number" | null {
+  let by: "name" | "number" | null = null;
+  for (const ability of abilitiesOf(card)) {
+    if (ability["kind"] !== "triggered") continue;
+    for (const effect of (ability["effects"] as Json[] | undefined) ?? []) {
+      const target = effect["target"] as Json | undefined;
+      if (effect["effect"] !== "placeUnder" || target?.["area"] !== "discard")
+        continue;
+      if (target["deckCardNumber"] === card.deckCardNumber) by = "number";
+      else if (target["name"] === card.name) by ??= "name";
+    }
+  }
+  return by;
 }
 
-/** #346: another copy of `card`'s name in your monster deck, hand or monster stack. */
+/**
+ * #346: another copy of `card` in your monster deck, hand or monster stack: of its name, or of its
+ * card number when it collects by number (#854: an EBP05-020 isn't one for EBP02-046).
+ */
 function otherCopy(
   state: GameState,
   me: PlayerState,
   card: CardInstance,
+  by: "name" | "number" = "name",
 ): boolean {
-  const name = rulesNameOfId(state, card.cardId);
+  const key = (c: CardInstance) =>
+    by === "number"
+      ? cardOf(state, c)?.deckCardNumber
+      : rulesNameOfId(state, c.cardId);
+  const mine = key(card);
   return [...me.monsterDeck, ...me.hand, ...me.invadingMonsterZone].some(
-    (c) =>
-      c.instanceId !== card.instanceId &&
-      rulesNameOfId(state, c.cardId) === name,
+    (c) => c.instanceId !== card.instanceId && key(c) === mine,
   );
+}
+
+/** #346: a collector card (`collectsOwnName`) with another copy around for its rage to power. */
+function powersCopy(
+  state: GameState,
+  me: PlayerState,
+  card: CardInstance,
+  data: Card,
+): boolean {
+  const by = collectsOwnName(data);
+  return by !== null && otherCopy(state, me, card, by);
 }
 
 /** Rule 1: whether a card in play, in hand or in the monster deck wants a bigger stack. */

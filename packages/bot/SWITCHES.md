@@ -14,6 +14,12 @@ Default 1 · built · from #328
 
 Card rule 26: when the [invading] ability of your top monster card is active (enough cards are under it, as with EBP03-029) and you can invade, don't play a monster card without an [invading] ability on top of it, unless that play wins the game now or gives you enough counter power to counter the opponent's monster this turn.
 
+### `blockAnyRank`
+
+Default 1 · built · from #801
+
+Card rule 7, the next best block: against a green opponent in zone 5 or beyond, card rule 11 asks for a rank 7 or higher zone 8 blocker (Godzilla vs. King Ghidorah EBP02-071 destroys a lower one). When none can be put there and the opponent's invasion next turn can win, a block of any rank is forced instead of none: it falls only to a Godzilla vs. King Ghidorah they may not have, while an open zone 8 loses to any invasion. Rule 7's forced block outranks card rule 17's zone 8 removal for a [revenge] card. From Mecha's study of the study deck's field-run losses (Dec 23).
+
 ### `blockerThreat`
 
 Default 1 · built · from #516
@@ -535,6 +541,11 @@ Card rule 35's threat if left (Paul, Nov 20, from BFW182): a removal target scor
 Default 0 · built · from Monarch, Dec 25
 
 Cretaceous King Ghidorah (1998) may block an empty zone 8 against a green deck whose monster is in zone 5 or higher (card rule 17 otherwise keeps a [revenge] card out of zone 8).
+### `removeMoveRemove`
+
+Default 1 · built · from #850
+
+A tester's idea, auto-approved (R-130, decision 909). While a way to the counter is open this turn, a strategy card that destroys an opponent's battle card goes first when, played out on the engine, the counter is still reachable after it; with no such destroy, an invasion that lines one up (its column then holds a card the strategy destroys, 4.4.5.4) and still leaves the counter reachable after both. Every other move waits, and card rule 7 stands down for that decision. Remove, move, remove: in Ian's Wrangler mirror the bot Bit one King of the Monsters, invaded to zone 7 and Bit the second, and still made the counter. Any deck.
 
 ### `revengeStep`
 
@@ -841,6 +852,12 @@ The Wrangler never pays an invasion with Godzilla Landing EBP01-030, against any
 Default 1 · built · from #428
 
 The Wrangler plan's keep-the-rank-I rule: when you have a Godzilla, King of the Monsters to protect (in play or in hand) and less than 3 rage, don't play a monster card over the rank I Godzilla (1954) EBP01-001, unless the play wins now. Its mill of a monster card in the counter phase adds a rage, and a Burst card played over it covers it through this turn's counter phase. This needs version 2 of the Wrangler plan (`wranglerPlan` set to 2).
+
+### `wranglerLastStand`
+
+Default 1 · built · from #851
+
+When the bot has no next monster (a counter against it now loses the game, 5.15.1.2.1), it puts the biggest threat it can in front of the opponent: if playing a monster card from hand on top of its monster (8.5.1) and then raging the rest (3.4.5) gives more threat than raging everything, judged with its own deck hidden (an enter ability that reveals the deck's top cards counts nothing), that stack is freed, and raging and passing wait until it's made. With no stack better, or once it's made, every rage discard is freed and passing waits while one is left. This overrides the Wrangler plan's rage-first rules (King protection, v2.3), which save rage for a later turn the bot won't get if it's countered. Needs version 2 of the Wrangler plan.
 
 ### `wranglerMillChance`
 
