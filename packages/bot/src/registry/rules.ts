@@ -4,6 +4,7 @@
 // `.gitattributes`) can only add whole lines, and a line that comes in twice does nothing. The run
 // order comes from each rule's `order`, never from this file. Prettier leaves it alone
 // (`.prettierignore`).
+import "../rules/destroyRemovable";
 import "../rules/discardKeepsCounter";
 import "../rules/enablersFirst";
 import "../rules/invadeDisrupts";

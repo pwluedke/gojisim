@@ -122,9 +122,10 @@ function destroyStack(
  */
 /**
  * M1: whether `card` can't be destroyed by its opponent's effect `cause` (an ability id). #693: a
- * flag with `bySourceType` protects only from the effects of that type of card (EBP05-040).
+ * flag with `bySourceType` protects only from the effects of that type of card (EBP05-040). #856:
+ * exported for the bots (a destroy's targets it can't remove).
  */
-function destroyProtected(
+export function destroyProtected(
   state: GameState,
   card: CardInstance,
   cause: string,

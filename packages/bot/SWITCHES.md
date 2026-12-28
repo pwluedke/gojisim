@@ -110,6 +110,12 @@ Default 1 · built · from #345
 
 Card rule 23b: when there is no empty zone left outside the next two zones your monster will move into, but you can legally play over one of your own tokens, don't play over one of your own battle cards.
 
+### `destroyRemovable`
+
+Default 1 · built · from #856
+
+A tester's Bad Bot!, auto-approved (R-132). Picking targets for its destroy, the bot leaves out the opponent's cards the destroy can't remove now (their protection holds, so the destroy wouldn't happen: 1.3.3, 5.12.1.2) while a card it can remove is still there to pick. moistmatthew's game: Level 100 King Ghidorah (2026)'s [invading] destroy of 3 picked both Super Mechagodzillas, which can't be destroyed by their opponent while that opponent's rage is 0, and left MBT-MB90 standing. Any deck.
+
 ### `discardKeepsCounter`
 
 Default 1 · built · from #477
