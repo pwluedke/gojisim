@@ -154,6 +154,11 @@ export const SelectorSchema = z.strictObject({
     .optional(),
   /** Part of the card's name ("with \"MB\" in their name"). */
   nameIncludes: z.string().min(1).optional(),
+  /**
+   * #854 (Paul's ruling, Dec 27): this card number, any print (EBP02-046 and EBP02-046+). For
+   * "the same name as this card" where another card number shares the name but isn't meant.
+   */
+  deckCardNumber: z.string().min(1).optional(),
   /** At least one listed trait must be present ("[gigan] or [megalon]"). */
   anyTraits: z.array(z.string().min(1)).min(1).optional(),
   /** #693: none of the listed traits ("battle cards that do not have [godzilla]", EBP05-005). */

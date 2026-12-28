@@ -476,6 +476,7 @@ type Selector = { ...;
   threat?: { op: Op; value: number };        // C5: the invading monster's threat includes rage (3.4.5)
   counterPower?: { op: Op; value: number };  // C5: through the 10.8.1 layers
   nameIncludes?: string;                     // C5: "with \"MB\" in their name"
+  deckCardNumber?: string;                   // #854: this card number, any print (EBP02-046's "same name")
   anyTraits?: string[];                      // C5: "[gigan] or [megalon]"
   invadeIcon?: number;                       // C5: "a card with [invade-2]"
 };

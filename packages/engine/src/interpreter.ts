@@ -644,6 +644,12 @@ export function selectAmong(
       !rulesNameOf(data).includes(selector.nameIncludes)
     )
       return false;
+    // #854 (Paul, Dec 27): the same card number, any print, not every card of the name.
+    if (
+      selector.deckCardNumber &&
+      data.deckCardNumber !== selector.deckCardNumber
+    )
+      return false;
     if (selector.traits) {
       const traits = getCardTraits(data);
       if (!selector.traits.every((t) => traits.includes(t))) return false;

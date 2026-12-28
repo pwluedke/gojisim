@@ -319,3 +319,7 @@ Paul's ruling (R-78, Dec 10, 2026), from the game director's ruling a tester pos
 Paul's ruling (Dec 20, 2026), after a tester's report (#746, PR #747).
 
 907. When an "evolve all" effect evolves several cards (Guardians Awaken EBP01-063, and EBP04-080, EBP03-023, EBP01-035, EBP01-036), the effect's player picks which card evolves next, one at a time; the last one follows without a question. This replaces decision 318's zone order for human seats; bots keep zone order. CR v1.2 has no rule for the order inside one such effect. A game's record says which seats choose (`chooseEvolveOrder`), so games recorded without it replay in zone order.
+
+Paul's ruling (Dec 27, 2026), #854:
+
+912. King Ghidorah (1965) EBP02-046's "[enter] Place all cards with the same name as this card from your discard pile under this card" takes only EBP02-046 copies (any print). EBP05-020 King Ghidorah (1965) shares the name but stays in the discard pile, and an EBP05-020 under EBP02-046 doesn't count toward its +3,000 threat each: "same name" here means the same card number. The ability data matches it by `deckCardNumber`, a selector field added for it.
