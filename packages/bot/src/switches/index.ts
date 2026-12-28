@@ -17,6 +17,7 @@ import counterProofCheck from "./counterProofCheck";
 import counterShortFirst from "./counterShortFirst";
 import counterWayMemory from "./counterWayMemory";
 import coverToken from "./coverToken";
+import destroyRemovable from "./destroyRemovable";
 import discardKeepsCounter from "./discardKeepsCounter";
 import enablersFirst from "./enablersFirst";
 import festEmerges from "./festEmerges";
@@ -184,6 +185,7 @@ export const SWITCHES = [
   counterShortFirst,
   counterWayMemory,
   coverToken,
+  destroyRemovable,
   discardKeepsCounter,
   enablersFirst,
   festEmerges,

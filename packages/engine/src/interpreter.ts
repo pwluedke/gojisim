@@ -2212,6 +2212,21 @@ function effectAt(
   return effect;
 }
 
+/**
+ * #856: the effect a data ability waiting for a choice is performing (its cost's or its main
+ * effects'), or `undefined` with no ability part-way through resolving. Read-only, for the bots.
+ */
+export function resolvingEffect(state: GameState): Effect | undefined {
+  const r = state.resolution;
+  if (!r) return undefined;
+  const ability = findAbility(state, r.standby);
+  const list =
+    r.stage === "cost" ? (ability.cost?.effects ?? []) : ability.effects;
+  return r.stage === "cost" || r.stage === "main"
+    ? effectAt(list, r.path, r.branches)
+    : undefined;
+}
+
 /** The next effect after `path`: into its nested effects first, then the next sibling. */
 function nextPath(
   list: Effect[],
