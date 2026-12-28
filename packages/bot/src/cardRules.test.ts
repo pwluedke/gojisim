@@ -2029,7 +2029,7 @@ describe(
       for (const d of judge("EBP01-073").on) expect(d).toBe(false);
     });
 
-    it("rule 17, `revengeGreenBlock` (Dec 25): against a green monster in zone 5+, Cretaceous King Ghidorah (1998) EBP03-059 [revenge] may block an empty zone 8 (5.13.1.1.1); off, or against a non-green monster, rule 17 keeps it out (11.3)", () => {
+    it("rule 17, `revengeGreenBlock` (Dec 25, on by default Dec 27): against a green monster in zone 5+, Cretaceous King Ghidorah (1998) EBP03-059 [revenge] may block an empty zone 8 (5.13.1.1.1); off, or against a non-green monster, rule 17 keeps it out (11.3)", () => {
       const judge = (theirMonster: string, theirZone: number) => {
         const { state, p1 } = withGodzilla1995();
         const p2 = state.players.find((p) => p.id === "P2")!;
@@ -2045,10 +2045,10 @@ describe(
             a.zone === 8 &&
             !a.onTop,
         );
-        const on = cardRulesDead(state, legal, "P1", undefined, {
-          revengeGreenBlock: true,
+        const on = cardRulesDead(state, legal, "P1");
+        const off = cardRulesDead(state, legal, "P1", undefined, {
+          revengeGreenBlock: false,
         });
-        const off = cardRulesDead(state, legal, "P1");
         return {
           legal: at8.length,
           on: at8.map((a) => on.has(a)),

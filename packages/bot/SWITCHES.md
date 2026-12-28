@@ -536,16 +536,17 @@ Default 1 · built · from #501
 
 Card rule 35's threat if left (Paul, Nov 20, from BFW182): a removal target scores the larger of its counter power now and what it's worth if left: its next form (the highest counter power its [evolution] can bring from their hand or deck), +total counter power it turns on (a strategy card such as Godzilla vs. Destoroyah that needs a battle card with its trait, when it's their only one), and the rage its effects take from you (5,000 per rage). The opponent's hidden cards are the bot's guess, never their real order. Needs `removalPrice` on.
 
-### `revengeGreenBlock`
-
-Default 0 · built · from Monarch, Dec 25
-
-Cretaceous King Ghidorah (1998) may block an empty zone 8 against a green deck whose monster is in zone 5 or higher (card rule 17 otherwise keeps a [revenge] card out of zone 8).
 ### `removeMoveRemove`
 
 Default 1 · built · from #850
 
 A tester's idea, auto-approved (R-130, decision 909). While a way to the counter is open this turn, a strategy card that destroys an opponent's battle card goes first when, played out on the engine, the counter is still reachable after it; with no such destroy, an invasion that lines one up (its column then holds a card the strategy destroys, 4.4.5.4) and still leaves the counter reachable after both. Every other move waits, and card rule 7 stands down for that decision. Remove, move, remove: in Ian's Wrangler mirror the bot Bit one King of the Monsters, invaded to zone 7 and Bit the second, and still made the counter. Any deck.
+
+### `revengeGreenBlock`
+
+Default 1 · built · from Monarch, Dec 25
+
+Cretaceous King Ghidorah (1998) may block an empty zone 8 against a green deck whose monster is in zone 5 or higher (card rule 17 otherwise keeps a [revenge] card out of zone 8).
 
 ### `revengeStep`
 

@@ -3341,7 +3341,7 @@ export function cardRulesDead(
       actions,
       me,
       options.revengeStep !== false,
-      options.revengeGreenBlock === true,
+      options.revengeGreenBlock !== false,
     ),
   );
   add("card rule 19", redundantStrategies(state, actions, me));
