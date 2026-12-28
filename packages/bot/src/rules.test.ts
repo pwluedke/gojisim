@@ -135,6 +135,15 @@ describe("The play rules for Hard (#175)", () => {
     expect(heldCards(state, p1, false).has(kg65.instanceId)).toBe(true);
   });
 
+  it("rule 2, #346 with #854 (Paul's ruling, Dec 27): an EBP05-020 King Ghidorah (1965) isn't another copy for EBP02-046 (it collects only its own card number, 3.2), so EBP02-046 is still held", () => {
+    const { state, p1 } = base();
+    monster(state, p1, "EBP02-045");
+    const kg65 = add(state, real("EBP02-046"), "P1");
+    p1.hand.push(kg65);
+    p1.monsterDeck.push(add(state, real("EBP05-020"), "P1"));
+    expect(heldCards(state, p1).has(kg65.instanceId)).toBe(true);
+  });
+
   it("rule 2 (8.5.1): one SpaceGodzilla per rank is held, never discarded for rage; a King Ghidorah card isn't", () => {
     const { state, p1 } = base();
     monster(state, p1, "EBP02-052");

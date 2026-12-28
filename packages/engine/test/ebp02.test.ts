@@ -932,6 +932,34 @@ describe("EBP02 King Ghidorah cards", () => {
     expect(getThreat(after, me.id)).toBe(23000 + 5000 + 6000);
   });
 
+  it("#854 3.2 (Paul's ruling, Dec 27): EBP02-046's \"same name\" means the same card number: EBP05-020 King Ghidorah (1965) stays in the discard pile and doesn't count under it", () => {
+    const { state, me } = setup();
+    monster(state, me, kg(), 2);
+    me.invadingMonsterZone = [
+      addCard(state, monsterCard(3, { traits: ["King Ghidorah"] }), me.id),
+    ];
+    inDiscard(state, me, real("EBP02-046"));
+    const other = inDiscard(state, me, real("EBP05-020"));
+    const after = settle(
+      playMonster(state, me, inHand(state, me, real("EBP02-046"))),
+    );
+    const mine = self(after, me);
+    // The rank 3 card, the one EBP02-046 pulled, and EBP02-046 on top.
+    expect(mine.invadingMonsterZone).toHaveLength(3);
+    expect(mine.discard.some((c) => c.instanceId === other.instanceId)).toBe(
+      true,
+    );
+    // 23,000 printed, +5,000 for the 1 rage of the monster play, +3,000 for one EBP02-046.
+    expect(getThreat(after, me.id)).toBe(23000 + 5000 + 3000);
+    // An EBP05-020 under it some other way still adds nothing.
+    mine.invadingMonsterZone.splice(
+      0,
+      0,
+      addCard(after, real("EBP05-020"), me.id),
+    );
+    expect(getThreat(after, me.id)).toBe(23000 + 5000 + 3000);
+  });
+
   it("EBP02-068 8.2.1: 2 ranks lower per non-rank 23 King Ghidorah card in your discard pile", () => {
     const { state, me, opp } = setup();
     opp.monsterPosition = 3;
